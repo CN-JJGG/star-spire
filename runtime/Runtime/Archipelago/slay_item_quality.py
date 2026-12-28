@@ -31,7 +31,7 @@ def grade(s,name):
     if kind:
         entry=catalog_entry(name)
         if entry.get('mechanics',{}).get('commander_relic'):return 8
-        if entry.get('event_only'):return 7
+        if entry.get('event_only') and not entry.get('evolved_from'):return 7
         if entry.get('initial_only'):return 0
         if entry.get('unit_relic'):return 6
         return max(1,min(5,int(entry.get('display_quality',effect_quality(s,effect)))))

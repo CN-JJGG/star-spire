@@ -33,9 +33,9 @@ class MealVoucher(unittest.TestCase):
 
     def test_only_nightmare_changes_the_inclusive_limit(self):
         quote = self.rules.price_for_item
-        self.assertEqual([quote(str(i), self.ctx) for i in (100, 101, 150)], [0, 101, 150])
+        self.assertEqual([quote(str(i), self.ctx) for i in (150, 151, 250)], [0, 151, 250])
         self.ctx.slay_config['nightmare'] = True
-        self.assertEqual([quote(str(i), self.ctx) for i in (100, 101, 150, 151)], [0, 0, 0, 151])
+        self.assertEqual([quote(str(i), self.ctx) for i in (150, 151, 250, 251)], [0, 0, 0, 251])
         self.st['rooms']['expedition']['gear']['relics'].clear()
         self.assertEqual(quote('150', self.ctx), 150)
 
@@ -45,7 +45,7 @@ class MealVoucher(unittest.TestCase):
         self.assertFalse(self.rules.purchase(self.ctx, '150')[0])
         self.assertEqual(self.rules.price_for_item('150', self.ctx), 0)
         self.purchase.return_value = (True, '')
-        self.assertTrue(self.rules.purchase(self.ctx, '151')[0])
+        self.assertTrue(self.rules.purchase(self.ctx, '251')[0])
         self.assertEqual(self.rules.price_for_item('150', self.ctx), 0)
         self.assertTrue(self.rules.purchase(self.ctx, '150')[0])
         self.assertEqual(self.rules.price_for_item('100', self.ctx), 100)
@@ -59,7 +59,10 @@ class MealVoucher(unittest.TestCase):
                                 ('completed_mission_ids', []), ('chosen_path', []), ('_persist_state', True)):
                 stack.enter_context(patch.object(rules, name, return_value=value))
             items = ['Combat Shield (Marine)', 'potion::combat_1']
+            self.assertEqual([rules.price_for_item(n, self.ctx) for n in items], [0, 0])
+            shop.economy(rules, self.ctx)['voucher_used'] = True
             self.assertEqual([rules.price_for_item(n, self.ctx) for n in items], [150, 125])
+            shop.economy(rules, self.ctx)['voucher_used'] = False
             self.ctx.slay_config['nightmare'] = True
             self.assertEqual([rules.price_for_item(n, self.ctx) for n in items], [0, 0])
 

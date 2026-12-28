@@ -761,6 +761,16 @@ def checkpoint_item_reward(s, ctx, name, key):
     return random.Random(f"{ctx.slay_config.get('run_seed', '')}:checkpoint-duplicate:{key}:{name}").choice(sorted(pool))
 
 
+def checkpoint_payout(ctx, reward):
+    """Multiply only newly granted credits. Persisted plans and completed receipts retain their original values."""
+    if ctx.slay_config.get("nightmare") and isinstance(reward, dict):
+        if reward.get("kind") == "credits":
+            return dict(reward, amount=int(reward["amount"]) * 2)
+        if reward.get("kind") == "dehaka_organ" and reward.get("credits"):
+            return dict(reward, credits=int(reward["credits"]) * 2)
+    return reward
+
+
 def checkpoint(ctx, mid, location_ids):
     from worlds.sc2 import slay_the_starcraft as s
     if not enabled(ctx): return []
@@ -799,6 +809,7 @@ def checkpoint(ctx, mid, location_ids):
                     or not __import__('slay_adventure_gear').gear_race_allowed(ctx,pick)):
                 pick={'kind':'credits','amount':max(0,int(ctx.slay_config.get('item_credit_reward',50)))}
             completed.append(loc)
+            pick = checkpoint_payout(ctx, pick)
             ledger[key] = pick
             if isinstance(pick,dict) and pick.get('kind')=='credits':
                 rooms=s.state(ctx).setdefault('rooms',{})
@@ -918,6 +929,7 @@ def enter_cache(ctx, mid):
     def action():
         entered = records(s, ctx).setdefault('cache_entered', [])
         if mid not in entered:
+            __import__('slay_relic_rewards50').enter_revealed(s, ctx, mid)
             entered.append(mid)
             rooms = s.state(ctx).setdefault('rooms', {})
             rooms['credit_bonus'] = rooms.get('credit_bonus', 0) + cache_amount(node)
@@ -1045,13 +1057,13 @@ def install(s):
         if (key not in records(s,ctx).get('checkpoints',{}) and limit_reached(s,ctx,mid)
                 and (victory_location(mid,loc) or isinstance(entry,str) and is_technology(s,ctx,entry)
                      or isinstance(entry,dict) and entry.get('kind') in ('dehaka_organ','dehaka_gene','cards'))):
-            return checkpoint_reward_text(s,{'kind':'credits','amount':max(0,int(ctx.slay_config.get('item_credit_reward',50)))})
+            return checkpoint_reward_text(s,checkpoint_payout(ctx,{'kind':'credits','amount':max(0,int(ctx.slay_config.get('item_credit_reward',50)))}))
         if isinstance(entry,dict) and entry.get('kind')=='credits' and key in records(s,ctx).get('checkpoints',{}):
             return checkpoint_reward_text(s,entry)
         if __import__('slay_commanders').recruitment_id(ctx.slay_config):
             if victory_location(mid,loc) or isinstance(entry,str) and is_technology(s,ctx,entry):
                 return lang('Technology draw','科技抽取')
-        return checkpoint_reward_text(s,entry)
+        return checkpoint_reward_text(s,checkpoint_payout(ctx,entry) if key not in records(s,ctx).get('checkpoints',{}) else entry)
     def exact(ctx, location_id):
         if not enabled(ctx):return old_exact(ctx,location_id)
         ledger=records(s,ctx).get('checkpoints',{})

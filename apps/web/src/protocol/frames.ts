@@ -59,6 +59,8 @@ export interface ChartNode {
 /** session.py:394-407 —— report_snapshot() 的整帧；这些键全在同一个 dict(...) 里，无一可选。 */
 export interface RouteFrame extends FrameBase, SupportStatus {
   event: "route";
+  /** 存档清单中的旅程名。旧版回放帧可能缺失。 */
+  journeyName?: string;
   /** facility.py:19-21 —— "dehaka"，否则 recruitment_id(...)（六指挥官之一）。 */
   commander: string;
   running: boolean;
@@ -150,6 +152,13 @@ export interface VictoryFrame extends FrameBase {
 export interface LaunchFrame extends FrameBase {
   event: "launch";
   accepted: boolean;
+}
+
+export interface LaunchStatusFrame extends FrameBase {
+  event: "launch_status";
+  stage: string;
+  cancelToken?: string | null;
+  elapsed?: number;
 }
 
 /**
@@ -875,6 +884,7 @@ export type Frame =
   | VictoryFrame
   | SettlementFrame
   | LaunchFrame
+  | LaunchStatusFrame
   | SavePromptFrame
   | ClosedFrame
   | ShopFrame

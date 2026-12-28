@@ -454,8 +454,8 @@ def claim_chest(ctx, mid, item):
     if item not in chest_offers(ctx, mid): return False
     before = copy.deepcopy(s.state(ctx))
     try:
-        from slay_adventure_gear import add_gear
-        if not add_gear(s,ctx,item):return False
+        from slay_relic_expansion import grant_cache_item
+        if not grant_cache_item(s, ctx, item):return False
         if s.endless_mode(ctx):
             s.state(ctx)['endless']['selected'] = mid
             if not s.complete_endless_mission(ctx, mid, s.state(ctx)['endless']['floor']):

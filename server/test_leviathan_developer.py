@@ -58,9 +58,9 @@ class DeveloperVictoryTest(JourneyCase):
         self.assertTrue(await skip_battle(s, c, 1, -1))
         view = Facility(s, c).snapshot()["leviathan"]
         self.assertEqual([p["id"] for p in view["pending"]], ["1"])
-        self.assertEqual(view["power"], 6)
+        self.assertEqual(view["power"], 3)
         self.assertEqual(view["points"], before["points"] + 2)
-        self.assertEqual(s.state(c)["rooms"]["credit_bonus"], 25)
+        self.assertEqual(s.state(c)["rooms"]["credit_bonus"], 20)
         self.assertEqual(s.current_frontier(c), [2])
         self.freeze.assert_not_called()
 
@@ -84,7 +84,7 @@ class DeveloperVictoryTest(JourneyCase):
         self.assertEqual(await skip_battle(s, c, 1, -1), "")
         panel = Facility(s, c)
         first = panel.snapshot()["leviathan"]
-        self.assertEqual(first["power"], 2)
+        self.assertEqual(first["power"], 1)
         token = f"kerrigan:{first['revision']}:planet:1.hold.0"
         self.assertTrue(panel.buy(token))
         self.assertFalse(panel.buy(token))
@@ -96,7 +96,7 @@ class DeveloperVictoryTest(JourneyCase):
         with patch("slay_raynor_bounty._sides", return_value=[1]):
             self.assertEqual(await skip_battle(s, c, 2, -1), "")
         view = panel.snapshot()["leviathan"]
-        self.assertEqual(view["power"], 2 + 5 + 4)
+        self.assertEqual(view["power"], 1 + 3 + 2)
         self.assertEqual(s.state(c)["rooms"]["credit_bonus"], old_cash + income)
         self.assertEqual([p["id"] for p in view["pending"]], ["2"])
         self.assertTrue(panel.buy(f"kerrigan:{view['revision']}:talent:1"))

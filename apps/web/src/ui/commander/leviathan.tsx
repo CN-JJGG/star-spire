@@ -132,6 +132,83 @@ const queenRoles: Record<string, string> = {
   "5": "全军强化", "6": "坑道突袭", "7": "资源补给", "8": "战场孵化",
 };
 
+function CompanyResearch({ data, running, issue }: Controls) {
+  const teams = data.research ?? [];
+  const [index, choose] = useState(() => Math.max(0, teams.findIndex(t => t.signed)));
+  const team = teams[index];
+  if (!team) return null;
+  const labels = ["签约", "普通", "精良", "稀有", "史诗", "传说"];
+  return <Stack>
+    <div className="lv-companies">
+      {teams.map((t,i) => <button key={t.name} aria-pressed={index === i} onClick={() => choose(i)}>
+        <ItemIcon icon={iconFor(t.icon)} size={52} quality={i+2} />
+        <span><b>{t.name}</b><small>{t.signed ? "已研究 " + t.options.slice(2).filter(o=>o.active).length + " / 9" : "未签约"}</small></span>
+      </button>)}
+    </div>
+    <div className="lv-contract">
+      <div><SectionHeader title={team.name} sub={team.signed ? "合同生效" : "在进化序列签约后解锁"} />
+        <div className="lv-desc">每档任选一项即可解锁下一档。双线可混合研究，传说形态战前免费切换。</div></div>
+      <div className="lv-row">
+        <div className="lv-credit">参战胜利　{team.wins} / 5　每胜抵扣 {team.rate}
+          <Meter value={team.wins} max={5} label="参战胜利" /></div>
+        <Stat label="本队抵扣" value={team.credit} /><Stat label="军费" value={data.wallet ?? 0} tone="gold" />
+      </div>
+    </div>
+    <div className="lv-strains">
+      {team.paths.map(name=><h3 key={name}>{name}</h3>)}
+      {team.options.map((node,k)=>{
+        const tier=Math.floor(k/2);
+        const swap=tier===5 && team.options[21-k].active;
+        const action=!team.signed?"未签约":node.active?(tier?"已生效":"随合同获得"):!node.available?"需要"+labels[tier-1]+"科技":swap?"切换形态":node.price?"研究　"+node.price+" 军费":"免费研究";
+        return <Card key={node.name} selected={node.active} className="lv-strain">
+          <div className="lv-row">
+            <span className="lv-grade" style={{color:rankColor(tier || 1)}}>{labels[tier]}</span>
+            <b>{node.name}</b>
+            {node.available && node.discount>0 && <small>已抵 {node.discount}</small>}
+            {node.available ? <Button size="sm" variant="gold" disabled={running || node.price>(data.wallet??0)}
+               ariaLabel={node.name+" "+action} onClick={()=>confirmOrder(node.name,
+                 <>{highlight(node.desc)}<p>{swap?"替换当前形态，本次免费。":"本队抵扣 "+node.discount+"，实付 "+node.price+" 军费。"}</p></>,
+                 swap?"确认切换":"确认研究",()=>issue("research",index+"."+k))}>{action}</Button> : <small>{action}</small>}
+          </div>
+          <div className="lv-desc">{highlight(node.desc)}</div>
+        </Card>
+      })}
+    </div>
+  </Stack>;
+}
+
+function Doctrine({data,q}:{data:LeviathanFrame;q:BroodMother}) {
+  const rule=data.doctrines?.[Number(q.id)-1];
+  if(!rule)return null;
+  const rows=data.specialties?.filter(r=>r[0]===q.id)??[];
+  const phases=["任命","强化","终极"];
+  const live=[appointed(q),enhanced(data,q),appointed(q)&&(q.marked||q.upgraded&&data.power>=75)];
+  return <div className="lv-doctrine">
+    <Button size="sm" ariaLabel={q.name+"兵种进化"} onClick={()=>overlay.push({
+      title:q.name+" · 兵种进化", width:1020,height:664,
+      render:({close})=> <CommanderScope id="kerrigan">
+        <div className="lv-library">
+          <div className="lv-row"><QueenIcon queen={q}/><div>
+            <strong>{rule[4]}</strong>　<Chip tone={live[0]?"accent":undefined}>{live[0]?"已任命":"未任命"}</Chip>
+            <div className="lv-desc">{highlight(rule[5])}</div>
+          </div><Button size="sm" onClick={close}>返回</Button></div>
+          <div className="lv-traits">
+            {rows.map(r=><section key={r[1]}>
+              <h3>{r[1]}</h3>
+              {phases.map((label,j)=><div key={j} className="lv-perk" data-live={!!live[j]}>
+                <header><small>{label}</small><b>{r[2+2*j]}</b></header>
+                <div>{highlight(r[3+2*j])}</div>
+                {j===1&&r[8]&&<aside>{r[8]}　{r[9]}</aside>}
+              </div>)}
+            </section>)}
+          </div>
+        </div>
+      </CommanderScope>
+    })}>{rule[4]}　·　兵种进化</Button>
+    <small>{rows.map(r=>r[1]).join("、")}</small>
+  </div>;
+}
+
 function Council({ data, running, issue, onOpenEvolution, pointQueens }: Controls) {
   const count = data.queens.filter(appointed).length;
   const unlocked = data.queens.filter(q => q.unlocked).length;
@@ -141,6 +218,7 @@ function Council({ data, running, issue, onOpenEvolution, pointQueens }: Control
     <Stack>
       <SectionHeader title="虫母议会" sub={`已任命 ${count} / ${data.slots}　已解锁 ${unlocked} / ${data.queens.length}`} />
       <div className="lv-desc lv-council-guide">
+        {data.doctrines && <div>常规部队　<strong>{!count?"任命虫母后生效":data.power>=75?"生命 +45%　武器伤害 +40%　护甲 +2":data.power>=50?"生命 +35%　武器伤害 +30%　护甲 +1":"生命 +25%　武器伤害 +20%　护甲 +1"}</strong>　仅结算一次。点击兵种进化查看详情。</div>}
         <div>扎加拉初始解锁。其他虫母可在<strong>进化序列</strong>用军费招募，或在<strong>点数商店</strong>用属性点招募。{full && count < unlocked ? "席位已满，先撤下一位虫母即可换人。" : "战斗外可自由任免。"}</div>
         <div>霸权达到 50 或掌握万虫之母时，在任虫母获得强化。达到 75 可花费 2 点异变点数进化。{data.hasSeal && "印记可为一位未进化的虫母开启强化与终极能力，撤回后可再进化。"}</div>
         <div>主基地就绪后开始循环支援，后续周期为基础值。作战援军由 AI 指挥，不占人口。利维坦由你指挥。临时战斗援军最多存活 75 秒，达到上限时等待空位。</div>
@@ -162,9 +240,9 @@ function Council({ data, running, issue, onOpenEvolution, pointQueens }: Control
                 <span style={{ color: rankColor(queenRank(q)) }}>{q.quality || "初始解锁"}</span>
               </div>
               {!q.unlocked ? <Chip tone={onSale ? "gold" : undefined}>{onSale ? "在售 · 未解锁" : "未解锁"}</Chip> :
-              <Button size="sm" variant={q.active ? "ghost" : "primary"} disabled={running || (!q.active && full)}
-                onClick={() => issue("queen", q.id)} ariaLabel={(q.active ? "撤下" : "任命") + q.name}>
-                {q.active ? "撤下" : full ? "席位已满" : "任命"}
+              <Button size="sm" variant={q.active ? "ghost" : "primary"} disabled={running || (!q.active && !q.standby && full)}
+                onClick={() => issue("queen", q.id)} ariaLabel={(q.standby ? "取消候补" : q.active ? "撤下" : "任命") + q.name}>
+                {q.standby ? "取消候补" : q.active ? "撤下" : full ? "席位已满" : "任命"}
               </Button>}
             </div>
             <div className="lv-row lv-queen-meta">
@@ -174,6 +252,7 @@ function Council({ data, running, issue, onOpenEvolution, pointQueens }: Control
             <div className="lv-desc">{highlight(q.desc)}</div>
             <div className="lv-perk" data-live={enhanced(data, q)}><strong>强化</strong>{highlight(q.enhanced)}</div>
             <div className="lv-perk" data-live={appointed(q) && (q.marked || (data.power >= 75 && q.upgraded))}><strong>终极</strong>{highlight(q.ultimate)}</div>
+            <Doctrine data={data} q={q}/>
             {!q.unlocked ? <div className="lv-row lv-queen-purchase">
               {(q.onSale || !points) && <>
                 <span>军费 {priceTag(q.price)}</span>
@@ -309,19 +388,33 @@ function PlanetGlobe({ kind, live }: { kind: string; live?: Display }) {
 }
 
 /** 处置与基因选择是同一条命令，换星球后不可沿用上一个选择。 */
-function OrderPlanet({ planet, issue, running, display }: { planet: DominionPlanet; display: Display } & Pick<Controls, "issue" | "running">) {
+function OrderPlanet({ planet, army, issue, running, display }: { planet: DominionPlanet; army: NonNullable<LeviathanFrame["army"]>; display: Display } & Pick<Controls, "issue" | "running">) {
   const [optionId, setOption] = useState(planet.options.length === 1 ? planet.options[0].id : "");
   const [geneId, setGene] = useState("");
   const selected = planet.options.find(o => o.id === optionId);
   const needsGene = optionId === "eat" && planet.genes.length > 0;
   const gene = needsGene ? planet.genes.find(g => g.id === geneId) : undefined;
+  const candidates = planet.squads ?? [];
+  const [squadId, setSquad] = useState("");
+  const [slot, setSlot] = useState("");
+  const infect = optionId === "infect" && candidates.length > 0;
+  const full = army.length >= 20;
+  const keep = full && slot === "0";
+  const squad = candidates.length === 1 ? candidates[0] : candidates.find(s => s.id === squadId);
+  const replaced = army.find(s => s.id === slot);
+  const hint = !selected ? "选择一种处置方式" : needsGene && !gene ? "从候选基因中选择一种"
+    : infect && !keep && !squad ? "选择一支感染小队"
+    : infect && full && !keep && !replaced ? "选择替换位置或保留原编制" : "";
   function commit() {
-    if (!selected || running || (needsGene && !gene)) return;
+    if (!selected || running || hint) return;
+    const arg = infect && squad && !keep ? squad.id + (full ? "-" + slot : "") : gene?.id ?? "0";
     confirmOrder(selected.name + " · " + planet.name,
       <Stack>
         {heading("处置后无法撤回", selected.desc)}
         {gene && <Card>{heading(gene.name, gene.desc)}</Card>}
-      </Stack>, "确认处置", () => issue("planet", `${planet.id}.${selected.id}.${gene?.id ?? "0"}`));
+        {infect && (keep ? <Card>保留原编制</Card> : squad &&
+          <Card>{heading((replaced ? "替换第 " + slot + " 队「" + replaced.name + "」为" : "加入") + squad.name, squad.desc)}</Card>)}
+      </Stack>, "确认处置", () => issue("planet", `${planet.id}.${selected.id}.${arg}`));
   }
   return (
     <div className="lv-disposition">
@@ -349,16 +442,51 @@ function OrderPlanet({ planet, issue, running, display }: { planet: DominionPlan
             </button>
           ))}</Grid>
         </>}
+        {infect && <>
+          <SectionHeader title={candidates.length === 1 ? "本次感染" : "选择一支感染小队"} sub={army.length * 5 + " / 100 人口"} />
+          <Grid min={205}>{candidates.map(s => (
+            <button key={s.id} type="button" className="lv-choice lv-gene"
+              aria-pressed={s.id === squad?.id && !keep} disabled={running}
+              onClick={() => { deck.click("Navigation"); setSquad(s.id); if (keep) setSlot(""); }}>
+              {heading(s.name, s.desc)}
+            </button>
+          ))}</Grid>
+          {full && <>
+            <SectionHeader title="选择要替换的小队" sub="按出场顺序排列" />
+            <Grid min={142}>
+              <button type="button" className="lv-choice lv-gene" aria-pressed={keep} disabled={running}
+                onClick={() => setSlot("0")}>保留原编制</button>
+              {army.map(s => <button type="button" className="lv-choice lv-gene" key={s.id}
+                aria-pressed={slot === s.id} disabled={running} onClick={() => setSlot(s.id)} title={s.desc}>
+                {s.id} · {s.name}
+              </button>)}
+            </Grid>
+          </>}
+        </>}
         <div className="lv-actions">
-          <span>{!selected ? "选择一种处置方式" : needsGene && !gene ? "从候选基因中选择一种" : "每颗星球只能处置一次"}</span>
+          <span>{hint || "每颗星球只能处置一次"}</span>
           <Button variant={optionId === "destroy" ? "danger" : "primary"}
-            disabled={running || !selected || (needsGene && !gene)} onClick={commit}>
+            disabled={running || !!hint} onClick={commit}>
             {selected?.name ?? "处置星球"}
           </Button>
         </div>
       </Stack>
     </div>
   );
+}
+
+function LegionSchedule({ size }: { size: number }) {
+  const rank = Math.floor(size / 5);
+  const wave = Math.min(size, 2 + rank);
+  const cadence = size === 20 ? "满编后每45秒派出6队，首批在第45秒抵达。" :
+    size <= 2 ? "每90秒派出全部" + size + "队，首批在第90秒抵达。" :
+    size < 2 * wave ? "第90秒派出" + wave + "队，此后每60秒交替派出" + (size - wave) + "队和" + wave + "队。" :
+    "第90秒派出" + wave + "队，此后每60秒派出" + wave + "队。";
+  return <>
+    <div className="lv-desc">{highlight("军团扩编 " + rank + "/4 · 每批最多" + wave + "队（" + wave * 5 + "人口）" +
+      (rank < 4 ? " · 编制达到" + (rank + 1) * 25 + "人口后每批上限提高至" + (3 + rank) * 5 + "人口" : ""))}</div>
+    <div className="lv-desc">{highlight(cadence + "按编制顺序循环出击，直至战斗结束。每队最多存活90秒，自动进攻，不占用玩家人口。")}</div>
+  </>;
 }
 
 function Conquests({ data, issue, running, animate, fps }: Controls & Display) {
@@ -369,8 +497,18 @@ function Conquests({ data, issue, running, animate, fps }: Controls & Display) {
       {planet ? <>
         {data.pending.length > 1 && <Tabs value={planet.id} onChange={setId} ariaLabel="待处置星球"
           items={data.pending.map(p => ({ key: p.id, label: p.name }))} />}
-        <OrderPlanet key={planet.id} planet={planet} issue={issue} running={running} display={{ animate, fps }} />
+        <OrderPlanet key={planet.id + ":" + data.revision} planet={planet} army={data.army ?? []} issue={issue} running={running} display={{ animate, fps }} />
       </> : <Card>当前没有待处置的星球。战斗胜利后，可在此决定星球的命运。</Card>}
+      {!!data.army?.length && <Card>
+        <SectionHeader title="感染军团" sub={data.army.length * 5 + " / 100 人口"} />
+        <Meter value={data.army.length * 5} max={100} label="感染军团人口" />
+        <LegionSchedule size={data.army.length} />
+        <div className="lv-desc">{highlight("25人口生命 +10% · 50人口攻速 +10% · 75人口登场前10秒减伤20% · 100人口加速部署")}</div>
+        {data.matrix && <Chip tone="accent">感染母体 · 生命与伤害 +15%</Chip>}
+        <details><summary>查看出场顺序</summary>
+          <Grid min={192}>{data.army.map(s => <div key={s.id}>{heading(s.id + " · " + s.name, s.desc)}</div>)}</Grid>
+        </details>
+      </Card>}
       <SectionHeader title="征服记录" sub={data.planets.length + " 颗星球"} />
       <Grid min={310}>
         {data.planets.map((p, i) => (
@@ -415,6 +553,7 @@ export function LeviathanConsole(props: Controls & Display) {
           { key: "overview", label: "虫群总览" },
           { key: "conquest", label: data.pending.length ? `星球征服  (${data.pending.length})` : "星球征服" },
           { key: "council", label: "虫母议会" },
+          ...(data.research?.length ? [{ key: "contracts", label: "佣兵研究" }] : []),
           { key: "tree", label: "异变进化" },
           { key: "forms", label: "最终进化" },
         ]} />
@@ -425,6 +564,7 @@ export function LeviathanConsole(props: Controls & Display) {
           {tab === "overview" && <SwarmOverview data={data} select={select} />}
           {tab === "conquest" && <Conquests {...props} />}
           {tab === "council" && <Council {...props} />}
+          {tab === "contracts" && <CompanyResearch {...props} />}
           {tab === "tree" && <Evolution {...props} />}
           {tab === "forms" && <Forms {...props} />}
         </Reveal>

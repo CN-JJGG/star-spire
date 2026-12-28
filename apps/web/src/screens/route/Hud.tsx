@@ -10,6 +10,17 @@
  * 顶栏的实现体在 ui/topbar（基座 + 六套指挥官皮肤）；这里只转发，导出名与签名都不变。
  */
 
+import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
+import type { RouteFrame } from "../../protocol/frames";
+
+/** 星图、事件与常驻顶栏共用这一帧，切页不重新请求存档列表。 */
+export function journeyTitle(frame: RouteFrame, run: string): string {
+  const name = frame.journeyName?.trim();
+  if (name) return name;
+  if (isFixturesEnabled()) return FIXTURE_JOURNEYS.items.find((item) => item.id === run)?.name || run || "当前旅程";
+  return run || "当前旅程";
+}
+
 export { Hud, sectorLine, type HudProps } from "../../ui/topbar";
 
 /* ───────────── RaceDock（RouteHud.cs:14-22 DockSelection + xaml:466-470） ─────────────

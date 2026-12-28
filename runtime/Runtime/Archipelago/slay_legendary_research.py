@@ -23,6 +23,11 @@ def eligible_grants(s,ctx,names):
     from slay_local_item_ids import REMOVED_RESEARCH_MODIFIERS
     names=[name for name in names if name not in REMOVED_RESEARCH_MODIFIERS]
     from slay_zerg_research import ROWS as zerg_rows
+    from slay_zerg_research import PERCEPTION
+    if PERCEPTION in names:
+        from slay_commanders import allowed_for_config
+        if not allowed_for_config(s,ctx.slay_config,PERCEPTION):
+            names=[n for n in names if n!=PERCEPTION]
     if not any(name in ROWS or name in zerg_rows for name in names):
         return names
     from slay_balance import associated

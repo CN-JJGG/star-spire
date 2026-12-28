@@ -243,6 +243,7 @@ bool APRG_MengskConfig_Func(bool testConds,bool runActions) {
     p = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers,-1);
     while (p >= 0) {
         g_aprgMengskEnabled[p] = enabled > 0;
+        if (g_aprgMengskEnabled[p]) { SpireCommanderBarEnabled(); }
         g_spireImperialFaction[p] = enabled == 2;
         g_spireBattleRace[p] = StringWord(EventChatMessage(false),15);
         DataTableSetBool(true,"SpirePrimalCommander" + IntToString(p),g_spireBattleRace[p] == "ZerP");

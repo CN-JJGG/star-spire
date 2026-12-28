@@ -202,12 +202,14 @@ class Facility:
                 result["leviathan"] = kh.snapshot(s,c)
             if self.commander in ("kerrigan","stukov"):
                 caps=trait_caps(s,c,self.commander)
+                traits=[(key,label,-0.05 if self.commander=="kerrigan" and key=="speed" else step)
+                        for key,label,step in TRAITS]
                 level, points, remaining = kerrigan_build(s,c,self.commander)
                 from slay_hero_training import snapshot as training_snapshot
                 result['training']=training_snapshot(self,owned,level,remaining)
                 result.update(level=level, levelCap=__import__("slay_overmind").level_cap(s,c,self.commander), remaining=remaining, traits=[
                     dict(key=key,name=label,points=count,cap=caps[key],delta=round(increment*count,2), step=increment,
-                         add=remaining>0 and count<caps[key]) for (key,label,increment),count in zip(TRAITS,points)])
+                         add=remaining>0 and count<caps[key]) for (key,label,increment),count in zip(traits,points)])
             if self.commander == "artanis":
                 counts = unity(s,c)
                 result["factions"] = [dict(key=k,name=FACTIONS[k][1],count=counts[k],bonus=round(counts[k]*FACTIONS[k][3],2))
@@ -283,7 +285,7 @@ class Facility:
         def refund_if_seal():
             if __import__("slay_relic_expansion").owned(s, c, "express_seal") and price > 0:
                 rooms = s.state(c).setdefault("rooms", {})
-                rooms["credit_bonus"] = int(rooms.get("credit_bonus", 0)) + (price // 10)
+                rooms["credit_bonus"] = int(rooms.get("credit_bonus", 0)) + (price * 15 // 100)
         if self.commander=="stukov":
             if name in cultures.CULTURES:
                 ok = cultures.infect(s,c,name,price)

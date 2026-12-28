@@ -13,10 +13,11 @@ from slay_void_curse import void_factions
 
 def battle_rows(s, ctx, mid):
     import slay_adventure_gear as gear
-    from slay_gear_rules import mission_snapshot, sources
+    from slay_gear_rules import mission_snapshot, sources, equipment_help_style, rule_text
+    from slay_item_quality import quality_name
     from slay_events import effect_history
     from slay_assets_resolver import ASSETS, effect_icon
-    from slay_relic_expansion import NATIVE, NATIVE2, NATIVE3, NATIVE4, combat_unit_count, full_tech_unit_count, mutation_severity
+    from slay_relic_expansion import combat_unit_count, full_tech_unit_count, mutation_severity
     from slay_expedition import records
 
     factors, relics, events = [], [], []
@@ -64,13 +65,9 @@ def battle_rows(s, ctx, mid):
         if not name.startswith(gear.RELIC):
             continue
         key = gear.split(name)[1]
-        rule = item.get('mechanics', {})
-        if key not in NATIVE and key not in NATIVE2 and key not in NATIVE3 and key not in NATIVE4 and key not in ('abacus_bead','warp_stone','red_inkpad','bone_shard','snake_bite','gravel_drill','whistle_candy','initial_roaring_conch',
-                                              'commander_unity','commander_infested_vodka',
-                                              'commander_primal_genome','commander_mandate_seal') and not any(
-            rule.get(k) for k in ('dragoon_battle_glory','death_whirlwind','aiur_launcher','aiur_launcher_level','race_override')
-        ):
-            continue
+        # The mission snapshot already filtered equipment. Do not limit the
+        # briefing to native bit masks: supplies, pickups and victory rules
+        # may be evaluated by the launcher or a separate mission packet.
         if key == 'gravel_drill' and snapshot is not None and not snapshot.get('drill_tech'):
             continue
         if key == 'whistle_candy':
@@ -78,7 +75,7 @@ def battle_rows(s, ctx, mid):
             candy_stacks = min(3, int(records(s, ctx).get('relic_expansion', {}).get('candy_no_shop_wins', 0)) // 2)
             if (snapshot is not None and not candy_picks) or (snapshot is None and candy_stacks <= 0):
                 continue
-        description=gear.effect_description(s,name)
+        description=gear.effect_description(s,name) or rule_text(key,item.get('mechanics'))
         if key=='commander_unity':
             from slay_commanders import unity_description
             description=unity_description(s,ctx,mid)
@@ -133,8 +130,10 @@ def battle_rows(s, ctx, mid):
             else:
                 description=lang(f'Combat unit types: {cnt}/8 (over limit, stat bonus inactive). Supply cap -40 (minimum 120).',
                                  f'当前战斗兵种：{cnt}/8 种（超出上限，属性加成未激活）；本关人口上限降低 40（最低 120）。')
-        relics.append(dict(name=gear.title(s,name), description=tr(description),
-                           icon=str(gear.icon_path(name))))
+        if description:
+            relics.append(dict(name=gear.title(s,name), description=tr(description),
+                               status=quality_name(s,name), icon=str(gear.icon_path(name)),
+                               **equipment_help_style(s,name)))
     for row in effect_history(s,ctx):
         if row.get('lifetime') not in ('permanent','temporary') or (
             row.get('lifetime')=='temporary' and int(row.get('remaining',0)) <= 0
@@ -168,6 +167,25 @@ def chunks(op, text):
         yield prefix+chunk
 
 
+def summary_pages(events, relics):
+    """Split long runs at row boundaries, never mid-icon or mid-description."""
+    for header,rows in ((lang('Event effects','事件效果'),events),(lang('Relic effects','遗物效果'),relics)):
+        page = ''
+        for row in rows:
+            icon = row.get('native_icon')
+            label = f'<img path="{icon}" height="24" width="24" alignment="AbsoluteMiddle"/> ' if icon else ''
+            label += '<c val="'+row.get('color','F5D397')+'">'+markup(row['name'])+'</c>'
+            if row.get('status'):
+                label += '　'+markup(row['status'])
+            text = label+'<n/>'+markup(row['description'])
+            if page and len((page+'<n/><n/>'+text).encode('utf8')) > 3800:
+                yield header, page
+                page = ''
+            page = page+'<n/><n/>'+text if page else text
+        if page:
+            yield header, page
+
+
 def commands(s,ctx,mid,*,include_native=True):
     from slay_gear_rules import mission_native_commands
     commands=mission_native_commands(s,ctx,mid) if include_native else []
@@ -181,15 +199,12 @@ def commands(s,ctx,mid,*,include_native=True):
         commands.extend(chunks('title',title))
         commands.extend(chunks('body',markup(row['description'])))
         commands.append('?SlayHelp tile '+Path(row['icon']).stem)
-    if relics or events:
-        sections=[]
-        for header,rows in ((lang('Event effects','事件效果'),events),(lang('Relic effects','遗物效果'),relics)):
-            if rows:
-                sections.append('<c val="80D8F1">'+header+'</c><n/>'+'<n/><n/>'.join(
-                    '<c val="F5D397">'+markup(row['name'])+'</c>　'+markup(row.get('status',''))+'<n/>'+markup(row['description']) for row in rows))
+    pages=list(summary_pages(events,relics))
+    for number,(header,body) in enumerate(pages,1):
+        title=header+(f'　{number}/{len(pages)}' if len(pages)>1 else '')
         commands.append('?SlayHelp begin')
-        commands.extend(chunks('title',lang('Active battle effects','本关战斗效果')))
-        commands.extend(chunks('summary','<n/><n/>'.join(sections)))
+        commands.extend(chunks('title',title))
+        commands.extend(chunks('summary',body))
         commands.append('?SlayHelp add')
     if factors:
         counts=sum(r['blessing'] for r in factors)

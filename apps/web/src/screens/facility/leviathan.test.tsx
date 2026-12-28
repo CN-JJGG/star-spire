@@ -246,3 +246,44 @@ it("印记、意志和最终形态沿用设施协议，最终进化要求二次�
   submitDialog("确认进化");
   expect(send.mock.calls.map(([a]) => a.token)).toEqual(["kerrigan:11:seal:5", "kerrigan:12:will:3", "kerrigan:12:form:2"]);
 });
+
+const infected = (full: boolean): LeviathanFrame => ({
+  ...fixture,
+  army: Array.from({length: full ? 20 : 1}, (_, i) => ({id: String(i+1), name: "感染步兵队", desc: "陆战队员 ×5"})),
+  pending: [{...fixture.pending[0], options: [...fixture.pending[0].options, {id:"infect",name:"感染星球",desc:""}],
+    squads: [{id:"2",name:"感染突击队",desc:"平民"}, {id:"7",name:"感染攻城队",desc:"攻城坦克"}]}]
+});
+it.each([[false, "7"], [true, "7-20"], [true, "0"]] as const)("感染小队满编 %s 时只提交确认后的编制 %s", (full, arg) => {
+  show(false, infected(full));
+  click("感染星球");
+  const submit = host.querySelector<HTMLButtonElement>(".lv-actions button")!;
+  expect(submit.disabled).toBe(true);
+  click("感染攻城队");
+  expect(submit.disabled).toBe(full);
+  if (full) click(arg === "0" ? "保留原编制" : "20 · 感染步兵队");
+  act(() => submit.click());
+  expect(send).not.toHaveBeenCalled();
+  submitDialog("确认处置");
+  expect(send).toHaveBeenCalledExactlyOnceWith({ action: "facility_buy", token: "kerrigan:11:planet:77.infect." + arg });
+});
+it.each([
+  [1, 5, "每90秒派出全部1队"], [2, 10, "每90秒派出全部2队"], [3, 10, "交替派出1队和2队"],
+  [5, 15, "交替派出2队和3队"], [6, 15, "每60秒派出3队"], [10, 20, "每60秒派出4队"],
+  [15, 25, "每60秒派出5队"], [20, 30, "每45秒派出6队"],
+] as const)("军团 %i 队时每批最多 %i 人口", (size, limit, timing) => {
+  const data = infected(true);
+  show(false, {...data, army: data.army!.slice(0, size)});
+  expect(host.textContent).toContain("循环出击");
+  expect(host.textContent).toContain("（" + limit + "人口）");
+  expect(host.textContent).toContain(timing);
+});
+
+it("从感染切换到占领不携带队伍编号", () => {
+  show(false, infected(false));
+  click("感染星球");
+  click("感染突击队");
+  click("占领星球");
+  act(() => host.querySelector<HTMLButtonElement>(".lv-actions button")!.click());
+  submitDialog("确认处置");
+  expect(send).toHaveBeenCalledExactlyOnceWith({action:"facility_buy",token:"kerrigan:11:planet:77.hold.0"});
+});

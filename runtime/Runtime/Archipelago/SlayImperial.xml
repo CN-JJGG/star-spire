@@ -894,7 +894,6 @@
     <CActorUnit id="APRogueIM_DominionSonicTrooper" parent="GenericUnitStandard" unitName="APRogueIM_DominionSonicTrooper">
         <Model value="APRogueIM_Trooper_Sonic" />
         <UnitIcon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
-        <On Terms="UnitBirth.APRogueIM_DominionSonicTrooper" Send="Create" />
         <On Terms="AbilMorph.*.Finish; MorphTo APRogueIM_DominionSonicTrooper" Send="Create" />
         <On Terms="AbilMorph.*.Finish; MorphFrom APRogueIM_DominionSonicTrooper; !MorphTo APRogueIM_DominionSonicTrooper" Send="Destroy" />
         <On Terms="WeaponStart.APRogueIM_SonicCannon.AttackStart" Send="AnimPlay Attack Attack NonLooping" />
@@ -1058,7 +1057,6 @@
     <CActorUnit id="APRogueIM_DominionVanguardTrooper" parent="GenericUnitStandard" unitName="APRogueIM_DominionVanguardTrooper">
         <Model value="APRogueIM_Trooper_HERC" />
         <UnitIcon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
-        <On Terms="UnitBirth.APRogueIM_DominionVanguardTrooper" Send="Create" />
         <On Terms="AbilMorph.*.Finish; MorphTo APRogueIM_DominionVanguardTrooper" Send="Create" />
         <On Terms="AbilMorph.*.Finish; MorphFrom APRogueIM_DominionVanguardTrooper; !MorphTo APRogueIM_DominionVanguardTrooper" Send="Destroy" />
         <On Terms="WeaponStart.APRogueIM_MengskHercShoot.AttackStart" Send="AnimPlay Attack Attack NonLooping" />

@@ -1,0 +1,2038 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <CValidatorUnitCompareVital id="SpAutoLife200">
+        <WhichUnit Value="Target" />
+        <Vital value="Life" />
+        <Compare value="GT" />
+        <Value value="200" />
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="SpAutoHasEnergy">
+        <WhichUnit Value="Target" />
+        <Vital value="Energy" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="SpAutoHasShields">
+        <WhichUnit Value="Target" />
+        <Vital value="Shields" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="SpAutoEmpty">
+        <WhichUnit Value="Caster" />
+        <Vital value="Shields" />
+        <Compare value="LE" />
+        <Value value="0" />
+    </CValidatorUnitCompareVital>
+    <CValidatorCombine id="SpAutoEMP">
+        <Type value="Or" />
+        <CombineArray value="SpAutoHasEnergy" />
+        <CombineArray value="SpAutoHasShields" />
+    </CValidatorCombine>
+    <CValidatorUnitCompareDamageTakenTime id="SpAutoHit">
+        <WhichUnit Value="Target" />
+        <Compare value="LT" />
+        <Value value="2" />
+    </CValidatorUnitCompareDamageTakenTime>
+    <CValidatorUnitCompareDamageTakenTime id="SpAutoCasterHit">
+        <WhichUnit Value="Caster" />
+        <Compare value="LT" />
+        <Value value="2" />
+    </CValidatorUnitCompareDamageTakenTime>
+    <CValidatorUnitCompareField id="SpAutoSupply2">
+        <Compare value="LE" />
+        <Field value="Food" />
+        <Value value="-2" />
+        <WhichUnit Value="Target" />
+    </CValidatorUnitCompareField>
+    <CValidatorUnitCompareField id="SpAutoSupply3">
+        <Compare value="LE" />
+        <Field value="Food" />
+        <Value value="-3" />
+        <WhichUnit Value="Target" />
+    </CValidatorUnitCompareField>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoPSLarvaFree">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_PS_QueenSpawnLarvaTimer" />
+        <Compare value="EQ" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoLarvaFree">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_QueenSpawnLarvaTimer" />
+        <Compare value="EQ" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoSHLarvaFree">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SH_QueenSpawnLarvaTimer" />
+        <Compare value="EQ" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="SpAutoStunned">
+        <WhichUnit Value="Target" />
+        <Filters value="Stunned;-" />
+    </CValidatorUnitFilters>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl1">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_FungalGrowth" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl2">
+        <WhichUnit Value="Target" />
+        <Behavior value="FungalGrowth" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl3">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SH_FungalGrowth" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl4">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_GhostSCBWLockdown" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl5">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_PsionicLift" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl6">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_QueenSCBWEnsnare" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl7">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_LockdownB" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl8">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_UltrasonicPulseStun" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl9">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_FungalGrowthMovement" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl10">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SentryEnsnare" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl11">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_RavenScramblerMissile" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl12">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_DarkArchonSCBWMaelstrom" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl13">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SH_GravitonPrison" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl14">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_GravitonBeam" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoControl15">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SH_NeuralParasite" />
+        <Compare value="GT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpAutoControlled">
+        <Type value="Or" />
+        <CombineArray value="SpAutoStunned" />
+        <CombineArray value="SpAutoControl1" />
+        <CombineArray value="SpAutoControl2" />
+        <CombineArray value="SpAutoControl3" />
+        <CombineArray value="SpAutoControl4" />
+        <CombineArray value="SpAutoControl5" />
+        <CombineArray value="SpAutoControl6" />
+        <CombineArray value="SpAutoControl7" />
+        <CombineArray value="SpAutoControl8" />
+        <CombineArray value="SpAutoControl9" />
+        <CombineArray value="SpAutoControl10" />
+        <CombineArray value="SpAutoControl11" />
+        <CombineArray value="SpAutoControl12" />
+        <CombineArray value="SpAutoControl13" />
+        <CombineArray value="SpAutoControl14" />
+        <CombineArray value="SpAutoControl15" />
+    </CValidatorCombine>
+    <CValidatorLocationEnumArea id="SpAutoGroup">
+        <WhichLocation Value="TargetUnitOrPoint" />
+        <AreaArray Compare="GE" Radius="2.5" />
+        <Compare value="GE" />
+        <Count value="2" />
+        <SearchFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+    </CValidatorLocationEnumArea>
+    <CValidatorLocationEnumArea id="SpAutoClear">
+        <WhichLocation Value="TargetUnitOrPoint" />
+        <AreaArray Compare="GE" Radius="3" />
+        <Compare value="EQ" />
+        <Count value="0" />
+        <SearchFilters value="-;Neutral,Enemy,Missile,Dead,Hidden,Invulnerable" />
+    </CValidatorLocationEnumArea>
+    <CValidatorLocationEnumArea id="SpAutoAttackedAllies">
+        <WhichLocation Value="CasterUnit" />
+        <AreaArray Compare="GE" Radius="5" />
+        <Compare value="GE" />
+        <Count value="2" />
+        <SearchFilters value="-;Neutral,Enemy,Missile,Dead,Hidden,Invulnerable,Structure" />
+    </CValidatorLocationEnumArea>
+    <CValidatorUnitCompareVital id="SpAutoStimHP">
+        <WhichUnit Value="Caster" />
+        <Vital value="Life" />
+        <Compare value="GE" />
+        <Value value="0.70" />
+        <Type value="Fraction" />
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="SpAutoLowEnergy">
+        <WhichUnit Value="Target" />
+        <Vital value="Energy" />
+        <Compare value="LT" />
+        <Value value="0.35" />
+        <Type value="Fraction" />
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoNoStim">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_Stimpack" />
+        <Compare value="EQ" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoNoSHStim">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_SH_Stimpack" />
+        <Compare value="EQ" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareVital id="SpAutoWounded">
+        <WhichUnit Value="Target" />
+        <Vital value="Life" />
+        <Compare value="LT" />
+        <Value value="0.7" />
+        <Type value="Fraction" />
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="SpAutoHurtCaster">
+        <WhichUnit Value="Caster" />
+        <Vital value="Life" />
+        <Compare value="LT" />
+        <Value value="0.65" />
+        <Type value="Fraction" />
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="SpAutoWeakShield">
+        <WhichUnit Value="Target" />
+        <Vital value="Shields" />
+        <Compare value="LT" />
+        <Value value="0.5" />
+        <Type value="Fraction" />
+    </CValidatorUnitCompareVital>
+    <CValidatorLocationEnumArea id="SpAutoNearFoes">
+        <WhichLocation Value="CasterUnit" />
+        <AreaArray Compare="GE" Radius="5" />
+        <Compare value="GE" />
+        <Count value="2" />
+        <SearchFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+    </CValidatorLocationEnumArea>
+    <CValidatorUnitCompareField id="SpAutoShieldPool">
+        <Compare value="GT" />
+        <Field value="ShieldsMax" />
+        <Value value="0" />
+        <WhichUnit Value="Target" />
+    </CValidatorUnitCompareField>
+    <CValidatorUnitCompareField id="SpAutoEnergyPool">
+        <Compare value="GT" />
+        <Field value="EnergyMax" />
+        <Value value="0" />
+        <WhichUnit Value="Target" />
+    </CValidatorUnitCompareField>
+    <CValidatorLocationEnumArea id="SpAutoUnderShip">
+        <WhichLocation Value="CasterUnit" />
+        <AreaArray Compare="GE" Radius="3" />
+        <Compare value="GE" />
+        <Count value="2" />
+        <SearchFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+    </CValidatorLocationEnumArea>
+    <CBehaviorBuff id="SpAutoEMPDelay">
+        <InfoFlags index="Hidden" value="1" />
+        <Duration value="1.25" />
+    </CBehaviorBuff>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoEMPReady">
+        <WhichUnit Value="Caster" />
+        <Behavior value="SpAutoEMPDelay" />
+        <Compare value="EQ" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CBehaviorBuff id="SpAutoVolleyDelay">
+        <InfoFlags index="Hidden" value="1" />
+        <Duration value="2.5" />
+    </CBehaviorBuff>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoVolleyReady">
+        <WhichUnit Value="Caster" />
+        <Behavior value="SpAutoVolleyDelay" />
+        <Compare value="EQ" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CBehaviorBuff id="SpAutoMirrorDelay">
+        <InfoFlags index="Hidden" value="1" />
+        <Duration value="6" />
+    </CBehaviorBuff>
+    <CValidatorUnitCompareBehaviorCount id="SpAutoMirrorReady">
+        <WhichUnit Value="Caster" />
+        <Behavior value="SpAutoMirrorDelay" />
+        <Compare value="EQ" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <!-- 近 2 秒内受伤且当前护盾为 0 -->
+    <CAbilEffectInstant id="AP_DefensiveMatrix">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="1" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoEmpty" />
+    </CAbilEffectInstant>
+    <!-- 近 2 秒内受伤且当前护盾为 0 -->
+    <CAbilEffectInstant id="AP_BattlecruiserShieldRestore">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="1" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoEmpty" />
+    </CAbilEffectInstant>
+    <!-- 近 2 秒内受伤且当前护盾为 0 -->
+    <CAbilEffectInstant id="AP_DukesRevengeDefensiveMatrix">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="1" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoEmpty" />
+    </CAbilEffectInstant>
+    <!-- 敌军当前生命值大于 200 -->
+    <CAbilEffectTarget id="AP_Obliterate">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoLife200" />
+    </CAbilEffectTarget>
+    <!-- 可控制且占用至少 3 人口的敌军 -->
+    <CAbilEffectTarget id="AP_MindControl">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="11" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可控制且占用至少 3 人口的敌军 -->
+    <CAbilEffectTarget id="AP_DarkArchonMindControl">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可控制且占用至少 3 人口的敌军 -->
+    <CAbilEffectTarget id="AP_NPSwarm">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可控制且占用至少 3 人口的敌军 -->
+    <CAbilEffectTarget id="AP_SH_NPSwarm">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="15" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可控制且占用至少 3 人口的敌军 -->
+    <CAbilEffectTarget id="AP_SH_NeuralParasite">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可控制且占用至少 3 人口的敌军 -->
+    <CAbilEffectTarget id="SpireExperiment_NPSwarm2">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可控制且占用至少 3 人口的敌军 -->
+    <CAbilEffectTarget id="AP_NovaHelmetDomination">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 附近已完工且尚未注卵的己方主巢 -->
+    <CAbilEffectTarget id="AP_SpawnLarva">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Player,Structure;Self,Enemy,Ally,Neutral,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="IsHatcheryLairOrHive" />
+        <AutoCastValidatorArray index="1" value="SpAutoLarvaFree" />
+        <AutoCastValidatorArray index="2" value="SpAutoSHLarvaFree" />
+        <AutoCastValidatorArray index="3" value="SpAutoPSLarvaFree" />
+        <AutoCastValidatorArray index="4" value="NotSpawningMutantLarva" />
+        <AutoCastValidatorArray index="5" value="NotContaminated" />
+    </CAbilEffectTarget>
+    <!-- 附近已完工且尚未注卵的己方主巢 -->
+    <CAbilEffectTarget id="AP_SH_SpawnLarva">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Player,Structure;Self,Enemy,Ally,Neutral,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="IsHatcheryLairOrHive" />
+        <AutoCastValidatorArray index="1" value="SpAutoLarvaFree" />
+        <AutoCastValidatorArray index="2" value="SpAutoSHLarvaFree" />
+        <AutoCastValidatorArray index="3" value="SpAutoPSLarvaFree" />
+        <AutoCastValidatorArray index="4" value="NotSpawningMutantLarva" />
+        <AutoCastValidatorArray index="5" value="NotContaminated" />
+    </CAbilEffectTarget>
+    <!-- 附近已完工且尚未注卵的己方主巢 -->
+    <CAbilEffectTarget id="AP_PS_ZaGaraSpawnLarva">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Player,Structure;Self,Enemy,Ally,Neutral,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="IsHatcheryLairOrHive" />
+        <AutoCastValidatorArray index="1" value="SpAutoLarvaFree" />
+        <AutoCastValidatorArray index="2" value="SpAutoSHLarvaFree" />
+        <AutoCastValidatorArray index="3" value="SpAutoPSLarvaFree" />
+        <AutoCastValidatorArray index="4" value="NotSpawningMutantLarva" />
+        <AutoCastValidatorArray index="5" value="NotContaminated" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_Yamato">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_PS_HyperionYamatoSpecial">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="14" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_BattlecruiserMengskYamato">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_BattlecruiserMengskYamatoTwoCharges">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_DukesRevengeYamato">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_InfestedYamato">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_Yamato">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_YamatoScattershot">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_MZAleksanderYamatoCannon">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="14" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="SpireExperiment_SEYamato">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="SpireExperiment_SEYamato2">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_250mmStrikeCannons">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_330mmBarrageCannons">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_330mmBarrageCannonsTargetUnit">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_330mmBarrageCannons">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="SpireExperiment_SE330mmStormCannon">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="SpireExperiment_SEInfested250mmStrikeCannons">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军当前能量或护盾大于 0，自动施放间隔至少 1.25 秒 -->
+    <CAbilEffectTarget id="AP_EMP">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoEMP" />
+        <AutoCastValidatorArray index="1" value="SpAutoEMPReady" />
+    </CAbilEffectTarget>
+    <!-- 敌军当前能量或护盾大于 0，自动施放间隔至少 1.25 秒 -->
+    <CAbilEffectTarget id="AP_SH_EMP">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoEMP" />
+        <AutoCastValidatorArray index="1" value="SpAutoEMPReady" />
+    </CAbilEffectTarget>
+    <!-- 敌军当前能量或护盾大于 0，自动施放间隔至少 1.25 秒 -->
+    <CAbilEffectTarget id="AP_SH_DOMEMP">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoEMP" />
+        <AutoCastValidatorArray index="1" value="SpAutoEMPReady" />
+    </CAbilEffectTarget>
+    <!-- 敌军当前能量或护盾大于 0，自动施放间隔至少 1.25 秒 -->
+    <CAbilEffectTarget id="AP_ScienceVesselSCBWEMPShockwave">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoEMP" />
+        <AutoCastValidatorArray index="1" value="SpAutoEMPReady" />
+    </CAbilEffectTarget>
+    <!-- 敌军当前能量或护盾大于 0，自动施放间隔至少 1.25 秒 -->
+    <CAbilEffectTarget id="AP_GhostMengskEMPShortStun">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoEMP" />
+        <AutoCastValidatorArray index="1" value="SpAutoEMPReady" />
+    </CAbilEffectTarget>
+    <!-- 敌军当前能量或护盾大于 0，自动施放间隔至少 1.25 秒 -->
+    <CAbilEffectTarget id="AP_GhostMengskEMPLongStun">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoEMP" />
+        <AutoCastValidatorArray index="1" value="SpAutoEMPReady" />
+    </CAbilEffectTarget>
+    <!-- 可回收的机械敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_PS_Reclamation">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Mechanical,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面生物敌军占用至少 2 人口 -->
+    <CAbilEffectTarget id="AP_PS_SwarmQueenParasiticInvasion">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="4" />
+        <AutoCastFilters value="Ground,Biological,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_PS_GravitonBeam">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="4" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_PS_GravitonBeamUrun">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="4" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可施放的敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_Infect">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可施放的敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_InfestedDominance">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可施放的敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_DH_DehakaConsume">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="12" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可施放的敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_PS_ZeratulStun">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_AssimilationStrike">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_DevastatingShot">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_PS_BioPlasmidDischarge">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="14" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_PS_RaynorSnipe">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="12" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可拉动的敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_PS_Drag">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可拉动的敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_Yoink">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可拉动的敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_HercGrapplePull">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_DH_MammothBreath">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="11" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_DH_NydusDestroyerBeam">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_DH_DehakaNydusDestroyerTimedNoFoodBeam">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_PS_MindBlast">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_PS_BioStasis">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_PS_BonesTossGrenade">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_PS_OdinBarrage">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="11" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_PS_KarassPsiStorm">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_PS_VortexPurifier">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_PS_AlarakKnockback">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_PS_DestructionWaveNoOffset">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_PS_LeviathanSpawnBroodLord">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_PS_LeviathanSpawnMutalisk">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_PS_HydraliskFrenzy">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 自身生命低于 65% -->
+    <CAbilEffectInstant id="AP_SH_DefensiveTransfusion">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoHurtCaster" />
+    </CAbilEffectInstant>
+    <!-- 自身生命低于 65% -->
+    <CAbilEffectInstant id="AP_SH_BioGrowth">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoHurtCaster" />
+    </CAbilEffectInstant>
+    <!-- 自身生命低于 65% -->
+    <CAbilEffectInstant id="AP_PS_DehakaHeal">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoHurtCaster" />
+    </CAbilEffectInstant>
+    <!-- 自身生命低于 65% -->
+    <CAbilEffectInstant id="AP_PS_ArtanisAstralWind">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoHurtCaster" />
+    </CAbilEffectInstant>
+    <!-- 友军生命低于 70% -->
+    <CAbilEffectTarget id="AP_SH_Restock">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoWounded" />
+    </CAbilEffectTarget>
+    <!-- 生物友军生命低于 70% -->
+    <CAbilEffectTarget id="AP_PS_Transfusion">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Biological,Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoWounded" />
+    </CAbilEffectTarget>
+    <!-- 有护盾的友军当前护盾低于 50% -->
+    <CAbilEffectTarget id="AP_PS_KarassPlasmaSurge">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoWeakShield" />
+        <AutoCastValidatorArray index="1" value="SpAutoShieldPool" />
+    </CAbilEffectTarget>
+    <!-- 近 2 秒内受伤且当前护盾为 0 -->
+    <CAbilEffectInstant id="AP_PS_VoodooShield">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoEmpty" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格有至少 2 名敌军 -->
+    <CAbilEffectInstant id="AP_DH_DehakaIntimidatingRoar">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格有至少 2 名敌军 -->
+    <CAbilEffectInstant id="AP_SH_Mitosis">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格有至少 2 名敌军 -->
+    <CAbilEffectInstant id="AP_SH_InfestedMarines">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格有至少 2 名敌军 -->
+    <CAbilEffectInstant id="AP_SH_InfestedCiviliansAdrian">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格有至少 2 名敌军 -->
+    <CAbilEffectInstant id="AP_SH_InfestedMarauder">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+    </CAbilEffectInstant>
+    <!-- 射程内出现可攻击的敌军 -->
+    <CAbilEffectTarget id="SpireSummonMagMine">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+    </CAbilEffectTarget>
+    <!-- 友军处于眩晕、缠绕、锁定等可解除的控制状态 -->
+    <CAbilEffectTarget id="AP_MedicSCBWRestoration">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoControlled" />
+    </CAbilEffectTarget>
+    <!-- 有能量槽的友军剩余能量低于 35% -->
+    <CAbilEffectTarget id="AP_BansheeMengskRecharge">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoLowEnergy" />
+        <AutoCastValidatorArray index="1" value="SpAutoEnergyPool" />
+    </CAbilEffectTarget>
+    <!-- 近 2 秒内受伤的友军 -->
+    <CAbilEffectTarget id="AP_ScienceVesselSCBWDefensiveMatrix">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoHit" />
+    </CAbilEffectTarget>
+    <!-- 近 2 秒内受伤的友军 -->
+    <CAbilEffectTarget id="AP_SH_Bolster">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoHit" />
+    </CAbilEffectTarget>
+    <!-- 近 2 秒内受伤的友军 -->
+    <CAbilEffectTarget id="AP_SH_BioGrowthTargeted">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoHit" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_ImmortalShakurasShadowCannon">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="13" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_HotSBioPlasmidDischarge">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_LightningBomb">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="15" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_ScoutPurifierCoronaBeam">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_VoidHighTemplarMindBlast">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="13" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_ZHybridPlasmaBlast">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_ConcussiveRocket">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_InjectParasite">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_MedicSCBWOpticFlare">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_QueenClassicParasite">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="12" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_Corruption">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 机械敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_GhostSCBWLockdown">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Mechanical,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可干扰的敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_RavenScramblerMissile">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可选中的地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_GravitonPrison">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可选中的地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_ZHybridGravitonPrison">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可选中的地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_QueenStukovSpawnBroodlings">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 可选中的地面敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_QueenMPSpawnBroodlings">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 地面生物敌军占用至少 2 人口 -->
+    <CAbilEffectTarget id="AP_SH_SwarmQueenParasiticInvasion">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="4" />
+        <AutoCastFilters value="Ground,Biological,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+    </CAbilEffectTarget>
+    <!-- 射程内可作用的敌方建筑 -->
+    <CAbilEffectTarget id="AP_CausticSpray">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <AutoCastFilters value="Visible,Structure,Enemy;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+    </CAbilEffectTarget>
+    <!-- 射程内可作用的敌方建筑 -->
+    <CAbilEffectTarget id="AP_Contaminate">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Structure,Enemy;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+    </CAbilEffectTarget>
+    <!-- 射程内可作用的敌方建筑 -->
+    <CAbilEffectTarget id="AP_SH_Contaminate">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="3" />
+        <AutoCastFilters value="Visible,Structure,Enemy;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+    </CAbilEffectTarget>
+    <!-- 射程内可作用的敌方建筑 -->
+    <CAbilEffectTarget id="AP_D8Charge">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="5" />
+        <AutoCastFilters value="Visible,Structure,Enemy;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+    </CAbilEffectTarget>
+    <!-- 敌方空军占用至少 2 人口 -->
+    <CAbilEffectTarget id="AP_ParasiticBomb">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Air,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+    </CAbilEffectTarget>
+    <!-- 敌方空军占用至少 2 人口 -->
+    <CAbilEffectTarget id="AP_MissilePods">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Air,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+    </CAbilEffectTarget>
+    <!-- 敌方空军占用至少 2 人口 -->
+    <CAbilEffectTarget id="AP_MissilePodsUpgraded">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Air,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+    </CAbilEffectTarget>
+    <!-- 敌方空军占用至少 2 人口 -->
+    <CAbilEffectTarget id="AP_DukesRevengeMissilePods">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Air,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+    </CAbilEffectTarget>
+    <!-- 敌方空军占用至少 2 人口 -->
+    <CAbilEffectTarget id="AP_SH_MZAleksanderInfestedMissilePods">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="11" />
+        <AutoCastFilters value="Air,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_FungalGrowth">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_SH_FungalGrowth">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_SH_FungalGrowthBiomass">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="15" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_SIQueenFungalGrowth">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_QueenSCBWEnsnare">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_DarkArchonConfusion">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_RavenShredderMissile">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_OracleRevelation">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_HotSBioStasis">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_PE_NebulaMovingStorm">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_VoidHighTemplarPsiOrb">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="13" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_SH_VoidThrasherLightningAoE">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="15" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_SH_VoidThrasherLightningAoEExtra">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="15" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_NovaGadgetFlashBangGrenades">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_NovaGadgetPulseGrenades">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_NovaWeaponHellfireShotgunBlast">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_NovaWeaponPlasmaBlastNew">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="APRogueBoyfriend_MindBlast">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 生物敌军周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_DarkArchonSCBWMaelstrom">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Biological,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_PsiStorm">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_PsiStormShakuras">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_HighArchonPsiStorm">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_HighArchonPsiStormArchon">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_RavagerCorrosiveBile">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_SH_RavagerCorrosiveBile">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="12" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="SpireExperiment_SECorrosiveRain">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="12" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_DefilerSCBWPlague">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_SeekerMissile">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_SH_SeekerMissileSIRaven">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_DisablingCloud">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_UltrasonicPulse">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_Banshee_BlackOpsAirstrike">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="7" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_VoidSentryBlackHole">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 生物敌军至少占 2 人口，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_Irradiate">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Biological,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 生物敌军至少占 2 人口，3 格内无友军 -->
+    <CAbilEffectTarget id="AP_IrradiateMedicMengsk">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Biological,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply2" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_InfestedTerrans">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_SH_InfestedTerrans">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军周围 2.5 格内至少 2 名敌军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_SH_Compat_ZaGaraInfestedTerrans">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_LocustLaunch">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_LocustFlyingLaunch">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 地面敌军周围 2.5 格内至少 2 名敌军 -->
+    <CAbilEffectTarget id="AP_SH_LocustLaunch">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 友军近 2 秒内受到攻击 -->
+    <CAbilEffectTarget id="AP_AmorphousArmorcloud">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoHit" />
+    </CAbilEffectTarget>
+    <!-- 友军近 2 秒内受到攻击 -->
+    <CAbilEffectTarget id="AP_DefilerSCBWDarkSwarm">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoHit" />
+    </CAbilEffectTarget>
+    <!-- 友军近 2 秒内受到攻击 -->
+    <CAbilEffectTarget id="SpireExperiment_SEGuardianShield">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="10" />
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoHit" />
+    </CAbilEffectTarget>
+    <!-- 开火时生命至少为 70%，且未处于强化剂期间 -->
+    <CAbilEffectInstant id="AP_Stimpack">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoStimHP" />
+        <AutoCastValidatorArray index="2" value="SpAutoNoStim" />
+    </CAbilEffectInstant>
+    <!-- 开火时生命至少为 70%，且未处于强化剂期间 -->
+    <CAbilEffectInstant id="AP_StimpackFirebat">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoStimHP" />
+        <AutoCastValidatorArray index="2" value="SpAutoNoStim" />
+    </CAbilEffectInstant>
+    <!-- 开火时生命至少为 70%，且未处于强化剂期间 -->
+    <CAbilEffectInstant id="AP_StimpackHellbat">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoStimHP" />
+        <AutoCastValidatorArray index="2" value="SpAutoNoStim" />
+    </CAbilEffectInstant>
+    <!-- 开火时生命至少为 70%，且未处于强化剂期间 -->
+    <CAbilEffectInstant id="AP_StimpackMarauder">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoStimHP" />
+        <AutoCastValidatorArray index="2" value="SpAutoNoStim" />
+    </CAbilEffectInstant>
+    <!-- 开火时生命至少为 70%，且未处于强化剂期间 -->
+    <CAbilEffectInstant id="AP_StimpackPygalisk">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoStimHP" />
+        <AutoCastValidatorArray index="2" value="SpAutoNoStim" />
+    </CAbilEffectInstant>
+    <!-- 开火时生命至少为 70%，且未处于强化剂期间 -->
+    <CAbilEffectInstant id="AP_StimpackReaper">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoStimHP" />
+        <AutoCastValidatorArray index="2" value="SpAutoNoStim" />
+    </CAbilEffectInstant>
+    <!-- 开火时生命至少为 70%，且未处于强化剂期间 -->
+    <CAbilEffectInstant id="AP_SH_Stimpack">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoStimHP" />
+        <AutoCastValidatorArray index="2" value="SpAutoNoSHStim" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_SH_HydraliskFrenzy">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_VoidRayVoidDamageBoost">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_ScoutTaldarimVulcanBlaster">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_SuperStimpackNova">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_SH_ZHybridPsionicShockwave">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_SH_ZHybridPsychicClones">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_SH_HybridFAoEStun">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击敌军 -->
+    <CAbilEffectInstant id="AP_SH_LeviathanSpawnMutalisk">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+    </CAbilEffectInstant>
+    <!-- 开火且身边有部队 -->
+    <CAbilEffectInstant id="AP_SH_MassFrenzy">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoAttackedAllies" />
+    </CAbilEffectInstant>
+    <!-- 开火且身边有部队 -->
+    <CAbilEffectInstant id="AP_RG_BulawrkCompanyArmorBuff">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoAttackedAllies" />
+    </CAbilEffectInstant>
+    <!-- 开火且身边有部队 -->
+    <CAbilEffectInstant id="AP_RG_BulwarkCompanyAttackSpeedBuff">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoAttackedAllies" />
+    </CAbilEffectInstant>
+    <!-- 近 2 秒内受伤且当前护盾为 0 -->
+    <CAbilEffectInstant id="AP_NovaPersonalDefensiveMatrix">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoEmpty" />
+    </CAbilEffectInstant>
+    <!-- 近 2 秒内受伤且当前护盾为 0 -->
+    <CAbilEffectInstant id="APRogueBoyfriend_VoodooShield">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoEmpty" />
+    </CAbilEffectInstant>
+    <!-- 近 2 秒内受伤且当前护盾为 0 -->
+    <CAbilEffectInstant id="AP_SH_DOMGhostPersonalDefensiveMatrix">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoEmpty" />
+    </CAbilEffectInstant>
+    <!-- 正在攻击，生命至少为 70%，需自行开启扣血技能 -->
+    <CAbilEffectInstant id="AP_SC_A_CineratorNitrous">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="AP_CasterIsFiringOrAnimatingWeapon" />
+        <AutoCastValidatorArray index="1" value="SpAutoStimHP" />
+    </CAbilEffectInstant>
+    <!-- 近 2 秒内受伤且生命低于 65%，期间无法攻击 -->
+    <CAbilEffectInstant id="AP_SH_CloudDispersal">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoHurtCaster" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格有至少 2 名敌军，存活援军会被召回 -->
+    <CAbilEffectInstant id="AP_SH_SummonReinforcements">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+    </CAbilEffectInstant>
+    <!-- 地面目标周围 2.5 格至少有 2 名敌军，会改变站位 -->
+    <CAbilEffectTarget id="AP_NovaWeaponBlazefireBladeShadowFury">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="5" />
+        <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 正下方 3 格内至少 2 名地面敌军 -->
+    <CAbilEffectInstant id="AP_PS_PurifierPlanetCracker">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoUnderShip" />
+    </CAbilEffectInstant>
+    <!-- 敌军占用至少 3 人口 -->
+    <CAbilEffectTarget id="AP_SH_KaiserWormScourgeMissile">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <AutoCastRange value="8" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_ArbiterMPStasisField">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 目标周围 2.5 格内至少 2 名敌军，3 格内无友军，自动施放间隔至少 2.5 秒 -->
+    <CAbilEffectTarget id="AP_ArbiterMPEternalStasisField">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="9" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+        <AutoCastValidatorArray index="1" value="SpAutoClear" />
+        <AutoCastValidatorArray index="2" value="SpAutoVolleyReady" />
+    </CAbilEffectTarget>
+    <!-- 附近至少 2 名敌军，向交战区域释放分身 -->
+    <CAbilEffectTarget id="AP_PS_DehakaMirrorImage">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 附近至少 2 名敌军，向交战区域释放分身 -->
+    <CAbilEffectTarget id="AP_NovaGadgetHolographicDecoy">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastValidatorArray index="0" value="SpAutoGroup" />
+    </CAbilEffectTarget>
+    <!-- 近 2 秒内受伤且生命低于 65% -->
+    <CAbilEffectInstant id="AP_MedivacSpeedBoost">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoHurtCaster" />
+    </CAbilEffectInstant>
+    <!-- 近 2 秒内受伤且生命低于 65% -->
+    <CAbilEffectInstant id="AP_ValkyrieSpeedBoost">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoCasterHit" />
+        <AutoCastValidatorArray index="1" value="SpAutoHurtCaster" />
+    </CAbilEffectInstant>
+    <!-- 基地附近出现至少 2 名敌军 -->
+    <CAbilEffectInstant id="AP_SH_RapidGestation">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationAdept">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationArchon">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationColossus">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationDisruptor">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationHighTemplar">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationImmortal">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationOracle">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationPhoenix">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationProbe">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationStalker">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationVoidRay">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationWarpPrism">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+    <!-- 身边 5 格至少 2 名敌军，建议只开启一种幻像，自动施放间隔至少 6 秒 -->
+    <CAbilEffectInstant id="AP_HallucinationZealot">
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="0" />
+        <AutoCastRange value="6" />
+        <Flags index="RequireTargetVision" value="0" />
+        <AutoCastValidatorArray index="0" value="SpAutoNearFoes" />
+        <AutoCastValidatorArray index="1" value="SpAutoMirrorReady" />
+    </CAbilEffectInstant>
+</Catalog>

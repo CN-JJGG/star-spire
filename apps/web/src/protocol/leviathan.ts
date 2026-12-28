@@ -13,6 +13,7 @@ export interface BroodMother extends Named {
   enhanced: string;
   ultimate: string;
   active: boolean;
+  standby?: boolean;
   upgraded: boolean;
   marked: boolean;
   icon: string;
@@ -42,6 +43,7 @@ export interface DominionPlanet {
   kind: string;
   options: Named[];
   genes: Named[];
+  squads?: Named[];
 }
 
 export interface LeviathanFrame {
@@ -63,7 +65,14 @@ export interface LeviathanFrame {
   genes: {name: string; desc: string}[];
   planets: {name: string; kind: string; choice: string; desc: string}[];
   pending: DominionPlanet[];
+  army?: Named[];
+  wallet?: number;
+  specialties?: string[][];
+  doctrines?: string[][];
+  research?: {name:string; icon:string; paths:string[]; signed:boolean; wins:number; rate:number; credit:number;
+    options:{name:string; desc:string; active:boolean; available:boolean; price:number; discount:number}[]}[];
+  matrix?: boolean;
   bonuses: string[];
 }
 
-export type LevyCommand = (op: "queen" | "talent" | "undo" | "reset" | "upgrade" | "form" | "planet" | "will" | "seal", id: string) => void;
+export type LevyCommand = (op: "queen" | "talent" | "undo" | "reset" | "upgrade" | "form" | "planet" | "will" | "seal" | "research", id: string) => void;

@@ -176,7 +176,136 @@ def _runtime_header(blob, source):
         data.extend(struct.pack('<H', len(key)) + key + locale[::-1].encode('ascii') + struct.pack('<H', len(value)) + value)
     return _runtime_dependencies(blob[:offset] + data)
 
+def _purification_circuits(text):
+    """Keep the native morph, AP location and chamber sequence on one per-site latch."""
+    def change(old, new):
+        nonlocal text
+        if text.count(old) != 1:
+            raise ValueError(f'Unexpected Purification circuit script near {old[:75]!r}')
+        text = text.replace(old, new)
+
+    change('unit[13] gv_nullCircuits;', '''unit[13] gv_nullCircuits;
+point[13] spCircuitSite;
+fixed[13] spCircuitFacing;
+trigger[13] spCircuitReward;
+bool[13] spCircuitDone;
+int[13] spCircuitRecovery;''')
+    # South-East is unit 2 (slot 1). The original binds both it and West to slot 2.
+    # Route AP through the normal map handler so a replacement never needs an
+    # event bound to a destroyed handle, and two simultaneous kills cannot double-pay.
+    bindings = re.findall(
+        r'    TriggerAddEventUnitAbility\((gt_\w+Sector\w+NullCircuit), '
+        r'UnitRefFromVariable\("gv_nullCircuits\[(\d+)\]"\), AbilityCommand\("PowerConductorLockMorph", 0\), '
+        r'c_abilMorphStageUnitStart, false\);', text)
+    slots = set()
+    for trigger, original in bindings:
+        index = 1 if trigger == 'gt_SouthSectorEastNullCircuit' else int(original)
+        slots.add(index)
+        start = text.index(f'    TriggerAddEventUnitAbility({trigger},')
+        change(text[start:text.index(';', start) + 1], f'    spCircuitReward[{index}] = {trigger};')
+    if len(bindings) != 12 or slots != set(range(1, 13)):
+        raise ValueError('Unexpected Purification circuit locations')
+
+    for index in range(1, 13):
+        unit = f'gv_nullCircuits[{index}]'
+        start = text.index(f'    {unit} = UnitFromId(')
+        init = text[start:text.index(';', start) + 1]
+        change(init, init + f'''
+    if (UnitIsValid({unit}) && UnitIsAlive({unit}) && UnitGetType({unit}) == "NullCircuit") {{
+        spCircuitSite[{index}] = UnitGetPosition({unit});
+        spCircuitFacing[{index}] = UnitGetFacing({unit});
+    }}''')
+
+    # A normal lethal hit morphs the lock instead of killing it. Execute/Remove
+    # effects bypass that response. Reuse the original count, light and win actions.
+    handler = text.index('bool gt_NullCircuitDestroyed_Func (bool testConds, bool runActions) {')
+    count = text.index('    gv_objectiveNullCircuitsCount += 1;', handler)
+    lookup = text.index('    lv_i = 1;', count)
+    pipes = text.index('    if ((lv_powerInhibitorIndex < 10))', lookup)
+    end = text.index('    return true;\n}', pipes)
+    actions = (text[count:lookup] + text[pipes:end]).replace('EventUnit()', 'circuit')
+    # Hitting the global unit limit may prevent even the scenery from being
+    # recreated. The destroyed objective must still count in that case.
+    start = actions.index('    UnitSetOwner(circuit,')
+    end_unit = actions.index('    if ((lv_powerInhibitorIndex < 10))')
+    actions = (actions[:start].replace('PingDestroy(libHots_gf_PingStoredForUnit(circuit, 1));',
+                                      'if (UnitIsValid(circuit)) { PingDestroy(libHots_gf_PingStoredForUnit(circuit, 1)); }')
+               + '    if (UnitIsValid(circuit)) {\n'
+               + ''.join('    ' + line for line in actions[start:end_unit].splitlines(keepends=True))
+               + '    }\n' + actions[end_unit:])
+    actions, checks = re.subn(r'UnitGetType\(gv_nullCircuits\[(\d+)\]\) == "NullCircuitActivated"',
+                              r'spCircuitDone[\1]', actions)
+    if checks != 12:
+        raise ValueError('Unexpected Purification chamber conditions')
+
+    helpers = '''void SpCircuitComplete (unit circuit, int lv_powerInhibitorIndex) {
+    if (lv_powerInhibitorIndex < 1 || lv_powerInhibitorIndex > 12 || spCircuitDone[lv_powerInhibitorIndex]) {
+        return;
+    }
+    spCircuitDone[lv_powerInhibitorIndex] = true;
+    TriggerExecute(spCircuitReward[lv_powerInhibitorIndex], true, false);
+''' + actions + '''}
+
+// Called by the existing objective ping pass. Never use low HP, fog or
+// proximity as evidence of destruction. A site must have existed at init.
+void SpCircuitCheck (int i) {
+    unit u = gv_nullCircuits[i];
+    if (spCircuitDone[i] || spCircuitSite[i] == null || libVCMI_gf_GameIsOver()) {
+        return;
+    }
+    if (UnitIsValid(u) && UnitIsAlive(u)) {
+        if (UnitGetType(u) == "NullCircuitActivated") {
+            SpCircuitComplete(u, i);
+            return;
+        }
+        if (spCircuitRecovery[i] == 0) {
+            return;
+        }
+    }
+    if (spCircuitRecovery[i] == 0) {
+        PingDestroy(libHots_gf_PingStoredForUnit(u, 1));
+        spCircuitRecovery[i] = 1;
+        u = UnitGroupUnit(UnitCreate(1, "NullCircuit", c_unitCreateIgnorePlacement, gv_pLAYER_02_DOMINION5, spCircuitSite[i], spCircuitFacing[i]), 1);
+        gv_nullCircuits[i] = u;
+        if (UnitIsValid(u)) {
+            UnitIssueOrder(u, Order(AbilityCommand("PowerConductorLockMorph", 0)), c_orderQueueReplace);
+        }
+        return;
+    }
+    // If the original ability was disabled, restore its final form once.
+    spCircuitRecovery[i] += 1;
+    if (spCircuitRecovery[i] == 3) {
+        if (UnitIsValid(u) && UnitIsAlive(u)) {
+            UnitRemove(u);
+        }
+        u = UnitGroupUnit(UnitCreate(1, "NullCircuitActivated", c_unitCreateIgnorePlacement, gv_pLAYER_02_DOMINION6, spCircuitSite[i], spCircuitFacing[i]), 1);
+        gv_nullCircuits[i] = u;
+        SpCircuitComplete(u, i);
+    }
+}
+
+'''
+    text = (text[:handler] + helpers + text[handler:count] + text[lookup:pipes]
+            + '    SpCircuitComplete(EventUnit(), lv_powerInhibitorIndex);\n' + text[end:])
+    change('                lv_nullCircuit = gv_nullCircuits[lv_i];', '''                SpCircuitCheck(lv_i);
+                lv_nullCircuit = gv_nullCircuits[lv_i];
+                if (!UnitIsValid(lv_nullCircuit) || !UnitIsAlive(lv_nullCircuit)) {
+                    continue;
+                }''')
+    change('    unit lp_inhibitorUnit = auto_gf_TrackNullCircuitReticleAndTextTag_lp_inhibitorUnit;',
+           '''    unit lp_inhibitorUnit = auto_gf_TrackNullCircuitReticleAndTextTag_lp_inhibitorUnit;
+    actor spCircuitReticle = libHots_gf_ActorForUnit(lp_inhibitorUnit, 1);
+    int spCircuitLabel = libHots_gf_TextTagForUnit(lp_inhibitorUnit, 1);''')
+    change('libNtve_gf_KillModel(libHots_gf_ActorForUnit(lp_inhibitorUnit, 1));', 'libNtve_gf_KillModel(spCircuitReticle);')
+    change('TextTagDestroy(libHots_gf_TextTagForUnit(lp_inhibitorUnit, 1));', 'TextTagDestroy(spCircuitLabel);')
+    change('while (!((UnitGetType(lp_inhibitorUnit) == "NullCircuitActivated")))',
+           'while (UnitIsValid(lp_inhibitorUnit) && UnitIsAlive(lp_inhibitorUnit) && UnitGetType(lp_inhibitorUnit) != "NullCircuitActivated")')
+    return text
+
+
 def _fix_side_objective_script(text, map_name):
+    if map_name == 'ap_purification.sc2map':
+        return _purification_circuits(text)
     if map_name == 'ap_evacuation.sc2map':
         # The native AP load event deletes every Chrysalis when the reward
         # locations are unavailable. Keep the map objective on journey retries.
@@ -842,6 +971,72 @@ def _void_phase_assault(text, map_id):
                            f'    SpireVoidSetAssaultPhase({str(air_only).lower()});\n    InitTriggers();')
 
 
+# These are the post-expansion cleanup handlers shared by watched and
+# skipped cutscenes. Rendezvous is intentionally active from its holdout.
+_COMBAT_PHASE_CLEANUP = {
+    'ap_echoes_of_the_future': 'MidCineCleanup',
+    'ap_maw_of_the_void': 'BaseMidCleanup',
+    'ap_supernova': 'MidCleanup',
+    'ap_harvest_of_screams': 'MidRecoverBroodCleanup',
+    'ap_infested': 'MidCleanup',
+    'ap_lab_rat': 'MidCleanup',
+    'ap_phantoms_of_the_void': 'MidCleanup',
+    'ap_the_crucible': 'MidCleanup',
+    'ap_into_the_void': 'MidCleanup',
+    'ap_the_essence_of_eternity': 'MidCleanup',
+    'ap_the_growing_shadow': 'MidPlayerBaseCleanup',
+    'ap_unsealing_the_past': 'MidCleanup',
+}
+
+
+# These playable-area changes have no macro-base handoff. Keep the original
+# player setup and wait for the first actual play area, including both choices
+# of district in Flashpoint. Bonus rooms and briefing-only resets do not count.
+_VOID_EXPANSION_CLEANUP = {
+    'ap_flashpoint': ('Top1Cleanup', 'Right1Cleanup'),
+    'ap_end_game': ('MidCleanup',),
+    'ap_trouble_in_paradise': ('MidCleanup',),
+    'ap_the_escape': ('MidCleanup',),
+    'ap_enemy_intelligence': ('MidCleanup',),
+    'ap_in_the_enemy_s_shadow': ('MidCleanup',),
+    'ap_back_in_the_saddle': ('MidCleanupStage2',),
+    'ap_conviction': ('CinematicElevatorTransitionMidCleanup',),
+    'ap_with_friends_like_these': ('MidCleanup',),
+    'ap_evil_awoken': ('MidVoidCatalystDestroyedCleanup',),
+    'ap_templar_s_return': ('MidCitadelTempleCleanup',),
+    'ap_the_infinite_cycle': ('MidShrine1Cleanup',),
+    'ap_ghost_of_a_chance': ('P1DoneSwitchtoPlatform2',),
+    'ap_belly_of_the_beast': ('_2InitBroodchamber',),
+    'ap_supreme': ('YagdraIntroCleanupSkipped', 'YagdraIntroCleanupNotSkipped'),
+}
+
+
+def _combat_phase(text, map_id):
+    cleanup = _COMBAT_PHASE_CLEANUP.get(map_id)
+    entry = 'void InitMap () {'
+    if not cleanup:
+        phases = _VOID_EXPANSION_CLEANUP.get(map_id)
+        if not phases:
+            return text
+        if text.count(entry) != 1:
+            raise ValueError('Unexpected expansion initialization in ' + map_id)
+        for handler in phases:
+            start = text.index('bool gt_' + handler + '_Func (')
+            end = text.index('\n}', start)
+            pos = text.rindex('    return true;', start, end)
+            if text[pos:end].strip() != 'return true;':
+                raise ValueError('Unexpected expansion handoff in ' + map_id)
+            text = text[:pos] + '    SpireVoidOpenPhase();\n' + text[pos:]
+        return text.replace(entry, entry + '\n    spireVoidAwaitingExpansion = true;')
+    start = text.index('bool gt_' + cleanup + '_Func (')
+    end = text.index('\n}', start)
+    pos = text.rindex('    return true;', start, end)
+    if text.count(entry) != 1 or text[pos:end].strip() != 'return true;':
+        raise ValueError('Unexpected combat phase anchors in ' + map_id)
+    text = text[:pos] + '    APRG_OpenCombatPhase();\n' + text[pos:]
+    return text.replace(entry, entry + '\n    g_aprgRequiresCombatPhase = true;')
+
+
 def _void_assault_policy(text, map_id):
     if map_id in _VOID_PHASE_ASSAULT_MAPS:
         return _void_phase_assault(text, map_id)
@@ -897,7 +1092,7 @@ def _void_wave_production(text, map_id, *, companion=False):
         # A leave result can be Victory before the map's objective has fired.
         # Keep the actual objective and explicit scripted skip paths independent.
         text = re.sub(r'(?m)^[ \t]*TriggerAddEventPlayerLeft\(gt_VictoryCheat,\s*\w+,\s*c_gameResultVictory\);[ \t]*\r?$', '', text)
-        text = _void_assault_policy(text, map_id)
+        text = _void_assault_policy(_combat_phase(text, map_id), map_id)
     if map_id == 'ap_the_host' or (map_id == 'ap_into_the_void' and companion):
         text = _void_native_rift_waves(text.replace('\r\n', '\n'))
     if map_id == 'ap_into_the_void' and not companion:
@@ -1230,7 +1425,25 @@ def _kh_strings(locale='zhCN'):
     from slay_kerrigan_combat import strings as talents
     return ''.join(f'{k}={v}\n' for k, v in (swarm(locale) | talents(locale)).items()).encode('utf8')
 
+
+def _field_strings(locale):
+    from slay_relic_catalog50 import native_strings
+    strings = native_strings(locale)
+    strings.update(__import__('slay_seven').strings(locale))
+    strings['Behavior/Name/SpireDrillWarmup'] = '激光钻机预热' if locale == 'zhCN' else 'Laser Drill Warmup'
+    strings['Behavior/Tooltip/SpireDrillWarmup'] = '激光钻机正在预热，180秒内无法攻击。' if locale == 'zhCN' else 'This laser drill cannot attack during its 180-second warmup.'
+    for suffix, zh, en in [
+        ('LightPackProd', '每个支援栏空位使建造和训练速度提高4%，最多计6格。', 'Gain 4% build and training speed per empty support slot, up to 6 slots.'),
+        ('StopwatchWorker', '战斗前3分钟，工人移速与工作速度提高20%。', 'Workers move and work 20% faster for the first 3 minutes.'),
+        ('WhistleProd', '应急战备期间，生产建筑出兵速度提高80%。', 'Production structures train 80% faster during the alert.'),
+        ('BlackBox', '本场战斗该兵种的矿气造价每层降低15%，至多2层。', 'Mineral and gas costs are reduced by 15% per stack this battle, up to 2 stacks.'),
+    ]:
+        strings['Behavior/Tooltip/APRogueRelic'+suffix] = zh if locale == 'zhCN' else en
+    return ''.join(f'{k}={v}\n' for k, v in strings.items()).encode('utf8')
+
 _BATTLE_HOTKEYS.update({k.removeprefix('Button/Hotkey/'):v for k,v in __import__('slay_kerrigan_combat').hotkeys().items()})
+
+_BATTLE_HOTKEYS.update({k.removeprefix('Button/Hotkey/'):v for k,v in __import__('slay_kerrigan_field').hotkeys().items()})
 
 def _battle_hotkeys(data):
     prefix = 'Button/Hotkey/'
@@ -1439,6 +1652,23 @@ def _infested_victory(data):
                 b'    UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller2);']
     if data.count(sequence) != 1 or data.count(signal) not in (1, 2):
         raise ValueError('Unexpected Infested victory sequence')
+    # Mengsk can give the recreated AP beacons +25% life.  The reader
+    # identifies these units by the exact max life, and reads lost HP as
+    # a bitfield.  Re-encode *only* the genuine AP state, never infer a win.
+    refresh = b'    lib5BD4895D_gf_AP_Core_refreshController();'
+    if data.count(refresh) != 1:
+        raise ValueError('Unexpected Infested controller refresh')
+    for anchor in (refresh, signal):
+        lines = [anchor]
+        for suffix, maximum in (('', 38281), ('2', 38282)):
+            unit = 'lib5BD4895D_gv_aP_Core_controller' + suffix
+            lines.extend(line.encode('ascii') for line in (
+                f'    if ({unit} != null && UnitIsAlive({unit})) {{',
+                f'        UnitSetPropertyFixed({unit}, c_unitPropLifeMax, {maximum}.0);',
+                f'        UnitSetPropertyFixed({unit}, c_unitPropLife, {maximum}.0 - IntToFixed({unit}Status));',
+                '    }',
+            ))
+        data = data.replace(anchor, eol.join(lines))
     # Keep native victory reporting, including the alternate victory path.
     # Do not wait for the desktop reward screen inside the cinematic.
     pos = data.index(b'    gv_gameOver = true;', data.index(sequence))
@@ -1503,6 +1733,21 @@ def _campaign_time_stop(data, map_name):
     if data.count(marker) != 1:
         raise ValueError('Missing campaign Time Stop compatibility anchor: ' + map_name)
     return data.replace(marker, marker + b'\n' + addition)
+
+_TIMER_CREATE = re.compile(
+    r'^([ \t]*)(?:TimerWindowCreate|libSwaC_gf_TimerWindowCreate2|lib(?:VC|NC)UI_gf_TimerWindowCreate)\([^\n]*\);(?=\r?$)', re.M)
+_TIMER_DESTROY = re.compile(r'^([ \t]*)TimerWindowDestroy\((.+)\);(?=\r?$)', re.M)
+
+
+def _commander_timers(text, map_id):
+    # Keep bespoke placements (Zagara's timer below the hero portrait and
+    # the top-right windows in The Infinite Cycle and The Devil's Playground).
+    if map_id in {'ap_domination', 'ap_the_infinite_cycle', 'ap_devils_playground'} or not _TIMER_CREATE.search(text):
+        return text
+    nl = '\r\n' if '\r\n' in text else '\n'
+    text = _TIMER_CREATE.sub(lambda m: m[0] + nl + m[1] + 'SpireTimerCreated(TimerWindowLastCreated());', text)
+    return _TIMER_DESTROY.sub(lambda m: m[1] + 'SpireTimerClosed(' + m[2] + ');' + nl + m[0], text)
+
 
 def _domination_timers(data):
     old = (b'    if ((lib15EF4C78_gf_AP_Player_isSoaEnabledForPlayer(gv_pLAYER_01_USER) == true)) {\n'
@@ -1963,6 +2208,8 @@ def _rooted_tunnel_map_catalog(path, void_cards=False, wol_cards=False, map_id='
 
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True))
     catalog = ET.fromstring(raw, parser=parser)
+    from slay_kerrigan_field import command_cards
+    catalog.extend(command_cards())
     _story_ice_cards(catalog, map_id)
     _campaign_hotkeys(catalog, void_cards, wol_cards)
     catalog.extend(ET.parse(Path(__file__).with_name("SpireCommandAndOdin.xml")).getroot())
@@ -2347,11 +2594,15 @@ def _source_signature(source):
     if _has_rooted_tunnel_overlay(source):
         production = _STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml'
         signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).extend(
-            ('rooted-crawler-tunnel-3', 'stukov-worker-cards-5', _file_digest(production).hex(),
+            ('rooted-crawler-tunnel-4', _file_digest(Path(__file__).with_name("slay_kerrigan_field.py")).hex(),
+             _file_digest(Path(__file__).with_name("slay_kerrigan_feedback.py")).hex(), 'stukov-worker-cards-5', _file_digest(production).hex(),
              'campaign-card-ice-1' if source.stem.lower() in _STORY_ICE_SLOTS else 'campaign-card-2', _file_digest(Path(__file__).with_name('SpireCommandAndOdin.xml')).hex(), _file_digest(source / 'DocumentInfo').hex())
         )
     if source.suffix.lower() == '.sc2map' and 'MapScript.galaxy' in signature:
-        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-2', 'void-wave-production-14'])
+        import slay_capture_objectives as capture
+        if source.stem.lower() in capture._HANDLERS:
+            signature['MapScript.galaxy'].append(_file_digest(Path(capture.__file__)).hex())
+        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-2', 'void-wave-production-14', 'commander-timers-1'])
         if source.stem.lower() == 'ap_the_essence_of_eternity':
             signature['MapScript.galaxy'].append('essence-escort-chat-3')
         if source.stem.lower() == 'ap_amon_s_fall':
@@ -2361,6 +2612,10 @@ def _source_signature(source):
             signature['MapScript.galaxy'].append(repr(_VOID_NOVA_ASSAULTS.get(source.stem.lower())))
         if source.stem.lower() in _VOID_TIMED_ASSAULT_MAPS | _VOID_SCRIPTED_DEFENSE_WAVES.keys() | {'ap_in_utter_darkness'}:
             signature['MapScript.galaxy'].append('void-assault-start-policy-1')
+        if source.stem.lower() in _COMBAT_PHASE_CLEANUP:
+            signature['MapScript.galaxy'].append('combat-phase-clock-2')
+        if source.stem.lower() in _VOID_EXPANSION_CLEANUP:
+            signature['MapScript.galaxy'].append('void-expansion-1:' + ','.join(_VOID_EXPANSION_CLEANUP[source.stem.lower()]))
         if source.stem.lower() in _VOID_PHASE_ASSAULT_MAPS:
             signature['MapScript.galaxy'].append('void-assault-phase-1')
         if 'Objects' in signature:
@@ -2371,6 +2626,8 @@ def _source_signature(source):
     if source.name.lower() == 'ap_lab_rat.sc2map':
         signature['Objects'].append('lab-rat-free-flight-1')
         signature['MapScript.galaxy'].append('lab-rat-opening-600-200-v1')
+    if source.name.lower() == 'ap_purification.sc2map':
+        signature['MapScript.galaxy'].append('purification-circuits-3')
     if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map'}:
         signature['MapScript.galaxy'].append('egg-sight-2' if source.stem.lower() == 'ap_evacuation' else 'side-objective-progress-1')
     if source.stem.lower() in _VOID_CAP_READS:
@@ -2384,7 +2641,7 @@ def _source_signature(source):
     if source.name.lower() in _KERRIGAN_PHASE_REMOVALS:
         signature['MapScript.galaxy'].append('campaign-kerrigan-phase-removals-1')
     if source.name.lower() == 'ap_infested.sc2map':
-        signature['MapScript.galaxy'].append('infested-beacon-6')
+        signature['MapScript.galaxy'].append('infested-beacon-7')
     if source.name.lower() == 'ap_safe_haven.sc2map':
         signature['MapScript.galaxy'].append('purifier-objective-shield-2')
     if source.name.lower() in {'ap_salvation.sc2map', 'ap_into_the_void.sc2map'}:
@@ -2403,6 +2660,10 @@ def _source_signature(source):
         signature['MapScript.galaxy'].append('phantoms-five-temples-4')
     ui = _hud_assets(source)
     if ui:
+        from slay_zerg_research import CATALOG_LIMITS
+        for member, limits in CATALOG_LIMITS.items():
+            if member in signature:
+                signature[member].append(limits)
         for member in _GROUND_BOSSES.keys() | _TARRASQUE_STATS:
             signature[member].append('ground-boss-3')
         tactical = _file_digest(Path(__file__).with_name('slay_tactical_supplies.json')).hex()
@@ -2414,7 +2675,7 @@ def _source_signature(source):
         announcement_code = _file_digest(Path(__file__).with_name('slay_trigger_messages.py')).hex()
         for name in _TACTICAL_STRINGS:
             signature[name].extend((tactical, tactical_text, announcement_code))
-        signature['Base.SC2Data/GameData.xml'].append('tactical-supplies-catalog-4-kh')
+        signature['Base.SC2Data/GameData.xml'].append('tactical-supplies-catalog-5-seven-shell')
         for name, extra in _IMPERIAL_STRINGS.items():
             signature[name].append(_file_digest(ui / 'Imperial' / extra).hex())
         signature[_SUPPLY_CATALOG].extend((
@@ -2464,6 +2725,8 @@ def _source_signature(source):
         signature[_SH_ACTORS].extend(('liberator-voice-5', 'crawler-legs-1', signature[_COMBAT_FIXES][1]))
         signature[_SH_ACTORS].append('targeting-tokens-1')
         signature['Base.SC2Data/GameData/PlayerSummons/PlayerSummonActorData.xml'].append('stukov-native-portrait-hyperion-audio-2')
+        for member in (*_AUTOCAST_OWNERS, _AUTOCAST):
+            signature[member].extend(('combat-autocast-1', signature[_AUTOCAST][1]))
         for member in (*_FIELD_OWNERS, _FIELD_FIXES):
             signature[member].extend(('field-owners-4', signature[_FIELD_FIXES][1]))
         signature[_ROGUE_CATALOG].append(_file_digest(source / _ROYAL_RELICS).hex())
@@ -2558,11 +2821,14 @@ _TACTICAL_STRINGS = {
 def _tactical_output_digest():
     from slay_raynor_bar import dispatch
     from slay_tactical_supplies import entries, game_strings
+    from slay_night_supplies import native_inventory
     digest = hashlib.sha256(dispatch())
+    digest.update(native_inventory(entries()))
     for index, row in entries():
         digest.update(f"{index}:{row['target']};".encode('ascii'))
     for locale in ('zhCN', 'enUS'):
         digest.update(_kh_strings(locale))
+        digest.update(_field_strings(locale))
         digest.update(game_strings(locale))
     return digest.hexdigest()
 
@@ -2570,7 +2836,8 @@ def _tactical_output_digest():
 def _tactical_supplies_script(data):
     from slay_tactical_supplies import entries
     from slay_raynor_bar import dispatch
-    data = data.replace(b'bool APRG_PotionNeedsTarget(int kind) {',dispatch() + b'bool APRG_PotionNeedsTarget(int kind) {',1)
+    from slay_night_supplies import native_inventory
+    data = data.replace(b'bool APRG_PotionNeedsTarget(int kind) {',dispatch() + native_inventory(entries()) + b'bool APRG_PotionNeedsTarget(int kind) {',1)
     active = entries()
     point_kinds = ' || '.join(
         f'kind == {index}' for index, row in active
@@ -2584,11 +2851,13 @@ def _tactical_supplies_script(data):
          b'include "Scripts/SpireTacticalSupplies"\n\nbool APRG_PotionNeedsTarget(int kind) {\n'
          + f'    if ({point_kinds}) {{ return true; }}'.encode('ascii')),
         (b'    if (kind == 2701 || kind == 2702) {\n        return APRG_SH_UseBossPotion(player, kind, location);',
+         b'    NSAim(kind, location, target);\n'
          b'    if (' + tactical + b') { return SpireTacticalUse(player, kind, location, target); }\n'
          + b'    if (kind == 2701 || kind == 2702) {\n        return APRG_SH_UseBossPotion(player, kind, location);'),
         (b'    target = OrderGetTargetUnit(issued);\n    pos = OrderGetTargetPosition(issued);',
          b'    target = OrderGetTargetUnit(issued);\n    pos = OrderGetTargetPosition(issued);\n'
          b'    if (pos == null && target != null) { pos = UnitGetPosition(target); }'),
+        (b'    SFSupport(slot);', b'    NSCommit(player, slot);\n    SFSupport(slot);'),
         (b'    APRG_TickPotions(player, now);', b'    APRG_TickPotions(player, now);\n    SpireTacticalTick(player, now);'),
         (b'void APRG_PotionEndNativeTarget(int player) {\n    UISetTargetingOrder',
          b'void APRG_PotionEndNativeTarget(int player) {\n    SpireTacticalEndSelection();\n    if (g_aprgPotionTargetCasterGroup == null) { return; }\n    UISetTargetingOrder'),
@@ -2628,6 +2897,174 @@ _EXPERIMENTS_CATALOG = 'Base.SC2Data/GameData/SpireStukovExperiments/'
 
 # SC2 keeps the first row of a catalog ID in a single mod. Fold corrections
 # into those rows before archiving, leaving only new and cross-mod IDs here.
+# A second CAbil in the same SC2Mod is ignored by the game. Apply the
+# automatic fields at their first declaration, after normal catalog edits.
+_AUTOCAST_FILE = 'ZZZZCombatAutocast.xml'
+_AUTOCAST = _EXPERIMENTS_CATALOG + _AUTOCAST_FILE
+_AUTOCAST_OWNERS = {
+    'Base.SC2Data/GameData/' + path: links for path, links in {
+        'Dehaka/AbilData.xml': (
+            'AP_DH_DehakaConsume',
+            'AP_DH_MammothBreath',
+            'AP_DH_NydusDestroyerBeam',
+            'AP_DH_DehakaNydusDestroyerTimedNoFoodBeam',
+            'AP_DH_DehakaIntimidatingRoar',
+        ),
+        'NovaRomanceAbilData.xml': (
+            'APRogueBoyfriend_MindBlast',
+            'APRogueBoyfriend_VoodooShield',
+        ),
+        'PlayerSummons/AbilData.xml': (
+            'AP_PS_ZaGaraSpawnLarva',
+            'AP_PS_HyperionYamatoSpecial',
+            'AP_PS_Reclamation',
+            'AP_PS_SwarmQueenParasiticInvasion',
+            'AP_PS_GravitonBeam',
+            'AP_PS_GravitonBeamUrun',
+            'AP_PS_ZeratulStun',
+            'AP_PS_BioPlasmidDischarge',
+            'AP_PS_RaynorSnipe',
+            'AP_PS_Drag',
+            'AP_PS_MindBlast',
+            'AP_PS_BioStasis',
+            'AP_PS_BonesTossGrenade',
+            'AP_PS_OdinBarrage',
+            'AP_PS_KarassPsiStorm',
+            'AP_PS_VortexPurifier',
+            'AP_PS_AlarakKnockback',
+            'AP_PS_DestructionWaveNoOffset',
+            'AP_PS_LeviathanSpawnBroodLord',
+            'AP_PS_LeviathanSpawnMutalisk',
+            'AP_PS_HydraliskFrenzy',
+            'AP_PS_DehakaHeal',
+            'AP_PS_ArtanisAstralWind',
+            'AP_PS_Transfusion',
+            'AP_PS_KarassPlasmaSurge',
+            'AP_PS_VoodooShield',
+            'AP_PS_PurifierPlanetCracker',
+            'AP_PS_DehakaMirrorImage',
+        ),
+        'ProtossExpansion/nebula/AP_PE_NebulaAbilData.xml': (
+            'AP_PE_NebulaMovingStorm',
+        ),
+        'SlayCombatCorrections.xml': (
+            'AP_DH_DehakaConsume',
+            'AP_GhostSCBWLockdown',
+        ),
+        'SlayRoyalTechnologies.xml': (
+            'AP_RG_BulawrkCompanyArmorBuff',
+            'AP_RG_BulwarkCompanyAttackSpeedBuff',
+        ),
+        'SlayScavengerUnitsA.xml': (
+            'AP_SC_A_CineratorNitrous',
+        ),
+        'SpireStukovExperiments/GraftHeavyAbilData.xml': (
+            'SpireExperiment_SE330mmStormCannon',
+        ),
+        'SpireStukovExperiments/GraftMatrixAbilData.xml': (
+            'SpireExperiment_NPSwarm2',
+            'SpireExperiment_SEYamato',
+            'SpireExperiment_SEYamato2',
+            'SpireExperiment_SEInfested250mmStrikeCannons',
+            'SpireExperiment_SECorrosiveRain',
+            'SpireExperiment_SEGuardianShield',
+        ),
+        'SpireStukovExperiments/ZCastIndicators.xml': (
+            'AP_NPSwarm',
+            'AP_BattlecruiserMengskYamato',
+            'AP_BattlecruiserMengskYamatoTwoCharges',
+            'AP_ParasiticBomb',
+            'AP_RavenShredderMissile',
+            'AP_SeekerMissile',
+            'AP_Irradiate',
+            'AP_IrradiateMedicMengsk',
+            'AP_SH_Compat_ZaGaraInfestedTerrans',
+        ),
+        'SpireSwarmDefense.xml': (
+            'SpireSummonMagMine',
+        ),
+        'StukovHeart/AP_SH_AbilData.xml': (
+            'AP_SH_NPSwarm',
+            'AP_SH_NeuralParasite',
+            'AP_SH_SpawnLarva',
+            'AP_SH_InfestedYamato',
+            'AP_SH_Yamato',
+            'AP_SH_YamatoScattershot',
+            'AP_SH_MZAleksanderYamatoCannon',
+            'AP_SH_330mmBarrageCannons',
+            'AP_SH_EMP',
+            'AP_SH_DOMEMP',
+            'AP_SH_Infect',
+            'AP_SH_InfestedDominance',
+            'AP_SH_AssimilationStrike',
+            'AP_SH_DevastatingShot',
+            'AP_SH_DefensiveTransfusion',
+            'AP_SH_BioGrowth',
+            'AP_SH_Restock',
+            'AP_SH_Mitosis',
+            'AP_SH_InfestedMarines',
+            'AP_SH_InfestedCiviliansAdrian',
+            'AP_SH_InfestedMarauder',
+            'AP_SH_Bolster',
+            'AP_SH_BioGrowthTargeted',
+            'AP_SH_ZHybridPlasmaBlast',
+            'AP_SH_ConcussiveRocket',
+            'AP_SH_InjectParasite',
+            'AP_SH_GravitonPrison',
+            'AP_SH_ZHybridGravitonPrison',
+            'AP_SH_QueenMPSpawnBroodlings',
+            'AP_SH_SwarmQueenParasiticInvasion',
+            'AP_SH_Contaminate',
+            'AP_SH_MZAleksanderInfestedMissilePods',
+            'AP_SH_FungalGrowth',
+            'AP_SH_FungalGrowthBiomass',
+            'AP_SH_VoidThrasherLightningAoE',
+            'AP_SH_VoidThrasherLightningAoEExtra',
+            'AP_SH_RavagerCorrosiveBile',
+            'AP_SH_SeekerMissileSIRaven',
+            'AP_SH_InfestedTerrans',
+            'AP_SH_LocustLaunch',
+            'AP_SH_Stimpack',
+            'AP_SH_HydraliskFrenzy',
+            'AP_SH_ZHybridPsionicShockwave',
+            'AP_SH_ZHybridPsychicClones',
+            'AP_SH_HybridFAoEStun',
+            'AP_SH_LeviathanSpawnMutalisk',
+            'AP_SH_MassFrenzy',
+            'AP_SH_DOMGhostPersonalDefensiveMatrix',
+            'AP_SH_CloudDispersal',
+            'AP_SH_SummonReinforcements',
+            'AP_SH_KaiserWormScourgeMissile',
+            'AP_SH_RapidGestation',
+        ),
+    }.items()
+}
+
+
+def _autocast_catalog(data, name):
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_pis=True, insert_comments=True)))
+    if name == _AUTOCAST:
+        merged = {key for keys in _AUTOCAST_OWNERS.values() for key in keys}
+        for entry in list(root):
+            if entry.get("id") in merged or entry.tag == ET.Comment:
+                root.remove(entry)
+    else:
+        spec = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData' / _AUTOCAST_FILE)
+        by_id = {entry.get('id'): entry for entry in spec.getroot() if entry.tag.startswith('CAbil')}
+        for key in _AUTOCAST_OWNERS[name]:
+            patch = by_id[key]
+            ability = root.find(f"{patch.tag}[@id='{key}']")
+            if ability is None:
+                raise ValueError(f'Missing autocast target {key} in {name}')
+            for node in patch:
+                for old in ability.findall(node.tag):
+                    if old.get('index', '0') == node.get('index', '0'):
+                        ability.remove(old)
+                ability.append(node)
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
 _FIELD_FIXES = _EXPERIMENTS_CATALOG + 'ZStukovFieldFixes.xml'
 _FIELD_OWNERS = {
     'Base.SC2Data/GameData/' + file + '.xml': ids for file, ids in {
@@ -3314,6 +3751,7 @@ def _trigger_overlay_members(ui):
             yield f'Base.SC2Data/GameData/{name}.xml', bundled / (name+'.xml')
     yield 'Base.SC2Data/Scripts/SpireRaynor.galaxy', bundled / 'SpireRaynor.galaxy'
     yield 'Base.SC2Data/Scripts/SpireTacticalSupplies.galaxy', bundled / 'SpireTacticalSupplies.galaxy'
+    yield 'Base.SC2Data/Scripts/SpireNightSupplies.galaxy', bundled / 'SpireNightSupplies.galaxy'
     yield 'Base.SC2Data/GameData/SpireTacticalSupplies.xml', bundled / 'SpireTacticalSupplies.xml'
     yield 'Base.SC2Data/Scripts/SpireZergSupplies.galaxy', bundled / 'SpireZergSupplies.galaxy'
     yield 'Base.SC2Data/Scripts/SpireSpearSupplies.galaxy', bundled / 'SpireSpearSupplies.galaxy'
@@ -3326,10 +3764,11 @@ def _trigger_overlay_members(ui):
     yield 'Base.SC2Data/Scripts/SpireVoidCurse.galaxy', bundled / 'SpireVoidCurse.galaxy'
     yield 'Base.SC2Data/GameData/SpireVoidCurse.xml', bundled / 'SpireVoidCurse.xml'
     yield 'Base.SC2Data/GameData/SpireVoidLegion.xml', bundled / 'SpireVoidLegion.xml'
-    for name in ('APRogueCoop.galaxy', 'APRogueCoopExtra.galaxy', 'APRogueEraUnchanged.galaxy', 'APRogueMengskStatecraft.galaxy',
-                 'APRogueStukov.galaxy', 'APRogueNovaRomance.galaxy', 'APRogueRelicExpansion.galaxy'):
+    yield 'Base.SC2Data/GameData/SevenShell.xml', bundled / 'SevenShell.xml'
+    for name in ('APAdaptedCoop.galaxy', 'APRogueCoop.galaxy', 'APRogueCoopExtra.galaxy', 'APRogueEraUnchanged.galaxy', 'APRogueMengskStatecraft.galaxy',
+                 'APRogueStukov.galaxy', 'APRogueNovaRomance.galaxy', 'APRogueRelicExpansion.galaxy', 'SevenShell.galaxy', 'SpireFieldRelics.galaxy'):
         yield f'Base.SC2Data/Scripts/{name}', bundled / name
-    for name in ('SlayBugfixes.xml', 'SlayCoopMutators.xml', 'SlayImperial.xml', 'SlayCombatCorrections.xml', 'SlayMengskStatecraft.xml'):
+    for name in ('SlayBugfixes.xml', 'SlayCoopMutators.xml', 'SlayImperial.xml', 'SlayImperialSniper.xml', 'SlayCombatCorrections.xml', 'SlayMengskStatecraft.xml'):
         yield f'Base.SC2Data/GameData/{name}', bundled / name
     for folder, name in (('expansion', 'SlayRoyalExpansion.xml'), ('units_b', 'SlayRoyalUnitsB.xml')):
         member = f'Base.SC2Data/GameData/{name}'
@@ -3391,11 +3830,15 @@ def _member_name(name):
     return name.replace('/', '\\').encode('utf-8')
 
 
+_HASH_CHUNK = 256 * 1024
+
+
 def _file_digest(path):
     digest = hashlib.sha256()
     with path.open('rb') as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b''):
-            digest.update(block)
+        block = memoryview(bytearray(min(_HASH_CHUNK, max(1, os.fstat(stream.fileno()).st_size))))
+        while count := stream.readinto(block):
+            digest.update(block[:count])
     return digest.digest()
 
 
@@ -3407,13 +3850,14 @@ def _archive_digest(lib, archive, name):
         high = C.c_uint32()
         remaining = lib.SFileGetFileSize(handle, C.byref(high)) + (high.value << 32)
         digest = hashlib.sha256()
-        buffer = C.create_string_buffer(1024 * 1024)
+        buffer = C.create_string_buffer(min(_HASH_CHUNK, remaining))
+        view = memoryview(buffer)
         while remaining:
             count = min(remaining, len(buffer))
             actual = C.c_uint32()
             if not lib.SFileReadFile(handle, buffer, count, C.byref(actual), None) or actual.value != count:
                 raise OSError('Cannot read complete packaged member: ' + name)
-            digest.update(buffer.raw[:count])
+            digest.update(view[:count])
             remaining -= count
         return digest.digest()
     finally:
@@ -3484,15 +3928,28 @@ _DH_CATALOGS = {_ROGUE_CATALOG, _COMBAT_FIXES, *(
     for part in ('Stat', 'Proc', 'Trait'))}
 
 
-def _mini_archon_visuals(data):
+def _rogue_catalog_overrides(data):
     """Older trigger mods inherit AP_Archon without a dedicated unit actor."""
     from xml.etree import ElementTree as ET
     root = ET.fromstring(data)
     source = ET.parse(Path(__file__).with_name('APRogueData.xml'))
+    # Replace the definitions in the active trigger mod itself. The underlying
+    # campaign copy links both lines to a mission-specific cinematic portrait.
+    for line in ('THorner02Orlan00012', 'THorner02Orlan00019'):
+        sound = f"CSound[@id='APRogueVO_{line}']"
+        for old in root.findall(sound):
+            root.remove(old)
+        root.append(source.find(sound))
     selector = "CActorUnit[@id='APRogueMiniArchon']"
     for actor in root.findall(selector):
         root.remove(actor)
     root.append(source.find(selector))
+    # Old installs keep the old 255-stack definitions in the base trigger archive.
+    for key in ('APRogueKerriganRecklessPower','APRogueKerriganRecklessSpeed'):
+        path = f"CBehaviorBuff[@id='{key}']"
+        for old in root.findall(path):
+            root.remove(old)
+        root.append(source.find(path))
     for buff in ('APRogueStretchySpines',):
         path = f"CBehaviorBuff[@id='{buff}']/Modification"
         if root.find(path) is not None and source.find(path) is not None:
@@ -3588,6 +4045,7 @@ def _worker_merge_catalog(data, fixes, original):
 
 def _compiled_document(source, target, *, clean=False):
     source, target = Path(source), Path(target)
+    from slay_zerg_research import CATALOG_LIMITS, limit_catalog
     files, signature = _source_signature(source)
     manifest = target.with_suffix('.source.json')
     previous = None
@@ -3700,7 +4158,7 @@ def _compiled_document(source, target, *, clean=False):
                     duel_script = _phantoms_duel_hud(local_source.read_bytes())
                     local_source = work / 'PhantomsDuelHud.galaxy'
                     local_source.write_bytes(duel_script)
-                if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map'} and name == 'MapScript.galaxy':
+                if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map', 'ap_purification.sc2map'} and name == 'MapScript.galaxy':
                     script = _fix_side_objective_script(local_source.read_text('utf-8'), source.name.lower())
                     local_source = work / 'SideObjectives.galaxy'
                     local_source.write_text(script, encoding='utf-8')
@@ -3717,6 +4175,7 @@ def _compiled_document(source, target, *, clean=False):
                     script = _void_wave_production(script.decode('utf-8'), source.stem.lower())
                     if source.stem.lower() in slay_nova_campaign.HANDOFF:
                         script = slay_nova_campaign.adapt(script.replace('\r\n', '\n'), source.stem.lower())
+                    script = _commander_timers(script, source.stem.lower())
                     script = _void_register_ai_stock(script, source / 'Objects').encode('utf-8')
                     local_source = work / 'CampaignDialogue.galaxy'
                     local_source.write_bytes(script)
@@ -3734,7 +4193,7 @@ def _compiled_document(source, target, *, clean=False):
                     from slay_trigger_messages import game_strings as announce_strings
                     locale = _TACTICAL_STRINGS[name]
                     data = announce_strings(local_source.read_bytes(), locale) + game_strings(locale)
-                    data = _merge_experiment_strings(data, _kh_strings(locale))
+                    data = _merge_experiment_strings(data, _kh_strings(locale) + _field_strings(locale))
                     data = _merge_experiment_strings(data, (_STUKOV_EXPERIMENTS / name).read_bytes())
                     data = data.replace("幽灵与元首鬼影伤害提高 25%。".encode(), "元首鬼影伤害提高 25%。".encode())
                     data = data.replace(b"Ghost and Emperor's Shadow damage +25%.", b"Emperor's Shadow damage +25%.")
@@ -3754,7 +4213,7 @@ def _compiled_document(source, target, *, clean=False):
                         f'    <Catalog path="{member.removeprefix("Base.SC2Data/")}"/>\n'.encode('utf-8')
                         for member in _experiment_catalog_order(members)
                     )
-                    local_source.write_bytes(data.replace(closing, b'    <Catalog path="GameData/SpireTacticalSupplies.xml"/>\n    <Catalog path="GameData/SpireZergSupplies.xml"/>\n    <Catalog path="GameData/SpireProtossSupplies.xml"/>\n' + experiments + b'    <Catalog path="GameData/SpireKerriganTalents.xml"/>\n    <Catalog path="GameData/SpireKerriganSwarm.xml"/>\n' + closing))
+                    local_source.write_bytes(data.replace(closing, b'    <Catalog path="GameData/SpireTacticalSupplies.xml"/>\n    <Catalog path="GameData/SpireZergSupplies.xml"/>\n    <Catalog path="GameData/SpireProtossSupplies.xml"/>\n' + experiments + b'    <Catalog path="GameData/SpireKerriganTalents.xml"/>\n    <Catalog path="GameData/SevenShell.xml"/>\n    <Catalog path="GameData/SpireKerriganSwarm.xml"/>\n' + closing))
                 if ui and name.endswith('/LocalizedData/GameHotkeys.txt'):
                     data = _battle_hotkeys(local_source.read_bytes())
                     extra = _STUKOV_EXPERIMENTS / name
@@ -3803,7 +4262,7 @@ def _compiled_document(source, target, *, clean=False):
                 if ui and name in (_ROGUE_CATALOG,_COMBAT_FIXES):
                     data = _worker_merge_catalog(local_source.read_bytes(), members[_COMBAT_FIXES].read_bytes(), name == _ROGUE_CATALOG)
                     if name == _ROGUE_CATALOG:
-                        data = _mini_archon_visuals(data)
+                        data = _rogue_catalog_overrides(data)
                     local_source = work / local_source.name
                     local_source.write_bytes(data)
                 if ui and name in _DH_CATALOGS:
@@ -4007,6 +4466,12 @@ def _compiled_document(source, target, *, clean=False):
                     data = _south_guardians(local_source.read_bytes())
                     local_source = work / 'SouthGuardians.galaxy'
                     local_source.write_bytes(data)
+                if source.suffix.lower() == '.sc2map' and name == 'MapScript.galaxy':
+                    import slay_capture_objectives as capture
+                    if source.stem.lower() in capture._HANDLERS:
+                        data = capture.apply(local_source.read_bytes().decode('utf-8'), source.stem.lower())
+                        local_source = work / 'Capture.galaxy'
+                        local_source.write_bytes(data.encode('utf-8'))
                 if source.suffix.lower() == '.sc2mod' and Path(name).name in _MORPH_FILES:
                     data = _stance_costs(local_source.read_bytes())
                     local_source = work / ('Stance-' + name.replace('/', '-'))
@@ -4014,9 +4479,15 @@ def _compiled_document(source, target, *, clean=False):
                 if ui and name.startswith("Base.SC2Data/GameData/") and name.endswith(".xml"):
                     original = local_source.read_bytes()
                     tuned = _range_tech_catalog(original)
+                    if name in CATALOG_LIMITS:
+                        tuned = limit_catalog(tuned, name)
                     if tuned != original:
-                        local_source = work / ("range-" + str(len(prepared)) + ".xml")
+                        local_source = work / ("research-" + str(len(prepared)) + ".xml")
                         local_source.write_bytes(tuned)
+                if ui and (name == _AUTOCAST or name in _AUTOCAST_OWNERS):
+                    data = _autocast_catalog(local_source.read_bytes(), name)
+                    local_source = work / ('autocast-' + str(len(prepared)) + '.xml')
+                    local_source.write_bytes(data)
                 prepared[name] = local_source
                 expected[name] = _file_digest(local_source)
         def open_archive(path, flags=0):
@@ -4027,6 +4498,12 @@ def _compiled_document(source, target, *, clean=False):
         def close_archive(handle):
             if not lib.SFileCloseArchive(handle):
                 raise OSError('Cannot finalize runtime package: ' + str(stage))
+        # Leave room for an atomic incremental copy. Small disks and very large
+        # source trees keep the original compressed format.
+        media_bytes = sum(row[0] for key, row in signature.items()
+                          if not key.startswith('__') and isinstance(row, list) and row and isinstance(row[0], int))
+        store_media = (source.suffix.lower() == '.sc2mod' and media_bytes < 4_000_000_000
+                       and shutil.disk_usage(work).free > 2 * media_bytes + 2**30)
         def update(in_place, names):
             if in_place:
                 shutil.copyfile(target, stage)
@@ -4045,7 +4522,11 @@ def _compiled_document(source, target, *, clean=False):
                     if lib.SFileHasFile(handle, _member_name(name)) and not lib.SFileRemoveFile(handle, _member_name(name), 0):
                         raise OSError('Cannot remove runtime member: ' + name)
                 for name in sorted(names):
-                    if not lib.SFileAddFileEx(handle, str(prepared[name]), _member_name(name), 0x80000200, 2, 2):
+                    # Store media directly on the cold mod build. Recompressing thousands
+                    # of textures and sounds blocks SC2 startup for minutes on Windows.
+                    store = store_media and name.lower().endswith(('.dds', '.ogg', '.m3', '.m3a', '.wav'))
+                    flags, codec = (0x80000000, 0) if store else (0x80000200, 2)
+                    if not lib.SFileAddFileEx(handle, str(prepared[name]), _member_name(name), flags, codec, codec):
                         raise OSError('Cannot package runtime member: ' + name)
             finally:
                 close_archive(handle)

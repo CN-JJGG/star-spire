@@ -127,6 +127,9 @@ def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=Tru
         row["potion_uses"] = sorted(serials.intersection(rules._potion_bank_uses(ctx)))
 
     attempt = attempt or Attempt()
+    # Keep the winning simulation frame across AP retries and launcher restarts.
+    if played and getattr(attempt, "victory_loop", 0):
+        row["victory_loop"] = int(attempt.victory_loop)
     import slay_raynor_bounty as bounty
     if played and __import__('slay_kerrigan').enabled(ctx):
         row['kh_stats']=__import__('slay_kerrigan').freeze(ctx,mid)
@@ -196,6 +199,9 @@ async def settle(rules, ctx, confirm):
             if not rules.complete_endless_mission(ctx, row['mid'], row['floor']):
                 raise ValueError("Pending victory does not match the current floor")
         rules.state(ctx)["rooms"].pop(KEY)
+        # Credits and the new act become visible only when the pending row is gone.
+        invalidate(ctx)
+        __import__("slay_relic_rewards50").sync(rules, ctx)
 
     try:
         transaction(rules, ctx, finish)

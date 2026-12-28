@@ -298,4 +298,449 @@
         <On Terms="Behavior.SpireSupportFlyIn.On" Send="AnimPlay SpireFlyIn Walk PlayForever"/>
         <On Terms="Behavior.SpireSupportFlyIn.Off" Send="AnimClear SpireFlyIn 0.3"/>
     </CActorUnit>
+    <!-- Spire field relics -->
+    <CValidatorUnitFilters id="SpireFieldMech">
+        <WhichUnit Value="Target"/>
+        <Filters value="Mechanical;Player,Ally,Neutral"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitFilters id="SpireFieldPsi">
+        <WhichUnit Value="Target"/>
+        <Filters value="Psionic;Player,Ally,Neutral"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitFilters id="SpireFieldHeavy">
+        <WhichUnit Value="Target"/>
+        <Filters value="Armored;Player,Ally,Neutral"/>
+    </CValidatorUnitFilters>
+    <CValidatorCombine id="SpireFieldLens">
+        <Type value="Or"/>
+        <CombineArray value="SpireFieldPsi"/>
+        <CombineArray value="SpireFieldHeavy"/>
+    </CValidatorCombine>
+    <CValidatorLocationCompareRange id="SpireFieldFar">
+        <WhichLocation Value="TargetUnit"/>
+        <Value Value="SourceUnit"/>
+        <Compare value="GT"/>
+        <Range value="6"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitCompareVital id="SpireFieldWounded">
+        <WhichUnit Value="Caster"/>
+        <Compare value="LT"/>
+        <Type value="Fraction"/>
+        <Vital value="Life"/>
+        <Value value="0.4"/>
+    </CValidatorUnitCompareVital>
+    <CBehaviorBuff id="SpireField17">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-upgrade-terran-optimizedlogistics.dds"/>
+        <Name value="Behavior/Name/SpireField17"/>
+        <Tooltip value="Behavior/Tooltip/SpireField17"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <MoveSpeedMultiplier value="1.08"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField17Work">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-upgrade-terran-optimizedlogistics.dds"/>
+        <Name value="Behavior/Name/SpireField17Work"/>
+        <Tooltip value="Behavior/Tooltip/SpireField17Work"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <RateMultiplierArray value="1.13" index="Progress"/><RateMultiplierArray value="1.13" index="Queueable"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField20Set1">
+        <InfoIcon value="Assets\Textures\SpireCards\icon-biomass-zerg.dds"/>
+        <Name value="Behavior/Name/SpireField20Set1"/>
+        <Tooltip value="Behavior/Tooltip/SpireField20Set1"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <VitalMaxFractionArray value="0.04" index="Life"/>
+            <DamageDealtFraction value="0.04" index="Melee"/>
+            <DamageDealtFraction value="0.04" index="Ranged"/>
+            <DamageDealtFraction value="0.04" index="Spell"/>
+            <DamageDealtFraction value="0.04" index="Splash"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField20Set2">
+        <InfoIcon value="Assets\Textures\SpireCards\icon-biomass-zerg.dds"/>
+        <Name value="Behavior/Name/SpireField20Set2"/>
+        <Tooltip value="Behavior/Tooltip/SpireField20Set2"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <VitalMaxFractionArray value="0.08" index="Life"/>
+            <DamageDealtFraction value="0.08" index="Melee"/>
+            <DamageDealtFraction value="0.08" index="Ranged"/>
+            <DamageDealtFraction value="0.08" index="Spell"/>
+            <DamageDealtFraction value="0.08" index="Splash"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField20Set3">
+        <InfoIcon value="Assets\Textures\SpireCards\icon-biomass-zerg.dds"/>
+        <Name value="Behavior/Name/SpireField20Set3"/>
+        <Tooltip value="Behavior/Tooltip/SpireField20Set3"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <VitalMaxFractionArray value="0.12" index="Life"/>
+            <DamageDealtFraction value="0.12" index="Melee"/>
+            <DamageDealtFraction value="0.12" index="Ranged"/>
+            <DamageDealtFraction value="0.12" index="Spell"/>
+            <DamageDealtFraction value="0.12" index="Splash"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField20Set4">
+        <InfoIcon value="Assets\Textures\SpireCards\icon-biomass-zerg.dds"/>
+        <Name value="Behavior/Name/SpireField20Set4"/>
+        <Tooltip value="Behavior/Tooltip/SpireField20Set4"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <VitalMaxFractionArray value="0.16" index="Life"/>
+            <DamageDealtFraction value="0.16" index="Melee"/>
+            <DamageDealtFraction value="0.16" index="Ranged"/>
+            <DamageDealtFraction value="0.16" index="Spell"/>
+            <DamageDealtFraction value="0.16" index="Splash"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField21Speed">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-iconic-wavelength-flux.dds"/>
+        <Name value="Behavior/Name/SpireField21Speed"/>
+        <Tooltip value="Behavior/Tooltip/SpireField21Speed"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Duration value="25"/>
+        <Modification>
+            <MoveSpeedMultiplier value="1.25"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField21Attack">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-iconic-wavelength-flux.dds"/>
+        <Name value="Behavior/Name/SpireField21Attack"/>
+        <Tooltip value="Behavior/Tooltip/SpireField21Attack"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Duration value="25"/>
+        <Modification>
+            <AttackSpeedMultiplier value="1.25"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField21Armor">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-iconic-wavelength-flux.dds"/>
+        <Name value="Behavior/Name/SpireField21Armor"/>
+        <Tooltip value="Behavior/Tooltip/SpireField21Armor"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Duration value="25"/>
+        <Modification>
+            <LifeArmorBonus value="3"/>
+            <ShieldArmorBonus value="3"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField23">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-ability-mengsk-trooper-advancedconstruction.dds"/>
+        <Name value="Behavior/Name/SpireField23"/>
+        <Tooltip value="Behavior/Tooltip/SpireField23"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <MoveSpeedMultiplier value="1.27"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField25">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-upgrade-terran-durablematerials.dds"/>
+        <Name value="Behavior/Name/SpireField25"/>
+        <Tooltip value="Behavior/Tooltip/SpireField25"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <RateMultiplierArray value="1.5" index="Progress"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField27">
+        <InfoIcon value="Assets\Textures\SpireCards\talent-artanis-level14-startingmaxsupply.dds"/>
+        <Name value="Behavior/Name/SpireField27"/>
+        <Tooltip value="Behavior/Tooltip/SpireField27"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <RateMultiplierArray value="1.26" index="Progress"/><RateMultiplierArray value="1.26" index="Queueable"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField30">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-research-terran-commandcenterreactor.dds"/>
+        <Name value="Behavior/Name/SpireField30"/>
+        <Tooltip value="Behavior/Tooltip/SpireField30"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <LifeArmorBonus value="3"/>
+            <ShieldArmorBonus value="3"/>
+            <VitalMaxFractionArray value="0.35" index="Life"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField30Worker">
+        <InfoFlags value="1" index="Hidden"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <RateMultiplierArray value="1.33" index="Progress"/><RateMultiplierArray value="1.33" index="Queueable"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField32Building">
+        <InfoFlags value="1" index="Hidden"/>
+        <MaxStackCount value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField33">
+        <InfoIcon value="Assets\Textures\SpireCards\talent-raynor-level14-infantryattackspeed.dds"/>
+        <Name value="Behavior/Name/SpireField33"/>
+        <Tooltip value="Behavior/Tooltip/SpireField33"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <MoveSpeedMultiplier value="1.1"/>
+            <AttackSpeedMultiplier value="1.15"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField34">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-juggernaut-plating-herc.dds"/>
+        <Name value="Behavior/Name/SpireField34"/>
+        <Tooltip value="Behavior/Tooltip/SpireField34"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <DamageResponse Location="Defender" Chance="1" ModifyFraction="0.88" TargetFilters="Air;-"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField35">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-upgrade-raynor-stabilizermedpacks.dds"/>
+        <Name value="Behavior/Name/SpireField35"/>
+        <Tooltip value="Behavior/Tooltip/SpireField35"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <DisableValidatorArray value="SpireFieldWounded"/>
+        <Modification>
+            <VitalRegenArray value="2" index="Life"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField36">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-upgrade-terran-magfieldaccelerator.dds"/>
+        <Name value="Behavior/Name/SpireField36"/>
+        <Tooltip value="Behavior/Tooltip/SpireField36"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <DamageResponse Location="Attacker" Chance="1" ModifyFraction="1.15">
+            <ValidatorArray value="SpireFieldMech"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField37">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-techupgrade-terran-ocularimplants.dds"/>
+        <Name value="Behavior/Name/SpireField37"/>
+        <Tooltip value="Behavior/Tooltip/SpireField37"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <DamageResponse Location="Attacker" Chance="1" ModifyFraction="1.1">
+            <ValidatorArray value="SpireFieldLens"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField37Detect">
+        <InfoFlags value="1" index="Hidden"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <SightBonus value="2"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField38">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-techupgrade-terran-nano-botinjectors.dds"/>
+        <Name value="Behavior/Name/SpireField38"/>
+        <Tooltip value="Behavior/Tooltip/SpireField38"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Duration value="4"/>
+        <Modification>
+            <MoveSpeedMultiplier value="1.15"/>
+            <LifeArmorBonus value="2"/>
+            <ShieldArmorBonus value="2"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField38CD">
+        <InfoFlags value="1" index="Hidden"/>
+        <MaxStackCount value="1"/>
+        <Duration value="8"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField39">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-upgrade-nova-equipment-rangefinderoculus.dds"/>
+        <Name value="Behavior/Name/SpireField39"/>
+        <Tooltip value="Behavior/Tooltip/SpireField39"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <DamageResponse Location="Attacker" Chance="1" ModifyFraction="1.15">
+            <ValidatorArray value="SpireFieldFar"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField40">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-techupgrade-terran-combatshield-color.dds"/>
+        <Name value="Behavior/Name/SpireField40"/>
+        <Tooltip value="Behavior/Tooltip/SpireField40"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Duration value="3"/>
+        <DamageResponse Location="Defender" Chance="1" ModifyFraction="0.65"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField40CD">
+        <InfoFlags value="1" index="Hidden"/>
+        <MaxStackCount value="1"/>
+        <Duration value="15"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField42Attack">
+        <InfoIcon value="Assets\Textures\SpireCards\icon-time-protoss.dds"/>
+        <Name value="Behavior/Name/SpireField42Attack"/>
+        <Tooltip value="Behavior/Tooltip/SpireField42Attack"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <AttackSpeedMultiplier value="1.2"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField42Guard">
+        <InfoIcon value="Assets\Textures\SpireCards\icon-time-protoss.dds"/>
+        <Name value="Behavior/Name/SpireField42Guard"/>
+        <Tooltip value="Behavior/Tooltip/SpireField42Guard"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <MoveSpeedMultiplier value="1.15"/>
+            <LifeArmorBonus value="2"/>
+            <ShieldArmorBonus value="2"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField44">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-ability-mengsk-ghost-pyrokineticimmolation_orange.dds"/>
+        <Name value="Behavior/Name/SpireField44"/>
+        <Tooltip value="Behavior/Tooltip/SpireField44"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <SightBonus value="3"/>
+            <DamageDealtFraction value="0.1" index="Melee"/>
+            <DamageDealtFraction value="0.1" index="Ranged"/>
+            <DamageDealtFraction value="0.1" index="Spell"/>
+            <DamageDealtFraction value="0.1" index="Splash"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField18">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-upgrade-reducedupgraderesearchcost.dds"/>
+        <Name value="Behavior/Name/SpireField18"/>
+        <Tooltip value="Behavior/Tooltip/SpireField18"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <RateMultiplierArray value="1.8" index="Progress"/><RateMultiplierArray value="1.8" index="Queueable"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField45Fast">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-modernized-servos.dds"/>
+        <Name value="Behavior/Name/SpireField45Fast"/>
+        <Tooltip value="Behavior/Tooltip/SpireField45Fast"/>
+        <MaxStackCount value="1"/>
+        <Modification><RateMultiplierArray value="2" index="Progress"/></Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SFRequisition">
+        <InfoIcon value="Assets\Textures\slay-tactical-info-3016.dds"/>
+        <Name value="Slay/PotionName/3016"/>
+        <Tooltip value="Slay/PotionHelp/3016"/>
+        <MaxStackCount value="1"/>
+        <Modification><RateMultiplierArray value="1.5" index="Progress"/><RateMultiplierArray value="1.5" index="Queueable"/></Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SFNomad">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-research-terran-commandcenterreactor.dds"/>
+        <Name value="Behavior/Name/NM37"/>
+        <Tooltip value="Behavior/Tooltip/NM37"/>
+        <MaxStackCount value="1"/>
+        <Modification><RateMultiplierArray value="1.5" index="Progress"/><RateMultiplierArray value="1.5" index="Queueable"/></Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SFAnt">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-unit-zerg-swarmhost.dds"/>
+        <Name value="Behavior/Name/NM47"/>
+        <Tooltip value="Behavior/Tooltip/NM47"/>
+        <MaxStackCount value="1"/>
+        <Modification><RateMultiplierArray value="1.65" index="Progress"/><RateMultiplierArray value="1.65" index="Queueable"/></Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SFFervor">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-upgrade-nova-shotgun.dds"/>
+        <Name value="Behavior/Name/SFFervor"/>
+        <Tooltip value="Behavior/Tooltip/SFFervor"/>
+        <MaxStackCount value="1"/>
+        <Modification><RateMultiplierArray value="1.4" index="Progress"/><RateMultiplierArray value="1.4" index="Queueable"/></Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField45">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-modernized-servos.dds"/>
+        <Name value="Behavior/Name/SpireField45"/>
+        <Tooltip value="Behavior/Tooltip/SpireField45"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <RateMultiplierArray value="1.33" index="Progress"/><RateMultiplierArray value="1.33" index="Queueable"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField46">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-ability-spearofadun-orbitalassimilator.dds"/>
+        <Name value="Behavior/Name/SpireField46"/>
+        <Tooltip value="Behavior/Tooltip/SpireField46"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <DamageDealtFraction value="0.12" index="Melee"/>
+            <DamageDealtFraction value="0.12" index="Ranged"/>
+            <DamageDealtFraction value="0.12" index="Spell"/>
+            <DamageDealtFraction value="0.12" index="Splash"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField48Small">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-integrated-power.dds"/>
+        <Name value="Behavior/Name/SpireField48Small"/>
+        <Tooltip value="Behavior/Tooltip/SpireField48Small"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <DamageDealtFraction value="0.15" index="Melee"/>
+            <DamageDealtFraction value="0.15" index="Ranged"/>
+            <DamageDealtFraction value="0.15" index="Spell"/>
+            <DamageDealtFraction value="0.15" index="Splash"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField48Large">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-integrated-power.dds"/>
+        <Name value="Behavior/Name/SpireField48Large"/>
+        <Tooltip value="Behavior/Tooltip/SpireField48Large"/>
+        <Alignment value="Negative"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <VitalMaxFractionArray value="-0.1" index="Life"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField49">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-latticed-shielding.dds"/>
+        <Name value="Behavior/Name/SpireField49"/>
+        <Tooltip value="Behavior/Tooltip/SpireField49"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <VitalMaxFractionArray value="-0.15" index="Life"/>
+            <VitalRegenArray value="1" index="Shields"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireField50">
+        <InfoIcon value="Assets\Textures\SpireCards\btn-juggernaut-plating-marauder.dds"/>
+        <Name value="Behavior/Name/SpireField50"/>
+        <Tooltip value="Behavior/Tooltip/SpireField50"/>
+        <Alignment value="Positive"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <MoveSpeedMultiplier value="0.9"/>
+            <LifeArmorBonus value="3"/>
+            <ShieldArmorBonus value="3"/>
+            <VitalMaxFractionArray value="0.2" index="Life"/>
+            <BehaviorCategoriesDisable value="1" index="Slow"/>
+        </Modification>
+    </CBehaviorBuff>
 </Catalog>

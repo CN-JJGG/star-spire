@@ -12,13 +12,52 @@ import slay_mapcache as cache
 class CampaignRegressions(unittest.TestCase):
     def test_mini_archon_actor_upgrade(self):
         old = b'<Catalog><CActorUnit id="APRogueMiniArchon" parent="AP_Archon"/><CUnit id="Other"/></Catalog>'
-        data = cache._mini_archon_visuals(old)
-        root = ET.fromstring(cache._mini_archon_visuals(data))
+        data = cache._rogue_catalog_overrides(old)
+        root = ET.fromstring(cache._rogue_catalog_overrides(data))
         actor, = root.findall("CActorUnit[@id='APRogueMiniArchon']")
         self.assertEqual(actor.get("parent"), "GenericUnitBase")
         self.assertEqual(actor.get("unitName"), "APRogueMiniArchon")
         self.assertEqual(actor.find("Model").get("value"), "Archon")
         self.assertIsNotNone(root.find("CUnit[@id='Other']"))
+
+    def test_orlan_audio_does_not_take_over_mission_portraits(self):
+        lines = ('THorner02Orlan00012', 'THorner02Orlan00019')
+        doc = ET.Element('Catalog')
+        for line in (*lines, 'NativeDialogue'):
+            sound = ET.SubElement(doc, 'CSound', id='APRogueVO_' + line)
+            ET.SubElement(sound, 'AssetArray', PortraitModel='Portrait', FacialAnim=line)
+        built = cache._rogue_catalog_overrides(ET.tostring(doc))
+        root = ET.fromstring(cache._rogue_catalog_overrides(built))
+        for line in lines:
+            sound, = root.findall(f"CSound[@id='APRogueVO_{line}']")
+            self.assertEqual(sound.get('parent'), 'Campaign2D')
+            asset, = sound.findall('AssetArray')
+            self.assertEqual(set(asset.attrib), {'File'})
+            self.assertTrue(asset.get('File').endswith(line.lower()+'.ogg'))
+        other = root.find("CSound[@id='APRogueVO_NativeDialogue']/AssetArray")
+        self.assertEqual(other.get('PortraitModel'), 'Portrait')
+        source = (ROOT/'runtime/Runtime/Archipelago/APRogue.galaxy').read_text('utf8')
+        player = source.split('void APRG_PlayWarfieldVOImmediate(')[1].split('\n}')[0]
+        for line in lines:
+            self.assertIn('suffix == "'+line+'"', player)
+        self.assertIn('if (orlanLine) { portraitModel = ""; }', player)
+        self.assertIn('if (!orlanLine) {\n        SoundLengthQuery(line);', player)
+        self.assertIn('SoundPlay(line, PlayerGroupAll()', player)
+
+    def test_orlan_repair_and_reinforcement_orders(self):
+        source = (ROOT/'runtime/Runtime/Archipelago/APRogue.galaxy').read_text('utf8')
+        tick = source.split('void APRG_TickOrlanFortress(')[1].split('\n}')[0]
+        self.assertIn('!UnitIsValid(g_aprgOrlanFortress)', tick)
+        self.assertIn('OrderGetTargetUnit(current) == g_aprgOrlanFortress', tick)
+        self.assertIn('UnitOrderIsValid(scv, repairOrder)', tick)
+        self.assertIn('UnitQueueGetProperty(g_aprgOrlanFortress, c_unitQueuePropertyUsed) == 0', tick)
+        train = source.split('bool APRG_TryOrlanTrainSCV() {')[1].split('\n}')[0]
+        self.assertNotIn('TechTreeAbilityAllow', train)
+        self.assertIn('AbilityCommand("CommandCenterTrain", 0)', train)
+        self.assertIn('if (!APRG_TryOrlanTrainSCV()) { APRG_SpawnOrlanReplacementSCV(); }', tick)
+        death = source.split('if (dead == g_aprgOrlanFortress')[1].split('\n    }')[0]
+        self.assertIn('g_aprgOrlanFortress = null;', death)
+        self.assertNotIn('g_aprgOrlanFortressSpawned = false;', death)
 
     def test_rendezvous_no_stage_gate(self):
         import test_save_durability
@@ -65,6 +104,45 @@ class CampaignRegressions(unittest.TestCase):
                 with self.subTest(name=name):
                     script, = maps.glob("*/ap_" + name.replace(" ", "_") + ".SC2Map/MapScript.galaxy")
                     self.assertIn("673" if name == "lab rat" else key, script.read_text("utf-8-sig"))
+
+    def test_mengsk_protocol_and_stasis_filters(self):
+        ap = Path(cache.__file__).parent
+        state = (ap / "APRogueMengskStatecraft.galaxy").read_text("utf-8-sig")
+        state = state.split("void APRG_MS_ApplyUnitState(unit u, int p) {", 1)[1].split("isReg =", 1)[0]
+        for link in ("AP_Core_Controller", "AP_Core_Controller2", "APRG_NativeSaveReceipt", "AP_DH_InitController"):
+            self.assertIn(f'link == "{link}"', state)
+        xml = ET.parse(ap / "SlayBugfixes.xml")
+        command = xml.find("CAbilEffectTarget[@id='AP_DarkTemplarVoidStasis']")
+        filters = command.find("TargetFilters[@index='0']").get("value")
+        self.assertNotIn("Ground", filters)
+        self.assertNotIn("Air", filters)
+        self.assertIn("Heroic", filters)
+        self.assertEqual(command.find("AutoCastValidatorArray[@index='0']").get("value"), "AP_NotStasis")
+        self.assertEqual(xml.find("CBehaviorBuff[@id='SpireDrillWarmup']/Modification/StateFlags[@index='SuppressAttack']").get("value"), "1")
+
+    def test_campaign_combat_handoff(self):
+        import test_save_durability
+        from worlds.sc2 import slay_the_starcraft as slay
+        expected = {"ap_" + name.replace(" ", "_") for name in slay.MISSION_SPAWN_OPENING_REGIONS}
+        self.assertEqual(set(cache._COMBAT_PHASE_CLEANUP), expected)
+        self.assertEqual(cache._combat_phase("holdout", "ap_rendezvous"), "holdout")
+        maps = ROOT.parent / "Maps/ArchipelagoCampaign"
+        if not maps.is_dir():
+            self.skipTest("Requires campaign sources")
+        for mission, cleanup in cache._COMBAT_PHASE_CLEANUP.items():
+            with self.subTest(mission=mission):
+                script, = maps.glob(f"*/{mission}.SC2Map/MapScript.galaxy")
+                raw = script.read_text("utf-8-sig")
+                if mission == "ap_infested":
+                    raw = cache._infested_victory(script.read_bytes()).decode()
+                    for key in ("controller", "controller2"):
+                        self.assertEqual(raw.count(f" - IntToFixed(lib5BD4895D_gv_aP_Core_{key}Status)"), 3)
+                    self.assertEqual(raw.count("collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory)"), 2)
+                patched = cache._void_wave_production(cache._campaign_dialogue(raw.encode()).decode(), mission)
+                self.assertEqual(patched.count("g_aprgRequiresCombatPhase = true;"), 1)
+                self.assertEqual(patched.count("APRG_OpenCombatPhase();"), 1)
+                block = patched.split(f"bool gt_{cleanup}_Func (", 1)[1].split("\n}", 1)[0]
+                self.assertIn("APRG_OpenCombatPhase();", block)
 
     def test_brothers_command_center_defeat(self):
         source = ROOT.parent / "Maps/ArchipelagoCampaign/LotV/ap_brothers_in_arms.SC2Map"

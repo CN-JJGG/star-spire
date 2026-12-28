@@ -196,8 +196,7 @@ string APRG_RelicWorkerType(int player) {
 }
 
 // Count successful grants, never living workers. Retry only unplaced grants.
-int APRG_RelicPlaceWorkers(int player, string worker, int granted, int target) {
-    point basePoint = APRG_RelicBasePoint(player);
+int APRG_RelicPlaceWorkersAt(int player, string worker, int granted, int target, point basePoint) {
     point pt;
     unitgroup grp;
     int i;
@@ -210,19 +209,16 @@ int APRG_RelicPlaceWorkers(int player, string worker, int granted, int target) {
     return granted;
 }
 
+int APRG_RelicPlaceWorkers(int player, string worker, int granted, int target) {
+    return APRG_RelicPlaceWorkersAt(player,worker,granted,target,APRG_RelicBasePoint(player));
+}
+
 string APRG_RelicFrogUnitType(int player) {
     string r;
-    r = PlayerRace(player);
-    if (r == "Zerg") {
-        if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_Zergling")) { return "AP_Zergling"; }
-        return "Zergling";
-    }
-    if (r == "Prot") {
-        if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_ZealotAiur")) { return "AP_ZealotAiur"; }
-        return "Zealot";
-    }
-    if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_Marine")) { return "AP_Marine"; }
-    return "Marine";
+    r = APRG_ContractMissionRace(player);
+    if (r == "Zerg") { return "AP_Zergling"; }
+    if (r == "Prot") { return "AP_ZealotAiur"; }
+    return "AP_Marine";
 }
 
 bool APRG_RelicIsMeleeUnit(unit u) {
@@ -278,19 +274,20 @@ void APRG_RelicApplyTelescope(unit u, int player) {
     if (boosted) { APRG_RelicBuff(u, "APRogueRelicTelescope"); }
 }
 
-void APRG_RelicApplyScaleType(string link, int player) {
-    string sKey;
-    sKey = "APRG_ScaleType_" + link;
-    if (DataTableGetBool(true, sKey)) { return; }
-    DataTableSetBool(true, sKey, true);
-    if (CatalogEntryIsValid(c_gameCatalogUnit, link)) {
-        if (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, link, "CostResource[Minerals]", player)) > 0) {
-            CatalogFieldValueModify(c_gameCatalogUnit, link, "CostResource[Minerals]", player, "0.85", c_upgradeOperationMultiply);
-        }
-        if (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, link, "CostResource[Vespene]", player)) > 0) {
-            CatalogFieldValueModify(c_gameCatalogUnit, link, "CostResource[Vespene]", player, "1.15", c_upgradeOperationMultiply);
-        }
+// CostResource is integer-valued. Set rounded costs explicitly, preserving zero costs.
+void APRG_RelicScaleCost(string link, int player, string field, int percent) {
+    int amount = StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, link, field, player));
+    if (amount > 0) {
+        CatalogFieldValueSet(c_gameCatalogUnit, link, field, player, IntToString(MaxI(1, (amount * percent + 50) / 100)));
     }
+}
+
+void APRG_RelicApplyScaleType(string link, int player) {
+    string sKey = "APRG_ScaleType_" + link;
+    if (DataTableGetBool(true, sKey) || !CatalogEntryIsValid(c_gameCatalogUnit, link)) { return; }
+    DataTableSetBool(true, sKey, true);
+    APRG_RelicScaleCost(link, player, "CostResource[Minerals]", 80);
+    APRG_RelicScaleCost(link, player, "CostResource[Vespene]", 115);
 }
 
 void APRG_RelicApplyRivetsType(string link, int player) {
@@ -428,6 +425,16 @@ bool APRG_RelicDefense(string link) {
 }
 
 // Native stim buttons depend on both player research and a permitted command.
+// Only arm the command on first grant. The per-form IceType guard below
+// preserves a player's later right-click choice and the current order queue.
+void APRG_ArmIceStim(unit u, string link) {
+    abilcmd cmd=AbilityCommand(link,0);
+    if (!UnitCheckAbilCmdState(u,cmd,c_cmdStateIsAutoCast) &&
+        CatalogFieldValueGet(c_gameCatalogAbil,link,"Flags[AutoCast]",UnitGetOwner(u))=="1") {
+        UnitIssueOrder(u,OrderSetAutoCast(cmd,true),c_orderQueueAddToFront);
+    }
+}
+
 bool APRG_RelicNativeStim(unit u, string ability, string research) {
     int p = UnitGetOwner(u);
     if (!UnitAbilityExists(u,ability)) { return false; }
@@ -438,6 +445,7 @@ bool APRG_RelicNativeStim(unit u, string ability, string research) {
     TechTreeAbilityAllow(p,AbilityCommand(ability,0),true);
     UnitAbilityEnable(u,ability,true);
     UnitAbilityShow(u,ability,true);
+    APRG_ArmIceStim(u,ability);
     return true;
 }
 
@@ -509,6 +517,7 @@ bool APRG_RelicIce(unit u) {
     UnitAbilityShow(u,"APRogueRelicIceStim",true);
     UnitAbilityEnable(u,"APRogueRelicIceStim",true);
     if (!UnitAbilityCheck(u,"APRogueRelicIceStim",true)) { return false; }
+    APRG_ArmIceStim(u,"APRogueRelicIceStim");
     key = "APRG_RelicIceCard_" + IntToString(player) + "_" + link;
     if (DataTableGetBool(true,key)) { return true; }
     // The array element exists in XML. Catalog writes never append a new row.
@@ -644,6 +653,9 @@ void APRG_SnakeApply(unit u) {
     }
 }
 
+include "Scripts/SpireFieldRelics"
+include "Scripts/SevenShell"
+
 void APRG_RelicApply(unit u, bool born, point basePoint, unitgroup nests) {
     string key;
     string link;
@@ -680,6 +692,7 @@ void APRG_RelicApply(unit u, bool born, point basePoint, unitgroup nests) {
     }
     link = UnitGetType(u);
     structure = UnitTypeTestAttribute(link,c_unitAttributeStructure);
+    if (sfSweep) { SFApply(u,link,structure,now); }
     if (g_aprgGuideConfigured) { APRG_GuideApply(u); }
     if (APRG_RelicHas(2)) { APRG_RelicBuff(u,"APRogueRelicArmguard"); }
     if (structure) {
@@ -809,7 +822,7 @@ void APRG_UnityBirthHealth(unit u, bool complete) {
 
 bool APRG_RelicCreated_Func(bool testConds, bool runActions) {
     unit u;
-    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && g_aprgRelicMask4 == 0 && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
+    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && g_aprgRelicMask4 == 0 && !sfSweep && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
     u = EventUnitCreatedUnit();
     if (u == null) { u = EventUnitProgressUnit(); }
     if (u == null) { u = EventUnit(); }
@@ -837,6 +850,7 @@ bool APRG_RelicBuild_Func(bool testConds, bool runActions) {
     int player;
     if (runActions && g_aprgStarted && g_aprgRelicConfigured) {
         b = EventUnitProgressUnit();
+        if (sfReady) { SFBuildStart(b); }
         APRG_RelicConstruction(b);
         if (b != null && APRG_Relic3Has(17) && !g_aprgRelicPaperclipUsed && UnitGetOwner(b) == APRG_GetPrimaryPlayer()) {
             bLink = UnitGetType(b);
@@ -844,7 +858,7 @@ bool APRG_RelicBuild_Func(bool testConds, bool runActions) {
                 g_aprgRelicPaperclipUsed = true;
                 player = APRG_GetPrimaryPlayer();
                 APRG_RelicResources(
-                    StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, bLink, "CostResource[Minerals]", player)),
+                    50 + StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, bLink, "CostResource[Minerals]", player)),
                     StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, bLink, "CostResource[Vespene]", player))
                 );
             }
@@ -868,9 +882,15 @@ bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
     int roll;
     if (!runActions || !g_aprgStarted || !g_aprgRelicConfigured || EventUnitDamageAmount() <= 0.0) { return true; }
     if (!APRG_RelicHas(0) && !APRG_RelicHas(1) && !APRG_RelicHas(13) && !APRG_Relic2Has(3) &&
-        !APRG_Relic3Has(0) && !APRG_Relic3Has(1) && !APRG_Relic3Has(5) && !APRG_Relic3Has(16) && !APRG_Relic3Has(23) && g_aprgRelicMask4 == 0) { return true; }
+        !APRG_Relic3Has(0) && !APRG_Relic3Has(1) && !APRG_Relic3Has(5) && !APRG_Relic3Has(16) && !APRG_Relic3Has(23) && !sfHas[40] && g_aprgRelicMask4 == 0) { return true; }
     u = EventUnit();
     if (u == null) { return true; }
+    if (sfHas[40] && UnitGetOwner(u)==APRG_GetPrimaryPlayer() && EventUnitDamageSourceUnit()!=null &&
+        libNtve_gf_PlayerIsEnemy(UnitGetOwner(EventUnitDamageSourceUnit()),UnitGetOwner(u),libNtve_ge_PlayerRelation_Enemy) &&
+        !UnitHasBehavior(u,"SpireField40CD") && !UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure) && APRG_RelicIsMeleeUnit(u)) {
+        APRG_RelicBuff(u,"SpireField40CD");
+        APRG_RelicBuff(u,"SpireField40");
+    }
     if (g_aprgRelicMask4 != 0) { APRG_Relic4Damage(u, EventUnitDamageSourceUnit(), EventUnitDamageAmount()); }
     // Lucky Clover & The Boot: outgoing player damage adjustments (with re-entrancy guard)
     if (!g_aprgRelicCombatDmgGuard && (APRG_Relic3Has(16) || APRG_Relic3Has(23)) && UnitGetOwner(u) != APRG_GetPrimaryPlayer()) {
@@ -953,14 +973,16 @@ bool APRG_RelicDeath_Func(bool testConds, bool runActions) {
     unitgroup nearby;
     unit victim;
     int j;
-    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgBountyAnyActive) || (!APRG_RelicHas(3) && !APRG_RelicHas(4) && !APRG_RelicHas(17) && !APRG_Relic2Has(4) && !APRG_Relic3Has(21) && g_aprgRelicMask4 == 0 && !g_aprgBountyAnyActive)) { return true; }
+    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgBountyAnyActive) || (!APRG_RelicHas(3) && !APRG_RelicHas(4) && !APRG_RelicHas(17) && !APRG_Relic2Has(4) && !APRG_Relic3Has(21) && g_aprgRelicMask4 == 0 && !sfHas[41] && !g_aprgBountyAnyActive)) { return true; }
     u = EventUnit();
     if (!APRG_GameplayDeathAllowed(u)) { return true; }
     player = APRG_GetPrimaryPlayer();
     if (!UnitFilterMatch(u,player,UnitFilter(0,0,(1 << c_targetFilterMissile),0))) { return true; }
+    if (sfHas[41] && libNtve_gf_KillingPlayer()==player &&
+        libNtve_gf_PlayerIsEnemy(UnitGetOwner(u),player,libNtve_ge_PlayerRelation_Enemy)) { sfKills+=1; }
     if (UnitGetOwner(u) == player && !UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure)) {
         g_aprgRelicDeaths += 1;
-        if (APRG_RelicHas(4) && g_aprgRelicDeaths % 5 == 0) { APRG_RelicResources(40,10); }
+        if (APRG_RelicHas(4) && g_aprgRelicDeaths % 5 == 0) { APRG_RelicResources(55,15); }
         if (APRG_RelicHas(17) && g_aprgRelicDeaths >= 3 && !g_aprgRelicBlocks) {
             g_aprgRelicBlocks = true;
             g_aprgRelicBuilds += 5;
@@ -970,8 +992,8 @@ bool APRG_RelicDeath_Func(bool testConds, bool runActions) {
             typeDeaths = DataTableGetInt(true, "APRG_BlackBox_" + deadType) + 1;
             DataTableSetInt(true, "APRG_BlackBox_" + deadType, typeDeaths);
             if (typeDeaths == 50 || typeDeaths == 100) {
-                CatalogFieldValueModify(c_gameCatalogUnit, deadType, "CostResource[Minerals]", player, "0.9", c_upgradeOperationMultiply);
-                CatalogFieldValueModify(c_gameCatalogUnit, deadType, "CostResource[Vespene]", player, "0.9", c_upgradeOperationMultiply);
+                APRG_RelicScaleCost(deadType, player, "CostResource[Minerals]", 85);
+                APRG_RelicScaleCost(deadType, player, "CostResource[Vespene]", 85);
                 DataTableSetInt(true, "APRG_BlackBoxStack_" + deadType, typeDeaths / 50);
             }
         }
@@ -980,8 +1002,8 @@ bool APRG_RelicDeath_Func(bool testConds, bool runActions) {
         if (libNtve_gf_PlayerIsEnemy(libNtve_gf_KillingPlayer(), player, libNtve_ge_PlayerRelation_Enemy)) {
             deadType = UnitGetType(u);
             APRG_RelicResources(
-                (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, deadType, "CostResource[Minerals]", player)) * 3) / 4,
-                (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, deadType, "CostResource[Vespene]", player)) * 3) / 4
+                (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, deadType, "CostResource[Minerals]", player)) * 9) / 10,
+                (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, deadType, "CostResource[Vespene]", player)) * 9) / 10
             );
             nearby = UnitGroup(null, c_playerAny, RegionCircle(UnitGetPosition(u), 5.0), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
             j = 1;
@@ -994,7 +1016,7 @@ bool APRG_RelicDeath_Func(bool testConds, bool runActions) {
             }
         }
     }
-    if (APRG_RelicHas(3) && libNtve_gf_PlayerIsEnemy(UnitGetOwner(u),player,libNtve_ge_PlayerRelation_Enemy) && libNtve_gf_KillingPlayer() == player) { APRG_RelicResources(2,1); }
+    if (APRG_RelicHas(3) && libNtve_gf_PlayerIsEnemy(UnitGetOwner(u),player,libNtve_ge_PlayerRelation_Enemy) && libNtve_gf_KillingPlayer() == player) { APRG_RelicResources(3,1); }
     if (g_aprgRelicMask4 != 0) { APRG_Relic4Death(u, EventUnitDamageSourceUnit()); }
     if (g_aprgBountyAnyActive) { APRG_BountyOnDeath(u, player); }
     return true;
@@ -1048,22 +1070,23 @@ bool APRG_RelicTick_Func(bool testConds, bool runActions) {
     int flowers;
     bool scanEnemies;
     bool watchActive;
+    if (runActions && g_aprgStarted && sfReady) { SFTick(GameGetMissionTime()); }
     if (runActions && g_aprgStarted && g_aprgBountyAnyActive) { APRG_BountyTick(APRG_GetPrimaryPlayer(), GameGetMissionTime()); }
-    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && g_aprgRelicMask4 == 0 && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
+    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && g_aprgRelicMask4 == 0 && !sfSweep && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
     if (g_aprgSnakeBite) { APRG_SnakeHookArmyButton(); }
     now = GameGetMissionTime();
     if (!g_aprgRelicFive && now >= 300.0) {
         g_aprgRelicFive = true;
         if (APRG_RelicHas(6)) { APRG_RelicLipstick(); }
-        if (APRG_RelicHas(8)) { APRG_RelicResources(400,200); }
+        if (APRG_RelicHas(8)) { APRG_RelicResources(500,250); }
     }
     if (!g_aprgRelicTen && now >= 600.0) {
         g_aprgRelicTen = true;
-        if (APRG_RelicHas(9)) { APRG_RelicResources(600,400); }
+        if (APRG_RelicHas(9)) { APRG_RelicResources(800,500); }
     }
     flowers = FixedToInt(now / 300.0);
     if (APRG_RelicHas(16) && flowers > g_aprgRelicFlower) {
-        APRG_RelicResources(200*(flowers-g_aprgRelicFlower),100*(flowers-g_aprgRelicFlower));
+        APRG_RelicResources(260*(flowers-g_aprgRelicFlower),130*(flowers-g_aprgRelicFlower));
         g_aprgRelicFlower = flowers;
     }
     if (APRG_Relic2Has(0) || APRG_Relic3Has(10) || APRG_Relic4Has(14)) {
@@ -1071,7 +1094,7 @@ bool APRG_RelicTick_Func(bool testConds, bool runActions) {
         while (i < 6) {
             if (g_aprgPotionUsed[i] && !g_aprgRelicBottleSeen[i]) {
                 g_aprgRelicBottleSeen[i] = true;
-                if (APRG_Relic2Has(0)) { APRG_RelicResources(100, 50); }
+                if (APRG_Relic2Has(0)) { APRG_RelicResources(130, 65); }
                 if (APRG_Relic3Has(10)) { g_aprgRelicFlareEnd = now + 12.0; }
                 if (APRG_Relic4Has(14)) { g_aprgRelic4LampEnd = now + 30.0; }
             }
@@ -1081,7 +1104,7 @@ bool APRG_RelicTick_Func(bool testConds, bool runActions) {
     if (g_aprgRelicMask4 != 0) { APRG_Relic4Tick(APRG_GetPrimaryPlayer(), now); }
     if (APRG_Relic3Has(14) && !g_aprgRelicFrogSpawned && now >= 10.0) {
         g_aprgRelicFrogSpawned = true;
-        group = UnitCreate(3, APRG_RelicFrogUnitType(APRG_GetPrimaryPlayer()), c_unitCreateIgnorePlacement, APRG_GetPrimaryPlayer(), APRG_RelicBasePoint(APRG_GetPrimaryPlayer()), 0.0);
+        group = APRG_CreatePlayerUnitsSafe(3, APRG_RelicFrogUnitType(APRG_GetPrimaryPlayer()), APRG_GetPrimaryPlayer(), APRG_RelicBasePoint(APRG_GetPrimaryPlayer()), 0.0);
         i = 1;
         while (i <= UnitGroupCount(group, c_unitCountAlive)) {
             u = UnitGroupUnit(group, i);
@@ -1100,7 +1123,7 @@ bool APRG_RelicTick_Func(bool testConds, bool runActions) {
     if (APRG_Relic3Has(25) && now >= 30.0) {
         if (!g_aprgRelicLunchboxFired) {
             g_aprgRelicLunchboxFired = true;
-            APRG_RelicResources(300, 150);
+            APRG_RelicResources(400, 200);
         }
         if (g_aprgRelicLunchboxWorkers < 4) {
             player = APRG_GetPrimaryPlayer();
@@ -1109,7 +1132,7 @@ bool APRG_RelicTick_Func(bool testConds, bool runActions) {
     }
     if (APRG_Relic3Has(18) && !g_aprgRelicBrokenWatchFired && now >= 420.0) {
         g_aprgRelicBrokenWatchFired = true;
-        APRG_RelicResources(200, 0);
+        APRG_RelicResources(260, 0);
         group = UnitGroup(null, APRG_GetPrimaryPlayer(), RegionEntireMap(), UnitFilter(1 << c_targetFilterStructure, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
         i = 1;
         while (i <= UnitGroupCount(group, c_unitCountAlive)) {
@@ -1235,7 +1258,7 @@ void APRG_ConfigureRelicMask(int mask) {
         }
     }
     if (APRG_RelicHas(15) && (previous & (1 << 15)) == 0) { g_aprgRelicBuilds += 3; }
-    if (APRG_RelicHas(14) && (previous & (1 << 14)) == 0) { APRG_RelicResources(200,100); }
+    if (APRG_RelicHas(14) && (previous & (1 << 14)) == 0) { APRG_RelicResources(260,130); }
     APRG_RelicTick_Func(false,true);
 }
 
@@ -1289,8 +1312,8 @@ bool APRG_RelicConfig2_Func(bool testConds, bool runActions) {
     if (emptySlots > 0) {
         g_aprgRelicEmptySlots = emptySlots;
         CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightPack", "Modification.MoveSpeedMultiplier", player, FixedToString(1.0 + IntToFixed(emptySlots) * 0.02, 4));
-        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightPackProd", "Modification.RateMultiplierArray[Progress]", player, FixedToString(1.0 + IntToFixed(emptySlots) * 0.03, 4));
-        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightPackProd", "Modification.RateMultiplierArray[Queueable]", player, FixedToString(1.0 + IntToFixed(emptySlots) * 0.03, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightPackProd", "Modification.RateMultiplierArray[Progress]", player, FixedToString(1.0 + IntToFixed(emptySlots) * 0.04, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightPackProd", "Modification.RateMultiplierArray[Queueable]", player, FixedToString(1.0 + IntToFixed(emptySlots) * 0.04, 4));
     }
     if (anvilCount > 0) {
         g_aprgRelicAnvilCount = anvilCount;
@@ -1310,11 +1333,11 @@ bool APRG_RelicConfig2_Func(bool testConds, bool runActions) {
     }
     if (APRG_Relic2Has(6) && compass > 0 && !g_aprgRelicCompassApplied) {
         g_aprgRelicCompassApplied = true;
-        APRG_RelicResources(500, 250);
+        APRG_RelicResources(650, 325);
     }
     if (APRG_Relic2Has(0) && preBottles > 0 && !g_aprgRelicPreBottleApplied) {
         g_aprgRelicPreBottleApplied = true;
-        APRG_RelicResources(100 * preBottles, 50 * preBottles);
+        APRG_RelicResources(130 * preBottles, 65 * preBottles);
     }
     if (APRG_Relic2Has(9)) {
         g_aprgRelicTicketBuff = ticketBuff > 0;
@@ -1339,7 +1362,7 @@ bool APRG_RelicConfig3_Func(bool testConds, bool runActions) {
     g_aprgRelicConfigured = true;
     if (APRG_Relic3Has(12) && !g_aprgRelicHourglassPaid) {
         g_aprgRelicHourglassPaid = true;
-        APRG_RelicResources(600, 300);
+        APRG_RelicResources(800, 400);
     }
     APRG_RelicTick_Func(false, true);
     return true;
@@ -1736,7 +1759,7 @@ void APRG_Relic4Death(unit u, unit killer) {
         g_aprgRelic4MarbleDeaths += 1;
         if (g_aprgRelic4MarbleDeaths % 15 == 0) {
             g_aprgRelic4MarbleTriggers += 1;
-            APRG_RelicResources(100, 25);
+            APRG_RelicResources(130, 35);
         }
     }
 
@@ -1786,7 +1809,7 @@ void APRG_Relic4Tick(int player, fixed now) {
     if (APRG_Relic4Has(9) && !g_aprgRelic4TinBucketFired && now >= 90.0) {
         g_aprgRelic4TinBucketFired = true;
         if (!g_aprgRelic4CombatLost) {
-            APRG_RelicResources(700, 300);
+            APRG_RelicResources(900, 400);
         }
     }
 
@@ -1833,12 +1856,17 @@ bool APRG_RelicBuildDone_Func(bool testConds, bool runActions) {
     unit b;
     int player;
     if (!runActions || !g_aprgStarted || !g_aprgRelicConfigured) { return true; }
+    if (sfReady) {
+        b=EventUnitProgressUnit();
+        if (b==null) { b=EventUnit(); }
+        SFBuildDone(b);
+    }
     if (!APRG_Relic4Has(11) || g_aprgRelic4PencilFired) { return true; }
     b = EventUnit();
     player = APRG_GetPrimaryPlayer();
     if (b != null && UnitGetOwner(b) == player && UnitTypeTestAttribute(UnitGetType(b), c_unitAttributeStructure)) {
         g_aprgRelic4PencilFired = true;
-        APRG_RelicResources(50, 0);
+        APRG_RelicResources(70, 0);
     }
     return true;
 }
@@ -2151,13 +2179,14 @@ void APRG_BountySpawnBoss(int slot, int player) {
     bossIdx = g_aprgBountyBossIdx[slot];
     uLink = APRG_BountyBossUnitLink(bossIdx);
     if (!CatalogEntryIsValid(c_gameCatalogUnit, uLink)) { uLink = "AP_Marauder"; }
-    if (!CatalogEntryIsValid(c_gameCatalogUnit, uLink)) { uLink = "Marauder"; }
+    if (!CatalogEntryIsValid(c_gameCatalogUnit, uLink)) { return; }
     researchOwner = APRG_BountyResearchOwner(enemyP);
     if (researchOwner < 0) { researchOwner = enemyP; }
     APRG_BountyApplyResearch(researchOwner, uLink);
     created = UnitCreate(1, uLink, c_unitCreateIgnorePlacement, researchOwner, pt, 270.0);
     if (UnitGroupCount(created, c_unitCountAlive) <= 0) {
-        created = UnitCreate(1, "Marauder", c_unitCreateIgnorePlacement, enemyP, pt, 270.0);
+        uLink = "AP_Marauder";
+        created = UnitCreate(1, uLink, c_unitCreateIgnorePlacement, enemyP, pt, 270.0);
     }
     if (UnitGroupCount(created, c_unitCountAlive) <= 0) { return; }
     g_aprgBountySpawned[slot] = true;
@@ -2563,6 +2592,8 @@ bool APRG_BountyConfig_Func(bool testConds, bool runActions) {
 }
 
 void APRG_RelicExpansionInit() {
+    NMInit();
+    TriggerAddEventChatMessage(TriggerCreate("SFConfig"),c_playerAny,"?SpireField",false);
     g_aprgSnakeSelectTrigger = TriggerCreate("APRG_SnakeSelectWorkers_Func");
     TriggerAddEventHotkeyPressed(g_aprgSnakeSelectTrigger,c_playerAny,c_hotkeyArmySelect,true);
     g_aprgSnakeButtonTrigger = TriggerCreate("APRG_SnakeSelectWorkers_Func");

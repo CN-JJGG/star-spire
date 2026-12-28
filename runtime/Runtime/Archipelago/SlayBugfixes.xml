@@ -1052,9 +1052,9 @@
     <Name value="Behavior/Name/APRogueRelicStopwatchWorker" />
     <Alignment value="Positive" />
     <MaxStackCount value="1" />
-    <Modification MoveSpeedMultiplier="1.15">
-      <RateMultiplierArray index="Progress" value="1.15" />
-      <RateMultiplierArray index="Morph" value="1.15" />
+    <Modification MoveSpeedMultiplier="1.2">
+      <RateMultiplierArray index="Progress" value="1.2" />
+      <RateMultiplierArray index="Morph" value="1.2" />
     </Modification>
   </CBehaviorBuff>
   <CBehaviorBuff id="APRogueRelicStopwatchSupply">
@@ -1076,8 +1076,8 @@
     <Alignment value="Positive" />
     <MaxStackCount value="1" />
     <Modification>
-      <RateMultiplierArray index="Progress" value="1.6" />
-      <RateMultiplierArray index="Queueable" value="1.6" />
+      <RateMultiplierArray index="Progress" value="1.8" />
+      <RateMultiplierArray index="Queueable" value="1.8" />
     </Modification>
   </CBehaviorBuff>
   <CBehaviorBuff id="APRogueRelicWhistleAura">
@@ -1192,7 +1192,12 @@
     </CmdButtonArray>
     <Flags index="AutoCast" value="1" />
     <Flags index="AutoCastOn" value="1" />
+    <Flags index="RequireTargetVision" value="0" />
+    <Flags index="PassengerAcquirePassengers" value="1" />
+    <AutoCastRange value="15" />
     <AutoCastValidatorArray value="AP_CasterIsFiringOrAnimatingWeapon" />
+    <AutoCastValidatorArray value="SpireIceReady" />
+    <AutoCastValidatorArray value="SpireIceCanPay" />
     <Cost>
       <Vital index="Life" value="10" />
       <Cooldown Link="APRogueRelicIceStim" TimeUse="15" />
@@ -5180,4 +5185,20 @@
     <EffectArray index="0" Reference="Weapon,AP_BileLauncherBombardment,Range" Value="8" />
   </CUpgrade>
   <CBehaviorBuff id="AP_SiegeTankSiegeModeProgressiveRangeIncease"><Modification RangedWeaponRange="0.8" /></CBehaviorBuff>
+  <CBehaviorBuff id="SpireDrillWarmup">
+    <Name value="Behavior/Name/SpireDrillWarmup"/>
+    <Tooltip value="Behavior/Tooltip/SpireDrillWarmup"/>
+    <InfoIcon value="Assets\Textures\SpireEffects\laserdrill_coop.dds"/>
+    <Modification>
+      <StateFlags index="SuppressAttack" value="1"/>
+      <AbilClassDisableArray index="CAbilAttack" value="1"/>
+    </Modification>
+  </CBehaviorBuff>
+  <!-- The original detector-only autocast validator is shared with Mengsk.
+       Override only the Blood Hunter command and retain the native set and actors. -->
+  <CAbilEffectTarget id="AP_DarkTemplarVoidStasis">
+    <TargetFilters index="0" value="-;Player,Ally,Neutral,Heroic,Missile,Stasis,UnderConstruction,Hidden,Invulnerable,Dead"/>
+    <AutoCastFilters value="Visible,Enemy;Heroic,Missile,Stasis,UnderConstruction,Hidden,Invulnerable,Dead"/>
+    <AutoCastValidatorArray index="0" value="AP_NotStasis"/>
+  </CAbilEffectTarget>
 </Catalog>

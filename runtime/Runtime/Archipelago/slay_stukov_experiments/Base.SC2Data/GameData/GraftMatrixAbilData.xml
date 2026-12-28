@@ -1426,7 +1426,7 @@
         <Flags index="IgnoreFacing" value="1"/>
         <Flags index="ShowProgress" value="1"/>
         <Flags index="SuppressMovement" value="1"/>
-        <InfoArray Unit="InfestorTerran">
+        <InfoArray Unit="AP_InfestorTerran">
             <SectionArray index="Abils">
                 <DurationArray index="Delay" value="0.5"/>
                 <EffectArray index="Finish" value="InfestedTerransTimedLife"/>
@@ -2673,12 +2673,12 @@
             <LineTexture value="Assets\Textures\WayPointLine.dds"/>
         </OrderArray>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
-        <BuildMorphAbil value="SIBarracksLiftOff"/>
+        <BuildMorphAbil value="SpireExperiment_SEBarracksLiftOff2"/>
         <FlagArray index="InstantPlacement" value="1"/>
         <FlagArray index="PeonDisableAbils" value="1"/>
         <FlagArray index="ShowProgress" value="1"/>
         <Alert value="AddOnComplete"/>
-        <InfoArray index="Build1" Unit="SIBarracksTechLab" Time="25" AddOnParentCmdPriority="-1">
+        <InfoArray index="Build1" Unit="AP_SH_SIBarracksTechLab" Time="25" AddOnParentCmdPriority="-1">
             <Button DefaultButtonFace="BuildSITechLabBarracks"/>
         </InfoArray>
         <Type value="AddOn"/>
@@ -2739,12 +2739,12 @@
             <LineTexture value="Assets\Textures\WayPointLine.dds"/>
         </OrderArray>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
-        <BuildMorphAbil value="SIFactoryLiftOff"/>
+        <BuildMorphAbil value="SpireExperiment_SEFactoryLiftOff"/>
         <FlagArray index="InstantPlacement" value="1"/>
         <FlagArray index="PeonDisableAbils" value="1"/>
         <FlagArray index="ShowProgress" value="1"/>
         <Alert value="AddOnComplete"/>
-        <InfoArray index="Build1" Unit="SIFactoryTechLab" Time="25" AddOnParentCmdPriority="-1">
+        <InfoArray index="Build1" Unit="AP_SH_SIFactoryTechLab" Time="25" AddOnParentCmdPriority="-1">
             <Button DefaultButtonFace="BuildSITechLabFactory"/>
         </InfoArray>
         <Type value="AddOn"/>
@@ -2894,12 +2894,12 @@
             <LineTexture value="Assets\Textures\WayPointLine.dds"/>
         </OrderArray>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
-        <BuildMorphAbil value="SIStarportLiftOff"/>
+        <BuildMorphAbil value="SpireExperiment_SEStarportLiftOff"/>
         <FlagArray index="InstantPlacement" value="1"/>
         <FlagArray index="PeonDisableAbils" value="1"/>
         <FlagArray index="ShowProgress" value="1"/>
         <Alert value="AddOnComplete"/>
-        <InfoArray index="Build1" Unit="SIStarportTechLab" Time="25" AddOnParentCmdPriority="-1">
+        <InfoArray index="Build1" Unit="AP_SH_SIStarportTechLab" Time="25" AddOnParentCmdPriority="-1">
             <Button DefaultButtonFace="BuildSITechLabStarport"/>
         </InfoArray>
         <Type value="AddOn"/>
@@ -3593,7 +3593,7 @@
     <CAbilWarpTrain id="SpireExperiment_SEMorphCount">
         <EditorCategories value="Race:Protoss,AbilityorEffectType:Structures"/>
         <DataCollection value="WarpGateTrain"/>
-        <InfoArray index="Train1" Time="5" Unit="Zealot">
+        <InfoArray index="Train1" Time="5" Unit="AP_ZealotAiur">
             <Charge>
                 <CountMax value="1"/>
                 <CountStart value="1"/>
@@ -3604,7 +3604,7 @@
             <Cooldown Link="WarpGateTrainWarpGateTrain2WarpGateTrainSEMorphCount" TimeUse="28"/>
             <Button DefaultButtonFace="Zealot"/>
         </InfoArray>
-        <InfoArray index="Train2" Time="5" Unit="Stalker">
+        <InfoArray index="Train2" Time="5" Unit="AP_StalkerShakuras">
             <Charge>
                 <CountMax value="1"/>
                 <CountStart value="1"/>
@@ -3615,7 +3615,7 @@
             <Cooldown Link="WarpGateTrainWarpGateTrain2WarpGateTrainSEMorphCount" TimeUse="32"/>
             <Button DefaultButtonFace="Stalker" State="Restricted" Requirements="HaveCyberneticsCore"/>
         </InfoArray>
-        <InfoArray index="Train4" Time="5" Unit="HighTemplar">
+        <InfoArray index="Train4" Time="5" Unit="AP_HighArchonTemplar">
             <Charge>
                 <CountMax value="1"/>
                 <CountStart value="1"/>
@@ -3626,7 +3626,7 @@
             <Cooldown Link="WarpGateTrainWarpGateTrain2WarpGateTrainSEMorphCount" TimeUse="45"/>
             <Button DefaultButtonFace="HighTemplar" State="Restricted" Requirements="HaveTemplarArchives"/>
         </InfoArray>
-        <InfoArray index="Train5" Time="5" Unit="DarkTemplar">
+        <InfoArray index="Train5" Time="5" Unit="AP_DarkTemplarShakuras">
             <Charge>
                 <CountMax value="1"/>
                 <CountStart value="1"/>
@@ -3637,7 +3637,7 @@
             <Cooldown Link="WarpGateTrainWarpGateTrain2WarpGateTrainSEMorphCount" TimeUse="45"/>
             <Button DefaultButtonFace="DarkTemplar" State="Restricted" Requirements="HaveDarkShrine"/>
         </InfoArray>
-        <InfoArray index="Train6" Time="5" Unit="Sentry">
+        <InfoArray index="Train6" Time="5" Unit="AP_SentryAiur">
             <Charge>
                 <CountMax value="1"/>
                 <CountStart value="1"/>

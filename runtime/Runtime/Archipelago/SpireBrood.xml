@@ -1,4 +1,32 @@
 <Catalog>
+    <!-- All In alone. Reject the campaign queen before the energy damage/drain
+         pair runs, including during retreat. Player hero types remain valid. -->
+    <CValidatorUnitType id="SpireNotCharQueen">
+        <WhichUnit Value="Target"/>
+        <Value value="KerriganChar"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CEffectSet id="AP_FeedbackSet">
+        <ValidatorArray value="SpireNotCharQueen"/>
+    </CEffectSet>
+    <CEffectSet id="SpireExperiment_SEFeedbackSet">
+        <ValidatorArray value="SpireNotCharQueen"/>
+    </CEffectSet>
+    <CAbilEffectTarget id="SpireExperiment_SEInfestedGhostSnipe4">
+        <AutoCastValidatorArray index="1" value="SpireNotCharQueen"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_Feedback">
+        <AutoCastValidatorArray index="1" value="SpireNotCharQueen"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_FeedbackArchon">
+        <AutoCastValidatorArray index="1" value="SpireNotCharQueen"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_FeedbackSignifier">
+        <AutoCastValidatorArray index="1" value="SpireNotCharQueen"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_FeedbackDarkArchon">
+        <AutoCastValidatorArray index="1" value="SpireNotCharQueen"/>
+    </CAbilEffectTarget>
     <CBehaviorBuff id="SpireBladeShield0" parent="ForceShield">
         <InfoFlags index="Hidden" value="0"/>
         <InfoIcon value="Assets\Textures\BTN-Ability-Protoss-HardenedShields-color.dds"/>

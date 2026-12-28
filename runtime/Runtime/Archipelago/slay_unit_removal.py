@@ -30,7 +30,7 @@ def price(s, ctx):
     if not _active(s, ctx):
         return 500
     if __import__('slay_relic_expansion').owned(s, ctx, 'scissors'):
-        return 300
+        return 250
     return 500 + 100 * _number(_ledger(s, ctx).get('count', 0))
 
 
@@ -133,6 +133,29 @@ def _reason(s, ctx, name=None):
     return ''
 
 
+def consume_unlock(s, ctx, unit_name):
+    """Consume receipts within a validated transaction, without the shop's charge or bonuses."""
+    from slay_performance import invalidate
+    st=s.state(ctx)
+    ledger = st.setdefault('rooms', {}).setdefault(LEDGER, {})
+    receipts = ledger.setdefault('receipts', {})
+    current = Counter(key for key, name in _source_rows(s, ctx) if name == unit_name)
+    for key, count in current.items():
+        receipts[key] = max(_number(receipts.get(key, 0)), count)
+    # Unit purchases are local inventory, unlike the AP server's receipts.
+    # Keep every technology entry and the separate purchase-cycle history.
+    st.setdefault('purchases', {}).pop(unit_name, None)
+    ledger.setdefault('units', {})[unit_name] = _number(ledger.get('units', {}).get(unit_name, 0)) + 1
+    invalidate(ctx)
+    # Other source extensions can provide a unit without an AP receipt.
+    # Consume that existing contribution, while allowing later gains.
+    residue = _number(s._logic_owned_item_counts(ctx).get(unit_name, 0))
+    if residue:
+        extra = ledger.setdefault('extra', {})
+        extra[unit_name] = _number(extra.get(unit_name, 0)) + residue
+    invalidate(ctx)
+
+
 def remove(s, ctx, unit_name):
     """Remove one whole unit type atomically without using purchase allowance."""
     from slay_expedition import lang, transaction
@@ -148,27 +171,13 @@ def remove(s, ctx, unit_name):
             return False, reason
         cost = price(s, ctx)
         st = s.state(ctx)
-        ledger = st.setdefault('rooms', {}).setdefault(LEDGER, {})
-        receipts = ledger.setdefault('receipts', {})
-        current = Counter(key for key, name in _source_rows(s, ctx) if name == unit_name)
-        for key, count in current.items():
-            receipts[key] = max(_number(receipts.get(key, 0)), count)
-        # Unit purchases are local inventory, unlike the AP server's receipts.
-        # Keep every technology entry and the separate purchase-cycle history.
-        st.setdefault('purchases', {}).pop(unit_name, None)
-        ledger.setdefault('units', {})[unit_name] = _number(ledger.get('units', {}).get(unit_name, 0)) + 1
-        invalidate(ctx)
-        # Other source extensions can provide a unit without an AP receipt.
-        # Consume that existing contribution, while allowing later gains.
-        residue = _number(s._logic_owned_item_counts(ctx).get(unit_name, 0))
-        if residue:
-            extra = ledger.setdefault('extra', {})
-            extra[unit_name] = _number(extra.get(unit_name, 0)) + residue
+        consume_unlock(s,ctx,unit_name)
+        ledger = st['rooms'][LEDGER]
         ledger['count'] = _number(ledger.get('count', 0)) + 1
         st['spent'] = _number(st.get('spent', 0)) + cost
         if __import__('slay_relic_expansion').owned(s, ctx, 'scrap_receipt'):
             rooms = st.setdefault('rooms', {})
-            rooms['credit_bonus'] = _number(rooms.get('credit_bonus', 0)) + 150
+            rooms['credit_bonus'] = _number(rooms.get('credit_bonus', 0)) + 200
             cp_ledger = __import__('slay_checkpoint_cards').ledger(s, ctx)
             cp_ledger['bonus_charges'] = _number(cp_ledger.get('bonus_charges', 0)) + 1
         invalidate(ctx)
@@ -192,6 +201,9 @@ def install(s):
             removed.update({name: _number(value) for name, value in _ledger(s, ctx).get('extra', {}).items()})
             for name, amount in removed.items():
                 result[name] = max(0, result.get(name, 0) - amount)
+            if ctx.slay_config.get('nightmare'):
+                lost=_ledger(s,ctx).get('sacrifice')
+                if lost:result.pop(lost,None)
         return result
     s._logic_owned_item_counts = counts
 
@@ -201,6 +213,9 @@ def install(s):
         if _active(s, ctx):
             for name, amount in _consumed_counts(s, ctx, inventory=True).items():
                 result[name] = max(0, result.get(name, 0) - amount)
+            if ctx.slay_config.get('nightmare'):
+                lost=_ledger(s,ctx).get('sacrifice')
+                if lost:result.pop(lost,None)
         return result
     s._actual_item_counts = actual
 

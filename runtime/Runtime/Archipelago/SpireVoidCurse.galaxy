@@ -1,8 +1,15 @@
 // Enemy campaign technology and same-unit conversions, activated by the current route node.
 bool spireVoidActive;
+// Cache the launch packet, not opening enemies. The playable region, owners
+// and defense waves are only authoritative after the campaign handoff.
+string spireVoidPendingFactions;
+int spireVoidPendingAct;
+bool spireVoidPendingAdaptive;
+fixed spireVoidPhaseStart = -1.0;
 int spireVoidAct;
 int spireVoidAssaultStartSeconds;
 bool spireVoidAssaultNeedsPhase;
+int spireVoidPhaseWait;
 bool spireVoidAssaultAirOnly;
 fixed spireVoidAssaultEnabledAt = -1.0;
 bool spireVoidSecondWaveReinforcement;
@@ -63,12 +70,14 @@ void SpireVoidSetAssaultPhase(bool airOnly) {
 
 void SpireVoidUnlockAssaultAfter(int seconds) {
     if (spireVoidAssaultNeedsPhase && spireVoidAssaultEnabledAt < 0.0) {
+        spireVoidPhaseWait = seconds;
         spireVoidAssaultEnabledAt = GameGetMissionTime() + IntToFixed(seconds);
     }
 }
 
 bool SpireVoidExtraAssaultAllowed() {
     fixed now;
+    if (!APRG_MutationSpawnsReady()) { return false; }
     if (spireVoidAct < 3) { return true; }
     if (spireVoidAssaultNeedsPhase) {
         return spireVoidAssaultEnabledAt >= 0.0 && GameGetMissionTime() >= spireVoidAssaultEnabledAt &&
@@ -76,6 +85,7 @@ bool SpireVoidExtraAssaultAllowed() {
     }
     if (spireVoidAssaultStartSeconds == 0) { return true; }
     now = GameGetMissionTime();
+    if (spireVoidPhaseStart >= 0.0 && now - spireVoidPhaseStart < IntToFixed(spireVoidAssaultStartSeconds)) { return false; }
     return APRG_TimeSinceMacroBase(now) >= IntToFixed(spireVoidAssaultStartSeconds) &&
         !libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer());
 }
@@ -1926,7 +1936,7 @@ bool SpireVoidWaveSent(bool tc, bool run) {
         }
         i -= 1;
     }
-    if (SpireVoidHostile(EventPlayer())) { SpireVoidTrackActThreeWave(outgoing); }
+    if (SpireVoidHostile(EventPlayer()) && APRG_MutationSpawnsReady()) { SpireVoidTrackActThreeWave(outgoing); }
     return true;
 }
 const int c_spireVoidRiftLimit = 30;
@@ -2285,7 +2295,7 @@ bool SpireVoidPulse(bool tc, bool run) {
     if (spireVoidTick % 4 == 0) {
         SpireVoidProcessActThreeWaves();
         SpireVoidPulseAssaultWatch();
-        if (spireVoidRiftsEnabled) { SpireVoidRiftPulse(APRG_GetPrimaryPlayer()); }
+        if (spireVoidRiftsEnabled && APRG_MutationSpawnsReady()) { SpireVoidRiftPulse(APRG_GetPrimaryPlayer()); }
     }
     i = UnitGroupCount(spireVoidPendingBirths,c_unitCountAll);
     while (i > 0) {
@@ -2328,6 +2338,12 @@ bool SpireVoidPulse(bool tc, bool run) {
     return true;
 }
 void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
+    if (spireVoidAwaitingExpansion || (g_aprgRequiresCombatPhase && !g_aprgCombatPhaseStarted)) {
+        spireVoidPendingFactions = factions;
+        spireVoidPendingAct = act;
+        spireVoidPendingAdaptive = adaptiveWaves;
+        return;
+    }
     spireVoidAct = act;
     if (act >= 3) {
         if (adaptiveWaves || spireVoidNovaLanes) { spireVoidAdaptiveWaves = true; }
@@ -2365,4 +2381,17 @@ void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
     TriggerAddEventUnitCargo(TriggerCreate("SpireVoidCargoUnloaded"),null,false);
     TriggerAddEventPlayerAIWave(TriggerCreate("SpireVoidWaveSent"),c_playerAny);
     TriggerAddEventTimePeriodic(TriggerCreate("SpireVoidPulse"),0.25,c_timeGame);
+}
+
+void SpireVoidOpenPhase() {
+    int act = spireVoidPendingAct;
+    if (spireVoidPhaseStart >= 0.0) { return; }
+    spireVoidAwaitingExpansion = false;
+    spireVoidPhaseStart = GameGetMissionTime();
+    APRG_ResetDeploymentClocks(spireVoidPhaseStart);
+    if (act > 0) {
+        spireVoidPendingAct = 0;
+        SpireVoidStart(spireVoidPendingFactions, act, spireVoidPendingAdaptive);
+        spireVoidPendingFactions = "";
+    }
 }

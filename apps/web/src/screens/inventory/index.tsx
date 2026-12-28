@@ -85,11 +85,9 @@ function RelicMeter({ name, entry }: { name: string; entry: NonNullable<Inventor
   return (
     <div className="iv-progress">
       <span className="iv-progress-label">{label} {text}</span>
-      <Meter
-        value={target === null ? Number(current > 0) : Math.min(current, target)}
-        max={target ?? 1}
-        label={name + " · " + label + " " + text}
-      />
+      {target !== null && target > 0 && (
+        <Meter value={Math.min(current, target)} max={target} label={name + " · " + label + " " + text} />
+      )}
     </div>
   );
 }

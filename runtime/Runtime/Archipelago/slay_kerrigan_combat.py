@@ -10,11 +10,14 @@ FORMS = (
     ('虚空吞噬', '闪现至目标位置，获得可吸收300点伤害的护盾，持续12秒。对5格内的敌人造成300点伤害，对混合体额外造成150点伤害。每命中一个敌人恢复40点生命，最多恢复400点。', 'kerrigan-apocalypse'),
 )
 BUFFS = {
-    'Blade': ('刀锋化身', '攻击速度提高50%，普通攻击对目标周围2格内的其他敌人造成50%溅射伤害，跳击最多返还25点能量。持续20秒。', 'kerrigan-fury'),
+    'Guard': ('寄生重生', '本场首次受到致命伤害时，化为虫茧。8秒后恢复至50%生命。', 'zerg-carapace'),
+    'Pinned': ('粉碎勒握', '英雄受到的伤害提高25%，持续3秒。', 'swarm-kerrigan-crushinggrip'),
+    'Crushed': ('粉碎勒握', '受到的伤害提高50%，持续3秒。', 'swarm-kerrigan-crushinggrip'),
+    'Blade': ('刀锋化身', '攻击速度提高35%，普通攻击对目标周围2格内的其他敌人造成50%溅射伤害，跳击最多返还25点能量。持续20秒。', 'kerrigan-fury'),
     'Shell': ('变异甲壳', '护盾上限提高200点，造成伤害的30%转化为护盾。连续3秒未造成伤害后，额外护盾每秒衰减40点。', 'kerrigan-wildmutation'),
     'Stasis': ('寄生重生', '正在虫茧中重组肉体，8秒后生命恢复至50%。', 'zerg-transfusion-color'),
     'Molt': ('紧急蜕皮', '获得可吸收300点伤害的护盾，持续6秒。', 'zerg-transfusion-color'),
-    'Rage': ('完美生物', '攻击速度提高100%，持续8秒。', 'kerrigan-fury'),
+    'Rage': ('完美生物', '攻击速度提高50%，持续8秒。', 'kerrigan-fury'),
     'Renew': ('愈合', '受到的伤害降低25%，持续4秒。', 'zerg-transfusion-color'),
     'Flee': ('原始咆哮', '逃离刀锋女王，移动速度降低20%，持续3秒。', 'kerrigan-leapingstrike'),
     'Roar': ('原始咆哮', '受到的伤害降低35%，攻击速度提高40%，持续8秒。', 'kerrigan-leapingstrike'),
@@ -32,11 +35,14 @@ _FORMS_EN = (
     ('Void Consumption', 'Blink to the target location and gain a shield that absorbs 300 damage for 12 seconds. Deal 300 damage to enemies within 5 range and an additional 150 damage to Hybrids. Restore 40 life per enemy hit, up to 400 life.'),
 )
 _BUFFS_EN = {
-    'Blade': ('Avatar of Blades', 'Attack speed increased by 50%. Basic attacks deal 50% splash damage to other enemies within 2 range of the target. Leaping Strike refunds up to 25 energy. Lasts 20 seconds.'),
+    'Guard': ('Parasitic Rebirth', 'The first fatal hit this mission triggers a cocoon. Re-emerge after 8 seconds with 50% life.'),
+    'Pinned': ('Crushing Grip', 'This hero takes 25% more damage for 3 seconds.'),
+    'Crushed': ('Crushing Grip', 'Takes 50% more damage for 3 seconds.'),
+    'Blade': ('Avatar of Blades', 'Attack speed increased by 35%. Basic attacks deal 50% splash damage to other enemies within 2 range of the target. Leaping Strike refunds up to 25 energy. Lasts 20 seconds.'),
     'Shell': ('Mutated Carapace', 'Maximum shields increased by 200. Converts 30% of damage dealt into shields. After 3 seconds without dealing damage, bonus shields decay by 40 per second.'),
     'Stasis': ('Parasitic Rebirth', 'Regenerating inside a cocoon. After 8 seconds, life is restored to 50%.'),
     'Molt': ('Emergency Molt', 'Gains a shield that absorbs 300 damage for 6 seconds.'),
-    'Rage': ('Perfect Being', 'Attack speed increased by 100% for 8 seconds.'),
+    'Rage': ('Perfect Being', 'Attack speed increased by 50% for 8 seconds.'),
     'Renew': ('Mend', 'Takes 25% less damage for 4 seconds.'),
     'Flee': ('Primal Roar', 'Flees from the Queen of Blades, moving 20% slower for 3 seconds.'),
     'Roar': ('Primal Roar', 'Takes 35% less damage and attacks 40% faster for 8 seconds.'),
@@ -65,6 +71,10 @@ def strings(locale='zhCN'):
     for i, (name, desc, *_) in enumerate(forms, 1):
         result[f'Button/Name/KtForm{i}'] = name
         result[f'Button/Tooltip/KtForm{i}'] = desc
+    for kind in ('Behavior','Upgrade'):
+        result[kind+'/Name/KtPerception'] = ('灵能感知','Psionic Perception')[index]
+        result[kind+'/Tooltip/KtPerception'] = ('凯瑞甘成为侦测单位，可发现11格内的隐形和潜地敌人。',
+            'Kerrigan is a detector. Reveals cloaked and burrowed enemies within 11 range.')[index]
     for link, (name, desc, *_) in buffs.items():
         result['Behavior/Name/Kt' + link] = name
         result['Behavior/Tooltip/Kt' + link] = desc
@@ -86,7 +96,7 @@ def catalog():
         return sub(node, key, value=str(value), **attrs)
 
     def icon(name):
-        return 'Assets\\Textures\\btn-ability-' + name + '.dds'
+        return 'Assets\\Textures\\SpireCards\\btn-ability-' + name + '.dds'
 
     def buff(name, duration=0, **attrs):
         node = define('BehaviorBuff', name)
@@ -113,6 +123,15 @@ def catalog():
             sub(node, 'EffectArray', Reference=ref, Value=str(amount), **attrs)
         return node
 
+    perception = upgrade('Perception', [])
+    val(perception, 'MaxLevel', 1)
+    detector = define('BehaviorBuff', 'Perception', parent='Detector11')
+    val(detector, 'MaxStackCount', 1)
+    for kind, node in [('Behavior', detector), ('Upgrade', perception)]:
+        val(node, 'Name', kind+'/Name/KtPerception')
+        val(node, 'Tooltip', kind+'/Tooltip/KtPerception')
+        val(node, 'InfoIcon' if kind=='Behavior' else 'Icon', r'Assets\Textures\SpireCards\btn-unit-zerg-overseer.dds')
+
     def flare(name, model, sound=None, scale=1):
         node = define('EffectCreatePersistent', name)
         sub(node, 'WhichLocation', Value='TargetPoint')
@@ -133,7 +152,7 @@ def catalog():
     # Per-player native upgrades. Never rewrite a shared campaign ability for all players.
     for n in range(1, 4):
         upgrade(f'Fury{n}', [(f'Behavior,AP_KerriganPrimalRage{i},Modification.AttackSpeedMultiplier',
-                               round(1 + min(i, 4) * (0.175 + 0.025*n), 4), 'Set') for i in range(1, 6)])
+                               round(1 + min(i, 4) * (0.18 + 0.01*n), 4), 'Set') for i in range(1, 6)])
     upgrade('Leap', [('Abil,AP_PrimalSlash,Range[0]', 9, 'Set'), ('Effect,AP_PrimalSlash,Amount', 50),
                      ('Effect,AP_ChainReaction1Damage,Amount', 10)])
     upgrade('Shift', [('Abil,AP_PsiStrikeWalk,Cost[0].Vital[Energy]', 10, 'Subtract'),
@@ -178,7 +197,7 @@ def catalog():
 
     # Directly owned buffs survive form changes. Additional ranks use separate ids.
     for n in range(1, 4):
-        buff(f'Fast{n}', MoveSpeedMultiplier=f'{1 + .06*n:.2f}')
+        buff(f'Fast{n}', AdditiveMoveSpeedFactor=f'{.06*n:.2f}')
         val(sub(buff(f'Energy{n}'), 'Modification'), 'VitalMaxArray', 25*n, index='Energy')
         val(sub(buff(f'Brood{n}'), 'Modification'), 'VitalMaxFractionArray', f'{.04*n:.2f}', index='Life')
         val(sub(buff(f'Grow{n}'), 'Modification'), 'RateMultiplierArray', f'{1+.08*n:.2f}', index='Progress')
@@ -188,8 +207,10 @@ def catalog():
         buff(f'Shred{n}', 5, LifeArmorBonus=str(-n))
         buff(f'Resonate{n}', 1.25, AttackSpeedMultiplier=f'{1+.08*n:.2f}')
         response(buff(f'Adapt{n}', 4), f'{1-.10*n:.2f}')
-        for i in range(1, 11):
-            val(sub(buff(f'Biomass{n}N{i}'), 'Modification'), 'VitalMaxArray', 20*n*i, index='Life')
+        biomass = buff(f'Biomass{n}')
+        val(biomass, 'MaxStackCount', 50)
+        val(biomass, 'MaxStackCountPerCaster', 50)
+        val(sub(biomass, 'Modification'), 'VitalMaxArray', 20*n, index='Life')
     for i in range(1, 10):
         node = buff(f'Perfect{i}')
         response(node, f'{1-.03*i:.2f}')
@@ -207,9 +228,9 @@ def catalog():
     val(sub(buff('Void'), 'Modification'), 'VitalMaxArray', 300, index='Shields')
     val(sub(buff('Tough'), 'Modification'), 'VitalMaxArray', 200, index='Life')
     val(sub(buff('Shell'), 'Modification'), 'VitalMaxArray', 200, index='Shields')
-    buff('Speed', 3, MoveSpeedMultiplier='1.5')
-    buff('Blade', 20, AttackSpeedMultiplier='1.5')
-    buff('Rage', 8, AttackSpeedMultiplier='2')
+    buff('Speed', 3, AdditiveMoveSpeedFactor='0.25')
+    buff('Blade', 20, AdditiveAttackSpeedFactor='0.35')
+    buff('Rage', 8, AdditiveAttackSpeedFactor='0.50')
     flee = buff('Flee', 3, MoveSpeedMultiplier='0.8')
     val(flee.find('Modification'), 'StateFlags', 1, index='SuppressAttack')
     response(buff('Roar', 8, AttackSpeedMultiplier='1.4'), '0.65')

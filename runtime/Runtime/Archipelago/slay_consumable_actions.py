@@ -103,5 +103,7 @@ def discard_owned(s,ctx,selection):
             slots=data.get('combat_slots',[])
             slot_index=next((i for i,row in enumerate(slots) if row.get('effect')==selection.effect and int(row.get('serial',0))==selection.serial),None)
             if slot_index is not None:slots.pop(slot_index)
+        if selection.storage=='support':
+            __import__('slay_relic_shop50').discarded_support(s,ctx)
         return True,''
     return transaction(s,ctx,action)

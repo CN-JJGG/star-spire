@@ -5,6 +5,24 @@
     <CUpgrade id="SpireRogueInfestCC">
         <EffectArray Operation="Set" Reference="Abil,CommandCenterTrain,InfoArray[Train1].Unit[0]" Value="AP_SCV"/>
     </CUpgrade>
+    <!-- Only change player products. Keep campaign inputs and placement
+         dummies independent, including the captured building's original id. -->
+    <CAbilTrain id="SpireInfestedCCTrain">
+        <InfoArray index="Train2"><Unit index="0" value="AP_InfestedCivilian"/></InfoArray>
+    </CAbilTrain>
+    <CAbilTrain id="AP_TrainQueen">
+        <InfoArray index="Train2"><Unit index="0" value="AP_HotSLeviathan"/></InfoArray>
+    </CAbilTrain>
+    <CAbilEffectInstant id="AP_SpawnChangeling">
+        <Effect index="0" value="AP_SpawnChangeling"/>
+        <ProducedUnitArray index="0" value="AP_SH_Changeling"/>
+    </CAbilEffectInstant>
+    <CEffectCreateUnit id="AP_SpawnChangeling">
+        <SpawnUnit value="AP_SH_Changeling"/>
+    </CEffectCreateUnit>
+    <CEffectCreateUnit id="AP_SOAMothership">
+        <SpawnUnit value="AP_SOAMothershipv4"/>
+    </CEffectCreateUnit>
     <CActorSound id="SpireHyperionYamatoCharge" parent="SoundContinuous">
         <On Terms="Effect.AP_PS_YamatoGunSpecialPersistent.Start; At Caster" Send="Create" />
         <On Terms="Effect.AP_PS_YamatoGunSpecialPersistent.Stop; At Caster" Send="Destroy" />

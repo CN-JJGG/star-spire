@@ -432,7 +432,7 @@ def refresh_board(s, ctx):
     if not enabled(ctx):
         return False
     def action():
-        floor = -300 if __import__("slay_relic_expansion").owned(s, ctx, "iou_note") else 0
+        floor = -400 if __import__("slay_relic_expansion").owned(s, ctx, "iou_note") else 0
         if int(s.credits(ctx)) - REFRESH_COST < floor:
             return False
         rooms = s.state(ctx).setdefault("rooms", {})
@@ -751,7 +751,7 @@ def snapshot(s, ctx):
     if not enabled(ctx):
         return None
     d = ensure_board(s, ctx)
-    floor = -300 if __import__("slay_relic_expansion").owned(s, ctx, "iou_note") else 0
+    floor = -400 if __import__("slay_relic_expansion").owned(s, ctx, "iou_note") else 0
     can_refresh = int(s.credits(ctx)) - REFRESH_COST >= floor
     def describe(b):
         if b["kind"] == "factor" and not b.get("additional"):

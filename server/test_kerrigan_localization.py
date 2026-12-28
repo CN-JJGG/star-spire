@@ -52,7 +52,7 @@ class CombatStrings(unittest.TestCase):
         from slay_kerrigan_catalog import relic_entries, QUEENS, QUEEN_TECH
         from slay_kerrigan import queen_offer
         relics=list(relic_entries().values())
-        self.assertEqual(len(relics),9)
+        self.assertEqual(len(relics),11)
         for r in relics:
             for field in ('name','description'):
                 self.assertRegex(r[field]['zhCN'], r'[\u4e00-\u9fff]')

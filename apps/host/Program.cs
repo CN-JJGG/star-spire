@@ -106,6 +106,10 @@ internal sealed record Options(string Python, string ServerDir, string? Port, st
         {
             var candidate = Path.Combine(dir.FullName, "server");
             if (!File.Exists(Path.Combine(candidate, "slay_web", "__main__.py"))) continue;
+            // An extracted release can sit inside an older checkout. Its own complete
+            // runtime and web build must win over an ancestor's development server.
+            if (File.Exists(Path.Combine(dir.FullName, "runtime", "session.py")) &&
+                File.Exists(Path.Combine(dir.FullName, "apps", "web", "dist", "index.html"))) return candidate;
             if (File.Exists(Path.Combine(dir.FullName, "apps", "host", "Launcher.csproj"))) return candidate;
             bundledServer ??= candidate;
         }

@@ -21,9 +21,9 @@ ECONOMY_TECH = {
 }
 TECH.update(ECONOMY_TECH)
 TECH["Resource Exchange"] = ("资源置换", "孵化场、虫穴与主巢可将3晶体矿兑换为1瓦斯，或将1瓦斯兑换为2晶体矿。", 2, 1, "btn-tips-resourcecaches.png")
-TECH["Progressive Feeding Rooms"] = ("渐进式哺育室", "每级使每座孵化场、虫穴和主巢多提供2人口，最多10级。", 1, 10, "btn-building-zerg-hatchery.png")
+from slay_zerg_research import FEEDING_CAP, ROWS as ZERG_ROWS
+TECH["Progressive Feeding Rooms"] = ("渐进式哺育室", f"每级使每座孵化场、虫穴和主巢多提供2人口，最多{FEEDING_CAP}级。", 1, FEEDING_CAP, "btn-building-zerg-hatchery.png")
 ZERG_TECH = {"Resource Exchange", "Progressive Feeding Rooms"}
-from slay_zerg_research import ROWS as ZERG_ROWS
 TECH.update({name: (row["name"], row["description"], row["quality"], row["max_level"], row["icon"])
              for name, row in ZERG_ROWS.items()})
 ZERG_TECH.update(ZERG_ROWS)
@@ -76,5 +76,6 @@ def shop_slots(s,ctx,existing_extra):
             if cid and recruitment(s, ctx)[0] != 'unit':
                 bonus = 1
     if __import__('slay_relic_expansion').owned(s, ctx, 'order_form'):
-        bonus += 1
-    return 5+max(0,existing_extra)+active_level(s,ctx,SHOP_CODE)+bonus
+        bonus += 2
+    base = 10 if ctx.slay_config.get("nightmare") else 5 + active_level(s,ctx,SHOP_CODE)
+    return base + max(0,existing_extra) + bonus

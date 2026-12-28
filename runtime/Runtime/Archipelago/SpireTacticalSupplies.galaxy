@@ -253,6 +253,13 @@ void SpireTacticalShowBombRoute(int player, int kind) {
 }
 
 fixed SpireTacticalCursorRadius(int kind) {
+    if (kind == 3006) { return 7.0; }
+    if (kind == 3007 || kind == 3015) { return 8.0; }
+    if (kind == 3008) { return 10.0; }
+    if (kind == 3010) { return 4.0; }
+    if (kind == 3011) { return 12.0; }
+    if (kind == 3012) { return 6.0; }
+    if (kind == 3013) { return 5.0; }
     if (kind == 2908 || kind == 2909 || kind == 2912 || kind == 2918 || kind == 2960 ||
             kind == 2963 || kind == 2971 || kind == 2975 || kind == 2978 || kind == 2986 || kind == 2987) { return 0.0; }
     if (kind == 2904) { return 13.0; }
@@ -304,6 +311,7 @@ bool APRG_PotionNeedsTarget(int kind);
 
 // Use the existing support target list. Orbital scan grants vision itself.
 bool RyNeedsVision(int kind) {
+    if (kind>=3001 && kind<=3019) { return kind!=3011 && APRG_PotionNeedsTarget(kind); }
     return kind >= 2901 && kind <= 2994 && kind != 2904 && APRG_PotionNeedsTarget(kind);
 }
 
@@ -686,6 +694,8 @@ bool RyOperation(int p, int kind, point at) {
     return affected;
 }
 
+include "Scripts/SpireNightSupplies"
+
 bool SpireTacticalUse(int player, int kind, point at, unit target) {
     unitgroup targets;
     unit home;
@@ -696,7 +706,8 @@ bool SpireTacticalUse(int player, int kind, point at, unit target) {
     fixed life;
     bool affected = false;
     bool cleansed;
-    if (RyNeedsVision(kind) && (at==null || !VisIsVisibleForPlayer(player,at))) { return false; }
+    if (!nsPlaying && RyNeedsVision(kind) && (at==null || !VisIsVisibleForPlayer(player,at))) { return false; }
+    if (kind>=3001 && kind<=3019) { return NSUse(player,kind,at); }
     if (kind==2904 || kind==2912 || kind==2960 || kind==2963 || kind==2967 || kind==2971 || kind==2975 || kind==2978 || kind==2982 || kind==2986 || kind==2987 || kind==2990 || kind==2993) { return RyOperation(player,kind,at); }
     if ((kind >= 2901 && kind <= 2943) || (kind >= 2960 && kind <= 2994)) { return RyUse(player,kind,at); }
     if (kind >= 2871 && kind <= 2879) { return SpirePSUse(player, kind, at); }
@@ -1057,6 +1068,7 @@ void SpireTacticalBombTick(int player, int i, fixed now) {
 void SpireTacticalTick(int player, fixed now) {
     int j;
     unit u;
+    NSTick(player,now);
     RyTick(player, now);
     SpireZergTick(player, now);
     if (g_spireTacticalDepots != null) {

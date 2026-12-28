@@ -470,6 +470,7 @@ def resolve(ctx,mid,option_id):
    rooms['events'][record['key']]=copy.deepcopy(record)
    s._persist_state(ctx)
    s._request_live_item_refresh(ctx);return True
+  if not developer:__import__('slay_relic_rewards50').enter_revealed(s,ctx,mid)
   option['paid_loss']=option.get('actual_loss',option.get('loss',0))
   rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+option.get('actual_gain',option['gain'])-option['paid_loss']
   option['resolved']=True

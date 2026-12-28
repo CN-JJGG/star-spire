@@ -568,7 +568,9 @@ def open_extra_supply(manager):
 def disabled_items(s,ctx):
     values=[item for item in s.state(ctx).get('rooms',{}).get('disabled_items',[]) if not item.startswith('relic::')]
     from slay_commanders import definition,forbidden_items
-    if ctx.slay_config.get('nightmare'):values.append(__import__('slay_meta_tech').EXTRA_OPTION)
+    if ctx.slay_config.get('nightmare'):
+        from slay_meta_tech import EXTRA_OPTION, SHOP_CODE
+        values.extend((EXTRA_OPTION, SHOP_CODE))
     if definition(ctx):
         from slay_commanders import mercenary_contracts
         contracts = set(mercenary_contracts(s))

@@ -2,6 +2,7 @@
 import re
 
 LEVEL_CAP = 100
+RECKLESS_CAP = 3
 HEROES = ('kerrigan', 'stukov')
 STUKOV_LEVEL_ITEMS = {'slay_stukov_hero::level_' + str(n): n for n in (1, 2, 5, 10, 70)}
 
@@ -71,7 +72,7 @@ def research_cap(s, name, ctx=None):
     if name == FAST_DELIVERY and raynor_mercenary(ctx):
         return 4
     if name in (s.KERRIGAN_RECKLESS_POWER, s.KERRIGAN_RECKLESS_SPEED):
-        return 255
+        return RECKLESS_CAP
     if name in (s.SPEAR_ENERGY_REGEN, s.SPEAR_COOLDOWN_REDUCTION, s.NOVA_BOYFRIEND):
         return 3
     if name in (s.KERRIGAN_PRICE_DISCOUNT, s.SPEAR_PRICE_DISCOUNT):

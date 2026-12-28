@@ -130,10 +130,14 @@ def install(s):
     s.EFFECT_DESCRIPTIONS['sniper_thor']='A powerful long-range Thor appears near your base. It cannot attack mission objectives.'
     s.GOLDEN_GOOSE_MUTATIONS.pop("coop_silence",None)
     s.EFFECT_DESCRIPTIONS['heroes_of_the_storm']='Enemy heroes wander the map. When one dies, your units lose their abilities for a short time. Some heroes may be cloaked.' 
-    from slay_adventure_gear import gear_catalog,effect_parts
+    from slay_adventure_gear import gear_catalog,effect_parts,ECONOMY_RELICS
     for effect,row in gear_catalog()['relic'].items():
         if row.get('authored_description') and not row.get('initial_only') and effect_parts(effect)==[effect]:
-            s.EFFECT_DESCRIPTIONS[effect]=row['description']['enUS']
+            if effect in ECONOMY_RELICS:
+                if 'blessing_description' in row:
+                    s.EFFECT_DESCRIPTIONS[effect]=row['blessing_description']['enUS']
+            else:
+                s.EFFECT_DESCRIPTIONS[effect]=row['description']['enUS']
     old_deprecated=s._is_deprecated_item
     s._is_deprecated_item=lambda n,d=None:removed(n) or old_deprecated(n,d)
     old_eligible=s._eligible_to_buy

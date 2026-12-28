@@ -18,7 +18,7 @@
 
 from __future__ import annotations
 
-PACKAGE_VERSION = "2.1"
+PACKAGE_VERSION = "2.2"
 
 
 
@@ -582,9 +582,9 @@ PROGRESSION_DESCRIPTIONS = {
 
     KERRIGAN_PRICE_DISCOUNT: "",
 
-    KERRIGAN_RECKLESS_POWER: "Kerrigan gains 50% damage and maximum energy but takes twice as long to respawn after death",
+    KERRIGAN_RECKLESS_POWER: "Each rank increases Kerrigan's damage and maximum energy by 18% and adds 30% of her base respawn time. Maximum 3 ranks.",
 
-    KERRIGAN_RECKLESS_SPEED: "Kerrigan gains 50% speed and attack speed but takes twice as long to respawn",
+    KERRIGAN_RECKLESS_SPEED: "Each rank increases Kerrigan's movement speed by 6% and attack speed by 12% and adds 30% of her base respawn time. Maximum 3 ranks.",
 
 }
 
@@ -5172,9 +5172,10 @@ def kerrigan_upgrade_flags(ctx: Any) -> int:
 
         return 0
 
-    power = min(255, max(0, _purchased_count(ctx, KERRIGAN_RECKLESS_POWER)))
+    from slay_hero_level_caps import RECKLESS_CAP
+    power = min(RECKLESS_CAP, max(0, _purchased_count(ctx, KERRIGAN_RECKLESS_POWER)))
 
-    speed = min(255, max(0, _purchased_count(ctx, KERRIGAN_RECKLESS_SPEED)))
+    speed = min(RECKLESS_CAP, max(0, _purchased_count(ctx, KERRIGAN_RECKLESS_SPEED)))
 
     # Keep the established low two bytes; send owned level items as a floor
     # for missions whose native Kerrigan-presence option suppresses level tech.
@@ -8973,8 +8974,8 @@ def can_buy_shop_item(ctx: Any, item_name: str) -> bool:
         return _progression_owned(ctx, SPEAR_UNLOCK) and not _progression_owned(ctx, item_name)
 
     if item_name in {KERRIGAN_RECKLESS_POWER, KERRIGAN_RECKLESS_SPEED}:
-
-        return _progression_owned(ctx, KERRIGAN_UNLOCK)
+        from slay_hero_level_caps import RECKLESS_CAP
+        return _progression_owned(ctx, KERRIGAN_UNLOCK) and _purchased_count(ctx, item_name) < RECKLESS_CAP
 
     if item_name == KERRIGAN_PRICE_DISCOUNT:
 

@@ -233,6 +233,8 @@ def claim(s,ctx,mid,name):
             __import__('slay_adventure_shop').defer_reward_stock(s,ctx)
         if name is not None:
             grant(s,ctx,[name])
+            if (reward.get('recruit_kind')=='unit' or not reward.get('recruiter')) and not __import__('slay_dehaka_genetics').enabled(ctx):
+                __import__('slay_relic_expansion').punch_card(s,ctx)
             if reward.get('recruit_kind')=='technology':
                 __import__('slay_overmind').free_tech(s,ctx,'recruit:'+str(mid),name)
         receipt=receive_drops(s,ctx,mid,reward)

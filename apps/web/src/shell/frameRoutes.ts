@@ -53,6 +53,7 @@ export function routeFrame(frame: Frame, state: ViewState): RouteResult {
       // :137-154 —— 奖励卡与列表都进 Room 面板；Route 收起。
       return { screen: "story", overlay: "room", effectsVisible: false };
     }
+    case "launch_status":
     case "launch":
       // :116 —— 只把战斗锁成 accepted；accepted=false 额外弹提示，不切屏。
       return stay;

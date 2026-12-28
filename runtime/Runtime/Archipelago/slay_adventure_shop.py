@@ -45,7 +45,7 @@ def economy(s,ctx):
         cycle=sum(not raw.get(str(mid),raw.get(mid,{})).get('room_type') for mid in completed)
     if d.get('battle_cycle')!=cycle:d.update(battle_cycle=cycle,bought=0,bought_consumables=0)
     path=s.chosen_path(ctx);floor=cycle if s.endless_mode(ctx) else (path[-1] if path else 0)
-    if d.get('floor')!=floor:d.update(floor=floor,refreshes=0,old_ticket_used=False,membership_used=False,voucher_used=False,coupon_items=[],coin_bought=0,coin_top='')
+    if d.get('floor')!=floor:d.update(floor=floor,refreshes=0,old_ticket_used=0,membership_used=False,voucher_used=False,coupon_items=[],coupon_pending='',coin_bought=0,coin_top='')
     return d
 
 def mercenary_upkeep(s,ctx):
@@ -66,21 +66,24 @@ def charge_upkeep(s,ctx):
     rooms["credit_bonus"] = int(rooms.get("credit_bonus", 0)) - fee
 
 
-def record_victory(s,ctx,mid,floor_token=None,*,played=True,developer_victory=False):
+def record_victory(s,ctx,mid,floor_token=None,*,played=True,developer_victory=False,victory_loop=0):
     if not s.enabled(ctx) or not s.state_ready(ctx):return
     d=records(s,ctx).setdefault('shop_economy',{})
     token=str(mid)+':'+str(floor_token) if s.endless_mode(ctx) else str(mid)
     receipts=d.setdefault('victory_receipts',[])
     if token in receipts:return
+    used_support=False
     if played:
         from slay_battle_potions import settle_attempt
-        settle_attempt(s,ctx,mid,floor_token if s.endless_mode(ctx) else None)
+        used_support=settle_attempt(s,ctx,mid,floor_token if s.endless_mode(ctx) else None)
     from slay_stukov_lab import award_samples
     award_samples(s,ctx,mid,token)
     if (played or developer_victory) and __import__('slay_kerrigan').enabled(ctx):
         __import__('slay_kerrigan').victory(s,ctx,mid,developer=not played)
     if not s.endless_mode(ctx):
         charge_upkeep(s,ctx)
+    __import__('slay_relic_rewards50').victory(s,ctx,mid,token,played=played,
+        developer_victory=developer_victory,used_support=bool(used_support),victory_loop=victory_loop)
     receipts.append(token)
     if not s.endless_mode(ctx):
         done=d.setdefault('confirmed_battles',[])
@@ -98,6 +101,7 @@ def record_room_completion(s,ctx,mid):
     if token in receipts:return
     charge_upkeep(s,ctx)
     receipts.append(token)
+    records(s,ctx).get('spire_market',{}).pop('refreshed',None)
     d.update(bought=0,bought_consumables=0)
     __import__('slay_performance').invalidate(ctx)
 
@@ -117,7 +121,7 @@ def remaining_for_item(s,ctx,name):
 def apply_purchase_relics(s,ctx,name,paid_before,was_free_voucher):
     exp_np=__import__('slay_relic_expansion')
     if paid_before>0 and exp_np.owned(s,ctx,'notepad') and not name.startswith('relic::') and not name.startswith('potion::'):
-        refund=int(paid_before*15//100)
+        refund=int(paid_before*20//100)
         if refund>0:
             rooms_np=s.state(ctx).setdefault('rooms',{})
             rooms_np['credit_bonus']=int(rooms_np.get('credit_bonus',0))+refund
@@ -145,8 +149,7 @@ def offer_names(s,ctx):
 
 
 def install_final(s):
-    # Compatibility entry point called by existing Archipelago runtime builds.
-    pass
+    __import__('slay_relic_shop50').install(s)
 
 
 def price(s,ctx,name):
@@ -155,7 +158,7 @@ def price(s,ctx,name):
         if enabled(ctx):
             d=economy(s,ctx)
             exp_m=__import__('slay_relic_expansion')
-            if exp_m.owned(s,ctx,'old_ticket') and not d.get('old_ticket_used'):
+            if exp_m.owned(s,ctx,'old_ticket') and int(d.get('old_ticket_used',0))<2:
                 return 0
             if int(d.get('refreshes',0))==0 and exp_m.owned(s,ctx,'membership_card'):
                 return 0
@@ -228,20 +231,20 @@ def install(s):
                 try:
                     stock_names=offer_names(s,ctx)
                     top=eco.get('coin_top','')
-                    if not top or top not in stock_names:
+                    if not top:
                         top=max((n for n in stock_names if n not in ITEMS and n!='shop::remove_unit'), key=lambda n: base_price(n,ctx), default='')
                         eco['coin_top']=top
                 finally:
                     ctx._slay_coin_scan=False
                 if name==eco.get('coin_top',''):
-                    cur=int(cur*75//100)
+                    cur=int(cur*70//100)
                 elif int(eco.get('coin_bought',0))>0:
                     cur=int(cur*(10+int(eco.get('coin_bought',0)))//10)
             if exp_mod.owned(s,ctx,'discount_coupon') and name in eco.get('coupon_items',[]):
-                cur=int(cur*6//10)
+                cur=int(cur*5//10)
             if exp_mod.owned(s,ctx,'membership_card') and not eco.get('membership_used'):
-                cur=int(cur*7//10)
-            voucher_limit = 150 if ctx.slay_config.get('nightmare') else 100
+                cur=int(cur*6//10)
+            voucher_limit = 250 if ctx.slay_config.get('nightmare') else 150
             if exp_mod.owned(s,ctx,'meal_voucher') and not eco.get('voucher_used') and cur<=voucher_limit:
                 return 0
             return cur
@@ -323,13 +326,14 @@ def install(s):
                     hold=records(s,ctx).setdefault('desktop_shop_hold',{})
                     assembly.shelf(s,ctx,shop_slots(s,ctx,expansion(s,ctx)),hold)
                 if name==REFRESH and __import__('slay_relic_expansion').owned(s,ctx,'discount_coupon'):
-                    pool_c=[n for n in offer_names(s,ctx) if n not in ITEMS and n!='shop::remove_unit']
-                    rng_c=random.Random(f"{ctx.slay_config.get('run_seed')}:coupon:{d.get('floor',0)}:{st.get('shop_reroll_nonce',0)}")
-                    d['coupon_items']=rng_c.sample(pool_c,min(2,len(pool_c)))
+                    # Only the launcher knows which specialist stock is actually displayed.
+                    d['coupon_items']=[]
+                    d['coupon_pending']=f"{ctx.slay_config.get('run_seed')}:coupon:{d.get('floor',0)}:{st.get('shop_reroll_nonce',0)}"
                 if name==REFRESH:
                     d['coin_top']=''
-                    if __import__('slay_relic_expansion').owned(s,ctx,'old_ticket') and not d.get('old_ticket_used'):
-                        d['old_ticket_used']=True
+                    __import__('slay_relic_shop50').refresh(s,ctx,cost)
+                    if __import__('slay_relic_expansion').owned(s,ctx,'old_ticket') and int(d.get('old_ticket_used',0))<2:
+                        d['old_ticket_used']=int(d.get('old_ticket_used',0))+1
                         if int(d.get('refreshes',0))>0:
                             d['refreshes']=int(d.get('refreshes',0))-1
                 success[0]=True;message[0]=lang('Purchased.','购买成功。')

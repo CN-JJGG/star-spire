@@ -445,7 +445,11 @@ def nova_reserved(s,cfg,name):
  return name in (s.NOVA_UNLOCK,s.NOVA_BOYFRIEND) or s._is_nova_campaign_item(name,s._item_table().get(name))
 
 def allowed_for_config(s,cfg,name):
- if cfg.get('nightmare') and name==__import__('slay_meta_tech').EXTRA_OPTION:return False
+ from slay_zerg_research import PERCEPTION
+ if name==PERCEPTION:return recruitment_id(cfg)=="kerrigan"
+ if cfg.get('nightmare'):
+  from slay_meta_tech import EXTRA_OPTION, SHOP_CODE
+  if name in (EXTRA_OPTION, SHOP_CODE):return False
  if name in ("slay_stukov_hero::level_10","slay_stukov_hero::level_70"):return False
  if name in s.RETIRED_BASIC_RESEARCH or nova_reserved(s,cfg,name):return False
  if cfg.get('game_mode') not in ('adventure','expedition') or not cfg.get('commander_mode'):return True
@@ -475,6 +479,7 @@ def mercenary_contracts(s):
  return (s.TERRAN_CONTRACTS,s.ZERG_CONTRACTS,s.PROTOSS_CONTRACTS)
 
 def track_allowed(s,c,name):
+ if getattr(c,'slay_config',{}).get('nightmare') and (getattr(c,'slay_state',None) or {}).get('rooms',{}).get('unit_removal',{}).get('sacrifice')==name:return False
  return allowed_for_config(s,getattr(c,'slay_config',{}),name) and panel_skill_available(s,c,name)
 
 
@@ -497,10 +502,13 @@ TRAITS=(('life','生命值',20),('damage','伤害',2),('armor','护甲',1),
 # Heart of the Stukov, gf_UpdateAttributeButton. Both heroes use one point per rank.
 TRAIT_CAPS = dict(life=10, damage=10, armor=4, energy=8, regen=10, speed=5)
 
+KERRIGAN_TRAIT_CAPS = dict(TRAIT_CAPS, life=20)
+
 def trait_caps(s,c,hero):
- if hero=='kerrigan' and __import__('slay_overmind').level_cap(s,c,hero)==200:
-  return {k:v*2 for k,v in TRAIT_CAPS.items()}
- return TRAIT_CAPS
+ if hero!='kerrigan':return TRAIT_CAPS
+ if __import__('slay_overmind').level_cap(s,c,hero)==200:
+  return {k:v*2 for k,v in KERRIGAN_TRAIT_CAPS.items()}
+ return KERRIGAN_TRAIT_CAPS
 
 def kerrigan_experience(s,c,hero='kerrigan'):
  from slay_hero_level_caps import owned_levels
@@ -530,7 +538,7 @@ def kerrigan_build(s,c,hero='kerrigan'):
 def kerrigan_packet(s,c):
  if recruitment_id(getattr(c,'slay_config',{}))!='kerrigan':return None
  level,points,_=kerrigan_build(s,c)
- return '?SlayKerriganBuild '+' '.join(str(n) for n in (level,*points))+(' 2' if trait_caps(s,c,'kerrigan')!=TRAIT_CAPS else '')
+ return '?SlayKerriganBuild '+' '.join(str(n) for n in (level,*points))+(' 2' if trait_caps(s,c,'kerrigan')!=KERRIGAN_TRAIT_CAPS else '')
 
 def install(s):
  if getattr(s,'_commanders_installed',False):return

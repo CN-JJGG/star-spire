@@ -45,7 +45,7 @@ class HeroAutocastTests(unittest.TestCase):
         cls.catalog = ET.parse(root / "GameData/ZZZHeroTraining.xml")
         cls.cards = ET.parse(root / "Scripts/HeroTrainingCards.xml")
 
-    def test_auto_pages_have_one_scheduler_and_correct_defaults(self):
+    def test_auto_pages_route_history_only_orders_and_preserve_defaults(self):
         gate = self.catalog.find("CValidatorUnitCompareBehaviorCount[@id='HTScheduled']")
         self.assertEqual(gate.find("WhichUnit").get("Value"), "Caster")
         self.assertEqual([gate.find(name).get("value") for name in ("Behavior", "Compare", "Value")],
@@ -67,8 +67,20 @@ class HeroAutocastTests(unittest.TestCase):
                     flags = {f.get("index"): f.get("value") for f in ability.findall("Flags")}
                     self.assertEqual(flags["AutoCast"], "1")
                     self.assertEqual(flags["AutoCastOn"], "0" if link in off else "1")
-                    self.assertEqual([v.get("value") for v in ability.findall("AutoCastValidatorArray")],
-                                     ["HTScheduled"])
+                    checks = [v.get("value") for v in ability.findall("AutoCastValidatorArray")]
+                    if prefix == "HTS" or link == "HTK22":
+                        self.assertEqual(checks, ["HTScheduled"])
+                    else:
+                        self.assertNotIn("HTScheduled", checks)
+                        slot = next(b.get("Requirements")[3:-5] for b in buttons
+                                    if b.get("AbilCmd").split(",")[0] == link)
+                        self.assertEqual(checks, ["HTKAutoCheck" + slot])
+                        combined = self.catalog.find(f"CValidatorCombine[@id='{checks[0]}']")
+                        self.assertIn("HTAutoLearned" + slot, [v.get("value") for v in combined.findall("CombineArray")])
+                        self.assertGreater(float(ability.find("AutoCastRange").get("value")), 0)
+                        for check in checks:
+                            self.assertTrue(any(n.tag.startswith("CValidator")
+                                                for n in self.catalog.findall(f"*[@id='{check}']")))
 
     def test_kerrigan_morphs_block_extra_casts(self):
         self.assertIsNotNone(self.cards.find("CUnit[@id='AP_K5KerriganPsiStrike']/BehaviorArray[@Link='HTKMoving']"))

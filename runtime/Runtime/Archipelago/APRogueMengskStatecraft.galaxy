@@ -102,7 +102,7 @@ void APRG_MS_SyncBuffStacks(unit u, string beh, int stacks);
 void APRG_MS_ApplyUnitState(unit u, int p);
 void APRG_MS_ApplyVeterancyRates(int p);
 void APRG_MS_EnsureEdictCaster(int p);
-void APRG_MS_SpawnVolunteerPod(int p, point targetPt, int count, bool withMedic, bool autonomous);
+void APRG_MS_SpawnVolunteerPod(int p, point targetPt, int count, bool withMedic, bool autonomous, bool landed);
 void APRG_MS_SpawnRGMutiny(int p, fixed now);
 void APRG_MS_SpawnTRMutiny(int p, fixed now);
 void APRG_MS_SpawnRiotWave(int p, fixed now);
@@ -547,7 +547,7 @@ void APRG_MS_DeliverPolicyGrants(int p, fixed now) {
                 g_aprgMSPendingWorkers[p] -= UnitGroupCount(bases, c_unitCountAlive);
             }
             if (g_aprgMSPendingPods[p] > 0) {
-                APRG_MS_SpawnVolunteerPod(p, at, g_aprgMSPendingPods[p], false, false);
+                APRG_MS_SpawnVolunteerPod(p, at, g_aprgMSPendingPods[p], false, false, false);
                 g_aprgMSPendingPods[p] = 0;
             }
             g_aprgMSInternalSpawn = true;
@@ -716,7 +716,10 @@ void APRG_MS_ApplyUnitState(unit u, int p) {
 
     if (u == null || !UnitIsAlive(u)) { return; }
     link = UnitGetType(u);
-    if (link == "APRogueImperialEdictCaster") { return; }
+    // These protocol units store objective and save bits in their vitals.
+    // In particular TaxReg1 must never multiply their HP by 1.25.
+    if (link == "APRogueImperialEdictCaster" || link == "AP_Core_Controller" ||
+        link == "AP_Core_Controller2" || link == "AP_DH_InitController" || link == "APRG_NativeSaveReceipt") { return; }
     chassis = APRG_MS_PolicyChassis(link);
     isStruct = UnitTypeTestAttribute(link, c_unitAttributeStructure);
 
@@ -1085,37 +1088,42 @@ void APRG_MS_TickVolunteers(int p, fixed now) {
     }
 }
 
-void APRG_MS_SpawnVolunteerPod(int p, point targetPt, int count, bool withMedic, bool autonomous) {
+void APRG_MS_SpawnVolunteerPod(int p, point targetPt, int count, bool withMedic, bool autonomous, bool landed) {
     int i;
     int weaponMask = APRG_MS_EligibleTrooperWeapons(p, autonomous);
     string link;
     unitgroup spawned;
     unit u;
-    if (targetPt == null) {
-        targetPt = APRG_MS_HomeDropPoint(p);
-        if (targetPt == null) { return; }
-    }
+    point at;
+    int seats = count;
+    bool transport = false;
+    if (withMedic && CatalogEntryIsValid(c_gameCatalogUnit, "AP_MedicMengsk")) { seats += 1; }
+    if (targetPt == null) { targetPt = APRG_MS_HomeDropPoint(p); }
+    targetPt = APRG_PlayerSafeSpawnPoint(p, targetPt);
+    if (targetPt == null || seats <= 0) { return; }
     g_aprgMSInternalSpawn = true;
-    i = 0;
-    while (i < count) {
-        link = APRG_MS_PickTrooperVariant(weaponMask, weaponMask == 0);
-        spawned = APRG_CreatePlayerUnitsSafe(1, link, p, targetPt, 270.0);
-        if (UnitGroupCount(spawned, c_unitCountAlive) > 0) {
-            u = UnitGroupUnit(spawned, 1);
-            if (autonomous && APRG_MS_HasPolicy(p, 54)) {
-                APRG_MS_SyncBuff(u, "APRogueMS_PolVolunteer", true);
+    for (i = 0; i < seats; i += 1) {
+        if (i < count) { link = APRG_MS_PickTrooperVariant(weaponMask, weaponMask == 0); }
+        else { link = "AP_MedicMengsk"; }
+        // Disembark around one passable center. Never place a passenger across a cliff.
+        at = APRG_MS_Candidate(p, targetPt, targetPt, link, 1.25, i * 16 / MinI(8, seats), false);
+        if (at == null) { at = targetPt; }
+        spawned = APRG_CreatePlayerUnitsAtLanding(1, link, p, at, 270.0);
+        u = UnitGroupUnit(spawned, 1);
+        if (u == null) { continue; }
+        // EdictDrop already played its own 2.6s pod. Other squads need a single shared arrival.
+        if (!landed) {
+            APRG_BeginSummonArrival(u, false);
+            if (!transport) {
+                PlayerCreateEffectPoint(p, "SpireTerranArrival", targetPt);
+                transport = true;
             }
-            APRG_MS_ApplyUnitState(u, p);
-            if (autonomous) { APRG_MS_RegisterVolunteers(p, spawned); }
         }
-        i += 1;
-    }
-    if (withMedic && CatalogEntryIsValid(c_gameCatalogUnit, "AP_MedicMengsk")) {
-        spawned = APRG_CreatePlayerUnitsSafe(1, "AP_MedicMengsk", p, targetPt, 270.0);
-        if (UnitGroupCount(spawned, c_unitCountAlive) > 0) {
-            APRG_MS_ApplyUnitState(UnitGroupUnit(spawned, 1), p);
-            if (autonomous) { APRG_MS_RegisterVolunteers(p, spawned); }
+        if (autonomous && i < count && APRG_MS_HasPolicy(p, 54)) {
+            APRG_MS_SyncBuff(u, "APRogueMS_PolVolunteer", true);
         }
+        APRG_MS_ApplyUnitState(u, p);
+        if (autonomous) { APRG_MS_RegisterVolunteers(p, spawned); }
     }
     g_aprgMSInternalSpawn = false;
 }
@@ -1757,7 +1765,7 @@ bool APRG_MS_TickMain_Func(bool testConds, bool runActions) {
                 }
                 if (g_aprgMSGov[p] == 3) { volCnt += 2; }
                 g_aprgMSNextVolunteer[p] = now + APRG_MS_VolunteerInterval(p);
-                APRG_MS_SpawnVolunteerPod(p, homePt, volCnt, APRG_MS_HasPolicy(p, 60), true);
+                APRG_MS_SpawnVolunteerPod(p, homePt, volCnt, APRG_MS_HasPolicy(p, 60), true, false);
                 UIDisplayMessage(PlayerGroupSingle(p), c_messageAreaSubtitle, StringExternal("APRG/MS/VolunteerDrop"));
             }
             if (g_aprgMSStability[p] < 40 && now >= g_aprgMSNextRiot[p]) {
@@ -2187,7 +2195,7 @@ bool APRG_MS_EdictCast_Func(bool testConds, bool runActions) {
 
     if (eff == "APRogueMS_EdictDrop" && pt != null) {
         Wait(2.6, c_timeGame);
-        APRG_MS_SpawnVolunteerPod(p, pt, 5, false, false);
+        APRG_MS_SpawnVolunteerPod(p, pt, 5, false, false, true);
     }
     else if (eff == "APRogueMS_EdictMules" && pt != null) {
         i = 0;
