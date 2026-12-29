@@ -17,6 +17,15 @@ export interface BroodMother extends Named {
   upgraded: boolean;
   marked: boolean;
   icon: string;
+  doctrine?: {
+    id: string;
+    rank: number;
+    live: number;
+    eligible: boolean;
+    available: boolean;
+    credits: number;
+    points: number;
+  }[];
 }
 
 export interface Mutation extends Named {
@@ -67,6 +76,9 @@ export interface LeviathanFrame {
   pending: DominionPlanet[];
   army?: Named[];
   wallet?: number;
+  evolution?: number;
+  evolutionSpent?: number;
+  doctrineCosts?: [[number, number], [number, number]];
   specialties?: string[][];
   doctrines?: string[][];
   research?: {name:string; icon:string; paths:string[]; signed:boolean; wins:number; rate:number; credit:number;
@@ -75,4 +87,4 @@ export interface LeviathanFrame {
   bonuses: string[];
 }
 
-export type LevyCommand = (op: "queen" | "talent" | "undo" | "reset" | "upgrade" | "form" | "planet" | "will" | "seal" | "research", id: string) => void;
+export type LevyCommand = (op: "queen" | "talent" | "undo" | "reset" | "upgrade" | "form" | "planet" | "will" | "seal" | "research" | "specialty", id: string) => void;

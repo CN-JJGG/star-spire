@@ -109,3 +109,74 @@ class DeveloperVictoryTest(JourneyCase):
             self.assertEqual(await skip_battle(s, c, 1, -1), "")
             grant.assert_not_called()
         self.assertEqual(s.current_frontier(c), [2])
+
+    async def test_perfect_skip_credits_only_registered_side_checks(self):
+        s, c = self.s, self.c
+        c.mission_id_to_location_ids[1].extend((1, 2, 3))
+        c.server_locations.update({get_location_id(1, n) for n in (1, 2)})
+        c.missing_locations = c.server_locations.copy()
+        with patch("slay_raynor_bounty._sides", return_value=[1, 2]):
+            self.assertEqual(await skip_battle(s, c, 1, -1), "")
+        self.assertEqual(c.checked_locations, {get_location_id(1, n) for n in (0, 1, 2)})
+        self.assertEqual(kh.ledger(s, c)["power"], 2)
+        self.freeze.assert_not_called()
+
+    async def test_console_and_skip_settle_all_contracts_once_after_reconnect(self):
+        import slay_raynor_bounty as bounty
+        from worlds.sc2.client import StarcraftClientProcessor
+        s, c = self.s, self.c
+        c.slay_config.update(commander_id="raynor", races=["terran"], developer_skip_battles=False)
+        c.mission_id_to_location_ids[1].extend((1, 2, 3))
+        expected = {get_location_id(1, n) for n in range(4)}
+        c.server_locations.update(expected)
+        c.missing_locations = c.server_locations.copy()
+        kinds = ("kill_air", "shopping", "timed_bonus", "factor", "gas")
+        active = [dict(id=f"test{i}", title=kind, kind=kind, target=1, tier=1, patron=i,
+                       reward=dict(kind="credits", credits=50), penalty=300, accepted_cycle=0)
+                  for i, kind in enumerate(kinds)]
+        bounty.state(s, c).update(active=active, settled_wins=0)
+        self.enterContext(patch.object(bounty, "_read_bank_bounty_slots", side_effect=AssertionError("old Bank")))
+        processor = StarcraftClientProcessor(c)
+        processor.output = lambda msg: None
+        processor("/victory")
+        self.assertTrue(s.state(c)["auto_victory_next"])
+        self.assertTrue(await skip_battle(s, c, 1, 47))
+        self.assertTrue(s.state(c)["auto_victory_next"])
+        self.confirm.side_effect = OSError("delayed save")
+        self.assertIn("自动重试", await skip_battle(s, c, 1, -1))
+        receipt = battle.pending(s, c)
+        self.assertEqual(receipt["locations"], sorted(expected))
+        self.assertFalse(receipt["played"])
+        self.assertFalse(s.state(c)["auto_victory_next"])
+        self.assertEqual(receipt["bounty_checks"], {b["id"]: True for b in active})
+        self.assertEqual(len(bounty.state(s, c)["active"]), 5)
+        self.assertFalse(s.queue_auto_victory(c)[0])
+        c.slay_state = deepcopy(c.slay_state)
+        self.confirm.side_effect = None
+        self.assertTrue(await c.slay_settle_victory())
+        self.assertTrue(await c.slay_settle_victory())
+        d = bounty.state(s, c)
+        self.assertFalse(d["active"])
+        self.assertEqual(len([h for h in d["history"] if h.startswith("完成悬赏")]), 5)
+        self.assertEqual(s.state(c)["rooms"]["credit_bonus"], 250)
+        self.assertEqual(c.checked_locations, expected)
+        self.assertEqual(s.current_frontier(c), [2])
+
+    async def test_armed_client_uses_durable_settlement_instead_of_starting_game(self):
+        from asyncio import Event, wait_for
+        s, c = self.s, self.c
+        received = Event()
+        async def settle():
+            result = await battle.settle(s, c, self.confirm)
+            received.set()
+            return result
+        c.slay_settle_victory = settle
+        c.mission_id_to_location_ids[1].append(2)
+        c.server_locations.add(get_location_id(1, 2))
+        self.assertTrue(s.queue_auto_victory(c)[0])
+        with patch("worlds.sc2.client.starcraft_launch", side_effect=AssertionError("started SC2")):
+            self.assertFalse(c.play_mission(1))
+            await wait_for(received.wait(), 3)
+        self.assertFalse(battle.pending(s, c))
+        self.assertEqual(c.checked_locations, {get_location_id(1, n) for n in (0, 2)})
+        self.assertFalse(s.state(c)["auto_victory_next"])

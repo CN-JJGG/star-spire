@@ -21,6 +21,18 @@ int KhBattle;
 int KhHarvest;
 int KhLastRecord=-1;
 int[5] KaPrizes;
+int[29] KaResearch;
+bool[9] KaTierReady;
+int KaQueenOf(int skill){
+    if(skill<=4){return 1;}
+    if(skill<=7||skill==28){return 2;}
+    if(skill<=10){return 3;}
+    if(skill<=13){return 4;}
+    if(skill<=16){return 5;}
+    if(skill<=20){return 6;}
+    if(skill<=23){return 7;}
+    return 8;
+}
 int KaFought;
 int KaSaved;
 include "Scripts/SpireKerriganTalents"
@@ -60,6 +72,7 @@ bool KhReceive(bool test, bool run) {
     string code=StringWord(msg,2);
     string legion=StringWord(msg,12);
     string research=StringWord(msg,13);
+    string doctrine=StringWord(msg,14);
     int i;
     unit hero;
     if (!run || KhBattle!=0 || p!=APRG_GetPrimaryPlayer() || StringWord(msg,1)!="?SpireSwarm" ||
@@ -68,7 +81,14 @@ bool KhReceive(bool test, bool run) {
         !APRG_ProfileNat(StringWord(msg,5),6) || !APRG_ProfileNat(StringWord(msg,6),1) ||
         !APRG_ProfileNat(StringWord(msg,7),1) || !APRG_ProfileNat(StringWord(msg,8),6) ||
         !APRG_ProfileNat(StringWord(msg,9),2000000000) || !APRG_ProfileNat(StringWord(msg,10),50000) ||
-        !APRG_ProfileNat(StringWord(msg,11),1) || StringWord(msg,14)!="") { return true; }
+        !APRG_ProfileNat(StringWord(msg,11),1) || StringWord(msg,15)!="") { return true; }
+    // Missing research in old profiles grants basic unit traits only.
+    if (doctrine!="") {
+        if ((StringLength(doctrine)!=28 && StringLength(doctrine)!=8) || research=="") { return true; }
+        for (i=1;i<=StringLength(doctrine);i+=1) {
+            if (!APRG_ProfileNat(StringSub(doctrine,i,i),2)) { return true; }
+        }
+    }
     if (research!="") {
         if(StringLength(research)!=16){return true;}
         for(i=1;i<=4;i+=1){
@@ -93,6 +113,13 @@ bool KhReceive(bool test, bool run) {
         else if (i<=73) { KhRelic[i-64]=StringToInt(StringSub(code,i,i)); }
         else if (i<=85) { KhGene[i-73]=StringSub(code,i,i)=="1"; }
         else { KhWorld[i-85]=StringToInt(StringSub(code,i,i)); }
+    }
+    for(i=1;i<=8;i+=1){KaTierReady[i]=true;}
+    for(i=1;i<=28;i+=1){
+        KaResearch[i]=0;
+        if(StringLength(doctrine)==28){KaResearch[i]=StringToInt(StringSub(doctrine,i,i));}
+        else if(StringLength(doctrine)==8){KaResearch[i]=StringToInt(StringSub(doctrine,KaQueenOf(i),KaQueenOf(i)));}
+        if(KaResearch[i]==0){KaTierReady[KaQueenOf(i)]=false;}
     }
     KhPower=StringToInt(StringWord(msg,3));
     KhForm=StringToInt(StringWord(msg,4));

@@ -262,7 +262,7 @@ class DurabilityTest(unittest.IsolatedAsyncioTestCase):
                 lab.lab(rules, ctx).update(samples=["zealot"], loadout={"marine": "marine_zealot"})
                 for name, value in {
                     "can_launch": True, "_arm_godmode_for_mission": None,
-                    "_consume_test_overrides_for_mission": None, "_consume_auto_victory_for_mission": None,
+                    "_consume_test_overrides_for_mission": None,
                     "_logic_owned_item_counts": {"Infested Marine": 1}, "victory_count": 0,
                     "_state_file": state_path,
                 }.items():

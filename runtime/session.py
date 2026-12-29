@@ -117,28 +117,11 @@ def create_mission_context():
     return MissionContext(None, None)
 
 async def skip_battle(rules, ctx, mid, floor_token):
-    from slay_checkpoint_attempt import is_goal, prepare
-    from worlds.sc2.client import get_location_id, VICTORY_CACHE_OFFSET, VICTORY_MODULO
-
-    floor = rules.state(ctx).get("endless", {}).get("floor", -1)
-    if (ctx.slay_config.get("developer_skip_battles") is not True
-            or type(mid) is not int or type(floor_token) is not int or floor_token != floor
-            or (ctx.sc2_run_task is not None and not ctx.sc2_run_task.done())
-            or mid not in ctx.mission_id_to_location_ids or mid not in rules.current_frontier(ctx)
-            or ((rules.node(ctx, mid) or {}).get("room_type") or "battle") != "battle"
-            or not rules.can_launch(ctx, mid)):
-        return "当前无法跳过这场战斗。"
-    if ctx.slot is None or not ctx.server or not ctx.server.socket.open:
-        return "旅程尚未连接，请在连接恢复后重试。"
-
-    victory = get_location_id(mid, 0)
-    locations = [victory] + sorted(get_location_id(mid, obj) for obj in ctx.mission_id_to_location_ids[mid]
-                                   if obj % VICTORY_MODULO >= VICTORY_CACHE_OFFSET)
-    if not rules.commit_mission(ctx, mid):
-        return "路线已变化，请重新选择关卡。"
-    prepare(rules, ctx, mid, floor, locations, is_goal(rules, ctx, mid, locations),
-            played=False, developer_victory=True)
-    if not await ctx.slay_settle_victory():
+    from slay_checkpoint_attempt import prepare_perfect, submit_perfect
+    message = prepare_perfect(rules, ctx, mid, floor_token)
+    if message:
+        return message
+    if not await submit_perfect(rules, ctx):
         return "胜利结算尚未完成，连接恢复后会自动重试。"
     return ""
 
@@ -559,7 +542,7 @@ async def session(run, practice=False):
                 )
                 if not gift_pending and shop.prepare_initial_stock():
                     initial_stock_pending = False
-            signature, pending_rewards = rewards.pending()
+            signature, pending_rewards = rewards.pending(settle_empty=not running() and not pending(rules, ctx))
             with read_scope(ctx):
                 report_snapshot(pending_rewards)
             if running() or pending(rules, ctx):
@@ -973,9 +956,12 @@ async def session(run, practice=False):
                 kind = "event" if developer_room else node.get("room_type") or "battle"
             if not preview and action in ("select","launch","skip_battle"):
                 focused_mid=mid
-            if action == "skip_battle":
+            armed_launch = (action == "launch" and kind == "battle" and "windowed" in command
+                            and not replay and rules.state(ctx).get("auto_victory_next"))
+            if action == "skip_battle" or armed_launch:
                 try:
-                    message = await skip_battle(rules, ctx, mid, command.get("floorToken"))
+                    floor = rules.state(ctx).get("endless", {}).get("floor", -1) if armed_launch else command.get("floorToken")
+                    message = await skip_battle(rules, ctx, mid, floor)
                 except Exception:
                     import logging
                     logging.exception("Developer battle skip")

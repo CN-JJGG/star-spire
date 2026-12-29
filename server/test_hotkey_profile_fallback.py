@@ -26,6 +26,8 @@ VARIABLES = b"[Settings]\r\nhotkeyprofile=QuickCast\r\nIgnoreHotkeyConflicts=fal
 
 class HotkeySeedCase(unittest.TestCase):
     def setUp(self):
+        # These disposable profiles exercise a normal user's launch, even in a low-integrity test runner.
+        self.integrity = self.enterContext(patch.object(hotkeys, "process_integrity_level", return_value=0x2000))
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
@@ -72,6 +74,20 @@ class HotkeySeedCase(unittest.TestCase):
                 if path.is_file() and not path.name.endswith(".lock"):
                     files[str(path)] = path.read_bytes()
         return files
+
+    def test_low_integrity_falls_back_without_writing_user_or_store_files(self):
+        self.integrity.return_value = 0x1000
+        self.native.write_bytes(DELTA)
+        before = self.snapshot()
+        with self.assertRaises(hotkeys.ProfileAccessError):
+            self.session().begin(allow_uninitialized=True)
+        environment = {"SLAY_SC2_USERDATA": str(self.userdata), "SLAY_HOTKEY_STORE": str(self.store)}
+        with patch.dict(os.environ, environment), patch.object(hotkeys, "running_sc2_pids", return_value=[]):
+            with self.assertLogs("Starcraft2", level="WARNING") as messages:
+                self.assertIsNone(hotkeys.prepare_for_launch())
+        self.assertIn("RID=0x1000", " ".join(messages.output))
+        self.assertEqual(self.snapshot(), before)
+        self.assertFalse(self.store.exists())
 
     def test_delta_profile_without_hotkeys_section_is_staged(self):
         self.native.write_bytes(DELTA)

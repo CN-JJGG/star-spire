@@ -24,7 +24,7 @@ def texture(key):
 # Duration is set on the actual behavior by KaTime. The same effect can be
 # granted for different durations, so don't print a second, fixed countdown.
 PROC={
- 'Crack':(ACID,'群体围猎','生命护甲降低3点。','Pack Hunt','Life armor reduced by 3.'),
+ 'Crack':(ACID,'群体围猎','生命护甲降低2点。','Pack Hunt','Life armor reduced by 2.'),
  'Aura':(ARMOR,'伴生甲片','生命护甲提高2点。','Symbiotic Plating','Gain 2 life armor.'),
  'Mute':('ability-zerg-consume','封空毒云','能量受到压制。','Skylock','Energy suppressed.'),
  'Disarm':('ability-zerg-blindingcloud','缴械','暂时无法进行普通攻击。','Disarmed','Cannot attack.'),
@@ -39,13 +39,13 @@ PROC={
  'Regen':(HEAL,'快速再生','每秒恢复20点生命。','Rapid Regeneration','Restore 20 life per second.'),
  'Scent':('ability-zerg-dehaka-consume','嗅血','攻速提高20%，每秒恢复5点生命。','Blood Scent','Gain 20% attack speed and regenerate 5 life per second.'),
  'Belt':(SPINE,'登陆甲膜','接下来3次攻击各附加30点伤害。','Landing Spines','Your next 3 attacks deal 30 bonus damage each.'),
- 'Spines':(SPINE,'寄生蝗群','普攻伤害提高5点。','Parasitic Swarm','Gain 5 weapon damage.'),
+ 'Spines':(SPINE,'寄生蝗群','普攻伤害提高3点。','Parasitic Swarm','Gain 3 weapon damage.'),
  'Stim':(FURY,'战斗狂热','攻击速度提高35%。','Frenzy','Gain 35% attack speed.'),
  'Mark1':(CLAW,'咬痕','被跳虫咬伤，追猎针和裂解双针造成额外伤害。','Bite Mark','Takes additional damage from hunting needles and Split Needles.'),
- 'Mark4':('ability-zerg-causticspray','破城酸液','常规部队的主武器每次命中附加8点伤害，最多15次。','Siege Acid','Regular troops deal 8 bonus damage on up to 15 primary weapon hits.'),
- 'Mark5':(WILD,'掠空追击','下次普攻额外造成40%伤害。','Aerial Pursuit','Next attack deals 40% extra damage.'),
- 'Mark6':(CREEP,'潜行伏击','接下来3次普攻伤害提高35%。','Ambush','Your next 3 attacks deal 35% more damage.'),
- 'Mark8':(CLAW,'蜂拥撕裂','死亡时为参与撕裂的跳虫提供屏障。','Swarm Rend','On death, grants barriers to participating Zerglings.'),
+ 'Mark4':('ability-zerg-causticspray','破城酸液','常规部队的主武器每次命中附加4点伤害，最多8次。','Siege Acid','Regular troops deal 4 bonus damage on up to 8 primary weapon hits.'),
+ 'Mark5':(WILD,'掠空追击','下次普攻额外造成20%伤害。','Aerial Pursuit','Next attack deals 20% extra damage.'),
+ 'Mark6':(CREEP,'潜行伏击','接下来3次普攻伤害提高18%。','Ambush','Your next 3 attacks deal 18% more damage.'),
+ 'Mark8':(CLAW,'蜂拥撕裂','死亡时为突袭甲壳已冷却的参与跳虫提供 15 点屏障，持续 4 秒，冷却 30 秒。','Swarm Rend','On death, triggers Raider Carapace for participants if ready (15 points for 4 seconds, 30-second cooldown).'),
  'Mark9':(EYE,'脆弱节点','受到贯穿攻击时可引发额外爆裂。','Weak Point','Piercing hits can trigger an extra burst.'),
  'Mark10':('ability-kerrigan-broodlingnest','寄生卵','携带寄生卵，死亡时孵出巢虫。','Parasite Egg','Spawns broodlings on death.'),
  'Mark11':(CLAW,'双颚交击','后续裂颚额外造成7点伤害。','Double Bite','Further jaw strikes deal 7 extra damage.'),
@@ -58,7 +58,7 @@ for n in (20,25,35):
     PROC['Haste'+str(n)]=(FURY,'狂热','攻击速度提高%d%%。'%n,'Haste',f'Attack speed increased by {n}%.')
     PROC['Slow'+str(n)]=(BILE,'神经抑制','攻击速度降低%d%%。'%n,'Suppression',f'Attack speed reduced by {n}%.')
     PROC['Guard'+str(n)]=(ARMOR,'甲壳防护','受到的伤害降低%d%%。'%n,'Guard',f'Damage taken reduced by {n}%.')
-SHIELDS=(20,25,30,35,40,45,50,60,65,75,90,100,110,120,150,165,400)
+SHIELDS=(15,20,25,30,35,40,45,50,60,65,75,90,100,110,120,150,165,400)
 for n in SHIELDS:
     PROC['Shield'+str(n)]=(CARAPACE,f'甲壳屏障（{n}）',f'最多吸收{n}点伤害。耗尽或到期时消失。',f'Carapace Barrier ({n})',f'Absorbs up to {n} damage. Ends when depleted or expired.')
 
@@ -111,82 +111,82 @@ for merc,parent in [('MercZergling','Zergling'),('HunterKiller','Hydralisk'),('M
 CELLS.update({"@APRogueQuakeBeastBurrowed":21},BanelingBurrowed=11,SwarmHostBurrowed=23,SwarmHostRooted=23)
 EN_COUNCIL = ('Zagara', 'Niadra', 'Kryssa', 'Lokar', 'Ryloth', 'Naktul', 'Izsha', 'Kilyssa')
 EN_BONDS = (
-    ('Pack Hunt', 'When 3 different regular units hit the same enemy within 2 seconds, reduce its armor by 3 for 5 seconds. All 3 attackers gain a 25-point barrier for 5 seconds. Cooldown: 8 seconds per target and 8 seconds per recipient.'),
-    ('Crossfire', 'When regular troops first bring an enemy to half life, up to 4 regular ranged allies in range each fire a free shot for 75% weapon damage. Cooldown: 5 seconds per shooter. If the target dies, shoot the nearest valid enemy instead.'),
-    ('Siege Acid', 'The first hit by a regular unit coats an armored target or structure in acid for 6 seconds. Primary weapon hits deal 8 bonus damage, up to 15 hits. Cooldown: 10 seconds per target. Ordinary defenses also stop firing for 2 seconds.'),
-    ('Aerial Pursuit', 'After killing an enemy combat unit, the killer and up to 4 regular troops within 5 range recover 12% life. Their next basic attack within 6 seconds deals an extra 40% weapon damage. Cooldown: 8 seconds per unit.'),
-    ('Carapace Resonance', 'When a regular unit drops below 50% life, it takes 25% less damage for 4 seconds, then recovers 15% maximum life. Cooldown: 24 seconds per unit. Must return above half life to trigger again. Cannot prevent fatal damage.'),
-    ('Ambush', 'When a regular unit first attacks from friendly creep, unburrows or exits a tunnel, its first 3 primary attacks in the next 5 seconds each deal an extra 35% weapon damage. Cooldown: 14 seconds per unit. For flyers, checks the ground directly below.'),
-    ('Emergency Molt', 'Fatal damage leaves a regular unit at 1 life inside an untargetable cocoon for 2 seconds. It cannot act until it emerges, recovering 45% life and clearing slows. Limit: 1 rescue per unit per battle and 3 per army every 20 seconds. Excludes self-destruction and deliberate sacrifices.'),
-    ('Nutrient Recycling', 'Whenever 1 regular unit dies, up to 4 regular allies within 5 range recover 25 life and gain 20% attack speed for 5 seconds. Cooldown: 4 seconds per recipient. Includes self-destruction but excludes spawned units.'),
+    ('Pack Hunt', 'When 3 different regular units hit the same enemy within 2 seconds, reduce its armor by 2 for 5 seconds. Attackers gain a 20-point barrier for 5 seconds. Cooldown: 8 seconds per target and 8 seconds per recipient. Zerglings instead trigger Raider Carapace (15 points for 4 seconds, shared 30-second cooldown).'),
+    ('Crossfire', 'When regular troops first bring an enemy to half life, up to 2 regular ranged allies in range each fire a free shot for 45% weapon damage. Cooldown: 5 seconds per shooter.'),
+    ('Siege Acid', 'The first hit by a regular unit coats an armored target or structure in acid for 6 seconds. Primary weapon hits deal 4 bonus damage, up to 8 hits. Cooldown: 10 seconds per target. Ordinary defenses also stop firing for 1 second.'),
+    ('Aerial Pursuit', 'After killing an enemy combat unit, the killer and up to 4 regular troops within 5 range recover 6% life. Their next basic attack within 6 seconds deals an extra 20% weapon damage. Cooldown: 8 seconds per unit.'),
+    ('Carapace Resonance', 'When a regular unit drops below 50% life, it takes 20% less damage for 4 seconds, then recovers 8% maximum life. Cooldown: 24 seconds per unit. Must return above half life to trigger again. Cannot prevent fatal damage.'),
+    ('Ambush', 'When a regular unit first attacks from friendly creep, unburrows or exits a tunnel, its first 3 primary attacks in the next 5 seconds each deal an extra 18% weapon damage. Cooldown: 14 seconds per unit. For flyers, checks the ground directly below.'),
+    ('Emergency Molt', 'Fatal damage leaves a regular unit at 1 life inside an untargetable cocoon for 2 seconds. It cannot act until it emerges, recovering 25% life and clearing slows. Limit: 1 rescue per unit per battle and 2 per army every 30 seconds. Excludes self-destruction and deliberate sacrifices.'),
+    ('Nutrient Recycling', 'Whenever 1 regular unit dies, up to 4 regular allies within 5 range recover 12 life and gain 20% attack speed for 5 seconds. Cooldown: 4 seconds per recipient. Includes self-destruction but excludes spawned units.'),
 )
 # A missing middle tier has a separate active command and its own localized tooltip.
 EN_SPEC = (
-    ('Raider Carapace', '+15 life and +2 basic attack damage. When attacked, gain a 25-point barrier for 4 seconds. Cooldown: 10 seconds. Attacks leave a Bite mark for 5 seconds.',
+    ('Raider Carapace', '+10 life and +1 basic attack damage. When attacked, gain a 15-point barrier for 4 seconds. Each Zergling has a 30-second cooldown shared with Pack Hunt and Swarming Rend. Attacks leave a Bite mark for 5 seconds.',
      'Shell Reprisal', 'If the barrier breaks, bite ground enemies in a frontal cone of range 2 for 24 damage. Otherwise recover 15 life when it expires.',
-     'Swarming Rend', 'When 3 different Zerglings hit the same target within 2 seconds, deal 60 extra damage. If it dies within 3 seconds, restore their barriers. Cooldown: 6 seconds per target and per Zergling.'),
-    ('Pursuit Spines', '+15 life and +2 basic attack damage. Shots deal 6 bonus damage against bitten enemies. After 2 hits, extend Bite by 2 seconds, once per mark.', None, None,
+     'Swarming Rend', 'When 3 different Zerglings hit the same target within 2 seconds, deal 30 extra damage. If it dies within 3 seconds, trigger Raider Carapace if ready (15 points for 4 seconds, shared 30-second cooldown). Rend cooldown: 6 seconds per target and per Zergling.'),
+    ('Pursuit Spines', '+10 life and +1 basic attack damage. Shots deal 3 bonus damage against bitten enemies. After 2 hits, extend Bite by 2 seconds, once per mark.', None, None,
      'Chain Hunt', 'Poisoned spines drain 12 life per second for 4 seconds. If the target dies during this time, fire a free spine at another enemy. Up to 2 bonus shots per cast, dealing direct damage only.'),
-    ('Protective Resin', '+50 life and +1 armor. Every 9 seconds, shield up to 2 regular allies below 60% life within 7 range. Each barrier absorbs 65 damage for 5 seconds.',
+    ('Protective Resin', '+32 life and +1 armor. Every 9 seconds, shield up to 2 regular allies below 60% life within 7 range. Each barrier absorbs 65 damage for 5 seconds.',
      'Field Hatchery', 'When the resin breaks or expires, restore 40 life and spawn 1 temporary Zergling for 10 seconds. Limit: 8 per player.',
      'Retaliatory Spores', 'While shielded, return a spore to attackers within 7 range on each hit, up to 3 spores. Each deals 18 damage and applies Bite. Resin can protect 1 more ally.'),
-    ('Acid Sac', '+20 life and +15 detonation damage. Explosions leave a pool of radius 2.5 for 5 seconds, dealing 15 ground damage per second. Pools do not stack.', None, None,
+    ('Acid Sac', '+13 life and +10 detonation damage. Explosions leave a pool of radius 2.5 for 5 seconds, dealing 15 ground damage per second. Pools do not stack.', None, None,
      'Double Blast', 'Direct detonation triggers another blast after 0.8 seconds for 60% damage. Acid pools reduce ordinary enemies’ weapon damage by 25% for 2 seconds after they leave.'),
-    ('Piercing Spines', '+25 life and +3 basic attack damage. Every 2 shots, pierce up to 3 more enemies on the same plane within 4 range behind the target for 70% weapon damage.', None, None,
-     'Spine Barrage', 'Every shot pierces for 85% weapon damage. Heartseeker deals 60 bonus damage to armored enemies. The next 2 primary attacks each fire a short spine for 50% damage.'),
-    ('Armor Splitter', '+70 life and +10 basic attack damage. Starting with shot 2, deal 45 bonus damage to the same armored target or structure. Switching targets resets this effect.', None, None,
+    ('Piercing Spines', '+16 life and +2 basic attack damage. Every 2 shots, pierce up to 3 more enemies on the same plane within 4 range behind the target for 45% weapon damage.', None, None,
+     'Spine Barrage', 'Every shot pierces for 55% weapon damage. Heartseeker deals 40 bonus damage to armored enemies. The next 2 primary attacks each fire a short spine for 30% damage.'),
+    ('Armor Splitter', '+45 life and +7 basic attack damage. Starting with shot 2, deal 45 bonus damage to the same armored target or structure. Switching targets resets this effect.', None, None,
      'Shattering Spike', 'The spike shatters after 1 second, dealing 110 damage to up to 5 other ground enemies within 2.5 range. If the primary target dies, refund 8 seconds of cooldown.'),
-    ('Crossed Spines', '+60 life and +1 armor. Every 2 burrowed attacks, launch a row of spines on each side for 65% damage. Only the strongest row damages each enemy.', None, None,
+    ('Crossed Spines', '+40 life and +1 armor. Every 2 burrowed attacks, launch a row of spines on each side for 65% damage. Only the strongest row damages each enemy.', None, None,
      'Thorn Vortex', 'Every attack launches flanking spines. Briar Wall deals 25 additional damage per second. Overlapping walls do not stack.'),
-    ('Reveal Prey', '+2 sight and +40 life. Every 8 seconds, reveal the position of an armored or cloaked enemy within 8 range for 6 seconds.',
-     'Weak Point', 'The first hit by a regular ally ruptures the target for 90 damage, dealing 40 damage to other enemies within 2.5 range.',
+    ('Reveal Prey', '+2 sight and +26 life. Every 8 seconds, reveal the position of an armored or cloaked enemy within 8 range for 6 seconds.',
+     'Weak Point', 'The first hit by a regular ally ruptures the target for 55 damage, dealing 25 damage to other enemies within 2.5 range.',
      'Relay Tracker', 'On death, transfer Reveal Prey to the enemy with the most life within 6 range and reset Weak Point. Up to 2 transfers per reveal.'),
-    ('Acid Cannon', '+90 life and +10 basic attack damage. Shells splash up to 5 other ground enemies within 2.5 range for 55% weapon damage. Deal 30 bonus damage to the primary target if it is a structure.', None, None,
+    ('Acid Cannon', '+60 life and +7 basic attack damage. Shells splash up to 5 other ground enemies within 2.5 range for 55% weapon damage. Deal 30 bonus damage to the primary target if it is a structure.', None, None,
      'Follow-Up Bombardment', 'A second shell deals 120 damage 1.5 seconds after impact. It seeks another defense within 4 range or lands at the original location. Acid mist deals double damage to structures.'),
-    ('Interceptor Spores', '+100 life and +2 armor. Attacks splash for 50% weapon damage within 2 range. Affected aircraft deal 25% less weapon damage to friendly flyers for 5 seconds.', None, None,
-     'Air Lockdown', 'A toxic cloud follows the target for 5 seconds, remaining in place if it dies. Deals 20 extra damage per second. Ordinary aircraft are disarmed for 2 seconds upon first entering.'),
-    ('Armored Brood', '+120 life and +10 basic attack damage. Native Broodlings gain a 50-point barrier for 5 seconds on landing and +5 basic attack damage.', None, None,
-     'Brood Burst', 'Enhanced Broodlings explode on death or expiration, dealing 22 damage within 1.5 range or 55 to structures. Each target takes up to 4 hits per second.'),
-    ('Returning Glaives', '+40 life and +4 basic attack damage. The first two bounces deal 85% and 60% of primary damage. Retains all additional bounces.', None, None,
+    ('Interceptor Spores', '+65 life and +2 armor. Attacks splash for 50% weapon damage within 2 range. Affected aircraft deal 25% less weapon damage to friendly flyers for 5 seconds.', None, None,
+     'Air Lockdown', 'A toxic cloud follows the target for 5 seconds, remaining in place if it dies. Deals 20 extra damage per second. Ordinary aircraft are disarmed for 1 second upon first entering. Cooldown: 12 seconds per target.'),
+    ('Armored Brood', '+80 life and +7 basic attack damage. Native Broodlings gain a 50-point barrier for 5 seconds on landing and +3 basic attack damage.', None, None,
+     'Brood Burst', 'Enhanced Broodlings explode on death or expiration, dealing 16 damage within 1.5 range or 40 to structures. Each target takes up to 4 hits per second.'),
+    ('Returning Glaives', '+26 life and +3 basic attack damage. The first two bounces deal 85% and 60% of primary damage. Retains all additional bounces.', None, None,
      'Vengeful Return', 'The returning glaive deals 30 damage to each original target still within 2 range of its impact point. Against just 1 enemy, return damage increases to 90.'),
-    ('Siphon Glands', '+45 life and +75 maximum energy. Casting on an enemy deals 45 damage to up to 5 enemies within 3 range of impact. Cooldown: 6 seconds.', None, None,
+    ('Siphon Glands', '+30 life and +75 maximum energy. Casting on an enemy deals 45 damage to up to 5 enemies within 3 range of impact. Cooldown: 6 seconds.', None, None,
      'Symbiotic Discharge', 'Each successful drain restores 25 energy to up to 3 other allied casters within 5 range. Siphon Glands chains to up to 2 additional targets.'),
-    ('Aerial Mark', '+60 life and +2 detection range. Every 8 seconds, reveal and mark up to 3 enemies in detection range for 6 seconds, prioritizing cloaked and burrowed targets.', None, None,
+    ('Aerial Mark', '+40 life and +2 detection range. Every 8 seconds, reveal and mark up to 3 enemies in detection range for 6 seconds, prioritizing cloaked and burrowed targets.', None, None,
      'Flanking Maneuver', 'Each Intercept Volley shooter gains a 65-point barrier for 5 seconds. If the target dies within 3 seconds, immediately repeat the volley on another marked target, once per cast.'),
-    ('Armored Escort', '+220 life and +2 armor. Absorb 30% of weapon damage to regular light units, Hydralisks and Queens within 4 range, up to 100 damage per second.', None, None,
+    ('Armored Escort', '+145 life and +2 armor. Absorb 30% of weapon damage to regular light units, Hydralisks and Queens within 4 range, up to 100 damage per second.', None, None,
      'Furious Reprisal', 'Every 120 damage intercepted, deal 150 ground damage in a frontal cone of range 3.5 and recover 80 life. Cooldown: 4 seconds. Carapace Wall changes the cone into a ring.'),
-    ('Bone Crusher', '+85 life and +2 armor. The first melee hit deals 70 extra damage and stuns ordinary ground enemies for 1 second. Cooldown: 7 seconds.', None, None,
+    ('Bone Crusher', '+55 life and +2 armor. The first melee hit deals 70 extra damage and stuns ordinary ground enemies for 0.5 seconds. Cooldown: 7 seconds.', None, None,
      'Bloody Path', 'Impact deals 65 damage to up to 4 enemies within 3 range behind the target and restores 55 life. Intercept resets Bone Crusher on arrival.'),
     ('Companion Plating', '+1 armor. While an allied Ultralisk or Pygalisk is within 4 range, gain a 20-point barrier that refreshes every 10 seconds.',
      'Covering Strike', 'When a basic attack hits an Ultralisk or Pygalisk, up to 4 Zerglings within 5 range strike their current melee targets again for +10 damage. Cooldown: 5 seconds each.',
      'Follow the Beast', 'When an Ultralisk deploys Carapace Wall or a Pygalisk uses Intercept, up to 8 Zerglings within 6 range gain 35% attack speed and 20% weapon life steal for 6 seconds. Cooldown: 12 seconds each.'),
-    ('Breakout Membrane', '+250 life. Regular units exiting the tunnel gain a 90-point barrier for 7 seconds. Cooldown: 18 seconds per target.', None, None,
+    ('Breakout Membrane', '+165 life. Regular units exiting the tunnel gain a 90-point barrier for 7 seconds. Cooldown: 18 seconds per target.', None, None,
      'Subterranean Fortress', 'For 8 seconds after Eruption, the Nydus Worm restores 14 life per second to up to 8 wounded regulars within 5 range. Shielded troops emerging from tunnels deal 40 extra damage on their first attack.'),
-    ('Nest Spines', '+300 life and +2 armor. Retains resource drop-off and creep generation. Every 2 seconds, fire two defensive spines for 35 damage each at the nearest ground or air enemy within 6 range.',
+    ('Nest Spines', '+200 life and +2 armor. Retains resource drop-off and creep generation. Every 2 seconds, fire two defensive spines for 35 damage each at the nearest ground or air enemy within 6 range.',
      'Miner Spores', 'When a Drone within 7 range is attacked, grant up to 12 Drones a 75-point barrier for 7 seconds. Cooldown: 18 seconds per Drone.',
      'Flak Web', 'Spines also hit up to 2 flyers for 65 damage each. Miner Spores fires a retaliatory spike for 120 damage at attackers within 8 range. Cooldown: 10 seconds per nest.'),
-    ('Aftershock', '+110 life and +1 armor. Every 2 burrowed attacks, deal 75 additional ground damage around the impact point.', None, None,
-     'Fault Collapse', 'Aftershocks deal 65 extra damage to armored units and structures. When Epicenter ends, the area collapses for 180 damage and stuns ordinary enemies for 1.5 seconds.'),
+    ('Aftershock', '+70 life and +1 armor. Every 2 burrowed attacks, deal 75 additional ground damage around the impact point.', None, None,
+     'Fault Collapse', 'Aftershocks deal 65 extra damage to armored units and structures. When Epicenter ends, the area collapses for 180 damage and stuns ordinary enemies for 0.75 seconds.'),
     ('Ambush Sac', 'Burrow time reduced by 50%. Attack 1 after burrowing deals 45 bonus damage. Cooldown: 8 seconds.',
      'Seismic Sense', 'After 3 seconds burrowed, detect cloaked and burrowed enemies within 6 range. Every 10 seconds, fire a revealing spine for 70 damage at up to 3 cloaked enemies in range.',
      'Tunnel Ambush', 'Burrow instantly the first time after crossing a tunnel. The first 2 attacks deal ambush damage. Cooldown: 18 seconds per unit. Compatible with Breakout Membrane and Ambush.'),
-    ('Triage Spores', '+75 life and +50 maximum energy. Every 8 seconds, heal a regular unit below 50% life within 7 range for 110 life without using Inject Larva energy. Cooldown: 6 seconds per target.', None, None,
-     'Mass Molt', 'Triage also heals up to 4 wounded allies within 3 range for 55 life each. Healing Nest clears slows on its first heal and grants a 50-point barrier for 5 seconds.'),
-    ('Medical Sac', '+60 life. Every 6 seconds, deliver healing spores to the 2 most injured allies within 6 range, restoring 35 life each.',
+    ('Triage Spores', '+50 life and +50 maximum energy. Every 8 seconds, heal a regular unit below 50% life within 7 range for 75 life without using Inject Larva energy. Cooldown: 6 seconds per target.', None, None,
+     'Mass Molt', 'Triage also heals up to 4 wounded allies within 3 range for 35 life each. Healing Nest clears slows on its first heal and grants a 50-point barrier for 5 seconds.'),
+    ('Medical Sac', '+40 life. Every 6 seconds, deliver healing spores to the 2 most injured allies within 6 range, restoring 35 life each.',
      'Mobile Blood Bank', 'Store 1 spare spore every 12 seconds, up to 3. When a nearby ally falls below 35% life, spend 1 spore to heal it for 80 life. Cooldown: 8 seconds per target.',
      'Cocoon Relief', 'When an ally emerges from Emergency Molt within 6 range, grant a 100-point barrier for 6 seconds and restore 1 spare spore. Only the nearest Overseer responds.'),
-    ('Regenerative Tendons', '+60 life. Below 60% life, regenerate 8 life per second.',
-     'Blood Reservoir', 'Convert 75% of excess healing into a barrier lasting 8 seconds, up to 100 points. Excludes natural regeneration.',
-     'Blood Transfer', 'Every 6 seconds in combat, spend up to 40 barrier points to heal up to 3 other wounded allies within 4 range for that amount. This healing cannot generate barriers.'),
-    ('Parasitic Swarm', '+85 life and +5 Locust attack damage. When Locusts die or expire, they deal 24 damage to up to 4 ground enemies within 2 range.', None, None,
-     'Rolling Incubation', 'Between regular broods, the first 2 Locust kills each hasten the next brood by 4 seconds. Locusts from Forced Hatch heal their host for 20 life on their first hit.'),
+    ('Regenerative Tendons', '+40 life. Below 60% life, regenerate 8 life per second.',
+     'Blood Reservoir', 'At full life, gain a 30-point barrier for 6 seconds every 6 seconds.',
+     'Blood Transfer', 'When Blood Reservoir activates, restore 25 life to up to 3 other wounded allies within 4 range.'),
+    ('Parasitic Swarm', '+55 life and +3 Locust attack damage. When Locusts die or expire, they deal 24 damage to up to 4 ground enemies within 2 range.', None, None,
+     'Rolling Incubation', 'Between regular broods, the first 2 Locust kills each hasten the next brood by 3 seconds. Locusts from Forced Hatch heal their host for 15 life on their first hit.'),
     ('Nutrient Burst', 'When detonation hits an enemy, restore 40 life to up to 5 wounded regular allies within 4 range. Cooldown: 4 seconds per target.',
      'Residual Brood', 'A successful hit spawns 2 temporary Zerglings for 10 seconds. Shares a limit of 8 per player with Field Hatchery.',
      'Nourishing Acid', 'Healing increases to 60 and grants a 45-point barrier for 5 seconds. Hitting at least 4 enemies leaves an acid sac that explodes after 3 seconds for 80 damage.'),
-    ('Parasite Chamber', '+70 life. Every 8 seconds, the next basic attack implants an egg. If the target dies within 6 seconds, hatch 2 extra Broodlings for 10 seconds.',
+    ('Parasite Chamber', '+45 life. Every 8 seconds, the next basic attack implants an egg. If the target dies within 6 seconds, hatch 2 extra Broodlings for 10 seconds.',
      'Living Nest', 'If the target survives until the egg expires, it takes 100 damage and spawns 1 Broodling instead. Limit: 1 egg per target.',
      'Seize Ground', 'Extra Broodlings heal their parent for 8 life per attack, up to 4 times each. Eggs on structures hatch 2 additional Broodlings.'),
-    ('Carrion Spines', '+2 basic attack damage. A regular ally dying within 4 range grants 2 carrion spines, up to 4 stored. Each death supplies up to 6 Hydralisks. Attacks spend 1 spine to deal 12 bonus damage to the primary target.',
+    ('Carrion Spines', '+1 basic attack damage. A regular ally dying within 4 range grants 2 carrion spines, up to 4 stored. Each death supplies up to 6 Hydralisks. Attacks spend 1 spine to deal 12 bonus damage to the primary target.',
      'Scatter Spines', 'Spending a carrion spine also deals 16 damage to 2 nearby enemies on the same plane.',
      'Parasitic Rain', 'Every 4 spines spent, fire 1 explosive spine for 50 damage at up to 4 enemies in range. Cooldown: 8 seconds per Hydralisk.'),
 )
@@ -295,7 +295,7 @@ def catalog():
     gate('KaOutside','Not','KaCouncilCount')
     for n in range(1,4):count(f'KaRanked{n}',f'KaArmy{n}')
     gate('KaRegularUnit','Or','KaRanked1','KaRanked2','KaRanked3')
-    for q in range(1,9):
+    for q in range(1,29):
         for level in range(1,4):
             link=f'KaQ{q}L{level}'
             count(link+'Count',link,True)
@@ -304,7 +304,7 @@ def catalog():
         rows.append(f'<CButton id="{link}"><Name value="Button/Name/{link}"/><Tooltip value="Button/Tooltip/{link}"/><Icon value="{texture(icon)}"/></CButton>')
         if key.startswith('Spec'):
             i,level=map(int,key[4:].split('L'))
-            q=SPECIALTIES[i-1][0]
+            q=28 if i==8 else i-(i>8)
             if level==1:count(f'KaTrait{i}', 'KaEye' if i==8 else 'KaS'+str(i-(i>8)))
             gate(link,'And',f'KaTrait{i}',f'KaQ{q}L{level}Count')
         elif key.startswith('Lab'):

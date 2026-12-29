@@ -549,7 +549,61 @@
         <ImpactMap index="None" Sound="APRogueAttackRepair_Leviathan_AirAttackImpact" Model="APRogueAttackRepair_LeviathanAirAttackImpact" />
         <Missile value="APRogueAttackRepair_LeviathanAirAttackMissile" />
     </CActorAction>
+    <CActorTurret id="SpireSummonLaserDrillTurret">
+        <On Terms="TurretEnable.AP_PS_LaserDrillTripod" Send="Create" />
+    </CActorTurret>
+    <CActorAction id="AP_LaserDrillTripodBiggerAttack">
+        <ImpactSiteOps Ops="SOpAttachCenter SOpForwardLaunchGuide" />
+        <Beam value="AP_LaserDrillTripodBiggerAttackBeam" />
+    </CActorAction>
+    <CActorBeamSimple id="AP_LaserDrillTripodBiggerAttackBeam">
+        <Model value="AP_LaserDrillTripodBiggerAttackBeam" />
+        <HostFor2ndVisibilityTest Subject="_Unit" Scope="Target" Actor="Find" Effect="AP_LaserBeamFinalPersistant" />
+    </CActorBeamSimple>
+    <!-- SC2 clips the caster beam when the camera leaves the origin. A target-hosted
+         visual shares the channel at long range. Neither actor has a damage effect. -->
+    <CValidatorLocationCompareRange id="SpireLongDrill">
+        <WhichLocation Value="TargetUnit"/>
+        <Value Value="CasterUnit"/>
+        <Compare value="GT"/>
+        <Range value="54"/>
+    </CValidatorLocationCompareRange>
+    <CActorBeamSimple id="SpireDrillReturn" parent="BeamSimpleAnimationStyleContinuous">
+        <On Terms="Effect.AP_LaserBeamFinalPersistant.Start; At Target; ValidateEffect SpireLongDrill" Send="Create"/>
+        <On Terms="Effect.AP_LaserBeamFinalPersistant.Stop; At Effect" Send="Destroy"/>
+        <Model value="AP_LaserDrillTripodBiggerAttackBeam"/>
+        <HostLaunch Subject="_Unit"/>
+        <HostLaunchSiteOps Ops="SOpAttachCenter"/>
+        <HostImpact Subject="_Unit" Scope="Caster" Actor="Find" Effect="AP_LaserBeamFinalPersistant"/>
+        <HostImpactSiteOps Ops="SOpAttachWeapon"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorBeamSimple>
+    <CActorBeamSimple id="SpireDrillTargetReturn" parent="BeamSimpleAnimationStyleContinuous">
+        <On Terms="Effect.AP_LaserDrillTripodCreatePersistent.Start; At Target; ValidateEffect SpireLongDrill" Send="Create"/>
+        <On Terms="Effect.AP_LaserDrillTripodCreatePersistent.Stop; At Effect" Send="Destroy"/>
+        <Model value="AP_LaserDrillTripodAttackBeam"/>
+        <HostLaunch Subject="_Unit"/>
+        <HostLaunchSiteOps Ops="SOpAttachCenter"/>
+        <HostImpact Subject="_Unit" Scope="Caster" Actor="Find" Effect="AP_LaserDrillTripodCreatePersistent"/>
+        <HostImpactSiteOps Ops="SOpAttachWeapon"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorBeamSimple>
+    <CActorBeamSimple id="SpireDrillTargetingBeam" parent="BeamSimpleAnimationStyleContinuous">
+        <Model value="AP_LaserDrillTripodAttackBeam" />
+        <HostFor2ndVisibilityTest Subject="_Unit" Scope="Target" Actor="Find" Effect="AP_LaserDrillTripodCreatePersistent" />
+        <On Terms="Effect.AP_LaserDrillTripodCreatePersistent.Stop; At Effect" Send="Destroy" />
+    </CActorBeamSimple>
+    <CActorAction id="SpireDrillTargeting" parent="GenericAttackBase">
+        <Lifetime value="-1.000000" />
+        <On Terms="Effect.AP_LaserDrillTripodCreatePersistent.Start" Send="Create" />
+        <On Terms="Effect.AP_LaserDrillTripodCreatePersistent.Stop; At Effect" Send="Destroy" />
+        <ImpactSiteOps Ops="SOpAttachCenter SOpForwardLaunchGuide" />
+        <ActionFlags index="LaunchForceSite" value="1" />
+        <Beam value="SpireDrillTargetingBeam" />
+    </CActorAction>
     <CActorBeamSimple id="APRogueAttackRepair_LaserDrillTripodBiggerAttackBeam" parent="BeamSimpleAnimationStyleContinuous">
+        <Model value="AP_LaserDrillTripodBiggerAttackBeam" />
+        <HostFor2ndVisibilityTest Subject="_Unit" Scope="Target" Actor="Find" Effect="AP_LaserBeamFinalPersistant" />
         <On Terms="Effect.AP_PS_LaserBeamFinalPersistant.Stop; At Effect" Send="Destroy" />
     </CActorBeamSimple>
     <CActorAction id="APRogueAttackRepair_LaserDrillTripodBiggerAttack" parent="GenericAttackBase">

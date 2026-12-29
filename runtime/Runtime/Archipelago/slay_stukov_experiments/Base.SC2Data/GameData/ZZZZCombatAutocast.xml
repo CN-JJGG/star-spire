@@ -345,9 +345,12 @@
     <CAbilEffectTarget id="AP_MindControl">
         <Flags index="AutoCast" value="1" />
         <Flags index="AutoCastOn" value="1" />
+        <AutoCastAcquireLevel value="Defensive" />
         <AutoCastRange value="11" />
-        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Heroic,Worker,UnderConstruction,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination" />
         <AutoCastValidatorArray index="0" value="SpAutoSupply3" />
+        <AutoCastValidatorArray index="1" value="AP_UseHiveMindEmulatorAny" />
+        <AutoCastValidatorArray index="2" value="AP_NotHaveMindControlImmune" />
     </CAbilEffectTarget>
     <!-- 可控制且占用至少 3 人口的敌军 -->
     <CAbilEffectTarget id="AP_DarkArchonMindControl">

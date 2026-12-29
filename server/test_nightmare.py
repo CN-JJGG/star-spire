@@ -54,6 +54,54 @@ class Nightmare(JourneyCase):
         with patch.object(s,"node",return_value=row):
             self.assertEqual(void_curse_command(s,c,1).split()[3],"2")
 
+    async def test_all_in_generated_route_sends_third_curse_and_second_sector_research(self):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock
+        from generate import generation_options
+        import SlayTheStarCraft as generator
+        import slay_expedition as expedition
+        from slay_game_init import apply_extensions, mission_start_packet, prepare_barrier
+        from slay_void_curse import void_curse_command
+        from worlds.sc2.mission_tables import SC2Mission
+
+        candidates, *_ = generator.load_archipelago_catalog(
+            Path(generator.__file__).parent, {'terran', 'protoss', 'zerg'}, True)
+        for race, mission in [('terran', SC2Mission.ALL_IN), ('zerg', SC2Mission.ALL_IN_Z),
+                              ('protoss', SC2Mission.ALL_IN_P)]:
+            with self.subTest(race=race):
+                opts = generation_options(dict(version=1, mode='expedition', preset=0, races=[race],
+                    commander='raynor', nightmare=True, player='QC', name='QC', seed='20261229'))
+                args = SimpleNamespace(**opts, races=list(opts['selected_races']), race_swap=True,
+                    content_settings=opts['content_options'], mutation_frequency_multiplier=opts['mutation_frequency'],
+                    blessing_frequency_multiplier=opts['blessing_frequency'])
+                plan = expedition.generate(generator, candidates, args, args.seed)
+                config = generator.build_run_json('QC', args.seed, max(k[0] for k in plan), args.difficulty,
+                    plan, [], [], args.races, True, args.starting_credits,
+                    victory_credit_reward_multiplier=args.victory_credit_reward_multiplier)
+                config.update(args.content_settings)
+                expedition.finish_config(config, plan)
+                mid = mission.id
+                s, c, _ = self.open_journey([mid], [])
+                c.slay_config = json.loads(json.dumps(config))
+                row = s.node(c, mid)
+                self.assertEqual((row['act'], row['boss'], row['high_risk']), (2, True, True))
+                self.assertEqual(args.difficulty, 'brutal')
+                bot = SimpleNamespace(ctx=c, mission_id=mid, chat_send=AsyncMock(), slay_init_retry_after=0)
+                await prepare_barrier(bot)
+                expected = '?SlayHelp voidcurse AAAAAAAAAAAAAAA 3 0'
+                bot.chat_send.assert_awaited_once_with(expected)
+                _, flags = mission_start_packet(s, c, mid, mission.race.value)
+                bot.slay_pending_native = (flags, mission.race.value)
+                await apply_extensions(bot)
+                self.assertTrue(bot.slay_extensions_ready)
+                packets = [call.args[0] for call in bot.chat_send.await_args_list[1:]]
+                self.assertEqual(packets.count(expected), 1)
+                boss, = [packet for packet in packets if packet.startswith('?SlayBossFactors ')]
+                self.assertEqual(boss.split()[3:], ['2', '2'])
+                self.assertIn('?NMShell ' + '0' * 66 + ' 2 1', packets)
+                c.slay_config['nightmare'] = False
+                self.assertEqual(void_curse_command(s, c, mid), '?SlayHelp voidcurse AAAAAAAAAAAAAAA 2 0')
+
     async def test_research_uses_saved_route_sector_not_void_curse(self):
         import slay_boss_factors as b
         from slay_void_curse import void_curse_command

@@ -278,6 +278,38 @@ it.each([
   expect(host.textContent).toContain(timing);
 });
 
+it("每位虫母单独按兵种收费，全部中阶完成后才开放高阶，战斗和余额不足时禁止购买", () => {
+  const mid = { id: "14", rank: 1, live: 1, eligible: true, available: true, credits: 400, points: 3 };
+  const base = { id: "15", rank: 0, live: 0, eligible: true, available: true, credits: 300, points: 2 };
+  const data: LeviathanFrame = { ...fixture, pending: [], wallet: 400, evolution: 6,
+    doctrineCosts:[[300,2],[400,3]],
+    doctrines: Array.from({length:5}, () => ["瑞罗斯","","","","变化","效果"]),
+    specialties:[["5","雷兽","基础","基本效果","强化","进阶效果","终极","高阶效果"],
+      ["5","幼雷兽","基础","基本效果","强化","进阶效果","终极","高阶效果"]],
+    queens: [{ ...fixture.queens[0], doctrine: [{ ...mid, eligible:false, available:false },base] }] };
+  show(false, data);
+  click("虫母议会");
+  expect(host.textContent).toContain("生命 +20%");
+  expect(host.textContent).toContain("进化点 6");
+  expect(host.textContent).toContain("300 军费 + 2 异变点");
+  expect(host.textContent).toContain("400 军费 + 3 进化点");
+  expect(host.textContent).toContain("中阶 1/2");
+  expect(host.querySelectorAll('.lv-study-path [data-state=live]')).toHaveLength(3);
+  expect(button("需全部中阶").disabled).toBe(true);
+  expect(button("研发中阶").disabled).toBe(false);
+  show(true, data);
+  expect(button("研发中阶").disabled).toBe(true);
+  const full={...data,queens:[{ ...fixture.queens[0], doctrine:[mid,{...mid,id:"15"}] }]};
+  show(false, { ...full, evolution: 1, queens: [{ ...fixture.queens[0],
+    doctrine: full.queens[0].doctrine.map(row=>({...row,available:false})) }] });
+  expect(button("进化点不足").disabled).toBe(true);
+  show(false, full);
+  expect(host.textContent).toContain("中阶 2/2");
+  click("研发高阶");
+  submitDialog("确认研发");
+  expect(send).toHaveBeenCalledExactlyOnceWith({action:"facility_buy",token:"kerrigan:11:specialty:14"});
+});
+
 it("从感染切换到占领不携带队伍编号", () => {
   show(false, infected(false));
   click("感染星球");

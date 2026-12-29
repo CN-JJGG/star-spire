@@ -72,6 +72,24 @@ describe("战后奖励不挡路", () => {
     expect(send).toHaveBeenCalledWith({ action: "refresh" });
   });
 
+  it.each([1, 2])("战后有 %i 件物资时展示实际掉落并一次领取", (count) => {
+    const options = [
+      { id: "drug", title: "战时征用箱", description: "获得晶体矿和瓦斯。", group: "消耗品" },
+      { id: "gear", title: "旧磁带", description: "训练速度提高。", group: "遗物" },
+    ].slice(0, count);
+    render(<RewardCards frame={{ ...reward, title: "战后军需补给", claimAll: true, options }} commander="raynor" send={send} />);
+    for (const item of options) {
+      expect(host.textContent).toContain(item.title);
+      expect(host.textContent).toContain(item.description);
+    }
+    expect(button("选择科技")).toBeUndefined();
+    expect(button("返回航线")).toBeTruthy();
+    const take = button(count === 1 ? "领取补给" : "全部领取")!;
+    act(() => take.click());
+    expect(take.disabled).toBe(true);
+    expect(send).toHaveBeenCalledExactlyOnceWith({ action: "reward", mission: 0, option: "drug" });
+  });
+
   it("列表式奖励房间也带「返回航线」", () => {
     render(<Room frame={{ ...reward, layout: "list" }} commander="raynor" send={send} />);
     const back = button("返回航线");

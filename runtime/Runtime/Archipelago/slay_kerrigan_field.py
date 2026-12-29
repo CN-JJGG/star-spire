@@ -7,21 +7,21 @@ import slay_kerrigan_feedback as feedback
 SKILLS = {
  1:('Hydralisk',13,10,6,'enemy',0,'Split needles deal 45 damage to two targets, or 75 against bitten targets.'),
  2:('Baneling',14,10,5,'ground',1,'Spit acid for 45 damage and create an acid pool without detonating.'),
- 3:('Hydralisk',14,12,6,'enemy',2,'Pierce the target for 90 damage and up to four other targets for 55 each.'),
+ 3:('Hydralisk',14,12,6,'enemy',2,'Pierce the target for 65 damage and up to four other targets for 35 each.'),
  4:('ImpalerBurrowed',13,14,9,'ground',2,'Pin an armored enemy with a heavy spike for 240 damage.'),
  5:('LurkerBurrowed',13,16,8,'point',3,'Raise a line of spines for 6 seconds.'),
  6:('GuardianSCBW',21,18,9,'ground',1,'Shell a position for 160 damage and leave acid for 5 seconds.'),
- 7:('DevourerSCBW',21,16,7,'air',3,'Silence enemy aircraft and deal 110 area damage.'),
+ 7:('DevourerSCBW',21,16,7,'air',3,'Suppress energy for 1.5 seconds on ordinary aircraft and deal 110 area damage.'),
  8:('BroodLord',13,18,10,'ground',4,'Bombard an area and release 4 broodlings for 12 seconds.'),
  9:('Mutalisk',24,10,4,'enemy',0,'Strike up to 4 enemies and heal for 45 life.'),
- 10:('Viper',12,14,7,'energy',3,'Drain up to 70 energy and deal 80 damage.'),
+ 10:('Viper',12,14,7,'energy',3,'Drain up to 70 energy, deal 80 damage and suppress energy on ordinary targets for 1.5 seconds.'),
  11:('Overseer',11,12,7,'enemy',2,'Coordinate an aerial volley against marked prey.'),
  12:('Ultralisk',12,24,4,'ally',5,'Guard nearby allies for 8 seconds and absorb 45% of weapon damage.'),
  13:('Pygalisk',12,12,6,'ground',2,'Intercept a ground attacker and deal 110 damage.'),
  14:('NydusWorm',22,16,3,'ground',4,'Erupt around the exit for 125 ground damage.'),
  15:('@APRogueQuakeBeastBurrowed',14,16,7,'point',4,'Redirect the next 3 aftershocks.'),
  16:('Queen',12,22,7,'heal',5,'Create a healing zone for 8 seconds.'),
- 17:('SwarmHostBurrowed',14,22,8,'enemy',4,'Spawn 4 temporary locusts without interrupting normal incubation.'),
+ 17:('SwarmHostBurrowed',14,22,8,'enemy',4,'Hatch up to 4 Locusts with 50-point barriers for 12 seconds, up to 16 live Locusts. Does not reset regular incubation.'),
  18:('MercZergling',13,24,6,'ground',2,'Up to 4 Devouring Ones pounce for 85 damage each.'),
  19:('HunterKiller',23,20,6,'enemy',0,'Coordinate a focused volley from two Hunter Killers and up to 6 Hydralisks.'),
  20:('MercUltralisk',12,32,7,'point',4,'Charge through enemies for 180 damage and deal 160 damage on arrival.'),
@@ -71,13 +71,13 @@ def strings(locale):
         out['Button/Tooltip/KaCast'+str(i)]=(TOOLS[i-1]+f'<n/><n/><c val="FFD888">{mode}，冷却 {cd} 秒。</c>') if zh else text+f'<n/><n/><c val="FFD888">{en_mode}, cooldown {cd}s.</c>'
     out['Button/Name/KaPass']='被动进化' if zh else 'Passive evolutions'
     out['Button/Tooltip/KaPass']='查看该单位的被动进化。' if zh else 'View this unit’s passive evolutions.'
-    for n,h,w,ar in [(1,25,20,1),(2,35,30,1),(3,45,40,2)]:
+    for n,h,w,ar in [(1,10,8,0),(2,15,12,0),(3,20,16,1)]:
         out[f'Behavior/Name/KaArmy{n}']='虫群议会' if zh else 'Swarm Council'
-        out[f'Behavior/Tooltip/KaArmy{n}']=f'生命提高{h}%，武器伤害提高{w}%，护甲提高{ar}。' if zh else f'Life +{h}%, weapon damage +{w}%, armor +{ar}.'
+        out[f'Behavior/Tooltip/KaArmy{n}']=(f'生命提高{h}%，武器伤害提高{w}%'+(f'，护甲提高{ar}。' if ar else '。')) if zh else (f'Life +{h}%, weapon damage +{w}%'+(f', armor +{ar}.' if ar else '.'))
     out.update(feedback.behavior_strings(zh))
     out.update(feedback.button_strings(zh))
     return out
-TOOLS=['双针各造成45点伤害，带咬痕时提高至75点。','喷吐强酸造成45点伤害并留下酸池，保留自身。','穿透主目标造成90点伤害，并对沿途至多四个敌人各造成55点伤害。','向重甲目标发射重刺造成240点伤害。','制造持续6秒的棘墙。','炮击目标造成160点伤害，留下持续5秒的酸雾。','沉默敌机并造成110点范围伤害。','轰击目标并投放4只持续12秒的巢虫。','飞刃攻击至多4个目标并恢复45点生命。','抽取至多70点能量并造成80点伤害。','命令空军集火猎标目标。','展开甲墙8秒，为友军分担45%的武器伤害。','拦截地面敌人并造成110点伤害。','喷发造成125点地面范围伤害。','将接下来3次余震转移到选定区域。','生成持续8秒的治疗区。','额外孵化4只短命蝗虫，不影响常规孵化。','至多4只噬兽各扑击一次，造成85点伤害。','调动两只屠猎者和至多6只刺蛇发起齐射。','冲锋造成180点伤害，终点额外造成160点伤害。','孢子云治疗友军并伤害敌人，持续10秒。']
+TOOLS=['双针各造成45点伤害，带咬痕时提高至75点。','喷吐强酸造成45点伤害并留下酸池，保留自身。','穿透主目标造成65点伤害，并对沿途至多四个敌人各造成35点伤害。','向重甲目标发射重刺造成240点伤害。','制造持续6秒的棘墙。','炮击目标造成160点伤害，留下持续5秒的酸雾。','使普通敌机受到1.5秒能量压制，并造成110点范围伤害。','轰击目标并投放4只持续12秒的巢虫。','飞刃攻击至多4个目标并恢复45点生命。','抽取至多70点能量并造成80点伤害，普通目标受到1.5秒能量压制。','命令空军集火猎标目标。','展开甲墙8秒，为友军分担45%的武器伤害。','拦截地面敌人并造成110点伤害。','喷发造成125点地面范围伤害。','将接下来3次余震转移到选定区域。','生成持续8秒的治疗区。','额外孵化至多4只带50点屏障的蝗虫，存活12秒。场上达到16只时停止补充，不重置常规孵化。','至多4只噬兽各扑击一次，造成85点伤害。','调动两只屠猎者和至多6只刺蛇发起齐射。','冲锋造成180点伤害，终点额外造成160点伤害。','孢子云治疗友军并伤害敌人，持续10秒。']
 
 def catalog():
     rows=[]
@@ -99,11 +99,22 @@ def catalog():
             if value:body+=f'<VitalMaxArray index="{vital}" value="{value}"/>'
         if atk:body+=''.join(f'<DamageDealtUnscaled index="{n}" value="{atk}"/>' for n in ('Melee','Ranged'))
         add(f'<CBehaviorBuff id="{key}"><MaxStackCount value="{stack}"/><MaxStackCountPerCaster value="{stack}"/>{flags}<Modification {mod}>{body}</Modification>{extra}</CBehaviorBuff>')
-    for n,h,w,ar in [(1,.25,.2,1),(2,.35,.3,1),(3,.45,.4,2)]:
+    for n,h,w,ar in [(1,.1,.08,0),(2,.15,.12,0),(3,.2,.16,1)]:
         buff('Army'+str(n),armor=ar,body=f'<VitalMaxFractionArray index="Life" value="{h}"/>'+''.join(f'<DamageDealtFraction index="{x}" value="{w}"/>' for x in ('Melee','Ranged')))
-    stats=[(15,2),(15,2),(50,0,1),(20,15),(25,3),(70,10),(60,0,1),(90,10),(100,0,2),(120,10),(40,4),(45,0,0,75),(60,),(220,0,2),(85,0,2),(0,0,1),(250,),(300,0,2),(110,0,1),(),(75,0,0,50),(60,),(60,),(85,),(),(70,),(0,2)]
+    # KaS1–27 use talent order. Niadra’s Overseer (KaEye) is separate.
+    # Flat life, weapon damage, armor, energy.
+    stats=[
+        (10,1),(10,1),(32,0,1),(13,10),
+        (16,2),(45,7),(40,0,1),
+        (60,7),(65,0,2),(80,7),
+        (26,3),(30,0,0,75),(40,),
+        (145,0,2),(55,0,2),(0,0,1),
+        (165,),(200,0,2),(70,0,1),(),
+        (50,0,0,50),(40,),(40,),
+        (55,),(),(45,),(0,1),
+    ]
     for i,stat in enumerate(stats,1):buff('S'+str(i),*stat)
-    buff('Eye',40,mod='SightBonus="2"')
+    buff('Eye',26,mod='SightBonus="2"')
     buff('Detect',mod='Detect="6"',body='<StateFlags index="Detector" value="1"/>')
     buff('Observer',mod='Detect="13"',body='<StateFlags index="Detector" value="1"/>')
     buff('M1',65,5,1)
@@ -116,37 +127,42 @@ def catalog():
     for key in ['Eligible','Ready','Used','Hatch','New','Fire','Tracking','Buried','Temporary','Scar','Locust','Creep','Staying','Point','Anchor','Source','CanSave','Return','Walking','Captive']:
         buff(key)
     for n in range(1,22):buff('Open'+str(n))
-    for n in range(1,66):buff('Wait'+str(n),duration=1)
+    # SC2 clamps UnitBehaviorSetDurationRemaining to the catalog duration.
+    # KaTime sets the actual duration on application. These are upper bounds.
+    for n in range(1,67):buff('Wait'+str(n),duration=45)
     for n in range(1,18):buff('Count'+str(n),stack=250)
-    for n in range(1,17):buff('Mark'+str(n),duration=1)
+    for n in range(1,17):buff('Mark'+str(n),duration=7)
+    buff('RelayCount',stack=2,duration=6)
+    buff('BroodKills',stack=2)
+    buff('BroodHits',stack=4,duration=1)
     for n in feedback.SHIELDS:
         tag='KaShield'+str(n)
         add(f'<CEffectRemoveBehavior id="{tag}Break"><WhichUnit Value="Source"/><BehaviorLink value="{tag}"/><Count value="1"/></CEffectRemoveBehavior>')
-        buff('Shield'+str(n),duration=5,extra=f'<DamageResponse Chance="1" Location="Defender" ModifyFraction="0" ModifyLimit="{n}" ModifyMinimumDamage="1" Exhausted="{tag}Break"/>')
+        buff('Shield'+str(n),duration=10,extra=f'<DamageResponse Chance="1" Location="Defender" ModifyFraction="0" ModifyLimit="{n}" ModifyMinimumDamage="1" Exhausted="{tag}Break"/>')
         add(f'<CActorModel id="{tag}FX" parent="ModelAddition"><Model value="AP_Nova_Blink_Shield"/><On Terms="Behavior.{tag}.On" Send="Create"/><On Terms="Behavior.{tag}.Off" Send="Destroy"/><On Terms="UnitDeath" Send="Destroy"/><HostSiteOps Ops="SOpAttachCenter"/></CActorModel>')
     for n in [20,25,35]:
-        buff('Haste'+str(n),duration=5,mod=f'AdditiveAttackSpeedFactor="{n/100}"')
+        buff('Haste'+str(n),duration=6,mod=f'AdditiveAttackSpeedFactor="{n/100}"')
         buff('Slow'+str(n),duration=4,mod=f'AttackSpeedMultiplier="{1-n/100}"')
-        buff('Guard'+str(n),duration=4,extra=f'<DamageResponse Chance="1" Location="Defender" ModifyFraction="{1-n/100}"/>')
-    for name,ar in [('Crack',-3),('Aura',2)]:buff(name,armor=ar,duration=5)
+        buff('Guard'+str(n),duration=8,extra=f'<DamageResponse Chance="1" Location="Defender" ModifyFraction="{1-n/100}"/>')
+    for name,ar in [('Crack',-2),('Aura',2)]:buff(name,armor=ar,duration=6)
     buff('Mute',duration=3,body='<StateFlags index="SuppressEnergy" value="1"/>')
     buff('Disarm',duration=2,body='<StateFlags index="SuppressAttack" value="1"/>')
     buff('Root',duration=2,mod='MoveSpeedMultiplier="0"')
     buff('Stun',duration=1,body='<StateFlags index="Stun" value="1"/>')
     buff('Acid',duration=3,mod='MoveSpeedMultiplier="0.75"')
-    buff('Weaken',duration=3,body=''.join(f'<DamageDealtFraction index="{n}" value="-0.25"/>' for n in ('Melee','Ranged')))
-    buff('Silk',duration=2,body='<StateFlags index="Stun" value="1"/><StateFlags index="Invulnerable" value="1"/>')
+    buff('Weaken',duration=5,body=''.join(f'<DamageDealtFraction index="{n}" value="-0.25"/>' for n in ('Melee','Ranged')))
+    buff('Silk',duration=3,body='<StateFlags index="Stun" value="1"/><StateFlags index="Invulnerable" value="1"/>')
     buff('Reveal',duration=6,body='<StateFlags index="SuppressCloak" value="1"/>')
     buff('Wall',duration=8)
     buff('Charge',duration=3,mod='MoveSpeedMultiplier="2"')
     buff('Regen',duration=5,body='<VitalRegenArray index="Life" value="20"/>')
     buff('Scent',duration=3,mod='AdditiveAttackSpeedFactor="0.2"',body='<VitalRegenArray index="Life" value="5"/>')
     buff('Duty',duration=0.0625)
-    buff('Born',duration=12,extra='<ExpireEffect value="TimedLifeFate"/>')
-    buff('Belt',duration=4)
-    buff('Spines',atk=5)
+    buff('Born',duration=14,extra='<ExpireEffect value="TimedLifeFate"/>')
+    buff('Belt',duration=6)
+    buff('Spines',atk=3)
     buff('Air',mod='SightBonus="2"')
-    buff('Stim',duration=6,mod='AdditiveAttackSpeedFactor="0.35"')
+    buff('Stim',duration=8,mod='AdditiveAttackSpeedFactor="0.35"')
     for flag,model in [('Silk','Egg'),('Wall','AP_K5KerriganFuryBuff'),('Stim','AP_K5KerriganFuryBuff')]:
         add(f'<CActorModel id="Ka{flag}FX" parent="ModelAddition"><Model value="{model}"/><On Terms="Behavior.Ka{flag}.On" Send="Create"/><On Terms="Behavior.Ka{flag}.Off" Send="Destroy"/><On Terms="UnitDeath" Send="Destroy"/><HostSiteOps Ops="SOpAttachOrigin"/></CActorModel>')
     add('<CEffectApplyBehavior id="KaTouch"><Behavior value="KaDuty"/></CEffectApplyBehavior>')

@@ -16,6 +16,8 @@ int nmSoul;
 int nmLost;
 int nmStock;
 int nmTimer;
+const int nmGasCap=1000;
+const int nmGasPerUnit=75;
 int nmGas;
 int nmLaw;
 int nmFx;
@@ -100,7 +102,7 @@ void NMAll(fixed l,fixed s,string b){
     }
 }
 void NMHit(unit h,unit u,fixed d){
-    if(d>0.0&&NMLive(u)&&APRG_RelicGameplayUnit(u)&&!APRG_IsSlayDamageProtected(u)){UnitDamage(h,"NMTrue",u,d);}
+    if(d>0.0&&NMLive(u)&&APRG_RelicDamageTarget(u)&&!APRG_IsSlayDamageProtected(u)){UnitDamage(h,"NMTrue",u,d);}
 }
 void NMBlast(unit h,point p,fixed r,fixed d,fixed stun,bool ground){
     unitgroup g=NMNear(p,r,c_playerAny);
@@ -135,9 +137,15 @@ void NMBaseReserve(unit u){
     if(nmCharge>=2){NMStacks(u,"NMReserve",MinI(nmCharge,65535));}
     else{NMStacks(u,"NMReserve",0);}
 }
+void NMEquip(unit u);
+void NMRestoreControl(unit u){
+    if(nmOn&&NMLive(u)&&UnitGetOwner(u)==nmPlayer&&!APRG_BorrowedUnit(u)){NMEquip(u);}
+}
 bool NMBaseOwnerChanged(bool test,bool run){
     unit u=EventUnit();
-    if(run&&nmOn&&NMLive(u)&&UnitGroupHasUnit(nmBases,u)){NMBaseReserve(u);}
+    if(!run||!nmOn||!NMLive(u)){return true;}
+    if(UnitGroupHasUnit(nmBases,u)){NMBaseReserve(u);}
+    NMRestoreControl(u);
     return true;
 }
 void NMRefresh();
@@ -237,8 +245,10 @@ bool NMFatal(bool test,bool run){
     fixed limit;
     fixed shields;
     if(!run||!nmOn){return true;}
-    if(!NMLive(u)||UnitGetOwner(u)!=nmPlayer||UnitHasBehavior(u,"NMShell")||UnitHasBehavior(u,"NMLast")||UnitHasBehavior(u,"NM24")){return true;}
+    if(!NMLive(u)){return true;}
     NMOff(u,"NMHit");
+    if(UnitGetOwner(u)!=nmPlayer||APRG_BorrowedUnit(u)){NMOff(u,"NMReady");return true;}
+    if(UnitHasBehavior(u,"NMShell")||UnitHasBehavior(u,"NMLast")||UnitHasBehavior(u,"NM24")){return true;}
     if(nmOwn[14]&&!NMStruct(u)){
         amount=DataTableGetFixed(true,NMKey(u,"burst"));
         DataTableValueRemove(true,NMKey(u,"burst"));
@@ -496,7 +506,7 @@ bool NMDamage(bool test,bool run){
         }
         return true;
     }
-    if(h==null||UnitGetOwner(h)!=nmPlayer||!NMFoe(u)||APRG_IsSlayDamageProtected(u)){return true;}
+    if(h==null||UnitGetOwner(h)!=nmPlayer||APRG_BorrowedUnit(h)||!NMFoe(u)||APRG_IsSlayDamageProtected(u)){return true;}
     if(nmOwn[49]&&NMLive(u)&&!NMStruct(h)){
         k=NMKey(u,"assist");
         g=DataTableGetUnitGroup(true,k);
@@ -815,18 +825,24 @@ void NMEconomy(){
     int i;
     string k;
     fixed room;
+    if(nmOwn[37]&&NMLive(nmBase)&&UnitGroupCount(nmBases,c_unitCountAlive)==1){APRG_RelicResources(10,5);}
+    if(nmOwn[32]){
+        gas=PlayerGetPropertyInt(nmPlayer,c_playerPropVespene);
+        if(gas>nmGasCap){
+            nmGas+=gas-nmGasCap;
+            PlayerModifyPropertyInt(nmPlayer,c_playerPropVespene,c_playerPropOperSetTo,nmGasCap);
+        }
+    }
+    // Keep overflow during a base loss and resume delivery once a home is available.
     if(!NMLive(nmBase)){return;}
-    if(nmOwn[37]&&UnitGroupCount(nmBases,c_unitCountAlive)==1){APRG_RelicResources(10,5);}
     if(nmOwn[65]&&nmElite>0){
         for(i=0;i<2;i+=1){NMCreate(nmRoster[nmElite],UnitGetPosition(nmBase));}
         nmElite=0;
     }
     if(nmOwn[32]){
-        gas=PlayerGetPropertyInt(nmPlayer,c_playerPropVespene);
-        if(gas>500){nmGas+=gas-500;PlayerModifyPropertyInt(nmPlayer,c_playerPropVespene,c_playerPropOperSetTo,500);}
         room=MinF(PlayerGetPropertyFixed(nmPlayer,c_playerPropSuppliesMade),PlayerGetPropertyFixed(nmPlayer,c_playerPropSuppliesLimit))-PlayerGetPropertyFixed(nmPlayer,c_playerPropSuppliesUsed);
-        for(i=0;i<8&&nmGas>=40;i+=1){
-            nmGas-=40;
+        for(i=0;i<8&&nmGas>=nmGasPerUnit;i+=1){
+            nmGas-=nmGasPerUnit;
             if(nmFleet>0){k=nmGround[RandomInt(1,nmFleet)];}
             if(nmFleet==0||room<UnitTypeGetProperty(k,c_unitPropSuppliesUsed)){NMAll(0.08,0.0,"");}
             else{room-=UnitTypeGetProperty(k,c_unitPropSuppliesUsed);NMCreate(k,UnitGetPosition(nmBase));}
@@ -884,6 +900,20 @@ bool NMTypesPacket(bool test,bool run){
     }
     return true;
 }
+// Campaign intros can snapshot the HUD before the relic packet arrives.
+// Only invalidate this player's minimap in the three native restore slots.
+void NMHideMinimap(){
+    libNtve_gv__GameUIVisible[nmPlayer][c_syncFrameTypeMinimapPanel][libNtve_ge_GameUIStoreIndex_GameUI]=false;
+    libNtve_gv__GameUIVisible[nmPlayer][c_syncFrameTypeMinimapPanel][libNtve_ge_GameUIStoreIndex_CinematicMode]=false;
+    libNtve_gv__GameUIVisible[nmPlayer][c_syncFrameTypeMinimapPanel][libNtve_ge_GameUIStoreIndex_StoryMode]=false;
+    UISetFrameVisible(PlayerGroupSingle(nmPlayer),c_syncFrameTypeMinimapPanel,false);
+}
+bool NMBlindfoldTick(bool test,bool run){
+    // A phase change can explicitly rebuild or show the console independently
+    // of the native restore slots. No army, base or combat-phase gate here.
+    if(run&&nmOn&&nmOwn[56]&&UIFrameVisible(nmPlayer,c_syncFrameTypeMinimapPanel)){NMHideMinimap();}
+    return true;
+}
 bool NMConfig(bool test,bool run){
     int i;
     string msg=EventChatMessage(false);
@@ -924,7 +954,11 @@ bool NMConfig(bool test,bool run){
     DialogControlSetPropertyAsText(nmLabel,c_triggerControlPropertyTooltip,pg,StringExternal("Behavior/Tooltip/NMReserve"));
     DialogControlSetVisible(nmLabel,pg,true);DialogSetVisible(nmHud,pg,true);
     NMAdd(0);if(nmOwn[1]){NMAdd(2);}
-    if(nmOwn[56]){UISetFrameVisible(pg,c_syncFrameTypeMinimapPanel,false);APRG_RelicResources(1000,500);}
+    if(nmOwn[56]){
+        NMHideMinimap();
+        TriggerAddEventTimePeriodic(TriggerCreate("NMBlindfoldTick"),0.25,c_timeGame);
+        APRG_RelicResources(1000,500);
+    }
     NMRosterConfig();
     TriggerAddEventUnitDamageAbsorbed(TriggerCreate("NMIncoming"),null,"NMReady");
     TriggerAddEventUnitBehaviorChange(TriggerCreate("NMFatal"),null,"NMHit",c_unitBehaviorChangeCreate);

@@ -528,6 +528,9 @@ def kerrigan_build(s,c,hero='kerrigan'):
  caps=trait_caps(s,c,hero)
  from slay_hero_training import spent_points
  spent=spent_points(data(s,c).get('training',{}).get(hero,{}),hero)
+ if hero=='kerrigan' and any(data(s,c).get('leviathan',{}).get(key) for key in ('doctrine','specialty')):
+  from slay_kerrigan import doctrine_cost
+  spent+=doctrine_cost(data(s,c)['leviathan'])[1]
  remaining=max(0,level-spent)
  for key,_,_ in TRAITS:
   value=min(remaining,caps[key],max(0,int(points.get(key,0))))

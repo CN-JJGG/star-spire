@@ -31,8 +31,8 @@ _ROWS = """1碎壳片|Shell Fragment|开局获得2次守护之壳。|Start with 
 4引魂灯|Soul Lantern|己方英雄或主基地12格内每阵亡20个非召唤单位，全军生命与伤害提高3%，最多25层。|Every 20 non-summoned deaths within 12 of your heroes or bases grant 3% life and damage, up to 25 stacks.
 1铁桩子|Iron Stake|已完工主基地每秒对13格内敌人造成45点伤害，使10格内敌军移速降低25%。|Completed bases deal 45 damage each second within 13 and slow enemies within 10 by 25%.
 1拔钉锤|Claw Hammer|防御建筑每击杀一敌储存7晶体矿。生命低于20%时紧急拆卸，返还全部造价和赏金。|Defenses store 7 minerals per kill. Below 20% life they dismantle and refund their cost and bounty.
-2黑火药|Black Powder|已完工建筑被摧毁时对6格内敌人造成其最大生命50%的无视护甲伤害并眩晕3秒。|Destroyed completed structures deal armor-piercing damage equal to 50% of their maximum life to enemies within 6 range and stun them for 3 seconds.
-2漏底桶|Leaky Bucket|瓦斯上限500。每溢出40气，在主基地旁生成一名已拥有的随机地面战斗单位。人口不足时全军恢复8%生命。|Cap gas at 500. Every 40 excess gas creates an owned ground troop near home or heals the army by 8% if supply is insufficient.
+4黑火药|Black Powder|己方已完工建筑被摧毁时，对6格内的敌人造成相当于该建筑最大生命值50%的伤害，无视护甲并使其眩晕3秒。|When one of your completed structures is destroyed, it deals damage equal to 50% of its maximum life to enemies within 6 range, ignoring armor and stunning them for 3 seconds.
+4漏底桶|Leaky Bucket|高能瓦斯上限为1000。每累计溢出75点高能瓦斯，在主基地旁免费生成1个随机已解锁的地面战斗单位。人口不足或没有可用兵种时，改为全军恢复8%最大生命值。|Vespene gas is capped at 1000. Every 75 excess gas spawns one random unlocked ground combat unit near your main base for free. If supply is insufficient or no eligible unit is available, your army recovers 8% of its maximum life instead.
 2牛皮鞭|Bullwhip|工人生命翻倍，护甲提高3点，移速提高40%，近战基础伤害提高至25，每次攻击敌军获得4矿。|Workers gain double life, 3 armor, 40% move speed, 25 base melee damage and 4 minerals per hit.
 3金镐头|Golden Pick|晶体矿不少于400时，战斗单位每次攻击消耗2矿，伤害提高35%。|At 400+ minerals each troop attack spends 2 minerals for 35% more damage.
 3寄生种|Parasite Seed|防御建筑每90秒生长一次。每次体型增加10%、射程增加1、生命和伤害提高25%，最多4次。空间不足时暂停。|Defenses grow every 90s if space permits, gaining 10% size, 1 range and 25% life and damage, up to 4 times.
@@ -322,6 +322,25 @@ def catalog():
           60:dict(armor=-4),61:dict(dmg=.06,hp=.06,stack=6),62:dict(dmg=.35),64:dict(dmg=.25,move=.2),65:dict(dmg=.2,hp=.2)
         }.get(i,{})
         buff(i,**cfg)
+    # A loan suspends the native death handlers and the owner's seven-curse
+    # bonuses without removing the unit's upgrades, cooldowns or mission flags.
+    suspended = (
+        'NMReady', 'NMShell', 'NMLast', 'NM24', 'NM22', 'NMStand', 'NMLow',
+        'NMLead', 'NMStart', 'NMMid', 'NMAirOnly', 'NMRush',
+        'AP_ThorMengskDontDie', 'AP_ThorMengskAPDontDie', 'AP_SOAHeroicShieldProcBuff',
+        'AP_SOAHeroicShieldImmunity', 'APRogueEnhancedControl',
+        'APRogueAutoRepair', 'APRogueDeadlyWeapons', 'APRogueEliteTrainedCore',
+        'APRogueEliteRange005', 'APRogueEliteLifeArmor005', 'APRogueEliteShieldArmor005',
+        'APRogueGargantuanTrainedDamage', 'APRogueGargantuanRangeQuarter',
+        'APRogueKillTeamArmor', 'APRogueKillTeamBonus', 'APRogueMarauderKillTeamDamage',
+    ) + tuple(f'NM{i}' for i in (3,7,9,12,13,15,17,18,21,28,33,38,41,42,43,44,45,46,49,51,52,56,57,61,62,64,65))
+    # One hidden stack per original player index + 1, including neutral.
+    buff('ControlPause', stack=16, body=''.join(f'<BehaviorLinkDisableArray value="{k}"/>' for k in suspended))
+    # Player responses can nullify fatal damage even when no buff is present.
+    # Check the *recipient* before the engine alters the original hit.
+    out.append('<CValidatorUnitCompareBehaviorCount id="SpireNotBorrowed"><WhichUnit Value="Source"/><Behavior value="NMControlPause"/></CValidatorUnitCompareBehaviorCount>')
+    for response in ('AP_SoAGuardianShellPlayerResponse','AP_SupplicantSacrifice'):
+        out.append(f'<CPlayerResponseUnitDamage id="{response}"><ValidatorArray value="SpireNotBorrowed"/></CPlayerResponseUnitDamage>')
     return '\n'.join(out+['</Catalog>'])+'\n'
 
 if __name__=='__main__':

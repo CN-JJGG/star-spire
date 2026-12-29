@@ -111,6 +111,26 @@ class ReckoningCourt(unittest.TestCase):
             for unit in ("SpireWhiteStar", "SpirePalaceRelay"):
                 self.assertIn("Unit/Name/" + unit + "=", strings)
 
+    def test_white_star_scale_is_exclusive_to_its_battlefield_model(self):
+        members = dict(cache._palace_members())
+        def catalog(kind):
+            return ET.parse(members[f"Base.SC2Data/GameData/{kind}Data.xml"])
+        models = catalog("Model")
+        actor = catalog("Actor").find("CActorUnit[@unitName='SpireWhiteStar']")
+        self.assertEqual(actor.find("Model").get("value"), "SpireWhiteStar")
+        self.assertEqual(actor.find("PortraitModel").get("value"), "ArcturusPortrait")
+        self.assertEqual(actor.find("BarOffset").get("value"), "98")
+        self.assertEqual(actor.find("BarWidth").get("value"), "160")
+        model = models.find("CModel[@id='SpireWhiteStar']")
+        for field in ("ScaleMax", "ScaleMin"):
+            self.assertEqual(float(model.find(field).get("value")), 1.15 * 1.25)
+            self.assertIsNone(models.find("CModel[@id='SpirePalaceOdin']/" + field))
+        ship = catalog("Unit").find("CUnit[@id='SpireWhiteStar']")
+        self.assertEqual(ship.get("parent"), "AP_DukesRevenge")
+        for attr, value in (("Radius", "2"), ("LifeMax", "6400"), ("LifeArmor", "4"),
+                            ("Speed", "2.4"), ("Sight", "15")):
+            self.assertEqual(ship.find(attr).get("value"), value)
+
     def test_palace_units(self):
         root = ET.fromstring(cache._reckoning_member("Base.SC2Data/GameData/UnitData.xml", b"<Catalog/>"))
         for key in ("SpireWhiteStar", "SpirePalaceRelay"):

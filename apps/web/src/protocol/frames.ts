@@ -259,7 +259,8 @@ export interface RewardChoicesFrame extends ChoicesBase {
   unit: boolean;
   /** rewards.py:63-64 有 checkpoint 行时是 dict（count 可以是 0）；:110 可能显式 null。 */
   refresh: RefreshToken | null;
-  /** rewards.py:46-64 —— 只有「科技/器官抽取」那一支带 drops；常规战后补给帧（:110）没有这个键。 */
+  /** 纯战后掉落一并领取，选卡帧的 drops 则是随卡附赠的物品。 */
+  claimAll?: boolean;
   drops?: DropOption[];
   scene?: undefined;
   preview?: undefined;

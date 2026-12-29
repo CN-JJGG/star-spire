@@ -342,11 +342,24 @@ bool HTDamage(bool testConds,bool runActions) {
     unit a=EventUnitDamageSourceUnit();
     unitgroup g;
     int i;
-    if (!runActions || htDealing || !HTAlive(h) || !HTAlive(a)) {return true;}
-    if (UnitGetOwner(u)==htPlayer && HTClose(u,UnitGetPosition(h),10.0)) {
+    if (!runActions || htDealing || h==null || u==null || a==null) {return true;}
+    // The native Mend, Carapace and Swarm Reinforcements validators read
+    // HTRecent. Track only their eligible targets, before the mark shortcut.
+    if (htHero==1 && ((u==h && htHas[17]) ||
+        (u!=h && (htHas[9] || htHas[20]) && UnitGetOwner(u)==htPlayer)) &&
+        HTAlive(h) && UnitGetOwner(h)==htPlayer && HTAlive(u) &&
+        (u==h || (HTClose(u,UnitGetPosition(h),6.0) && HTMatch(u,"-;Structure,Missile,Stasis,Hidden,Invulnerable")))) {
+        if (HTBuff(u,"HTRecent")) {UnitBehaviorSetDurationRemaining(u,"HTRecent",2.0);}
+        else {HTGive(u,"HTRecent");}
+    }
+    if (htHero==1 && u!=h && a!=h && (!htHas[16] || htMarkDmg>=10 || UnitGetOwner(a)!=htPlayer || !HTBuff(u,"HTMark"))) {return true;}
+    if (!HTAlive(h) || !HTAlive(a)) {return true;}
+    if (htHero==2 && UnitGetOwner(u)==htPlayer && HTClose(u,UnitGetPosition(h),10.0)) {
         htRecent=u;
         HTGive(u,"HTRecent");
-        if (htHero==1 && htHas[25] && u==h && EventUnitDamageAmount()>50.0 && htClock>=htNext[25]) {HTGive(h,"HTReflect");htNext[25]=htClock+24;}
+    }
+    if (htHero==1 && u==h && htHas[25] && UnitGetOwner(h)==htPlayer && EventUnitDamageAmount()>50.0 && htClock>=htNext[25]) {
+        HTGive(h,"HTReflect");htNext[25]=htClock+24;
     }
     if (UnitGetOwner(a)!=htPlayer || !HTMatch(u,"Enemy;-")) {return true;}
     if (htHero==2) {
@@ -504,12 +517,11 @@ bool HTTick(bool testConds,bool runActions) {
     if (htHero==1) {
         if (HTCommanderKerrigan(g_aprgShopKerrigan)) {h=g_aprgShopKerrigan;}
         else if (!HTCommanderKerrigan(h)) {
-            h=lib15EF4C78_gf_AP_Player_getKerriganUnit(htPlayer);
-            if (!HTCommanderKerrigan(h)) {
-                if (htClock%4!=1) {return true;}
-                h=APRG_FindShopKerrigan(htPlayer);
-                if (!HTCommanderKerrigan(h)) {return true;}
-            }
+            // Avoid three campaign-wide type scans twice a second while the
+            // hero is in her cocoon. The primary handle is checked every tick.
+            if (htClock%4!=1) {return true;}
+            h=APRG_FindShopKerrigan(htPlayer);
+            if (!HTCommanderKerrigan(h)) {return true;}
         }
     }
     else if (!HTAlive(h) || UnitGetOwner(h)!=htPlayer) {h=APRG_StukovFindHero(htPlayer);}
@@ -645,6 +657,15 @@ void HTWatchImpact() {
     TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeSpell,c_unitDamageEither,null);
     TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeSplash,c_unitDamageEither,null);
 }
+bool htDamageWatching;
+void HTWatchDamage() {
+    trigger t;
+    if (htDamageWatching) {return;}
+    htDamageWatching=true;
+    t=TriggerCreate("HTDamage");
+    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeMelee,c_unitDamageEither,null);
+    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeRanged,c_unitDamageEither,null);
+}
 void HTStart() {
     int i;
     trigger t=TriggerCreate("HTCast");
@@ -672,11 +693,9 @@ void HTStart() {
         }
     }
     if (htHero==1 && htHas[26]) {t=TriggerCreate("HTBorn");TriggerAddEventUnitCreated(t,null,"","");}
-    t=TriggerCreate("HTDamage");
-    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeMelee,c_unitDamageEither,null);
-    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeRanged,c_unitDamageEither,null);
+    if (htHero==2 || htHas[9] || htHas[16] || htHas[17] || htHas[20] || htHas[23] || htHas[24] || htHas[25] || htHas[27]) {HTWatchDamage();}
     if (htHero==1 && htHas[22]) {HTWatchImpact();}
-    t=TriggerCreate("HTDeath");TriggerAddEventUnitDied(t,null);
+    if (htHero==2 || htHas[14] || htHas[28]) {t=TriggerCreate("HTDeath");TriggerAddEventUnitDied(t,null);}
     t=TriggerCreate("HTTick");TriggerAddEventTimePeriodic(t,0.5,c_timeGame);
 }
 
@@ -712,6 +731,7 @@ bool HTReceive(bool testConds, bool runActions) {
                 libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+"Base"+IntToString(i),1);
             } else {
                 htHas[i]=true;
+                if (!initial && (i==9 || i==16 || i==17 || i==20)) {HTWatchDamage();}
                 if (!initial && i==22) {HTWatchImpact();}
                 libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+IntToString(i)+"Ready",1);
             }

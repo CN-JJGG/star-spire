@@ -29,6 +29,7 @@ const isUnitCard = (frame: CardChoices, option: ChoiceOption): boolean =>
 /** RewardCards.cs:39-43 —— 按标题决定 ActionButton 文案。 */
 export function takeCaption(title: string, unitCard: boolean): string {
   if (title === "军需补给点") return "领取补给";
+  if (title.startsWith("朋友的支援")) return "领取支援";
   if (unitCard) return "选择单位";
   switch (title) {
     case "基因抽取":
@@ -62,7 +63,7 @@ export function RewardCard({
   busy: boolean;
   preview: boolean | undefined;
   compact?: boolean;
-  onTake: () => void;
+  onTake?: () => void;
 }) {
   const unavailable = option.disabled === true || option.available === false;
   const locked = busy || unavailable || preview === true;
@@ -72,7 +73,7 @@ export function RewardCard({
   const group = field(option.group);
   const description = field(option.description);
   return (
-    <Card className="rw-card" stripe={rankColor(quality)} interactive disabled={unavailable} hoverSound="Hover">
+    <Card className="rw-card" stripe={rankColor(quality)} interactive={!!onTake} disabled={unavailable} hoverSound="Hover">
       <div className="rw-card-heading">
         <div className="rw-card-art">
           <ItemIcon icon={field(option.icon) || null} quality={quality} size={compact ? 48 : 76} />
@@ -89,7 +90,7 @@ export function RewardCard({
         {unitCard ? <EventText markup={description} size={14} /> : highlightDescription(description)}
       </div>
       {/* 禁用态不用主按钮：种族皮肤把主按钮的字设成底色，禁用后压在暗底上读不出来 */}
-      <Button
+      {onTake && <Button
         className="rw-take"
         variant={locked ? "default" : "primary"}
         block
@@ -98,7 +99,7 @@ export function RewardCard({
         onClick={onTake}
       >
         {unavailable ? "条件不符" : caption}
-      </Button>
+      </Button>}
     </Card>
   );
 }
@@ -115,6 +116,7 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
   const title = field(frame.title);
   const government = frame.command === "reward" && ["帝国政务简报", "政策法案颁布", "政体改组"].includes(title);
   const options = frame.options;
+  const claimAll = frame.command === "reward" && frame.claimAll && options.length > 0;
   // session.py:700/707 —— 军需补给点帧带 preview；其余（reward / choose / collect）没有这个键
   const preview = frame.command === undefined && frame.preview;
   const briefingTitle = field(frame.briefingTitle);
@@ -134,7 +136,7 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
   return (
     <CommanderScope id={commander} className="rw-root">
       {/* data-story 挂在内层：CommanderScope 只转发 className / style，不透传别的属性 */}
-      <div className="rw-shell" data-story="cards" data-government={government || undefined}>
+      <div className="rw-shell" data-story="cards" data-government={government || undefined} data-supplies={claimAll ? options.length : undefined}>
         <div className="rw-head">
           <SectionHeader title={title} sub={!government && options.length > 0 ? String(options.length) : undefined} />
         </div>
@@ -159,7 +161,7 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
                 busy={busy}
                 preview={preview}
                 compact={government}
-                onTake={() => submit(option.id)}
+                onTake={claimAll ? undefined : () => submit(option.id)}
               />
             ))}
           </div>
@@ -172,6 +174,11 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
               返回航线
             </Button>
           ) : null}
+          {claimAll && (
+            <Button sound="CommandCard" variant="primary" disabled={busy} onClick={() => submit(options[0]!.id)}>
+              {options.length > 1 ? "全部领取" : "领取补给"}
+            </Button>
+          )}
           {(frame.drops ?? []).map((drop) => (
             <HoverTip key={drop.id} name={field(drop.kind) + " · " + field(drop.title)} detail={field(drop.description)} quality={drop.quality}>
               <div className="rw-drop">

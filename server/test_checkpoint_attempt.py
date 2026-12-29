@@ -391,6 +391,8 @@ class SettledBattleRouteTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(chart(), {1: "open", 2: "locked"})
             return await journey_saves.flush_server(run, server, ctx, **kwargs)
 
+        # Exercise a real supply instead of the former no-drop placeholder.
+        ctx.slay_config.update(run_seed=7, enable_potions=True)
         with patch.dict(os.environ, {RUN_DIR_ENV: str(run)}), patch.object(battle, "reserve"), \
                 patch("slay_battle_supplies.victory_items", return_value=[]):
             self.assertEqual(chart(), {1: "open", 2: "locked"})

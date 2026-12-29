@@ -36,6 +36,184 @@ class LeviathanTests(JourneyCase):
     def put_planet(self, n, world=2, sector=1):
         self.d['pending']=[dict(id=str(n),name='星球',world=world,sector=sector,won=n)]
 
+    async def test_army_tiers_spend_once_and_share_the_training_budget(self):
+        from slay_commanders import kerrigan_build
+        s,c,d=self.s,self.c,self.d
+        d.update(power=50,levels=19,queens=[1],extra=10)
+        kh.credits(s,c,2000)
+        wallet=s.credits(c)
+        points=self.view()['points']
+        self.assertEqual(kh.packet(s,c,1).split()[12:],['0'*16,'0'*28])
+        self.issue('specialty',1)
+        self.assertEqual(s.credits(c),wallet-300)
+        self.assertEqual(self.view()['points'],points-2)
+        self.assertEqual(kh.packet(s,c,1).split()[13],'1'+'0'*27)
+        self.assertFalse(self.panel.buy('kerrigan:1:specialty:1'))
+        d['power']=75
+        self.issue('upgrade',1)
+        self.assertFalse(self.panel.buy('kerrigan:2:specialty:1'))
+        balance=kerrigan_build(s,c)[2]
+        for i in (2,3,4):self.issue('specialty',i)
+        self.issue('specialty',1)
+        self.assertEqual(self.view()['evolution'],balance-3)
+        self.assertEqual(kerrigan_build(s,c)[2],balance-3)
+        self.assertEqual(s.credits(c),wallet-1600)
+        self.assertEqual(self.view()['points'],points-10)
+        self.assertFalse(self.panel.buy('kerrigan:6:specialty:1'))
+        self.issue('queen',1)
+        self.assertEqual(kh.packet(s,c,1).split()[13],'0'*28)
+        self.assertEqual(kerrigan_build(s,c)[2],balance-3)
+        d.update(json.loads(json.dumps(d)))
+        self.issue('queen',1)
+        self.assertEqual(kh.packet(s,c,1).split()[13],'2111'+'0'*24)
+        self.assertEqual(s.credits(c),wallet-1600)
+        self.assertEqual(self.view()['evolution'],balance-3)
+        self.assertEqual(self.view()['points'],points-10)
+
+    async def test_specialty_progress_round_trips_through_the_real_journey_file(self):
+        s,c,d=self.s,self.c,self.d
+        d.update(power=85,levels=25,extra=15,queens=[2],recruited=[2],up=[2])
+        kh.credits(s,c,1500)
+        before=self.view()
+        with patch.object(s,'_state_file',return_value=self.run/'slay_state.json'), \
+             patch.object(s,'_persist_state',s._write_local_state):
+            for rev,skill in enumerate((28,5,6,7,28)):
+                token=f"kerrigan:{rev}:specialty:{skill}"
+                self.assertTrue(self.panel.buy(token))
+                c.slay_state=s._load_local_state(c)
+                self.assertFalse(self.panel.buy(token))
+        restored=self.view()
+        self.assertEqual(restored['revision'],5)
+        self.assertEqual(restored['wallet'],before['wallet']-1600)
+        self.assertEqual(restored['evolution'],before['evolution']-3)
+        self.assertEqual(restored['points'],before['points']-8)
+        self.assertEqual(kh.packet(s,c,1).split()[13],'0000111'+'0'*20+'2')
+
+    async def test_each_queen_and_skill_gate_matches_wire_order(self):
+        s,c,d=self.s,self.c,self.d
+        d.update(power=100,levels=90,extra=100,recruited=list(range(2,9)),up=list(range(1,9)))
+        kh.credits(s,c,20000)
+        wallet=s.credits(c)
+        for i,skills in enumerate(((1,2,3,4),(5,6,7,28),(8,9,10),(11,12,13),
+                                   (14,15,16),(17,18,19,20),(21,22,23),(24,25,26,27)),1):
+            d['queens']=[i]
+            quotes=self.view()['queens'][i-1]['doctrine']
+            self.assertEqual([int(q['id']) for q in quotes],list(skills))
+            self.assertEqual(kh.packet(s,c,1).split()[13],'0'*28)
+            expected=['0']*28
+            for rank in (1,2):
+                for skill in skills:
+                    if rank==1 and skill!=skills[0]:
+                        self.assertFalse(self.panel.buy(f"kerrigan:{d['revision']}:specialty:{skills[0]}"))
+                    self.issue('specialty',skill)
+                    expected[skill-1]=str(rank)
+                    self.assertEqual(kh.packet(s,c,1).split()[13],''.join(expected))
+        self.assertEqual(kh.doctrine_cost(d),(56,84))
+        self.assertEqual(s.credits(c),wallet-19600)
+
+    async def test_old_per_unit_purchases_keep_their_paid_points_on_upgrade_and_reload(self):
+        s,c,d=self.s,self.c,self.d
+        d.update(power=80,levels=25,extra=15,queens=[1],up=[1],
+                 specialty={'1':2,'2':1,'3':1,'4':1})
+        kh.credits(s,c,1800)
+        before=self.view()
+        self.assertEqual(kh.doctrine_cost(d),(4,2))
+        self.assertEqual(before['doctrineCosts'],((300,2),(400,3)))
+        self.issue('specialty',2)
+        d.update(json.loads(json.dumps(d)))
+        self.issue('specialty',3)
+        self.assertEqual(kh.doctrine_cost(d),(4,8))
+        self.assertEqual(self.view()['points'],before['points'])
+        self.assertEqual(self.view()['evolution'],before['evolution']-6)
+        self.assertEqual(self.view()['wallet'],before['wallet']-800)
+
+    async def test_old_whole_queen_purchase_is_credited_without_changing_cost(self):
+        s,c,d=self.s,self.c,self.d
+        d.update(power=80,levels=25,queens=[1,2],recruited=[2],up=[1,2],doctrine={'1':2,'2':1})
+        kh.credits(s,c,500)
+        self.assertEqual(kh.doctrine_cost(d),(4,5))
+        self.assertEqual(kh.packet(s,c,1).split()[13],'2222111'+'0'*20+'1')
+        self.issue('specialty',28)
+        d.update(json.loads(json.dumps(d)))
+        self.assertEqual(kh.doctrine_cost(d),(4,8))
+        self.assertEqual(kh.packet(s,c,1).split()[13],'2222111'+'0'*20+'2')
+        self.assertFalse(self.panel.buy('kerrigan:1:doctrine:1'))
+
+    async def test_army_research_shares_live_quotes_with_training_and_survives_reset(self):
+        s,c,d=self.s,self.c,self.d
+        d.update(power=75,levels=19,queens=[1],up=[1],extra=10)
+        kh.credits(s,c,2000)
+        for i in (1,2,3,4):self.issue('specialty',i)
+        initial=self.view()['evolution']
+        for _ in range(initial-8):
+            self.assertTrue(self.panel.allocate('life',1))
+        book=training.data(s,c).setdefault('training',{}).setdefault('kerrigan',{})
+        book.update(offer_cycle=s.victory_count(c),offers=[13])
+        def offer():
+            frame=self.panel.snapshot()
+            self.assertEqual(frame['remaining'],frame['leviathan']['evolution'])
+            return frame['training']['rows'][0]
+        row=offer()
+        self.assertEqual(row['price'],7)
+        self.assertTrue(self.panel.buy(row['token']))
+        self.assertEqual(self.view()['evolution'],1)
+        self.assertFalse(self.panel.buy('kerrigan:4:specialty:1'))
+        self.assertTrue(self.panel.buy(offer()['undo']))
+        stale=offer()['token']
+        self.assertTrue(stale)
+        self.issue('specialty',1)
+        self.assertEqual(self.view()['evolution'],5)
+        self.assertFalse(self.panel.buy(stale))
+        self.assertEqual(offer()['status'],'点数不足')
+        self.assertTrue(self.panel.allocate('reset',0))
+        self.assertEqual(self.view()['evolutionSpent'],3)
+        self.assertEqual(self.view()['evolution'],initial-3)
+        self.assertTrue(self.panel.buy(offer()['token']))
+        self.assertEqual(self.view()['evolution'],initial-10)
+
+    async def test_seal_unlocks_eligibility_but_does_not_buy_army_research(self):
+        s,c,d=self.s,self.c,self.d
+        gear(s,c)['relics']=['kh_swarm_9']
+        d.update(power=10,extra=8,queens=[1])
+        kh.credits(s,c,2000)
+        self.assertFalse(self.panel.buy('kerrigan:0:specialty:1'))
+        self.assertFalse(self.panel.buy('kerrigan:0:specialty:5'))
+        self.issue('seal',1)
+        self.assertEqual(kh.packet(s,c,1).split()[13],'0'*28)
+        for i in (1,2,3,4):self.issue('specialty',i)
+        self.assertTrue(self.panel.allocate('life',1))
+        self.assertLess(self.view()['evolution'],2)
+        self.assertFalse(self.panel.buy('kerrigan:5:specialty:1'))
+        d['levels']=10
+        self.issue('specialty',1)
+        self.assertEqual(kh.packet(s,c,1).split()[13],'2111'+'0'*24)
+        self.issue('seal',1)
+        self.assertEqual(kh.packet(s,c,1).split()[13],'0'*28)
+        d.update(ranks={'36':1})
+        self.assertEqual(kh.packet(s,c,1).split()[13],'1111'+'0'*24)
+        self.issue('reset','all')
+        self.assertEqual(kh.packet(s,c,1).split()[13],'0'*28)
+        self.assertEqual(kh.doctrine_cost(d),(8,3))
+        self.issue('seal',1)
+        self.assertEqual(kh.packet(s,c,1).split()[13],'2111'+'0'*24)
+
+    async def test_army_research_insufficient_funds_and_failed_save(self):
+        s,c,d=self.s,self.c,self.d
+        d.update(power=100,queens=[1],doctrine={'1':True,'3':2,'2':7,'01':2},
+                 specialty={'2':True,'3':-4,'5':2,'01':2,'29':1},ranks={'1':1})
+        self.assertEqual(kh.doctrine_cost(d),(0,0))
+        self.assertFalse(self.panel.buy('kerrigan:0:specialty:1'))
+        d['extra']=10
+        s.state(c)['spent']=s.credits(c)+500
+        self.assertFalse(self.panel.buy('kerrigan:0:specialty:1'))
+        kh.credits(s,c,5000)
+        old=s.credits(c)
+        with patch.object(s,'_persist_state',side_effect=OSError('IO')):
+            with self.assertRaises(OSError):
+                self.panel.buy('kerrigan:0:specialty:1')
+        self.assertEqual(s.credits(c),old)
+        self.assertEqual(kh.doctrine_cost(kh.ledger(s,c)),(0,0))
+
     async def test_all_routes_reach_finale_even_with_deaths(self):
         # No bonus from side objectives, map factors, relics or deathless play.
         for route,(_,reward) in kh.DISPOSITIONS.items():
@@ -196,17 +374,23 @@ class LeviathanTests(JourneyCase):
         root=Path(kh.__file__).parent
         native=(root/'SpireKerriganSwarm.galaxy').read_text('utf8')
         catalog=ET.parse(root/'SpireKerriganSwarm.xml')
-        for key in ('KaWait1','KaWait46','KaMark14','KaCount6','KaShield25','KaGuard25'):
+        for key in ('KaWait1','KaWait46','KaMark14','KaCount6','KaShield15','KaGuard25'):
             self.assertIsNotNone(catalog.find(f"CBehaviorBuff[@id='{key}']"))
         damage=native.split('bool KaDamage(bool test,bool run){',1)[1].split('bool KaBattery',1)[0]
         shot=native.split('void KaArmyShot(',1)[1].split('void KaMercShot(',1)[0]
-        self.assertIn('t==1&&KhQueen[1]&&KaOnce(v,8,10.0)',damage)
+        self.assertEqual(catalog.find("CBehaviorBuff[@id='KaShield15']/DamageResponse").get('ModifyLimit'),'15')
+        self.assertIn('t==1&&KhQueen[1]){KaRaiderShield(v);',damage)
+        self.assertIn('!KaOnce(u,8,30.0)',native)
+        self.assertIn('KaShield(u,15,4.0)',native)
+        self.assertIn('if(KaType(u)==1){KaRaiderShield(u);}',native)
+        self.assertIn('!UnitHasBehavior(h,"KaShield15")',native)
         self.assertNotIn('KaOnce(h,8,10.0)',shot)
-        self.assertIn('KaPierce(h,v,4.0,0.85*d,3,false)',shot)
-        self.assertIn('extra+=0.50*d',shot)
+        self.assertIn('KaPierce(h,v,4.0,0.55*d,3,false)',shot)
+        self.assertIn('extra+=0.30*d',shot)
         self.assertIn('KaOnce(h,46,10.0)',native)
         self.assertIn('KaOnce(h,50,8.0)',native)
-        self.assertIn('KaShield(DataTableGetUnit(true,"Kal"+k+"c"),25,4.0)',native)
+        for suffix in "abc":
+            self.assertIn(f'KaRaiderShield(DataTableGetUnit(true,"Kal"+k+"{suffix}"))',native)
         self.assertIn('UnitBehaviorCount(best,"KaCount6")>=120&&KaOnce(best,22,4.0)',native)
 
     async def test_swarm_persistent_zone_contracts(self):

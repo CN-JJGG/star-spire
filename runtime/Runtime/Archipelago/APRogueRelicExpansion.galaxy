@@ -111,6 +111,7 @@ unit[5] g_aprgBountyBossUnit;
 bool[5] g_aprgBountySpawned;
 int[5] g_aprgBountyPing;
 int g_aprgBountyAir = 0;
+int g_aprgBountyAirTarget = 0;
 int g_aprgBountyLight = 0;
 int g_aprgTrained;
 int[5] g_aprgContractParam;
@@ -135,9 +136,13 @@ bool APRG_BountyConfig_Func(bool testConds, bool runActions);
 
 // AP_Core_* are hidden protocol/supply units, not gameplay units. Controller
 // life encodes the AP state and its exact maximum is the Python reader's ID.
-bool APRG_RelicGameplayUnit(unit u) {
+bool APRG_RelicDamageTarget(unit u) {
     if (u == null) { return false; }
     return !StringContains(UnitGetType(u),"AP_Core_",c_stringAnywhere,c_stringNoCase);
+}
+
+bool APRG_RelicGameplayUnit(unit u) {
+    return APRG_RelicDamageTarget(u) && !APRG_BorrowedUnit(u);
 }
 
 bool APRG_RelicHas(int bit) { return (g_aprgRelicMask & (1 << bit)) != 0; }
@@ -347,6 +352,7 @@ void APRG_RelicSetBuffRatio(unit u, string behavior, bool want, bool keepLife) {
     bool has;
     fixed life;
     fixed maximum;
+    if (APRG_BorrowedUnit(u)) { return; }
     has = UnitHasBehavior(u, behavior);
     if (want == has) { return; }
     life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
@@ -475,7 +481,15 @@ bool APRG_RelicIce(unit u) {
     if (UnitHasBehavior(u,"SpireIceFullCard")) { UnitBehaviorRemove(u,"SpireIceFullCard",1); }
     // The revival cocoon shares the hero's selection alias. Never generate a
     // command on it or rebuild the fixed, upgrade-gated story hero cards.
-    if (link=="KerriganXelNagaReviveCocoon" || link=="KerriganEpilogue03") { return true; }
+    if (link=="KerriganXelNagaReviveCocoon" || link=="KerriganReviveCocoon" ||
+        link=="AP_KerriganReviveCocoon" || link=="KerriganEpilogue03") { return true; }
+    // The K5 forms already have fixed main, legacy and training pages. Moving
+    // the shared face or recreating a currently disabled command invalidates
+    // the active card while burrowing / dashing. Ice is AutoCastOn in data.
+    if (APRG_IsNativeKerriganType(link)) {
+        if (!UnitAbilityExists(u,"APRogueRelicIceStim")) { APRG_RelicBuff(u,"SpireIceFullCard"); }
+        return true;
+    }
     if ((link=="KerriganEpilogue02" || link=="InfestedStukov" || link=="Dehaka" ||
          link=="DehakaBurrowed" || link=="DehakaMirrorImage" || link=="DehakaMirrorImageBurrowed") &&
         UnitAbilityExists(u,"APRogueRelicIceStim")) { return true; }
@@ -504,16 +518,13 @@ bool APRG_RelicIce(unit u) {
         TechTreeUpgradeAddLevel(player,"APRogueRelicIceEnabled",1);
     }
     TechTreeAbilityAllow(player,AbilityCommand("APRogueRelicIceStim",0),true);
-    // SC2 has 32 ability slots. Never attempt a 33rd command on a full hero.
-    if (!UnitAbilityExists(u,"APRogueRelicIceStim") && (link=="AP_InfestedStukov" || UnitAbilityCount(u)>=32)) {
+    // Enabling a disabled slot is safe. Removing/re-adding it while selected
+    // can invalidate a card, including on units with hidden catalog commands.
+    if (!UnitAbilityExists(u,"APRogueRelicIceStim") &&
+        (link=="AP_InfestedStukov" || !SpireVoidEnsureAbility(u,"APRogueRelicIceStim"))) {
         APRG_RelicBuff(u,"SpireIceFullCard");
         return true;
     }
-    // Some catalog instances retain a disabled command even after its upgrade is granted.
-    if (UnitAbilityExists(u,"APRogueRelicIceStim") && !UnitAbilityCheck(u,"APRogueRelicIceStim",true)) {
-        UnitAbilityRemove(u,"APRogueRelicIceStim");
-    }
-    if (!UnitAbilityExists(u,"APRogueRelicIceStim")) { UnitAbilityAdd(u,"APRogueRelicIceStim"); }
     UnitAbilityShow(u,"APRogueRelicIceStim",true);
     UnitAbilityEnable(u,"APRogueRelicIceStim",true);
     if (!UnitAbilityCheck(u,"APRogueRelicIceStim",true)) { return false; }
@@ -884,7 +895,7 @@ bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
     if (!APRG_RelicHas(0) && !APRG_RelicHas(1) && !APRG_RelicHas(13) && !APRG_Relic2Has(3) &&
         !APRG_Relic3Has(0) && !APRG_Relic3Has(1) && !APRG_Relic3Has(5) && !APRG_Relic3Has(16) && !APRG_Relic3Has(23) && !sfHas[40] && g_aprgRelicMask4 == 0) { return true; }
     u = EventUnit();
-    if (u == null) { return true; }
+    if (u == null || APRG_BorrowedUnit(u)) { return true; }
     if (sfHas[40] && UnitGetOwner(u)==APRG_GetPrimaryPlayer() && EventUnitDamageSourceUnit()!=null &&
         libNtve_gf_PlayerIsEnemy(UnitGetOwner(EventUnitDamageSourceUnit()),UnitGetOwner(u),libNtve_ge_PlayerRelation_Enemy) &&
         !UnitHasBehavior(u,"SpireField40CD") && !UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure) && APRG_RelicIsMeleeUnit(u)) {
@@ -895,7 +906,7 @@ bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
     // Lucky Clover & The Boot: outgoing player damage adjustments (with re-entrancy guard)
     if (!g_aprgRelicCombatDmgGuard && (APRG_Relic3Has(16) || APRG_Relic3Has(23)) && UnitGetOwner(u) != APRG_GetPrimaryPlayer()) {
         attacker = EventUnitDamageSourceUnit();
-        if (attacker != null && UnitGetOwner(attacker) == APRG_GetPrimaryPlayer() && libNtve_gf_PlayerIsEnemy(UnitGetOwner(u), APRG_GetPrimaryPlayer(), libNtve_ge_PlayerRelation_Enemy)) {
+        if (attacker != null && UnitGetOwner(attacker) == APRG_GetPrimaryPlayer() && !APRG_BorrowedUnit(attacker) && libNtve_gf_PlayerIsEnemy(UnitGetOwner(u), APRG_GetPrimaryPlayer(), libNtve_ge_PlayerRelation_Enemy)) {
             dmgAmt = EventUnitDamageAmount();
             effDmg = dmgAmt;
             g_aprgRelicCombatDmgGuard = true;
@@ -2430,6 +2441,19 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
     APRG_DisplayContract(slot, label, changed);
 }
 
+// An air-target flag alone also matches Colossi and lifted ground units.
+// Check the killed form (including Viking mode), not its temporary targeting
+// flags. Jetpacks permanently convert a ground form without changing its type.
+bool APRG_BountyAirKill(unit u, string link, int player) {
+    int owner = UnitGetOwner(u);
+    if (libNtve_gf_KillingPlayer() != player) { return false; }
+    // The engine clears buffs before the death trigger. Only units actually
+    // converted by APRG_ConvertJetpacksUnit are in this existing group.
+    if (g_aprgJetpacksProcessed != null && UnitGroupHasUnit(g_aprgJetpacksProcessed, u)) { return true; }
+    return CatalogFieldValueGet(c_gameCatalogUnit, link, "PlaneArray[Air]", owner) == "1"
+        && CatalogFieldValueGet(c_gameCatalogUnit, link, "PlaneArray[Ground]", owner) != "1";
+}
+
 void APRG_BountyOnDeath(unit u, int player) {
     string link;
     int slot;
@@ -2446,7 +2470,7 @@ void APRG_BountyOnDeath(unit u, int player) {
             g_aprgBountyKillsStruct += 1;
         } else {
             g_aprgBountyKillsAny += 1;
-            if (UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterAir, 0, 0, 0))) { g_aprgBountyAir += 1; }
+            if (g_aprgBountyAir < g_aprgBountyAirTarget && APRG_BountyAirKill(u, link, player)) { g_aprgBountyAir += 1; }
             if (UnitTypeTestAttribute(link, c_unitAttributeLight)) { g_aprgBountyLight += 1; }
             if (UnitTypeTestAttribute(link, c_unitAttributeArmored)) {
                 g_aprgBountyKillsArmored += 1;
@@ -2576,6 +2600,7 @@ bool APRG_BountyConfig_Func(bool testConds, bool runActions) {
     g_aprgBountyActive[slot] = true;
     g_aprgBountyKind[slot] = kind;
     g_aprgBountyTarget[slot] = tgt;
+    if (kind == 8) { g_aprgBountyAirTarget = MaxI(g_aprgBountyAirTarget, tgt); }
     g_aprgBountyTier[slot] = tier;
     g_aprgBountyUnit[slot] = uLink;
     g_aprgBountyBossIdx[slot] = bossIdx;

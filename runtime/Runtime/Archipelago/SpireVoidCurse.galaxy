@@ -8,6 +8,9 @@ bool spireVoidPendingAdaptive;
 fixed spireVoidPhaseStart = -1.0;
 int spireVoidAct;
 int spireVoidAssaultStartSeconds;
+// The curse tier comes from the launch packet, not the map pool. Nightmare,
+// race swaps and optional campaigns must get the same act-III grace period.
+const int spireVoidRiftAssaultStartSeconds = 180;
 bool spireVoidAssaultNeedsPhase;
 int spireVoidPhaseWait;
 bool spireVoidAssaultAirOnly;
@@ -20,6 +23,8 @@ unitgroup spireVoidNativeReserve;
 unitgroup spireVoidAssaultWatch;
 int spireVoidAssaultCursor;
 unitgroup spireVoidCasters;
+unitgroup spireVoidGarrison;
+unitgroup spireVoidAttackers;
 const int c_spireVoidTacticSlices = 8;
 const int c_spireVoidTacticBudget = 24;
 int spireVoidTacticCredit;
@@ -75,19 +80,30 @@ void SpireVoidUnlockAssaultAfter(int seconds) {
     }
 }
 
-bool SpireVoidExtraAssaultAllowed() {
+bool SpireVoidAssaultDelayElapsed(int seconds) {
     fixed now;
+    if (seconds == 0) { return true; }
+    now = GameGetMissionTime();
+    if (spireVoidPhaseStart >= 0.0 && now - spireVoidPhaseStart < IntToFixed(seconds)) { return false; }
+    return APRG_TimeSinceMacroBase(now) >= IntToFixed(seconds) &&
+        !libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer());
+}
+
+bool SpireVoidExtraAssaultAllowed() {
     if (!APRG_MutationSpawnsReady()) { return false; }
     if (spireVoidAct < 3) { return true; }
     if (spireVoidAssaultNeedsPhase) {
         return spireVoidAssaultEnabledAt >= 0.0 && GameGetMissionTime() >= spireVoidAssaultEnabledAt &&
             !libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer());
     }
-    if (spireVoidAssaultStartSeconds == 0) { return true; }
-    now = GameGetMissionTime();
-    if (spireVoidPhaseStart >= 0.0 && now - spireVoidPhaseStart < IntToFixed(spireVoidAssaultStartSeconds)) { return false; }
-    return APRG_TimeSinceMacroBase(now) >= IntToFixed(spireVoidAssaultStartSeconds) &&
-        !libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer());
+    return SpireVoidAssaultDelayElapsed(spireVoidAssaultStartSeconds);
+}
+
+// Even second-wave and objective unlocks must also satisfy the tier-III
+// the grace period. Native mission waves and defensive guards remain live.
+bool SpireVoidRiftAssaultAllowed() {
+    return SpireVoidExtraAssaultAllowed() &&
+        (spireVoidAct != 3 || SpireVoidAssaultDelayElapsed(spireVoidRiftAssaultStartSeconds));
 }
 
 int SpireVoidSpawnCap(int base) {
@@ -147,6 +163,27 @@ int SpireVoidTrackedRegionSpawnCount(string kind, int owner, region area, unitfi
     return SpireVoidTrackedSpawnCount(kind, owner, UnitGroup(null, owner, area, filters, 0), filters);
 }
 
+void SpireVoidForgetSpawnKeys(unit u) {
+    string tag = IntToString(UnitGetTag(u));
+    DataTableValueRemove(true,"SpireVoidExpected_"+tag);
+    DataTableValueRemove(true,SpireVoidSpawnTypeKey(u));
+    DataTableValueRemove(true,"SpireVoidNydusStock_"+tag);
+    DataTableValueRemove(true,"SpireVoidRiftStock_"+tag);
+    DataTableValueRemove(true,"SpireVoidBirthDeadline_"+tag);
+}
+
+// UnitRemove can drop group membership without firing UnitDied. Use the
+// saved key, not the group, and never query death flags from a removed event.
+bool SpireVoidRemoved(bool testConds, bool runActions) {
+    unit u = EventUnit();
+    if (runActions && spireVoidActive && u != null) {
+        if (DataTableValueExists(true,SpireVoidAssaultKey(u)+"Retry")) { SpireVoidClearAssaultWatch(u); }
+        DataTableValueRemove(true,"SpireVoidAdvance"+IntToString(UnitGetTag(u)));
+        SpireVoidForgetSpawnKeys(u);
+    }
+    return true;
+}
+
 bool SpireVoidForgetSpawnType(bool testConds, bool runActions) {
     if (runActions && !EventUnitDamageDeathCheck(c_deathTypeMorph)) {
         if (spireVoidSpecialSpawned != null) { UnitGroupRemove(spireVoidSpecialSpawned,EventUnit()); }
@@ -154,15 +191,15 @@ bool SpireVoidForgetSpawnType(bool testConds, bool runActions) {
         if (spireVoidAssaultWatch != null && UnitGroupHasUnit(spireVoidAssaultWatch,EventUnit())) {
             SpireVoidClearAssaultWatch(EventUnit());
         }
-        // Release saved march orders while the tag is valid. Prune dead casters during the normal rotation.
+        // Assault watches and rift guards include non-casters. Their groups
+        // cannot rely on the caster rotation to release a finished unit.
+        if (spireVoidAttackers != null) { UnitGroupRemove(spireVoidAttackers,EventUnit()); }
+        if (spireVoidGarrison != null) { UnitGroupRemove(spireVoidGarrison,EventUnit()); }
+        // Leave the caster group itself to its cursor-aware rotation.
         if (spireVoidCasters != null && UnitGroupHasUnit(spireVoidCasters,EventUnit())) {
             DataTableValueRemove(true,"SpireVoidAdvance"+IntToString(UnitGetTag(EventUnit())));
         }
-        DataTableValueRemove(true,"SpireVoidExpected_"+IntToString(UnitGetTag(EventUnit())));
-        DataTableValueRemove(true, SpireVoidSpawnTypeKey(EventUnit()));
-        DataTableValueRemove(true,"SpireVoidNydusStock_" + IntToString(UnitGetTag(EventUnit())));
-        DataTableValueRemove(true,"SpireVoidRiftStock_" + IntToString(UnitGetTag(EventUnit())));
-        DataTableValueRemove(true,"SpireVoidBirthDeadline_" + IntToString(UnitGetTag(EventUnit())));
+        SpireVoidForgetSpawnKeys(EventUnit());
     }
     return true;
 }
@@ -180,8 +217,6 @@ unitgroup[16] spireVoidNativeDeployedByOwner;
 int spireVoidReserveCursor;
 unitgroup spireVoidAppearance;
 unitgroup spireVoidMorphPending;
-unitgroup spireVoidGarrison;
-unitgroup spireVoidAttackers;
 int spireVoidTick;
 // Campaign AI continues to construct native production buildings with their original tech requirements.
 void SpireVoidNativeUpgrade(int p, string upgrade) {
@@ -503,14 +538,31 @@ bool SpireVoidOnMarch(unit u) {
     return ability == "move" || ability == "patrol" || (ability == "attack" && OrderGetTargetUnit(current) == null && OrderGetTargetPosition(current) != null);
 }
 
+// Runtime lists omit some gated commands. Treat both counts as conservative
+// safety checks for new attachments, never as a reason to disable an existing one.
+const int c_spireVoidAbilityBudget = 23;
+bool SpireVoidAbilityRoom(unit u, int needed) {
+    return UnitAbilityCount(u) <= c_spireVoidAbilityBudget-needed &&
+        CatalogFieldValueCount(c_gameCatalogUnit,UnitGetType(u),"AbilArray",UnitGetOwner(u)) < c_spireVoidAbilityBudget;
+}
+
+bool SpireVoidEnsureAbility(unit u, string link) {
+    if (u==null || !UnitIsValid(u) || !UnitIsAlive(u) || link=="") { return false; }
+    if (UnitAbilityExists(u,link)) { return true; }
+    if (!CatalogEntryIsValid(c_gameCatalogAbil,link) || !SpireVoidAbilityRoom(u,1)) { return false; }
+    UnitAbilityAdd(u,link);
+    return UnitAbilityExists(u,link);
+}
+
 // Both campaign and AP hosts fire through external broodlings. Give a converted
 // host its own build queue, then leave subsequent 2.5s builds to the magazine.
 void SpirePrepareBroodLord(unit u, string prefix) {
     string queue = prefix+"BroodLordQueue2";
     string hangar = prefix+"BroodLordHangar";
     order automatic;
-    if (!UnitAbilityExists(u,queue)) { UnitAbilityAdd(u,queue); }
-    if (!UnitAbilityExists(u,hangar)) { UnitAbilityAdd(u,hangar); }
+    if (u==null || !UnitIsValid(u) || !UnitIsAlive(u)) { return; }
+    if (!UnitAbilityExists(u,queue) && !UnitAbilityExists(u,hangar) && !SpireVoidAbilityRoom(u,2)) { return; }
+    if (!SpireVoidEnsureAbility(u,queue) || !SpireVoidEnsureAbility(u,hangar)) { return; }
     UnitAbilityEnable(u,queue,true);
     UnitAbilityEnable(u,hangar,true);
     automatic = OrderSetAutoCast(AbilityCommand(hangar,0),true);
@@ -558,13 +610,27 @@ void SpireVoidPrepare(unit u, string abilities) {
     int i=1;
     string a=StringWord(abilities,i);
     while (a!="") {
-        if (!UnitAbilityExists(u,a)) { UnitAbilityAdd(u,a); }
+        SpireVoidEnsureAbility(u,a);
         i+=1;
         a=StringWord(abilities,i);
     }
 }
+// A live sentry keeps its own commands. Only a veteran retained by the
+// curse may use the campaign aliases; new AP hosts use their own links.
+string SpireVoidSentryAbility(unit u, string preferred, string nativeLink, string variant) {
+    string kind=UnitGetType(u);
+    if (kind=="AP_SentryAiur") {
+        if (UnitAbilityExists(u,preferred)) { return preferred; }
+        return "";
+    }
+    if ((kind!="Sentry" && kind!="SentryAiur") || !UnitHasBehavior(u,"SpireVoidVeteran")) { return ""; }
+    if (UnitAbilityExists(u,nativeLink)) { return nativeLink; }
+    if (variant!="" && UnitAbilityExists(u,variant)) { return variant; }
+    return "";
+}
 void SpireVoidPrepareCaster(unit u, string k) {
     string automatic="";
+    order toggle;
     if (k=="AP_Viper") { SpireVoidPrepare(u,"AP_DisablingCloud AP_Yoink AP_ParasiticBomb AP_ViperConsumption"); }
     if (k=="AP_Infestor") { SpireVoidPrepare(u,"AP_FungalGrowth AP_NPSwarm AP_InfestedTerrans AP_InfestorConsumption"); }
     if (k=="AP_Ghost") { SpireVoidPrepare(u,"AP_GhostCloak AP_Snipe AP_EMP"); }
@@ -573,17 +639,21 @@ void SpireVoidPrepareCaster(unit u, string k) {
     if (k=="AP_HighTemplar") { SpireVoidPrepare(u,"AP_PsiStorm AP_Feedback AP_ArchonWarp"); }
     if (k=="AP_HighTemplarShakuras") { SpireVoidPrepare(u,"AP_PsiStormShakuras AP_FeedbackSignifier AP_ArchonWarp"); }
     if (k=="AP_HighTemplarTaldarim") { SpireVoidPrepare(u,"AP_AscendantSacrifice AP_VoidHighTemplarMindBlast AP_VoidHighTemplarPsiOrb"); }
-    if (k=="AP_SentryAiur") { SpireVoidPrepare(u,"AP_ForceFieldSentry AP_GuardianShieldVoid"); automatic="AP_VoidSentryShieldRepair"; }
+    if (k=="AP_SentryAiur") {
+        SpireVoidPrepare(u,"AP_ForceFieldSentry AP_GuardianShieldVoid AP_VoidSentryShieldRepair");
+        automatic=SpireVoidSentryAbility(u,"AP_VoidSentryShieldRepair","VoidSentryShieldRepair","");
+    }
     if (k=="AP_SentryPurifier") { SpireVoidPrepare(u,"AP_EnergizerReclamation"); automatic="AP_VoidSentryChronoBeamMobile"; }
     if (k=="AP_Monitor") { SpireVoidPrepare(u,"AP_ForceFieldMonitor"); automatic="AP_ObserverTargetLock"; }
-    if (automatic!="") {
-        SpireVoidPrepare(u,automatic);
-        UnitIssueOrder(u,OrderSetAutoCast(AbilityCommand(automatic,0),true),c_orderQueueAddToFront);
+    if (automatic!="" && SpireVoidEnsureAbility(u,automatic)) {
+        toggle=OrderSetAutoCast(AbilityCommand(automatic,0),true);
+        if (UnitOrderIsValid(u,toggle)) { UnitIssueOrder(u,toggle,c_orderQueueAddToFront); }
     }
 }
 fixed SpireVoidVital(unit u,int prop) { return UnitGetPropertyFixed(u,prop,c_unitPropCurrent); }
 bool SpireVoidIssue(unit u,order o) {
-    return UnitOrderIsValid(u,o) && UnitIssueOrder(u,o,c_orderQueueAddToFront);
+    return o!=null && UnitAbilityExists(u,AbilityCommandGetAbility(OrderGetAbilityCommand(o))) &&
+        UnitOrderIsValid(u,o) && UnitIssueOrder(u,o,c_orderQueueAddToFront);
 }
 unitgroup SpireVoidNearby(unit u,bool own,string required,fixed range) {
     int p=UnitGetOwner(u);
@@ -739,10 +809,15 @@ void SpireVoidCast(unit u,string k) {
     }
     if (k=="AP_SentryPurifier") { SpireVoidSingle(u,"AP_EnergizerReclamation",SpireVoidSeen(u,"Mechanical",9),"heavy"); }
     if (k=="AP_SentryAiur" || k=="AP_Monitor") {
-        if (k=="AP_SentryAiur" && UnitGroupCount(foes,c_unitCountAlive)>=3 && SpireVoidIssue(u,Order(AbilityCommand("AP_GuardianShieldVoid",0)))) { return; }
         a="AP_ForceFieldMonitor";
-        if (k=="AP_SentryAiur") { a="AP_ForceFieldSentry"; }
-        SpireVoidArea(u,a,SpireVoidSeen(u,"Ground",9),4,1.5,9,false);
+        if (k=="AP_SentryAiur") {
+            if (UnitGroupCount(foes,c_unitCountAlive)>=3) {
+                a=SpireVoidSentryAbility(u,"AP_GuardianShieldVoid","GuardianShield","GuardianShieldVoid");
+                if (a!="" && SpireVoidIssue(u,Order(AbilityCommand(a,0)))) { return; }
+            }
+            a=SpireVoidSentryAbility(u,"AP_ForceFieldSentry","ForceField","ForceFieldSentry");
+        }
+        if (a!="") { SpireVoidArea(u,a,SpireVoidSeen(u,"Ground",9),4,1.5,9,false); }
     }
 }
 
@@ -788,7 +863,7 @@ void SpireVoidRestoreKit(unit u,string previous,string form,bool protoss) {
     while (i>0) {
         i-=1;
         link=CatalogFieldValueGet(c_gameCatalogUnit,form,"AbilArray["+IntToString(i)+"].Link",owner);
-        if (StringSub(link,1,3)=="AP_" && StringSub(link,1,16)!="AP_Hallucination" && !UnitAbilityExists(u,link)) { UnitAbilityAdd(u,link); }
+        if (StringSub(link,1,3)=="AP_" && StringSub(link,1,16)!="AP_Hallucination") { SpireVoidEnsureAbility(u,link); }
     }
 }
 
@@ -904,14 +979,27 @@ void SpireVoidLegionCast(unit caster, string kind) {
     else { SpireVoidSingle(caster,strike,SpireVoidSeen(caster,"-",range),""); }
 }
 
-void SpireVoidFinalize(unit u, string previous, string form, bool onMarch, bool wasDefending) {
-    if (form == "AP_BroodLord") {
-        if (previous == "BroodLord") {
-            if (UnitAbilityExists(u,"BroodLordHangar")) { UnitAbilityRemove(u,"BroodLordHangar"); }
-            if (UnitAbilityExists(u,"BroodLordQueue2")) { UnitAbilityRemove(u,"BroodLordQueue2"); }
-        }
-        SpirePrepareBroodLord(u,"AP_");
+// A magazine may have children in flight even when UnitMagazineCount is zero.
+// Never swap a live host's chassis or tear out its production queue. Keep its
+// campaign orders and escorts. New wave batches still spawn the AP form.
+bool SpireVoidOwnsMagazine(unit u) {
+    int i;
+    int magazineClass;
+    string ability;
+    if (UnitAbilityExists(u,"BroodLordHangar") || UnitAbilityExists(u,"CarrierHangar")) { return true; }
+    magazineClass = CatalogEntryClass(c_gameCatalogAbil,"AP_BroodLordHangar");
+    if (magazineClass <= 0) { return false; }
+    i = UnitAbilityCount(u);
+    while (i > 0) {
+        ability = UnitAbilityGet(u,i);
+        i -= 1;
+        if (ability != "" && CatalogEntryClass(c_gameCatalogAbil,ability) == magazineClass) { return true; }
     }
+    return false;
+}
+
+void SpireVoidFinalize(unit u, string form, bool onMarch, bool wasDefending) {
+    if (form == "AP_BroodLord") { SpirePrepareBroodLord(u,"AP_"); }
     UnitBehaviorAdd(u,"SpireVoidVeteran",u,1);
     if (SpireVoidSpellcaster(form)) { SpireVoidPrepareCaster(u,form); UnitGroupAdd(spireVoidCasters,u); }
     if (form == "AP_Lurker" || form == "AP_Impaler" || form == "AP_LurkerBurrowed" || form == "AP_ImpalerBurrowed") {
@@ -1296,13 +1384,13 @@ void SpireVoidConvertUnit(unit u, bool deployed) {
     order route;
     wave assignedWave;
     int p;
-    if (u == null || u == spireVoidMorphing || !UnitIsAlive(u)) { return; }
+    if (u == null || u == spireVoidMorphing || !UnitIsAlive(u) || APRG_BorrowedUnit(u)) { return; }
     p = UnitGetOwner(u);
     if (!SpireVoidHostile(p) || UnitBehaviorCount(u, "SpireVoidVeteran") > 0) { return; }
     k = UnitGetType(u);
     previous = DataTableGetString(true, SpireVoidSpawnTypeKey(u));
     if (previous != "") {
-        SpireVoidFinalize(u,previous,k,SpireVoidOnMarch(u),SpireVoidDefending(u));
+        SpireVoidFinalize(u,k,SpireVoidOnMarch(u),SpireVoidDefending(u));
         return;
     }
     // The native AI's stock and wave requests match exact catalog IDs, not mission aliases.
@@ -1327,6 +1415,18 @@ void SpireVoidConvertUnit(unit u, bool deployed) {
         wasDefending = SpireVoidDefending(u);
     }
     if (form != UnitGetType(u)) {
+        // Morphing this live host leaves its original spells present but
+        // unusable, and the destination has no safe room for an AP retrofit.
+        if (form=="AP_SentryAiur" && (k=="Sentry" || k=="SentryAiur") &&
+            CatalogFieldValueCount(c_gameCatalogUnit,form,"AbilArray",p)>=c_spireVoidAbilityBudget) {
+            UnitBehaviorAdd(u,"SpireVoidVeteran",u,1);
+            UnitGroupAdd(spireVoidCasters,u);
+            return;
+        }
+        if (SpireVoidOwnsMagazine(u)) {
+            UnitBehaviorAdd(u,"SpireVoidVeteran",u,1);
+            return;
+        }
         // Morphing a passenger or a loaded transport can break the native cargo link.
         if (UnitTestState(u,c_unitStateInsideTransport) ||
             (UnitTestState(u,c_unitStateIsTransport) && UnitCargoValue(u,c_unitCargoUnitCount) > 0)) { return; }
@@ -1367,7 +1467,7 @@ void SpireVoidConvertUnit(unit u, bool deployed) {
             UnitIssueOrder(u,route,c_orderQueueReplace);
         }
     }
-    SpireVoidFinalize(u,previous,form,onMarch,wasDefending);
+    SpireVoidFinalize(u,form,onMarch,wasDefending);
 }
 
 void SpireVoidConvert(unit u) {
@@ -1416,7 +1516,7 @@ void SpireVoidDeployNative(unit u) {
 }
 
 order SpireVoidBurrowOrder(unit u, string abil) {
-    if (!UnitAbilityExists(u,abil)) { UnitAbilityAdd(u,abil); }
+    if (!SpireVoidEnsureAbility(u,abil)) { return null; }
     UnitAbilityEnable(u,abil,true);
     return Order(AbilityCommand(abil,0));
 }
@@ -1439,6 +1539,10 @@ void SpireVoidTactics(unit u) {
         return;
     }
     if (SpireVoidSpellcaster(k)) { SpireVoidCast(u,k); return; }
+    if ((k=="Sentry" || k=="SentryAiur") && UnitHasBehavior(u,"SpireVoidVeteran")) {
+        SpireVoidCast(u,"AP_SentryAiur");
+        return;
+    }
     if (k != "AP_Lurker" && k != "AP_Impaler" && k != "AP_LurkerBurrowed" && k != "AP_ImpalerBurrowed") { return; }
     if (SpireVoidOnMarch(u)) {
         UnitGroupAdd(spireVoidAttackers,u);
@@ -1458,7 +1562,7 @@ void SpireVoidTactics(unit u) {
         if (k == "AP_Lurker") { abil="AP_BurrowLurkerDown"; } else { abil="AP_BurrowImpaler"; }
         if (UnitOrderCount(u)>0 && AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u,0))) == abil) { return; }
         o=SpireVoidBurrowOrder(u,abil);
-        if (UnitOrderIsValid(u,o)) {
+        if (o!=null && UnitOrderIsValid(u,o)) {
             if (!hold && UnitOrderCount(u)>0) {
                 routeAbility = AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u,0)));
                 if (routeAbility == "move" || routeAbility == "patrol" || routeAbility == "attack") {
@@ -1485,7 +1589,7 @@ void SpireVoidTactics(unit u) {
         if (k == "AP_LurkerBurrowed") { abil="AP_BurrowLurkerUp"; } else { abil="AP_UnburrowImpaler"; }
         if (UnitOrderHasAbil(u,abil)) { return; }
         o=SpireVoidBurrowOrder(u,abil);
-        if (UnitOrderIsValid(u,o)) { UnitIssueOrder(u,o,c_orderQueueReplace); }
+        if (o!=null && UnitOrderIsValid(u,o)) { UnitIssueOrder(u,o,c_orderQueueReplace); }
     }
 }
 
@@ -1603,7 +1707,7 @@ bool SpireVoidTrain(bool tc, bool run) {
     if (producer == "VoidRiftUnselectable" || producer == "VoidRift") {
         SpireVoidTagProductionBirth(u,"VoidRiftTrain");
         if (!SpireVoidHostRiftRememberNative(source,u)) { return true; }
-        if (SpireVoidHostRiftWave(UnitGetOwner(u)) && SpireVoidExtraAssaultAllowed() &&
+        if (SpireVoidHostRiftWave(UnitGetOwner(u)) && SpireVoidRiftAssaultAllowed() &&
             !libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer())) {
             SpireVoidWatchAttacker(u,APRG_GetPrimaryPlayer(),null,null,8);
         }
@@ -1639,7 +1743,7 @@ bool SpireVoidCargoUnloaded(bool tc, bool run) {
 }
 
 bool SpireVoidOwnerChanged(bool tc, bool run) {
-    if (run) {
+    if (run && !APRG_BorrowedUnit(EventUnit())) {
         if (spireVoidSpecialSpawned != null && !SpireVoidHostile(UnitGetOwner(EventUnit()))) {
             UnitGroupRemove(spireVoidSpecialSpawned,EventUnit());
             UnitGroupRemove(spireVoidNativeDeployed,EventUnit());
@@ -1660,7 +1764,7 @@ int[24] spireVoidActThreeWaveDeadline;
 bool[24] spireVoidActThreeWaveHandled;
 
 int SpireVoidActThreeRoom(int owner, int requested) {
-    if (spireVoidAct != 3 || !SpireVoidExtraAssaultAllowed() ||
+    if (spireVoidAct != 3 || !SpireVoidRiftAssaultAllowed() ||
         spireVoidTick < spireVoidNextActThreeAssault[owner]) { return 0; }
     if (spireVoidActThreeByOwner[owner] == null) { spireVoidActThreeByOwner[owner] = UnitGroupEmpty(); }
     return SpireVoidSpecialSpawnRoom(MinI(requested, MinI(
@@ -1737,7 +1841,7 @@ void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
         space = spireVoidNovaSize;
         ownerLimit = 3 * space;
     }
-    if (!SpireVoidExtraAssaultAllowed() || (outgoing != null && !SpireVoidIsAttackWave(outgoing))) { return; }
+    if (!SpireVoidRiftAssaultAllowed() || (outgoing != null && !SpireVoidIsAttackWave(outgoing))) { return; }
     for (i = UnitGroupCount(members, c_unitCountAlive); i > 0; i -= 1) {
         member = UnitGroupUnitFromEnd(members, i);
         if (UnitHasBehavior(member, "SpireVoidWaveCarrier")) { return; }
@@ -2012,7 +2116,7 @@ void SpireVoidNovaAssault(int player) {
     unit target;
     unit member;
     if (spireVoidNovaInterval == 0 || spireVoidAct != 3 || spireVoidTick < spireVoidNovaNext ||
-        !SpireVoidExtraAssaultAllowed()) { return; }
+        !SpireVoidRiftAssaultAllowed()) { return; }
     spireVoidNovaNext = spireVoidTick + 40;
     target = APRG_FindPlayerHomeStructure(player);
     if (target == null) { return; }
@@ -2063,7 +2167,7 @@ void SpireVoidRiftPulse(int player) {
                 !UnitIsAlive(spireVoidRiftGuard[slot]) || UnitGetOwner(spireVoidRiftGuard[slot]) != UnitGetOwner(building))) {
                 spireVoidRiftGuard[slot] = SpireVoidRiftSpawn(building,"HybridDestroyer",null);
             }
-            if (spireVoidNovaInterval == 0 && SpireVoidExtraAssaultAllowed() &&
+            if (spireVoidNovaInterval == 0 && SpireVoidRiftAssaultAllowed() &&
                 UnitGroupCount(spireVoidRiftAttackers,c_unitCountAlive) < SpireVoidSpawnCap(60)) {
                 if (target == null) {
                     target = APRG_FindPlayerHomeStructure(player);
@@ -2204,7 +2308,7 @@ void SpireVoidRepairAssaultOrder(unit u) {
         if (kind == "AP_LurkerBurrowed") { ability = "AP_BurrowLurkerUp"; }
         else { ability = "AP_UnburrowImpaler"; }
         route = SpireVoidBurrowOrder(u,ability);
-        if (UnitOrderIsValid(u,route)) { UnitIssueOrder(u,route,c_orderQueueReplace); }
+        if (route!=null && UnitOrderIsValid(u,route)) { UnitIssueOrder(u,route,c_orderQueueReplace); }
         return;
     }
     destination = null;
@@ -2376,6 +2480,7 @@ void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
     spireVoidActive=true;
     TriggerAddEventUnitCreated(TriggerCreate("SpireVoidBirth"),null,"","");
     TriggerAddEventUnitDied(TriggerCreate("SpireVoidForgetSpawnType"), null);
+    TriggerAddEventUnitRemoved(TriggerCreate("SpireVoidRemoved"), null);
     TriggerAddEventUnitTrainProgress(TriggerCreate("SpireVoidTrain"),null,c_unitProgressStageComplete);
     TriggerAddEventUnitChangeOwner(TriggerCreate("SpireVoidOwnerChanged"),null);
     TriggerAddEventUnitCargo(TriggerCreate("SpireVoidCargoUnloaded"),null,false);

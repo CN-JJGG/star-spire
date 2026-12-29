@@ -14,6 +14,14 @@ DISPOSITIONS = {'hold':('占领',3),'infect':('感染',2),'eat':('吞噬',2),'de
 MILESTONES = ((5,20),(12,50),(18,75),(23,100))
 HOLD_LIMITS = {2:3,3:3,4:4,5:4,6:4,7:4,9:4}
 REQUIRED = (0,3,7,12,16)
+DOCTRINE_COSTS = ((300,2),(400,3))  # per unit: credits + mutation points, then credits + hero points
+# Keep KaTalent 1..27 on the wire. Niadra's overseer uses KaEye rather
+# than KaS8 and is the last digit, despite being the eighth display row.
+SPECIALTY_IDS = (*range(1,8),28,*range(8,28))
+QUEEN_SKILLS = {
+    i:tuple(skill for skill,row in zip(SPECIALTY_IDS,army_lab.SPECIALTIES,strict=True) if row[0]==str(i))
+    for i in range(1,len(QUEENS)+1)
+}
 
 def enabled(c):
     return recruitment_id(getattr(c,'slay_config',{})) == 'kerrigan'
@@ -29,6 +37,9 @@ def ledger(s,c):
         if 'up' in d:d['up']=[1] if 1 in d['up'] else []
         if d.get('seal')!=1 or 1 in d.get('up',[]):d.pop('seal',None)
         d.pop('will',None)
+        d.pop('doctrine',None)
+        d.pop('specialty',None)
+        d.pop('specialty_v1',None)
     if 'conquest_version' not in d:
         # Preserve earned points, former infantry, occupied worlds and unspent choices.
         # Never replay a purchase, grant, or victory when loading a legacy save.
@@ -52,6 +63,50 @@ def council(d):
     unlocked={1,*(n for n in d.get('recruited',()) if type(n) is int and 2<=n<=len(QUEENS))}
     appointed=list(dict.fromkeys(n for n in d.get('queens',[1]) if n in unlocked))
     return unlocked,appointed,unlocked.intersection(d.get('up',()))
+
+def doctrine_ranks(d):
+    """Legacy whole-queen purchases retain both their unlocks and original point price."""
+    ledger=d.get('doctrine',{})
+    if not isinstance(ledger,dict):return {}
+    unlocked=council(d)[0]
+    return {str(i):ledger[str(i)] for i in unlocked
+            if type(ledger.get(str(i))) is int and ledger[str(i)] in (1,2)}
+
+def specialty_ranks(d):
+    ledger=d.get('specialty',{})
+    if not isinstance(ledger,dict):ledger={}
+    legacy=doctrine_ranks(d)
+    ranks={}
+    for i in council(d)[0]:
+        base=legacy.get(str(i),0)
+        for skill in QUEEN_SKILLS[i]:
+            n=ledger.get(str(skill))
+            ranks[skill]=max(base,n) if type(n) is int and n in (1,2) else base
+    return ranks
+
+def doctrine_cost(d):
+    legacy=doctrine_ranks(d)
+    paid=specialty_ranks(d)
+    # Unversioned saves already paid 1 mutation / 2 hero points per unit.
+    # Freeze those ranks on the first purchase at the new tariff. Never
+    # recalculate credits, which are already accounted for in state.spent.
+    original=d.get('specialty_v1',d.get('specialty',{}))
+    if not isinstance(original,dict):original={}
+    mutation=2*len(legacy)
+    evolution=5*sum(n==2 for n in legacy.values())
+    for i,skills in QUEEN_SKILLS.items():
+        base=legacy.get(str(i),0)
+        for skill in skills:
+            rank=paid.get(skill,0)
+            old=original.get(str(skill))
+            if type(old) is not int or old not in (1,2):old=0
+            if base<1<=rank:mutation+=1 if old>=1 else DOCTRINE_COSTS[0][1]
+            if base<2<=rank:evolution+=2 if old==2 else DOCTRINE_COSTS[1][1]
+    return mutation,evolution
+
+def doctrine_gate(d,ultimate):
+    if ultimate:return 2
+    return int(d.get('power',0)>=50 or int(d.get('ranks',{}).get('36',0))>0)
 
 def queen_price(c,i):
     from slay_balance import tech_prices
@@ -90,6 +145,12 @@ def recruit(s,c,key):
         if i in d.get(field,()):d[field]=[n for n in d[field] if n!=i]
     if d.get('seal')==i:d.pop('seal')
     if i==5:d.pop('will',None)
+    if 'doctrine' in d:d['doctrine']=doctrine_ranks(d)
+    if 'specialty' in d:d['specialty']={str(k):v for k,v in specialty_ranks(d).items() if v}
+    if 'specialty_v1' in d:
+        history=d['specialty_v1']
+        d['specialty_v1']={k:min(v,history[k]) for k,v in d.get('specialty',{}).items()
+                           if isinstance(history,dict) and type(history.get(k)) is int and history[k] in (1,2)}
     d['recruited'].append(i)
     d['revision']=d.get('revision',0)+1
     return True
@@ -237,14 +298,15 @@ def victory(s,c,mid,*,developer=False):
     from worlds.sc2.locations import LocationType,lookup_location_id_to_type
     d=ledger(s,c)
     node=s.node(c,mid) or {}
-    row={} if developer else (pending(s,c) or {})
-    stats=row.get('kh_stats',{}) if row.get('mid')==mid else {}
+    row=pending(s,c) or {}
+    stats=row.get('kh_stats',{}) if not developer and row.get('mid')==mid else {}
     army_lab.award(s,c,d,stats.get("Companies",0),mid)
     boss=is_boss(node,c.slay_config)
     sector=int(node.get('act',1))
     gain=6 if sector>=4 else 3 if boss else 2 if node.get('high_risk') else 1
     checks=set(c.locations_for_mission_id(mid))
-    done=set() if developer else set(row.get('locations',()))|set(getattr(c,'checked_locations',()))
+    done=set(row.get('locations',()))
+    if not developer: done.update(getattr(c,'checked_locations',()))
     from slay_raynor_bounty import _sides
     from worlds.sc2.client import get_location_id
     sides={get_location_id(mid,n) for n in _sides(c,mid)} & checks
@@ -314,7 +376,7 @@ def _options(d,planet,rel,evolved):
 
 def snapshot(s,c):
     from slay_overmind import has
-    from slay_commanders import kerrigan_experience
+    from slay_commanders import kerrigan_experience, kerrigan_build
     d=ledger(s,c)
     xp=kerrigan_experience(s,c)
     evolved=has(s,c,'sequence')
@@ -335,12 +397,27 @@ def snapshot(s,c):
     offers=set(shelf.get('offers',()))-set(shelf.get('sold',())) if shelf.get('commander')=='kerrigan' and shelf.get('cycle')==s.victory_count(c) else set()
     on_sale={QUEEN_TECH[k] for k in offers if k in QUEEN_TECH}
     points=1+xp//5+2*sum(level>=n for n in (30,60,90,120))+d.get('extra',0)+d.get('overflow',0)//20
-    points-=sum(levels)+2*len(upgraded)
+    paid=specialty_ranks(d)
+    mutation_spent,evolution_spent=doctrine_cost(d)
+    points-=sum(levels)+2*len(upgraded)+mutation_spent
+    evolution=kerrigan_build(s,c)[2]
+    wallet=s.credits(c)
     queens=[]
     for i,(name,base,strong,ult,pic) in enumerate(QUEENS,1):
         marked=9 in rel and d.get('seal')==i and i in appointed and i not in upgraded
+        gate=doctrine_gate(d,marked or (i in upgraded and power>=75)) if i in appointed else 0
+        complete=all(paid.get(s,0)>=1 for s in QUEEN_SKILLS[i])
+        doctrine=[]
+        for skill in QUEEN_SKILLS[i]:
+            rank=paid.get(skill,0)
+            cost,amount=DOCTRINE_COSTS[min(1,rank)]
+            eligible=gate>rank and (rank==0 or complete)
+            doctrine.append(dict(id=str(skill),rank=rank,live=min(gate,rank,2 if complete else 1),
+                                 eligible=eligible,credits=cost if rank<2 else 0,points=amount if rank<2 else 0,
+                                 available=eligible and wallet>=cost and (points if rank==0 else evolution)>=amount))
         queens.append(dict(id=str(i),name=name,first=FIRST_SUPPORT[i-1],desc=base,enhanced=strong,ultimate=ult,active=i in appointed,standby=i in standby,
                            unlocked=i in unlocked,quality=QUALITIES[QUEEN_QUALITY[i-1]][1] if i!=1 else '',
+                           doctrine=doctrine,
                            onSale=i not in unlocked and i in on_sale,price=queen_price(c,i),
                            upgraded=i in upgraded,marked=marked,icon=icon(pic)))
     talents=[]
@@ -406,7 +483,8 @@ def snapshot(s,c):
             suffix=f" +{d[flag]}" if flag=='harvest' else f" · 剩余{d[flag]}战" if d[flag]>1 else ''
             bonuses.append('下一战 · '+label+suffix)
     army=[dict(id=str(i),name=SQUADS[code-1][0],desc=SQUADS[code-1][1]) for i,code in enumerate(d['army'],1)]
-    return dict(research=army_lab.teams(s,c,d),wallet=s.credits(c),doctrines=army_lab.COUNCIL,
+    return dict(research=army_lab.teams(s,c,d),wallet=wallet,evolution=evolution,evolutionSpent=evolution_spent,
+                doctrineCosts=DOCTRINE_COSTS,doctrines=army_lab.COUNCIL,
         specialties=army_lab.SPECIALTIES,army=army,matrix=10 in rel,level=level,power=power,title=THREATS[step][1],threat=THREATS[step][2],
         next=f'{THREATS[step+1][0]} · {THREATS[step+1][1]}' if step<4 else f"每溢出20霸权获得1点异变（{d.get('overflow',0)%20}/20）",
         points=points,slots=seats,reset=sector not in d.get('resets',[]) and bool(sum(levels)),
@@ -509,6 +587,15 @@ def execute(s,c,token):
     def change():
         if op=='research':
             if not army_lab.research(s,c,d,key):return False
+        elif op=='specialty' and i in SPECIALTY_IDS:
+            quote=next(row for q in ui['queens'] for row in q['doctrine'] if row['id']==key)
+            if not quote['available'] or rev!=str(d.get('revision',0)):return False
+            state=s.state(c)
+            state['spent']=int(state.get('spent',0))+quote['credits']
+            # Both point balances are derived from this single persistent rank.
+            d['specialty']={str(k):v for k,v in specialty_ranks(d).items() if v}
+            if 'specialty_v1' not in d:d['specialty_v1']=d['specialty'].copy()
+            d['specialty'][key]=quote['rank']+1
         elif op=='planet':
             args=key.split('.')
             if len(args)!=3:return False
@@ -585,9 +672,15 @@ def packet(s,c,mid):
     profile=(''.join(map(str,effective))+bits(8,active)+bits(8,up)+bits(9,rel)+bits(12,d.get('genes',[]))
              +''.join(str(min(9,worlds[i])) for i in range(1,10)))
     assert len(profile)==94 and profile.isdigit()
-    # Keep the original 94 digits and battle key stable. The optional last word
-    # has its own version marker, matrix bit and at most twenty squad digits.
+    # Preserve the first twelve words. Always reserve word 13 for mercenaries.
     army='8'+str(int(10 in rel))+''.join(map(str,d['army']))
+    paid=specialty_ranks(d)
+    tiers=['0']*len(SPECIALTY_IDS)
+    for i in active:
+        gate=doctrine_gate(d,i in up)
+        if not all(paid[s]>=1 for s in QUEEN_SKILLS[i]):gate=min(gate,1)
+        for skill in QUEEN_SKILLS[i]:tiers[skill-1]=str(min(paid[skill],gate))
+    mercs=army_lab.profile(s,c,d) or ' '+16*'0'
     return '?SpireSwarm '+ ' '.join(map(str,(profile,d.get('power',0),d.get('form',0),0,
         int(bool(d.get('revenge'))),int(bool(d.get('mercy'))),d.get('will',0) if 5 in up else 0,
-        mission_key(c,mid),d.get('harvest',0),int(bool(d.get('rift'))),army)))+army_lab.profile(s,c,d)
+        mission_key(c,mid),d.get('harvest',0),int(bool(d.get('rift'))),army)))+mercs+' '+''.join(tiers)

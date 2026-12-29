@@ -489,6 +489,13 @@ async def _launch_once(ctx,mission_id):
                 '\n可以从旅程页面重新进入同一关。原生战斗存档仍保存在磁盘上。')
         native_failure=startup.get('diagnostics') if startup else None
         ctx.slay_error_diagnostics=native_failure or {'error':repr(exc),'stage':failed}
+        native_error=(startup or {}).get('native_error')
+        if native_error:
+            ctx.slay_error_diagnostics['native_error']=native_error
+            if native_error.get('error_type')=='e_errorIdMemory':
+                message+=lang(
+                    '\nStarCraft II reported an out-of-memory error. Close unused apps and check available disk space for the Windows page file before retrying.',
+                    '\n星际 II 报告内存不足。请关闭不用的程序，确认 Windows 分页文件所在磁盘有足够空间，再重试本关。')
         import traceback
         ctx.slay_error_diagnostics['launcher_traceback']=traceback.format_exc()
         ctx.slay_show_launch_diagnostics=True

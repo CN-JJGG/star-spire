@@ -177,35 +177,70 @@ function CompanyResearch({ data, running, issue }: Controls) {
   </Stack>;
 }
 
-function Doctrine({data,q}:{data:LeviathanFrame;q:BroodMother}) {
+function Doctrine({data,q,running,issue}:Pick<Controls,"data"|"running"|"issue"> & {q:BroodMother}) {
   const rule=data.doctrines?.[Number(q.id)-1];
   if(!rule)return null;
   const rows=data.specialties?.filter(r=>r[0]===q.id)??[];
-  const phases=["任命","强化","终极"];
-  const live=[appointed(q),enhanced(data,q),appointed(q)&&(q.marked||q.upgraded&&data.power>=75)];
+  const phases=["基础","中阶","高阶"];
+  const studies=Array.isArray(q.doctrine)?q.doctrine:[];
+  const mid=studies.filter(s=>s.rank>=1).length;
+  const high=studies.filter(s=>s.rank===2).length;
+  const active=appointed(q);
   return <div className="lv-doctrine">
     <Button size="sm" ariaLabel={q.name+"兵种进化"} onClick={()=>overlay.push({
       title:q.name+" · 兵种进化", width:1020,height:664,
       render:({close})=> <CommanderScope id="kerrigan">
         <div className="lv-library">
           <div className="lv-row"><QueenIcon queen={q}/><div>
-            <strong>{rule[4]}</strong>　<Chip tone={live[0]?"accent":undefined}>{live[0]?"已任命":"未任命"}</Chip>
+            <strong>{rule[4]}</strong>　<Chip tone={active?"accent":undefined}>{active?"已任命":"未任命"}</Chip>
             <div className="lv-desc">{highlight(rule[5])}</div>
           </div><Button size="sm" onClick={close}>返回</Button></div>
           <div className="lv-traits">
-            {rows.map(r=><section key={r[1]}>
+            {rows.map((r,i)=>{
+              const rank=studies[i]?.rank??0;
+              const live=active?(studies[i]?.live??0):-1;
+              return <section key={r[1]}>
               <h3>{r[1]}</h3>
-              {phases.map((label,j)=><div key={j} className="lv-perk" data-live={!!live[j]}>
-                <header><small>{label}</small><b>{r[2+2*j]}</b></header>
+              {phases.map((label,j)=><div key={j} className="lv-perk" data-live={j<=live}>
+                <header><small>{label} · {j<=live?"生效":j<=rank?"未激活":"未研发"}</small><b>{r[2+2*j]}</b></header>
                 <div>{highlight(r[3+2*j])}</div>
                 {j===1&&r[8]&&<aside>{r[8]}　{r[9]}</aside>}
               </div>)}
-            </section>)}
+            </section>})}
           </div>
         </div>
       </CommanderScope>
     })}>{rule[4]}　·　兵种进化</Button>
-    <small>{rows.map(r=>r[1]).join("、")}</small>
+    {studies.length && q.unlocked ? <div className="lv-study">
+      <div className="lv-study-count">
+        <span>中阶 {mid}/{studies.length}</span><span>高阶 {high}/{studies.length}</span>
+      </div>
+      {rows.map((row,i)=>{
+        const study=studies[i];
+        if(!study)return null;
+        const {rank,live,credits,points}=study;
+        const price=`${credits} 军费 + ${points} ${rank?"进化点":"异变点"}`;
+        const gate=!active?"需要任命":rank===0?"需要强化能力":mid<studies.length?"需全部中阶":"需要终极能力";
+        const deficit=(data.wallet??0)<credits?"军费不足":rank?"进化点不足":"异变点不足";
+        const title=row[4+2*rank];
+        return <div className="lv-study-unit" key={study.id}>
+          <div><b>{row[1]}</b>
+            <div className="lv-study-path">
+              {phases.map((phase,j)=><span key={j} data-state={active&&j<=live?"live":j<=rank?"owned":"locked"}>{phase}</span>)}
+            </div>
+          </div>
+          {rank===2?<small>{active&&live===2?"已完成":!active?"待任命":"待终极能力"}</small>:
+            <Button size="sm" variant="gold" disabled={running||!study.available}
+              ariaLabel={q.name+" · "+row[1]+" · 研发"+phases[rank+1]+" · "+price}
+              onClick={()=>confirmOrder(q.name+" · "+row[1]+" · "+phases[rank+1],
+                heading(title+"　"+price, row[5+2*rank]+"  撤下虫母或重置天赋后保留研发进度，所花点数不返还。"+
+                  (rank?"进化点从凯瑞甘未分配的属性点中扣除。":"")),
+                "确认研发",()=>issue("specialty",study.id))}>
+              {study.available?"研发"+phases[rank+1]:!study.eligible?gate:deficit}
+            </Button>}
+        </div>;
+      })}
+    </div>:<small>{rows.map(r=>r[1]).join("、")}</small>}
   </div>;
 }
 
@@ -218,11 +253,19 @@ function Council({ data, running, issue, onOpenEvolution, pointQueens }: Control
     <Stack>
       <SectionHeader title="虫母议会" sub={`已任命 ${count} / ${data.slots}　已解锁 ${unlocked} / ${data.queens.length}`} />
       <div className="lv-desc lv-council-guide">
-        {data.doctrines && <div>常规部队　<strong>{!count?"任命虫母后生效":data.power>=75?"生命 +45%　武器伤害 +40%　护甲 +2":data.power>=50?"生命 +35%　武器伤害 +30%　护甲 +1":"生命 +25%　武器伤害 +20%　护甲 +1"}</strong>　仅结算一次。点击兵种进化查看详情。</div>}
+        {data.doctrines && <div>常规部队　<strong>{!count?"任命虫母后生效":data.power>=75?"生命 +20%　武器伤害 +16%　护甲 +1":data.power>=50?"生命 +15%　武器伤害 +12%":"生命 +10%　武器伤害 +8%"}</strong>　多位虫母同时在任时只生效一次。</div>}
         <div>扎加拉初始解锁。其他虫母可在<strong>进化序列</strong>用军费招募，或在<strong>点数商店</strong>用属性点招募。{full && count < unlocked ? "席位已满，先撤下一位虫母即可换人。" : "战斗外可自由任免。"}</div>
         <div>霸权达到 50 或掌握万虫之母时，在任虫母获得强化。达到 75 可花费 2 点异变点数进化。{data.hasSeal && "印记可为一位未进化的虫母开启强化与终极能力，撤回后可再进化。"}</div>
         <div>主基地就绪后开始循环支援，后续周期为基础值。作战援军由 AI 指挥，不占人口。利维坦由你指挥。临时战斗援军最多存活 75 秒，达到上限时等待空位。</div>
       </div>
+      {data.evolution!==undefined&&<div className="lv-study-summary">
+        <div className="lv-row"><strong>兵种研发</strong><span>军费 {data.wallet}</span><span>异变点 {data.points}</span><span>进化点 {data.evolution}</span></div>
+        {data.doctrineCosts && <div className="lv-row">
+          <span>中阶　{data.doctrineCosts[0][0]} 军费 + {data.doctrineCosts[0][1]} 异变点</span>
+          <span>高阶　{data.doctrineCosts[1][0]} 军费 + {data.doctrineCosts[1][1]} 进化点</span>
+        </div>}
+        <div className="lv-desc">任命虫母即可获得基础科技。强化后逐项研发中阶。买齐该虫母的中阶并开启终极能力后，可逐项研发高阶。印记不减免费用。进化点与英雄加点、点数商店共用，已研发的项目保留原价。</div>
+      </div>}
       {canSetWill && <div className="lv-row lv-wills">
         <strong>瑞罗斯 · 固定意志</strong>
         <Tabs ariaLabel="固定意志" items={wills.map((label, i) => ({ key: String(i), label, disabled: running }))}
@@ -252,7 +295,7 @@ function Council({ data, running, issue, onOpenEvolution, pointQueens }: Control
             <div className="lv-desc">{highlight(q.desc)}</div>
             <div className="lv-perk" data-live={enhanced(data, q)}><strong>强化</strong>{highlight(q.enhanced)}</div>
             <div className="lv-perk" data-live={appointed(q) && (q.marked || (data.power >= 75 && q.upgraded))}><strong>终极</strong>{highlight(q.ultimate)}</div>
-            <Doctrine data={data} q={q}/>
+            <Doctrine data={data} q={q} running={running} issue={issue}/>
             {!q.unlocked ? <div className="lv-row lv-queen-purchase">
               {(q.onSale || !points) && <>
                 <span>军费 {priceTag(q.price)}</span>

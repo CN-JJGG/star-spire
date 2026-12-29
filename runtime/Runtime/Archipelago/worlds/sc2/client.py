@@ -1167,11 +1167,17 @@ class SC2Context(CommonContext):
             return False
         # Slay the StarCraft v0.2: branch commitment / completed-node lockout.
         if slay.enabled(self) and (self.missions_unlocked or route_access):
+            if slay.state(self).get("auto_victory_next"):
+                from slay_checkpoint_attempt import prepare_perfect, submit_perfect
+                floor = slay.state(self).get("endless", {}).get("floor", -1)
+                message = prepare_perfect(slay, self, mission_id, floor)
+                if message:
+                    self.gui_error("无法跳关", message)
+                else:
+                    async_start(submit_perfect(slay, self), name="Slay /victory settlement")
+                return False
             if not slay.commit_mission(self, mission_id):
                 sc2_logger.info("Slay the StarCraft: that mission is not on the current route.")
-                return False
-            if slay.consume_auto_victory_skip(self, mission_id):
-                sc2_logger.info("Slay the StarCraft: /victory completed the selected mission without launching SC2.")
                 return False
         if self.missions_unlocked or route_access:
             if self.sc2_run_task:

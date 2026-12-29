@@ -1,5 +1,15 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Catalog>
+  <CBehaviorBuff id="APRogueJetpacks">
+    <InfoFlags index="Hidden" value="1" />
+    <MaxStackCount value="1" />
+    <Modification Height="2.75">
+      <HeightTime index="Start" value="0.25" />
+      <PlaneDelta index="Ground" value="-1" />
+      <PlaneDelta index="Air" value="1" />
+      <StateFlags index="SuppressCollision" value="1" />
+    </Modification>
+  </CBehaviorBuff>
   <CBehaviorBuff id="AP_TorrasqueDontDie">
     <DamageResponse Handled="SlayTorrasqueReviveStart" />
     <DisableValidatorArray index="3" value="SlayTorrasqueHasReviveAbility" />
@@ -791,10 +801,33 @@
     <EffectArray value="JavelinMissileLaunchersPersistent" />
     <ValidatorArray value="SlayObjectiveTargetAllowed" />
   </CEffectSet>
+  <!-- Infested registers its own targets before ownership changes. Protect only
+       drill beams, including the player summon that bypasses weapon swapping. -->
+  <CBehaviorBuff id="SpireInfestedDrillObjective">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="SpireDrillTargetAllowed">
+    <WhichUnit Value="Target" />
+    <Behavior value="SpireInfestedDrillObjective" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectCreatePersistent id="LaserDrillTripodCreatePersistent">
+    <ValidatorArray value="SpireDrillTargetAllowed" />
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="AP_LaserDrillTripodCreatePersistent">
+    <ValidatorArray value="SpireDrillTargetAllowed" />
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="AP_PS_LaserDrillTripodCreatePersistent">
+    <!-- PlayerSummons/EffectData.xml loads later and writes index 0 explicitly. -->
+    <ValidatorArray index="0" value="AP_PS_LaserDrillTargetFilters" />
+    <ValidatorArray index="1" value="SpireDrillTargetAllowed" />
+  </CEffectCreatePersistent>
   <CWeaponLegacy id="SlayObjectiveSafeLaserDrillTripodLaserBeam" parent="LaserDrillTripodLaserBeam">
     <Effect value="SlayObjectiveSafeLaserDrillTripodLaserBeamEffect" />
   </CWeaponLegacy>
   <CEffectSet id="SlayObjectiveSafeLaserDrillTripodLaserBeamEffect">
+    <ValidatorArray value="SpireDrillTargetAllowed" />
     <EffectArray value="LaserDrillTripodCreatePersistent" />
     <ValidatorArray value="SlayObjectiveTargetAllowed" />
   </CEffectSet>
@@ -802,6 +835,7 @@
     <Effect value="SlayObjectiveSafeAP_LaserDrillTripodLaserBeamEffect" />
   </CWeaponLegacy>
   <CEffectSet id="SlayObjectiveSafeAP_LaserDrillTripodLaserBeamEffect">
+    <ValidatorArray value="SpireDrillTargetAllowed" />
     <EffectArray value="AP_LaserDrillTripodCreatePersistent" />
     <ValidatorArray value="SlayObjectiveTargetAllowed" />
   </CEffectSet>
@@ -809,6 +843,7 @@
     <Effect value="SlayObjectiveSafeLaserDrillTripodLaserBeamCoopEffect" />
   </CWeaponLegacy>
   <CEffectSet id="SlayObjectiveSafeLaserDrillTripodLaserBeamCoopEffect">
+    <ValidatorArray value="SpireDrillTargetAllowed" />
     <EffectArray value="LaserDrillTripodCreatePersistent" />
     <ValidatorArray value="SlayObjectiveTargetAllowed" />
   </CEffectSet>
