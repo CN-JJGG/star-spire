@@ -52,7 +52,7 @@ const TITLE_ASPECT = 1855 / 848;
 /** home.css 里 .ss-home__subtitle 的 line-height，菜单顶要按它往下让。 */
 const SUBTITLE_LINE = 1.5;
 
-export function homeMetrics(width: number, height: number): HomeMetrics | null {
+export function homeMetrics(width: number, height: number, controlScale = 100): HomeMetrics | null {
   if (!(width > 0) || !(height > 0)) return null;
   const compact = width < 1024 || height < 615; // HomeMenu.cs:53
   const safeWidth = Math.min(width, height * 2.05); // HomeMenu.cs:54
@@ -64,7 +64,7 @@ export function homeMetrics(width: number, height: number): HomeMetrics | null {
   const titleHeight = height * 0.28; // HomeMenu.cs:62
   const subtitleFontSize = clamp(height * 0.014, 14, 18); // HomeMenu.cs:63
   const subtitleMarginTop = height * 0.014; // HomeMenu.cs:64
-  const menu = {
+  const baseMenu = {
     gap: clamp(height * 0.009, 4, 9),
     sectionGap: clamp(height * 0.026, 12, 26),
     heroHeight: clamp(height * 0.07, 46, 72),
@@ -75,8 +75,31 @@ export function homeMetrics(width: number, height: number): HomeMetrics | null {
     rowFontSize: clamp(height * 0.0175, 15, 20),
   };
   /** 主菜单整列：1 主按钮 + 2 次按钮 + 5 普通行 + 退出；6 个行距 + 2 处分组间距。 */
-  const columnHeight = menu.heroHeight + 2 * menu.actionHeight + 6 * menu.rowHeight + 6 * menu.gap + 2 * menu.sectionGap;
+  const baseColumnHeight = baseMenu.heroHeight + 2 * baseMenu.actionHeight + 6 * baseMenu.rowHeight + 6 * baseMenu.gap + 2 * baseMenu.sectionGap;
   const titleBlock = titleHeight + subtitleMarginTop + subtitleFontSize * SUBTITLE_LINE;
+  /** 设置页「控件尺寸」：及格档位放大主菜单的行高 / 字号；窗口装不下时收回，避免按钮被底边裁掉。 */
+  const requestedScale = Number.isFinite(controlScale) ? clamp(controlScale / 100, 0.9, 1.5) : 1;
+  let menuScale = requestedScale;
+  if (requestedScale > 1) {
+    const available = height - 20 - height * 0.02 - (titleBlock + 8);
+    const fitScale = available > 0 ? Math.max(1, available / baseColumnHeight) : 1;
+    menuScale = Math.min(requestedScale, fitScale);
+  }
+  const menu = {
+    gap: baseMenu.gap * menuScale,
+    sectionGap: baseMenu.sectionGap * menuScale,
+    heroHeight: baseMenu.heroHeight * menuScale,
+    heroFontSize: baseMenu.heroFontSize * menuScale,
+    actionHeight: baseMenu.actionHeight * menuScale,
+    actionFontSize: baseMenu.actionFontSize * menuScale,
+    rowHeight: baseMenu.rowHeight * menuScale,
+    rowFontSize: baseMenu.rowFontSize * menuScale,
+  };
+  const baseMenuWidth = Math.min(safeWidth * 0.84, clamp(safeWidth * 0.26, 400, 430));
+  const menuWidth = menuScale > 1
+    ? Math.min(columnWidth, baseMenuWidth * menuScale)
+    : baseMenuWidth * menuScale;
+  const columnHeight = menu.heroHeight + 2 * menu.actionHeight + 6 * menu.rowHeight + 6 * menu.gap + 2 * menu.sectionGap;
   /** 矮窗口里一列放不下就往上收，标题块底下至少留 8px。 */
   const menuTop = Math.max(titleBlock + 8, Math.min(titleBlock + clamp(height * 0.05, 24, 52), height - 20 - height * 0.02 - columnHeight));
   return {
@@ -95,7 +118,7 @@ export function homeMetrics(width: number, height: number): HomeMetrics | null {
     titleHeight,
     titleWidth: Math.min(columnWidth, titleHeight * TITLE_ASPECT),
     subtitle: { fontSize: subtitleFontSize, marginTop: subtitleMarginTop },
-    menu: { top: menuTop, width: Math.min(safeWidth * 0.84, clamp(safeWidth * 0.26, 400, 430)), ...menu },
+    menu: { top: menuTop, width: menuWidth, ...menu },
     world: { size: worldSize, left: inset + safeWidth * 0.81 - worldSize * 0.5, top: height * 0.52 - worldSize * 0.48 },
     moon: { size: moonSize, left: inset + safeWidth * 0.5, top: height * 0.17 },
     orbitFar: { width: safeWidth * 1.25, height: height * 0.8, left: inset + safeWidth * 0.08, top: height * 0.28 },

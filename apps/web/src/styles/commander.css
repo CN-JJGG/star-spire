@@ -374,12 +374,12 @@
 }
 .ck-tab {
   position: relative;
-  padding: 7px 18px;
+  padding: calc(7px * var(--ss-control-scale, 1)) calc(18px * var(--ss-control-scale, 1));
   border: 0;
   border-radius: var(--ck-radius);
   background: transparent;
   color: var(--ck-fg-dim);
-  font-size: var(--ss-type-body);
+  font-size: calc(var(--ss-type-body) * var(--ss-control-scale, 1));
   font-weight: 600;
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -406,15 +406,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 6px 16px;
+  gap: calc(6px * var(--ss-control-scale, 1));
+  min-height: calc(32px * var(--ss-control-scale, 1));
+  padding: calc(6px * var(--ss-control-scale, 1)) calc(16px * var(--ss-control-scale, 1));
   border-radius: var(--ck-radius);
   border: 1px solid var(--ck-line-strong);
   background: rgba(12, 24, 37, 0.85);
   color: var(--ck-fg);
   font-family: inherit;
-  font-size: var(--ss-type-body);
+  font-size: calc(var(--ss-type-body) * var(--ss-control-scale, 1));
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -482,14 +482,14 @@
   background: rgba(var(--ck-accent-rgb), 0.12);
 }
 .ck-btn[data-size="sm"] {
-  min-height: 28px;
-  padding: 4px 12px;
-  font-size: var(--ss-type-detail);
+  min-height: calc(28px * var(--ss-control-scale, 1));
+  padding: calc(4px * var(--ss-control-scale, 1)) calc(12px * var(--ss-control-scale, 1));
+  font-size: calc(var(--ss-type-detail) * var(--ss-control-scale, 1));
 }
 .ck-btn[data-size="lg"] {
-  min-height: 38px;
-  padding: 8px 22px;
-  font-size: var(--ss-type-emphasis);
+  min-height: calc(38px * var(--ss-control-scale, 1));
+  padding: calc(8px * var(--ss-control-scale, 1)) calc(22px * var(--ss-control-scale, 1));
+  font-size: calc(var(--ss-type-emphasis) * var(--ss-control-scale, 1));
 }
 .ck-btn[data-block="true"] {
   width: 100%;

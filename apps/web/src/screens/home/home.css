@@ -101,6 +101,9 @@
   justify-self: start;
 }
 .ss-home .ss-home__menu {
+  /* 首页主菜单的尺寸已由 homeMetrics 按控件尺寸档位（含可用高度收束）算好；
+     这里把令牌收回 1，避免 HudButton 再乘一次 --ss-control-scale。 */
+  --ss-control-scale: 1;
   grid-column: 1;
   grid-row: 1;
   align-self: start;

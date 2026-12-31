@@ -61,7 +61,7 @@ export default function HomeScreen() {
   const [opacity, setOpacity] = useState(1);
   const [bodyOpacity, setBodyOpacity] = useState(1);
 
-  const m = homeMetrics(box.w, box.h);
+  const m = homeMetrics(box.w, box.h, display.controlScale);
   const local = useCallback((zh: string, en: string) => (english ? en : zh), [english]);
 
   // BridgeWindow.xaml:272 SizeChanged="HomeSizeChanged"

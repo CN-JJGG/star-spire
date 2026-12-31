@@ -23,6 +23,8 @@ body {
   font-kerning: normal;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  /* 控件尺寸：screens/settings/display.ts 的 applyDisplay 把档位写到 :root 的 --ss-control-scale，
+     由各控件的尺寸规则（hud/topbar/dock/commander）读取；不对整页做 zoom（fixed 浮窗会错位）。 */
   overflow: hidden;
 }
 

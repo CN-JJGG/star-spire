@@ -83,4 +83,23 @@ describe("homeMetrics", () => {
     expect(homeMetrics(900, 0)).toBeNull();
     expect(homeMetrics(-1, -1)).toBeNull();
   });
+
+  it("控件尺寸档位放大主菜单行高与字号，装不下时按可用高度收回", () => {
+    const base = homeMetrics(2560, 1440, 100)!;
+    const big = homeMetrics(2560, 1440, 130)!;
+    expect(big.menu.rowHeight).toBeCloseTo(base.menu.rowHeight * 1.3, 6);
+    expect(big.menu.rowFontSize).toBeCloseTo(base.menu.rowFontSize * 1.3, 6);
+    expect(big.menu.heroHeight).toBeCloseTo(base.menu.heroHeight * 1.3, 6);
+    expect(big.menu.width).toBeGreaterThan(base.menu.width);
+    expect(big.menu.width).toBeLessThanOrEqual(big.columnWidth);
+    const column = (m: NonNullable<typeof base>) =>
+      m.menu.heroHeight + 2 * m.menu.actionHeight + 6 * m.menu.rowHeight + 6 * m.menu.gap + 2 * m.menu.sectionGap;
+    expect(big.layout.top + big.menu.top + column(big)).toBeLessThanOrEqual(1440 - 20);
+    // 900 高的窗口装不下 130%，按可用高度收回，但至少仍比标准档大且不溢出底边
+    const tightBase = homeMetrics(1600, 900, 100)!;
+    const tight = homeMetrics(1600, 900, 130)!;
+    expect(tight.menu.rowHeight).toBeGreaterThan(tightBase.menu.rowHeight);
+    expect(tight.menu.rowHeight).toBeLessThan(tightBase.menu.rowHeight * 1.3);
+    expect(tight.layout.top + tight.menu.top + column(tight)).toBeLessThanOrEqual(900 - 20);
+  });
 });

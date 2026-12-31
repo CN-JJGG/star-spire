@@ -25,8 +25,8 @@
 .ss-settings .ss-settings__window {
   /* HudFrame 默认 flex: 1 1 auto，放进横向居中容器里会把 width 顶掉、撑满整行 */
   flex: none;
-  width: 720px;
-  height: 560px;
+  width: calc(720px * var(--ss-control-scale, 1));
+  height: calc(560px * var(--ss-control-scale, 1));
   max-width: calc(100vw - 36px);
   max-height: calc(100vh - 36px);
   margin: 18px;
@@ -50,15 +50,15 @@
   flex: 1;
   min-height: 0;
   display: flex;
-  gap: 18px;
+  gap: calc(18px * var(--ss-control-scale, 1));
 }
 .ss-settings .ss-settings__nav {
   flex: none;
-  width: 176px;
+  width: calc(176px * var(--ss-control-scale, 1));
 }
 .ss-settings .ss-settings__nav .ss-hud-btn__row {
-  gap: 8px;
-  padding: 0 10px 0 16px;
+  gap: calc(8px * var(--ss-control-scale, 1));
+  padding: 0 calc(10px * var(--ss-control-scale, 1)) 0 calc(16px * var(--ss-control-scale, 1));
 }
 .ss-settings .ss-settings__nav .ss-hud-btn__sub {
   letter-spacing: 0.12em;

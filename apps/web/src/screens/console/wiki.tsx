@@ -51,6 +51,18 @@ const useStyles = makeStyles({
 /** WikiWindow.cs:66-81 MakeBarBtn —— 顶栏按钮收窄到 30px 高、按内容宽 */
 const TOOLBAR_BUTTON = { ["--_h" as string]: "30px", ["--_min" as string]: "0px", ["--_fs" as string]: "13px" };
 
+/**
+ * 右上角的关闭叉：和「刷新」同一套工具栏高度，但去掉文字按钮的左右内边距、按 --_min 收成 30×30 的方键。
+ * 字号与工具栏一致，字距归零，单个 ✕ 才在方键里居中。
+ */
+const CLOSE_BUTTON = {
+  ["--_h" as string]: "30px",
+  ["--_min" as string]: "30px",
+  ["--_fs" as string]: "13px",
+  paddingInline: "0px",
+  letterSpacing: "0px",
+};
+
 let wikiId: string | null = null;
 
 /**
@@ -86,12 +98,12 @@ export function openWiki(): void {
       title: "星际尖塔 · 战术资料库 Wiki", // :36
       width,
       height,
-      render: () => <WikiBody />,
+      render: (handle) => <WikiBody onClose={() => handle.close()} />,
     });
   });
 }
 
-function WikiBody() {
+function WikiBody({ onClose }: { onClose: () => void }) {
   const s = useStyles();
   const [nonce, setNonce] = useState(0);
   const view = useRef<HTMLIFrameElement>(null);
@@ -111,6 +123,17 @@ function WikiBody() {
           {/* WikiWindow.cs:83 —— 刷新只重载页面本身，不再跑一次存在性判断 */}
           <HudButton tone="action" block={false} style={TOOLBAR_BUTTON} onClick={() => setNonce((n) => n + 1)}>
             刷新
+          </HudButton>
+          {/* 基线的资料库是独立 WPF 窗口、自带标题栏关闭键；这里落成浮窗，右上角补一颗关闭叉（OverlayPanel.cs:38 Close） */}
+          <HudButton
+            tone="action"
+            block={false}
+            style={CLOSE_BUTTON}
+            aria-label="关闭资料库"
+            title="关闭"
+            onClick={onClose}
+          >
+            ✕
           </HudButton>
         </div>
       </div>

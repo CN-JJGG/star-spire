@@ -26,6 +26,32 @@ export const RATES = [30, 60, 90, 120, 144, 165, 240];
 export const BINDINGS = ["menu_hotkey", "inventory_hotkey", "shop_hotkey", "console_hotkey"] as const;
 export type Binding = (typeof BINDINGS)[number];
 
+/**
+ * Web 端新增（基线没有这一项）：控件尺寸档位，整数百分比。
+ * 大屏上按钮/输入框偏小的补充开关；100 = 标准，其余档位写入 --ss-control-scale 供各控件尺寸 calc 缩放。
+ */
+export const CONTROL_SCALES = [90, 100, 115, 130, 150] as const;
+
+/** 档位名（设置页下拉里的可见标签，与档位一一对应）。 */
+const CONTROL_SCALE_NAMES: Record<number, string> = {
+  90: "紧凑",
+  100: "标准",
+  115: "大",
+  130: "特大",
+  150: "超大",
+};
+
+/** 认不出的档位一律回落 100 —— readDisplay 与 applyDisplay 共用同一条判据。 */
+export function normalizeControlScale(value: number): number {
+  return (CONTROL_SCALES as readonly number[]).includes(value) ? value : 100;
+}
+
+/** 设置页「控件尺寸」下拉的显示文案，如「特大 130%」。 */
+export function controlScaleTitle(scale: number): string {
+  const name = CONTROL_SCALE_NAMES[scale];
+  return name ? name + " " + scale + "%" : scale + "%";
+}
+
 export type Mode = "windowed" | "borderless" | "fullscreen";
 export type Theme = "terran" | "zerg" | "protoss";
 
@@ -43,6 +69,8 @@ export interface DisplayOptions {
   sound: boolean;
   gameWindowed: boolean;
   keys: Record<Binding, string>;
+  /** Web 端新增：控件尺寸百分比，取值见 CONTROL_SCALES，落盘键 control_scale。 */
+  controlScale: number;
 }
 
 /** DisplayOptions.cs:17 —— 快捷键默认值 */
@@ -65,6 +93,7 @@ export const DEFAULT_DISPLAY: DisplayOptions = {
   sound: true,
   gameWindowed: false,
   keys: { ...DEFAULT_KEYS },
+  controlScale: 100,
 };
 
 /** DisplayOptions.cs:35 —— 接受的手势形状；menu_hotkey 另有 escape 特例 */
@@ -141,6 +170,8 @@ export function readDisplay(json: Record<string, unknown>): DisplayOptions {
     sound: flag("sound"),
     effects: flag("effects"),
     keys,
+    // Web 端新增字段：只认 CONTROL_SCALES 里的档位（数字或数字字符串），其余一律回落 100。
+    controlScale: normalizeControlScale(number("control_scale", DEFAULT_DISPLAY.controlScale)),
   };
 }
 
@@ -157,6 +188,7 @@ export function writeDisplay(value: DisplayOptions, base: Record<string, unknown
     bgm_volume: value.music,
     sound: value.sound,
     effects: value.effects,
+    control_scale: value.controlScale,
     ...value.keys,
   };
 }
@@ -222,6 +254,11 @@ export function applyDisplay(value: DisplayOptions): void {
   const accent = ACCENT[value.theme];
   document.documentElement.style.setProperty("--ss-faction-accent", accent);
   document.documentElement.style.setProperty("--ss-home-command-fg", accent);
+  // 控件尺寸：各控件的尺寸规则用 calc(... * var(--ss-control-scale)) 读取。默认档 100 写的是 1，与没设过变量时一致。
+  document.documentElement.style.setProperty(
+    "--ss-control-scale",
+    String(normalizeControlScale(value.controlScale) / 100),
+  );
   motion.setEnabled(value.effects);
   const audio = getAudioDeck();
   audio.setTheme(value.theme);

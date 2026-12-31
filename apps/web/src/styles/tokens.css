@@ -34,6 +34,9 @@
   --ss-type-display: clamp(1.75rem, 1.25rem + 0.625vw, 2.125rem);
   --ss-shop-tech-card-min: 224px;
   --ss-font-size: var(--ss-type-body);
+  /* 控件尺寸（设置页「控件尺寸」）：applyDisplay 把它写到 :root；1 = 标准 100%，
+     档位见 screens/settings/display.ts 的 CONTROL_SCALES。各控件尺寸用 calc(... * var(--ss-control-scale)) 缩放。 */
+  --ss-control-scale: 1;
   --ss-window-bg: #101d2d;
   --ss-window-fg: #edf4ff;
 
@@ -79,8 +82,8 @@
   /* BridgeWindow.xaml:51 主视图背景 */
   --ss-main-bg: #06101a;
 
-  /* BridgeWindow.xaml:54 54 顶栏 */
-  --ss-hud-height: 54px;
+  /* BridgeWindow.xaml:54 54 顶栏（随控件尺寸档位一起长高） */
+  --ss-hud-height: calc(54px * var(--ss-control-scale, 1));
   --ss-hud-bg: #081622;
   --ss-hud-border: #2e5470;
   --ss-hud-padding: 0 12px;
@@ -125,8 +128,8 @@
   --ss-dock-border: #426279;
   --ss-dock-frame-border: #577387;
   --ss-dock-frame-bg: linear-gradient(180deg, #3f5565 0%, #101e2a 16%, #08121b 87%, #304351 100%);
-  --ss-dock-btn-h: 34px;
-  --ss-dock-btn-fs: 14px;
+  --ss-dock-btn-h: calc(34px * var(--ss-control-scale, 1));
+  --ss-dock-btn-fs: calc(14px * var(--ss-control-scale, 1));
 
   --ss-dock-btn-fg: #d9e9f6;
   --ss-dock-btn-fg-hover: #f4fbff;
@@ -188,10 +191,10 @@
   --ss-lobby-fg: #cce2f2;
   --ss-lobby-opacity-disabled: 0.45;
 
-  /* BridgeWindow.xaml:318-341 面板容器：让出 54 顶栏 */
-  --ss-panel-offset: 54px;
-  /* BridgeWindow.xaml:466-467 RaceDock：底部 51（由 shell/SessionChrome 统一提供） */
-  --ss-dock-offset: 51px;
+  /* BridgeWindow.xaml:318-341 面板容器：让出 54 顶栏（与顶栏同比例缩放） */
+  --ss-panel-offset: var(--ss-hud-height);
+  /* BridgeWindow.xaml:466-467 RaceDock：底部 51（由 shell/SessionChrome 统一提供），随控件尺寸缩放 */
+  --ss-dock-offset: calc(51px * var(--ss-control-scale, 1));
 
   /* MenuStyles.xaml:2-7 MenuLink */
   --ss-link-fg: #a9c8de;

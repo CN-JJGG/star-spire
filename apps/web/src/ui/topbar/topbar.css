@@ -45,7 +45,7 @@
   --tb-btn-px: 9px;
   --tb-gloss: 9%;
   --tb-band-h: 6px;
-  --tb-btn-h: 30px;
+  --tb-btn-h: calc(30px * var(--ss-control-scale, 1));
   --tb-gap: 6px;
   --tb-fill: linear-gradient(180deg, color-mix(in srgb, var(--tb-white) var(--tb-gloss), transparent), color-mix(in srgb, var(--tb-white) 2%, transparent)), var(--tb-surface);
   --tb-fill-hover: linear-gradient(180deg, color-mix(in srgb, var(--tb-white) calc(var(--tb-gloss) + 9%), transparent), color-mix(in srgb, var(--tb-white) 6%, transparent)), var(--tb-surface);
@@ -150,13 +150,13 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: calc(6px * var(--ss-control-scale, 1));
   height: var(--tb-btn-h);
-  padding: 0 var(--tb-btn-px);
+  padding: 0 calc(var(--tb-btn-px) * var(--ss-control-scale, 1));
   margin: 0;
   color: var(--tb-btn-fg);
   font-family: var(--ss-font);
-  font-size: var(--ss-type-detail);
+  font-size: calc(var(--ss-type-detail) * var(--ss-control-scale, 1));
   letter-spacing: 0.04em;
   white-space: nowrap;
   cursor: pointer;
@@ -165,8 +165,8 @@
 .ss-tb__btn-icon {
   display: inline-flex;
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: calc(14px * var(--ss-control-scale, 1));
+  height: calc(14px * var(--ss-control-scale, 1));
   color: var(--tb-fg-dim);
   transition: color 140ms ease;
 }
@@ -232,14 +232,14 @@
   background: var(--tb-bg-bottom);
 }
 .ss-tb .ss-tb__tools .ss-tb__btn {
-  min-block-size: 27px;
+  min-block-size: calc(27px * var(--ss-control-scale, 1));
   height: auto;
-  padding: 3px 8px;
-  gap: 5px;
+  padding: calc(3px * var(--ss-control-scale, 1)) calc(8px * var(--ss-control-scale, 1));
+  gap: calc(5px * var(--ss-control-scale, 1));
   border-radius: 3px;
   clip-path: none;
   background: transparent;
-  font-size: var(--ss-type-micro);
+  font-size: calc(var(--ss-type-micro) * var(--ss-control-scale, 1));
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: 0;
@@ -249,8 +249,8 @@
   content: none;
 }
 .ss-tb__tools .ss-tb__btn-icon {
-  width: 13px;
-  height: 13px;
+  width: calc(13px * var(--ss-control-scale, 1));
+  height: calc(13px * var(--ss-control-scale, 1));
 }
 .ss-tb .ss-tb__tools .ss-tb__btn:hover:not(:disabled) {
   background: var(--tb-accent-soft);

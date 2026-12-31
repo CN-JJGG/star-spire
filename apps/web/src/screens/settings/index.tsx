@@ -30,6 +30,8 @@ import {
   applyDisplay,
   applyWindowGeometry,
   BINDINGS,
+  CONTROL_SCALES,
+  controlScaleTitle,
   DEFAULT_DISPLAY,
   gesture,
   keyLabel,
@@ -326,6 +328,16 @@ function OptionsBody({ exit }: { exit: () => void }) {
                   title={themeTitle}
                   onChange={(theme) => setDraft({ ...draft, theme })}
                 />
+                {/* Web 端新增（基线没有这一项）：控件尺寸档位，套用后整屏按钮/输入框/文字一起缩放。 */}
+                <Pick
+                  label="控件尺寸"
+                  sub="Control size"
+                  value={String(draft.controlScale)}
+                  choices={CONTROL_SCALES.map(String)}
+                  title={(v) => controlScaleTitle(Number(v))}
+                  onChange={(v) => setDraft({ ...draft, controlScale: Number(v) })}
+                />
+                <p className="ss-settings__note">调整按钮、导航、下拉框与输入框等控件的尺寸，适合大屏幕使用。</p>
                 <HudField label="星际Ⅱ任务以窗口模式启动" sub="Windowed missions">
                   <HudSwitch
                     checked={draft.gameWindowed}
