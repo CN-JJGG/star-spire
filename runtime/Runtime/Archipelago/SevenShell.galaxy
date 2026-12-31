@@ -1,0 +1,982 @@
+// Seven curses. Installed only by the offline launcher's mission overlay.
+// The first 20 IDs belong to the first list. 21-66 follow its second list.
+bool[67] nmOwn;
+bool nmOn;
+bool nmFront;
+bool nmBossMap;
+bool nmWhistle;
+bool nmBack;
+bool nmGift;
+int nmCharge;
+int nmClock;
+int nmCount;
+int nmAir;
+int nmSoakKills;
+int nmSoul;
+int nmLost;
+int nmStock;
+int nmTimer;
+const int nmGasCap=1000;
+const int nmGasPerUnit=75;
+int nmGas;
+int nmLaw;
+int nmFx;
+int nmSpawn;
+int nmQueue;
+int nmTypes;
+int nmFleet;
+int nmElite;
+int nmSaveCount;
+fixed nmTaken;
+fixed nmNext;
+fixed nmSwap;
+fixed nmHowl;
+fixed nmHunt;
+string nmFirst;
+string nmSecond;
+string nmChosen;
+string[256] nmRoster;
+string[256] nmGround;
+string[21] nmGrave;
+unit nmBase;
+unitgroup nmBases;
+unitgroup nmGuard;
+unitgroup nmHunters;
+int nmHud;
+int nmLabel;
+bool NMHas(int n){return nmOn && nmOwn[n];}
+bool NMLive(unit u){return u!=null && UnitIsValid(u) && UnitIsAlive(u);}
+bool NMStruct(unit u){return UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure);}
+bool NMHero(unit u){return UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeHeroic);}
+bool NMGiant(unit u){return UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeMassive);}
+bool NMBigBoss(unit u){return StringFind(UnitGetType(u),"AP_BM_",c_stringNoCase)==1 || UnitHasBehavior(u,"NMHunter");}
+bool NMBoss(unit u){return NMHero(u)||NMBigBoss(u)||UnitFilterMatch(u,nmPlayer,UnitFilterStr("MapBoss;-"));}
+bool NMFoe(unit u){return u!=null&&UnitFilterMatch(u,nmPlayer,UnitFilterStr("Enemy;Missile"));}
+bool NMHome(unit u){
+    string k=UnitGetType(u);
+    return NMStruct(u)&&(APRG_IsTownHallType(k)||k=="PrimalTownHall"||k=="AP_PrimalTownHall"||k=="AP_DH_DehakaHatcheryUprooted")&&!StringContains(k,"Tech",c_stringAnywhere,c_stringNoCase);
+}
+bool NMDef(unit u){return NMStruct(u)&&APRG_RelicDefense(UnitGetType(u));}
+fixed NMVal(unit u,int prop){return UnitGetPropertyFixed(u,prop,c_unitPropCurrent);}
+fixed NMMax(unit u){return NMVal(u,c_unitPropLifeMax);}
+fixed NMSup(unit u){return UnitTypeGetProperty(UnitGetType(u),c_unitPropSuppliesUsed);}
+bool NMHeavy(unit u){return !NMStruct(u)&&(NMHero(u)||NMSup(u)>=4.0);}
+bool NMTroop(unit u){return APRG_RelicGameplayUnit(u)&&SFCombat(u)&&!UnitFilterMatch(u,nmPlayer,UnitFilterStr("Missile;-"));}
+bool NMTemp(unit u){return UnitHasBehavior(u,"KtRaised")||DataTableGetBool(true,"APRG_Uncommandable_"+IntToString(UnitGetTag(u)))||UnitHasBehavior(u,"NMChild")||UnitHasBehavior(u,"KhBrood")||UnitHasBehavior(u,"KaTemporary")||UnitFilterMatch(u,nmPlayer,UnitFilterStr("Summoned;-"))||UnitFilterMatch(u,nmPlayer,UnitFilterStr("Hallucination;-"));}
+string NMKey(unit u,string f){return "NM:"+IntToString(UnitGetTag(u))+f;}
+int NMCost(string k,string r){return MaxI(0,StringToInt(CatalogFieldValueGet(c_gameCatalogUnit,k,"CostResource["+r+"]",nmPlayer)));}
+unitgroup NMNear(point p,fixed r,int owner){return UnitGroup(null,owner,RegionCircle(p,r),UnitFilterStr("-;Dead,Missile,Hidden"),0);}
+unitgroup NMUnits(int owner){return UnitGroup(null,owner,RegionPlayableMap(),UnitFilterStr("-;Dead,Missile,Hidden"),0);}
+void NMPut(unit u,string b){if(!UnitHasBehavior(u,b)){UnitBehaviorAdd(u,b,u,1);}}
+void NMOff(unit u,string b){if(UnitHasBehavior(u,b)){UnitBehaviorRemove(u,b,250);}}
+void NMTime(unit u,string b,fixed t){
+    NMPut(u,b);UnitBehaviorSetDuration(u,b,t);UnitBehaviorSetDurationRemaining(u,b,t);
+}
+void NMSet(unit u,string b,bool on){APRG_RelicSetBuffRatio(u,b,on,true);}
+void NMStacks(unit u,string b,int n){
+    int d=n-UnitBehaviorCount(u,b);
+    fixed pct;
+    if(d==0){return;}
+    pct=NMVal(u,c_unitPropLifePercent);
+    if(d>0){UnitBehaviorAdd(u,b,u,d);}else{UnitBehaviorRemove(u,b,-d);}
+    if(b=="NM61"||b=="NM28"||b=="NM35"){UnitSetPropertyFixed(u,c_unitPropLifePercent,pct);}
+}
+void NMFX(unit u,string fx,point p){
+    if(nmFx<24&&NMLive(u)){nmFx+=1;UnitCreateEffectPoint(u,fx,p);}
+}
+void NMHeal(unit u,fixed life,fixed shields){
+    fixed m;
+    if(!NMLive(u)||!APRG_RelicGameplayUnit(u)||UnitHasBehavior(u,"NM24")){return;}
+    m=NMMax(u);if(UnitHasBehavior(u,"NM52")){m*=0.7;}
+    if(life>0.0){UnitSetPropertyFixed(u,c_unitPropLife,MinF(m,NMVal(u,c_unitPropLife)+NMMax(u)*life));}
+    m=NMVal(u,c_unitPropShieldsMax);
+    if(shields>0.0&&m>0.0){UnitSetPropertyFixed(u,c_unitPropShields,MinF(m,NMVal(u,c_unitPropShields)+m*shields));}
+}
+void NMAll(fixed l,fixed s,string b){
+    unitgroup g=NMUnits(nmPlayer);
+    int i;
+    unit u;
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(!NMStruct(u)&&APRG_RelicGameplayUnit(u)){NMHeal(u,l,s);if(b!=""){NMPut(u,b);}}
+    }
+}
+void NMHit(unit h,unit u,fixed d){
+    if(d>0.0&&NMLive(u)&&APRG_RelicDamageTarget(u)&&!APRG_IsSlayDamageProtected(u)){UnitDamage(h,"NMTrue",u,d);}
+}
+void NMBlast(unit h,point p,fixed r,fixed d,fixed stun,bool ground){
+    unitgroup g=NMNear(p,r,c_playerAny);
+    int i;
+    unit u;
+    // Death events have no live caster. Share the same budget with other impacts.
+    if(nmFx<24){
+        nmFx+=1;
+        PlayerCreateEffectPoint(nmPlayer,"KtBurst",p);
+        if(r==6.0){PlayerCreateEffectPoint(nmPlayer,"NSFlash6",p);}
+        else{PlayerCreateEffectPoint(nmPlayer,"NSFlash4",p);}
+    }
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(!NMFoe(u)||(ground&&UnitTestPlane(u,c_planeAir))||APRG_IsSlayDamageProtected(u)){continue;}
+        if(stun>0.0){NMTime(u,"NMStun",stun);}
+        NMHit(h,u,d);
+    }
+}
+// Passive status icons leave every ability slot and hotkey intact. SC2 hides
+// the stack numeral for a single charge, so 0 and 1 have explicit labels.
+void NMBaseReserve(unit u){
+    if(!NMLive(u)){return;}
+    if(UnitGetOwner(u)!=nmPlayer||!NMHome(u)){
+        NMOff(u,"NMEmpty");NMOff(u,"NMOne");NMStacks(u,"NMReserve",0);
+        UnitGroupRemove(nmBases,u);
+        if(nmBase==u){nmBase=null;}
+        return;
+    }
+    if(nmCharge==0){NMPut(u,"NMEmpty");}else{NMOff(u,"NMEmpty");}
+    if(nmCharge==1){NMPut(u,"NMOne");}else{NMOff(u,"NMOne");}
+    if(nmCharge>=2){NMStacks(u,"NMReserve",MinI(nmCharge,65535));}
+    else{NMStacks(u,"NMReserve",0);}
+}
+void NMEquip(unit u);
+void NMRestoreControl(unit u){
+    if(nmOn&&NMLive(u)&&UnitGetOwner(u)==nmPlayer&&!APRG_BorrowedUnit(u)){NMEquip(u);}
+}
+bool NMBaseOwnerChanged(bool test,bool run){
+    unit u=EventUnit();
+    if(!run||!nmOn||!NMLive(u)){return true;}
+    if(UnitGroupHasUnit(nmBases,u)){NMBaseReserve(u);}
+    NMRestoreControl(u);
+    return true;
+}
+void NMRefresh();
+void NMAdd(int n){
+    int i;
+    int old=nmCharge;
+    if(!nmOn){return;}
+    nmCharge=MaxI(0,nmCharge+n);
+    if((old==0)!=(nmCharge==0)||(nmOwn[7]&&((old>=4)!=(nmCharge>=4)))){NMRefresh();}
+    if(old!=nmCharge){
+        for(i=UnitGroupCount(nmBases,c_unitCountAlive);i>0;i-=1){NMBaseReserve(UnitGroupUnit(nmBases,i));}
+    }
+    if(nmLabel!=0){DialogControlSetPropertyAsText(nmLabel,c_triggerControlPropertyText,PlayerGroupSingle(nmPlayer),StringExternal("Slay/Tactical/NMShell")+StringToText("  × "+IntToString(nmCharge)));}
+}
+void NMSupport(int slot){
+    if(!nmOn){return;}
+    if(nmOwn[10]){NMAdd(1);}
+    if(nmOwn[61]){nmStock=NSStock();}
+}
+void NMScale(unit u){
+    fixed size=100.0;
+    if(UnitHasBehavior(u,"NM25")){size+=30.0;}
+    if(UnitHasBehavior(u,"NM43")){size+=30.0;}
+    if(UnitHasBehavior(u,"NM46")){size+=25.0;}
+    if(UnitHasBehavior(u,"NM62")){size+=20.0;}
+    size+=IntToFixed(UnitBehaviorCount(u,"NM35"))*10.0;
+    UnitSetScale(u,size,size,size);
+}
+bool NMClean(unit u,bool stun){
+    int i;
+    string b;
+    bool bad=false;
+    for(i=UnitBehaviorCountAll(u);i>0;i-=1){
+        b=UnitBehaviorGet(u,i);
+        if(StringContains(b,"Slow",c_stringAnywhere,c_stringNoCase)||StringContains(b,"Root",c_stringAnywhere,c_stringNoCase)&&!NMStruct(u)||StringContains(b,"FungalGrowth",c_stringAnywhere,c_stringNoCase)||stun&&StringContains(b,"Stun",c_stringAnywhere,c_stringNoCase)){
+            bad=true;NMOff(u,b);
+        }else if(StringContains(b,"Poison",c_stringAnywhere,c_stringNoCase)||StringContains(b,"Burn",c_stringAnywhere,c_stringNoCase)){bad=true;}
+    }
+    return bad;
+}
+// Keep dead campaign actors and helper types out of the player's production roster.
+string NMCombatLink(string k){
+    string link=APRG_PlayerSpawnCatalogTypeForPlayer(k,nmPlayer);
+    if(link==""||StringFind(link,"AP_Core_",c_stringCase)==1||UnitTypeTestAttribute(link,c_unitAttributeHeroic)||UnitTypeTestAttribute(link,c_unitAttributeStructure)){return "";}
+    return link;
+}
+unit NMCreate(string k,point p){
+    unit u;
+    k=NMCombatLink(k);
+    if(k==""){return null;}
+    u=UnitGroupUnit(UnitCreate(1,k,c_unitCreateIgnorePlacement,nmPlayer,p,270.0),1);
+    if(u!=null){NMFX(u,"KtEmerge",p);}
+    return u;
+}
+void NMRewind(unit u){
+    int i;
+    string k;
+    int room=20;
+    int cost;
+    unit v;
+    unitgroup g=NMUnits(c_playerAny);
+    nmBack=true;NMTime(u,"NMShell",4.0);NMHeal(u,1.0,1.0);
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        v=UnitGroupUnit(g,i);
+        if(NMFoe(v)&&!APRG_IsSlayDamageProtected(v)){NMTime(v,"NMStun",10.0);}
+    }
+    for(i=0;i<20&&room>0;i+=1){
+        k=nmGrave[(nmSaveCount+19-i)%20];if(k==""){continue;}
+        cost=MaxI(1,FixedToInt(UnitTypeGetProperty(k,c_unitPropSuppliesUsed)+0.99));
+        if(cost<=room){NMCreate(k,UnitGetPosition(u));room-=cost;}
+    }
+}
+// A fatal native response cancels the incoming hit before the behavior event.
+// Record its actual absorbed value so a survivable spring hit spends no charge.
+bool NMIncoming(bool test,bool run){
+    unit u=EventUnit();
+    if(run&&nmOn&&nmOwn[14]&&u!=null&&UnitGetOwner(u)==nmPlayer&&!NMStruct(u)){
+        DataTableSetFixed(true,NMKey(u,"burst"),EventUnitDamageAbsorbed());
+    }
+    return true;
+}
+void NMSalvage(unit u){
+    string k=UnitGetType(u);
+    APRG_RelicResources(NMCost(k,"Minerals")+DataTableGetInt(true,NMKey(u,"cash")),NMCost(k,"Vespene"));
+    DataTableValueRemove(true,NMKey(u,"cash"));DataTableValueRemove(true,NMKey(u,"alert"));UnitRemove(u);
+}
+bool NMFatal(bool test,bool run){
+    unit u=EventUnit();
+    unit v;
+    unit donor;
+    unitgroup g;
+    int i;
+    fixed t=4.0;
+    point p;
+    bool helmet;
+    fixed amount;
+    fixed limit;
+    fixed shields;
+    if(!run||!nmOn){return true;}
+    if(!NMLive(u)){return true;}
+    NMOff(u,"NMHit");
+    if(UnitGetOwner(u)!=nmPlayer||APRG_BorrowedUnit(u)){NMOff(u,"NMReady");return true;}
+    if(UnitHasBehavior(u,"NMShell")||UnitHasBehavior(u,"NMLast")||UnitHasBehavior(u,"NM24")){return true;}
+    if(nmOwn[14]&&!NMStruct(u)){
+        amount=DataTableGetFixed(true,NMKey(u,"burst"));
+        DataTableValueRemove(true,NMKey(u,"burst"));
+        limit=(NMMax(u)+NMVal(u,c_unitPropShieldsMax))*0.45;
+        shields=NMVal(u,c_unitPropShields);
+        if(amount>limit){
+            amount=(amount+limit)*0.5;
+            if(amount<NMVal(u,c_unitPropLife)+shields){
+                if(shields>0.0){UnitSetPropertyFixed(u,c_unitPropShields,MaxF(0.0,shields-amount));}
+                if(amount>shields){UnitSetPropertyFixed(u,c_unitPropLife,NMVal(u,c_unitPropLife)-(amount-shields));}
+                return true;
+            }
+        }
+    }
+    NMOff(u,"NMReady");
+    if(nmOwn[30]&&NMDef(u)&&!libNtve_gf_UnitIsUnderConstruction(u)){NMSalvage(u);return true;}
+    p=UnitGetPosition(u);
+    if(nmOwn[53]&&!nmBack&&NMHome(u)&&UnitGroupCount(nmBases,c_unitCountAlive)<=1){NMRewind(u);return true;}
+    if(nmCharge<=0){
+        if(nmOwn[23]&&NMHeavy(u)&&GameGetMissionTime()>=nmSwap){
+            g=NMNear(p,8.0,nmPlayer);
+            for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+                v=UnitGroupUnit(g,i);
+                if(v!=u&&NMTroop(v)&&!NMHero(v)&&NMSup(v)<=2.0&&!NMTemp(v)&&!UnitHasBehavior(v,"NM24")&&(donor==null||NMVal(v,c_unitPropLife)<NMVal(donor,c_unitPropLife))){donor=v;}
+            }
+            if(donor!=null){nmSwap=GameGetMissionTime()+15.0;UnitKill(donor);NMTime(u,"NMLast",2.0);UnitSetPropertyFixed(u,c_unitPropLifePercent,40.0);NMFX(u,"KtHealFX",p);return true;}
+        }
+        if(nmOwn[24]&&NMTroop(u)&&!NMTemp(u)&&RandomInt(1,4)==1){
+            NMTime(u,"NM24",5.0);UnitSetPropertyFixed(u,c_unitPropLife,1.0);NMFX(u,"KtStorm",p);
+            Wait(5.0,c_timeGame);if(NMLive(u)){UnitKill(u);}return true;
+        }
+        UnitKill(u);return true;
+    }
+    helmet=nmOwn[5]&&NMHeavy(u);if(helmet){t+=2.0;}
+    NMTime(u,"NMShell",t);
+    if(!NSFree(u)&&(!nmOwn[8]||RandomInt(1,100)>35)){NMAdd(-1);}
+    UnitSetPropertyFixed(u,c_unitPropLife,1.0);
+    NMFX(u,"KtHealFX",p);
+    if(nmOwn[2]&&NMStruct(u)){NMHeal(u,0.35,0.0);APRG_RelicResources(130,0);}
+    if(nmOwn[3]&&NMTroop(u)){NMClean(u,false);NMTime(u,"NM3",4.0);}
+    if(nmOwn[6]){NMBlast(u,p,4.0,75.0,0.0,false);}
+    if(nmOwn[9]&&!NMStruct(u)){NMTime(u,"NM9",t+4.0);}
+    if(nmOwn[11]&&(NMHome(u)||NMDef(u))){
+        NMTime(u,"NMAlert",8.0);
+        DataTableSetFixed(true,NMKey(u,"alert"),GameGetMissionTime()+8.0);
+        g=NMNear(p,10.0,c_playerAny);
+        for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+            v=UnitGroupUnit(g,i);
+            if(NMFoe(v)&&!APRG_IsSlayDamageProtected(v)&&DistanceBetweenPoints(p,UnitGetPosition(v))<=10.0){NMTime(v,"NM11",1.3);}
+        }
+    }
+    if(nmOwn[22]&&!NMStruct(u)){NMTime(u,"NM22",t);}
+    if(nmOwn[25]){
+        if(NMStruct(u)){NMBlast(u,p,6.0,NMMax(u)-NMVal(u,c_unitPropLife),0.0,false);}
+        else{NMPut(u,"NM25");NMScale(u);DataTableSetFixed(true,NMKey(u,"nail"),NMMax(u)-NMVal(u,c_unitPropLife));}
+    }
+    NSBurst(u);
+    if(helmet){Wait(t,c_timeGame);if(NMLive(u)){NMHeal(u,0.3,0.3);}}
+    return true;
+}
+
+string[256] nmAlternate;
+int nmForms;
+void NMPrice(string k,string parent){
+    fixed food=1.0;
+    int cost;
+    if(DataTableGetBool(true,"NMpriced"+k)){return;}
+    DataTableSetBool(true,"NMpriced"+k,true);
+    if(nmOwn[37]){food*=0.65;}
+    if(nmOwn[62]&&nmChosen==parent){food*=0.60;}
+    if(food<1.0&&CatalogEntryIsValid(c_gameCatalogUnit,k)&&!UnitTypeTestAttribute(k,c_unitAttributeStructure)&&!UnitTypeTestAttribute(k,c_unitAttributeHeroic)){
+        // Costs are integral fields. Set their rounded values from the effective catalog once.
+        cost=NMCost(k,"Minerals");
+        if(cost>0){CatalogFieldValueSet(c_gameCatalogUnit,k,"CostResource[0]",nmPlayer,IntToString(MaxI(1,FixedToInt(cost*food+0.5))));}
+        cost=NMCost(k,"Vespene");
+        if(cost>0){CatalogFieldValueSet(c_gameCatalogUnit,k,"CostResource[1]",nmPlayer,IntToString(MaxI(1,FixedToInt(cost*food+0.5))));}
+    }
+}
+void NMForm(string k,string parent){
+    fixed food;
+    if(DataTableGetBool(true,"NMpriced"+k)||APRG_PlayerSpawnCatalogTypeForPlayer(k,nmPlayer)!=k||!CatalogEntryIsValid(c_gameCatalogUnit,k)||UnitTypeTestAttribute(k,c_unitAttributeStructure)||UnitTypeTestAttribute(k,c_unitAttributeHeroic)){return;}
+    food=-StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit,k,"Food",nmPlayer));
+    if(nmOwn[47]&&food>=4.0){TechTreeUnitAllow(nmPlayer,k,false);}
+    if(nmOwn[47]&&food>0.0&&food<=2.0){CatalogFieldValueSet(c_gameCatalogUnit,k,"Food",nmPlayer,FixedToString(-food*0.5,c_fixedPrecisionAny));}
+    NMPrice(k,parent);
+}
+void NMEquip(unit u){
+    bool b;
+    bool troop;
+    bool base;
+    if(!NMLive(u)||UnitGetOwner(u)!=nmPlayer||!APRG_RelicGameplayUnit(u)||UnitFilterMatch(u,nmPlayer,UnitFilterStr("Missile;-"))||APRG_IsEpilogueStoryUnit(u)){return;}
+    b=NMStruct(u);troop=NMTroop(u);base=NMHome(u);
+    // A permanent capture can introduce a type absent from the launch roster.
+    // Never toggle supply use on scripted reinforcements or charge for spawned units.
+    if((nmOwn[37]||nmOwn[47])&&troop&&!DataTableGetBool(true,"NMpriced"+UnitGetType(u))&&
+       UnitTestState(u,c_unitStateUsingSupply)&&!SFWorker(u)&&!NMHero(u)&&!NMTemp(u)){
+        NMForm(UnitGetType(u),UnitGetType(u));
+    }
+    if((nmCharge>0||nmOwn[14]&&!b||nmOwn[30]&&NMDef(u)&&!libNtve_gf_UnitIsUnderConstruction(u)||nmOwn[23]&&NMHeavy(u)||nmOwn[24]&&troop||nmOwn[53]&&base&&!nmBack)&&!UnitHasBehavior(u,"NMShell")&&!UnitHasBehavior(u,"NM24")&&!UnitHasBehavior(u,"NMLast")){NMPut(u,"NMReady");}
+    else{NMOff(u,"NMReady");}
+    if(base&&!libNtve_gf_UnitIsUnderConstruction(u)){
+        if(!UnitGroupHasUnit(nmBases,u)){UnitGroupAdd(nmBases,u);}
+        if(!NMLive(nmBase)){nmBase=u;}
+        NMBaseReserve(u);
+    }
+    if(nmOwn[12]&&nmFront){NMSet(u,"NM12",SFWorker(u)||b&&libNtve_gf_UnitIsUnderConstruction(u));}
+    if(nmOwn[55]&&nmFront){NMPut(u,"NMBlood");}
+    if(b){return;}
+    if(nmOwn[7]){NMSet(u,"NM7",nmCharge>=4);}
+    if(nmOwn[15]){NMPut(u,"NM15");NMSet(u,"NMLow",NMVal(u,c_unitPropLifePercent)<50.0);}
+    if(nmOwn[17]){
+        NMPut(u,"NM17");
+        if(NMVal(u,c_unitPropLifePercent)>=40.0){NMOff(u,"NMHalf");}
+    }
+    if(nmOwn[28]){NMStacks(u,"NM28",MinI(25,nmSoul/20));}
+    if(nmOwn[33]&&SFWorker(u)){NMSet(u,"NM33",true);}
+    if(nmOwn[49]){NMPut(u,"NM49");}
+    if(nmOwn[56]){NMSet(u,"NM56",true);}
+    if(nmOwn[61]){NMStacks(u,"NM61",nmStock);}
+    if(nmOwn[65]){NMSet(u,"NM65",true);}
+    if(nmOwn[57]){
+        NMSet(u,"NMStart",nmClock<180);NMSet(u,"NMMid",nmClock>=480&&nmClock<840);
+        if(nmClock>=840){NMPut(u,"NM57");}
+    }
+    if(!troop){return;}
+    if(nmOwn[45]){NMSet(u,"NM45",UnitTestPlane(u,c_planeAir));}
+    if(nmOwn[52]&&!UnitHasBehavior(u,"NM52")){NMPut(u,"NM52");UnitSetPropertyFixed(u,c_unitPropLife,NMVal(u,c_unitPropLife)*0.7);}
+    if(nmOwn[62]&&UnitGetType(u)==nmChosen&&!UnitHasBehavior(u,"NM62")){NMPut(u,"NM62");NMScale(u);}
+    if(nmHowl>GameGetMissionTime()&&!UnitHasBehavior(u,"NM21")){NMTime(u,"NM21",nmHowl-GameGetMissionTime());}
+}
+void NMRefresh(){
+    int i;
+    unit u;
+    unitgroup g=NMUnits(nmPlayer);
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(nmCharge==0&&!nmOwn[14]&&!nmOwn[30]&&!nmOwn[23]&&!nmOwn[24]&&!nmOwn[53]){NMOff(u,"NMReady");}
+        else{NMEquip(u);}
+    }
+}
+void NMCommit(unit u){
+    unit v;
+    unitgroup g;
+    int i;
+    if(!NMHome(u)||!nmOwn[37]||nmBase==u){return;}
+    g=NMUnits(nmPlayer);
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        v=UnitGroupUnit(g,i);
+        if(v!=u&&NMHome(v)&&!libNtve_gf_UnitIsUnderConstruction(v)&&!APRG_IsSlayDamageProtected(v)&&!APRG_IsEpilogueStoryUnit(v)){
+            UnitGroupRemove(nmBases,v);UnitRemove(v);APRG_RelicResources(1000,500);
+        }
+    }
+    nmBase=u;
+}
+bool NMBuild(bool test,bool run){
+    unit u=EventUnitProgressUnit();
+    if(!run||!NMLive(u)||UnitGetOwner(u)!=nmPlayer){return true;}
+    NMEquip(u);
+    if(nmOwn[36]){NMPut(u,"NMMercury");}
+    return true;
+}
+bool NMDone(bool test,bool run){
+    unit u=EventUnitProgressUnit();
+    if(!run||!NMLive(u)||UnitGetOwner(u)!=nmPlayer){return true;}
+    if(nmOwn[36]){NMOff(u,"NMMercury");NMTime(u,"NM36",10.0);}
+    NMCommit(u);NMEquip(u);return true;
+}
+bool NMBirth(bool test,bool run){
+    unit u=EventUnitCreatedUnit();
+    if(!run||!NMLive(u)||!APRG_RelicGameplayUnit(u)){return true;}
+    if(UnitGetOwner(u)==nmPlayer){NMEquip(u);}
+    else if(NMFoe(u)){
+        if(nmOwn[55]){NMPut(u,"NM55");}
+        if(nmOwn[58]&&NMBigBoss(u)){NMPut(u,"NMTried");NMTime(u,"NM58",45.0);}
+    }
+    return true;
+}
+bool NMTrain(bool test,bool run){
+    unit u=EventUnitProgressUnit();
+    unit v;
+    unitgroup g;
+    int i;
+    string key;
+    int count;
+    fixed hp;
+    fixed sp;
+    if(!run||!NMLive(u)||UnitGetOwner(u)!=nmPlayer||!NMTroop(u)||UnitHasBehavior(u,"NMYoung")){return true;}
+    NMEquip(u);NMPut(u,"NMYoung");
+    if(nmOwn[13]){NMTime(u,"NM13",8.0);}
+    if(nmOwn[43]&&!NMHero(u)&&!NMTemp(u)){
+        key="NMbatch"+UnitGetType(u);count=DataTableGetInt(true,key)+1;DataTableSetInt(true,key,count);
+        if(count%5==0){
+            g=NMNear(UnitGetPosition(u),8.0,nmPlayer);
+            for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+                v=UnitGroupUnit(g,i);
+                if(v!=u&&UnitGetType(u)==UnitGetType(v)&&!NMTemp(v)&&!UnitHasBehavior(v,"NM43")){
+                    hp=NMMax(v);sp=NMVal(v,c_unitPropShieldsMax);
+                    UnitSetPropertyFixed(u,c_unitPropLifeMax,NMMax(u)+hp);UnitSetPropertyFixed(u,c_unitPropLife,NMVal(u,c_unitPropLife)+NMVal(v,c_unitPropLife));
+                    if(sp>0.0){UnitSetPropertyFixed(u,c_unitPropShieldsMax,NMVal(u,c_unitPropShieldsMax)+sp);UnitSetPropertyFixed(u,c_unitPropShields,NMVal(u,c_unitPropShields)+NMVal(v,c_unitPropShields));}
+                    if(UnitWeaponCount(v)>0){DataTableSetFixed(true,NMKey(u,"twin"),UnitWeaponDamage(v,1,c_unitAttributeNone,false));}
+                    UnitRemove(v);NMPut(u,"NM43");NMScale(u);NMFX(u,"KtEmerge",UnitGetPosition(u));break;
+                }
+            }
+        }
+    }
+    return true;
+}
+void NMHitAllies(unit h,unit v){
+    unitgroup g=NMNear(UnitGetPosition(h),6.0,nmPlayer);
+    unit a;
+    int i;
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        a=UnitGroupUnit(g,i);
+        if(a!=h&&NMTroop(a)&&NMSup(a)<=2.0&&!NMHero(a)){
+            NMTime(a,"NM42",3.0);
+            if(UnitWeaponCount(a)>0&&NMLive(v)){UnitIssueOrder(a,OrderTargetingUnit(AbilityCommand("attack",0),v),c_orderQueueReplace);}
+        }
+    }
+}
+bool NMDamage(bool test,bool run){
+    unit u=EventUnit();
+    unit h=EventUnitDamageSourceUnit();
+    fixed d=EventUnitDamageAmount();
+    fixed bonus=0.0;
+    fixed limit;
+    fixed hp;
+    string fx=EventUnitDamageEffect();
+    string kind;
+    string k;
+    unitgroup g;
+    unit v;
+    int i;
+    bool shot;
+    if(!run||!nmOn||d<=0.0||!APRG_RelicGameplayUnit(u)||fx=="NMTrue"){return true;}
+    if(UnitGetOwner(u)==nmPlayer){
+        if(nmOwn[48]){
+            nmTaken+=d;
+            if(nmTaken>=3000.0){i=FixedToInt(nmTaken/3000.0);nmTaken-=IntToFixed(i)*3000.0;NMAll(0.15*IntToFixed(i),0.0,"");APRG_RelicResources(130*i,65*i);}
+        }
+        if(nmOwn[50]&&NMLive(h)&&NMFoe(h)){NMHit(u,h,EventUnitDamageAttempted()*0.35);}
+        if(!NMLive(u)){return true;}
+        if(nmOwn[14]&&!NMStruct(u)){
+            limit=(NMMax(u)+NMVal(u,c_unitPropShieldsMax))*0.45;
+            if(d>limit){
+                bonus=(d-limit)*0.5;hp=MinF(bonus,NMMax(u)-NMVal(u,c_unitPropLife));
+                UnitSetPropertyFixed(u,c_unitPropLife,NMVal(u,c_unitPropLife)+hp);
+                if(bonus>hp){UnitSetPropertyFixed(u,c_unitPropShields,NMVal(u,c_unitPropShields)+bonus-hp);}
+            }
+        }
+        if(nmOwn[17]&&!NMStruct(u)&&NMVal(u,c_unitPropLifePercent)<40.0&&!UnitHasBehavior(u,"NMHalf")){
+            NMPut(u,"NMHalf");if(!UnitHasBehavior(u,"NMGrace")){NMTime(u,"NMGrace",15.0);NMTime(u,"NMLead",4.0);}
+        }
+        if(nmOwn[30]&&NMDef(u)&&NMVal(u,c_unitPropLifePercent)<20.0&&!libNtve_gf_UnitIsUnderConstruction(u)){
+            NMSalvage(u);
+        }
+        return true;
+    }
+    if(h==null||UnitGetOwner(h)!=nmPlayer||APRG_BorrowedUnit(h)||!NMFoe(u)||APRG_IsSlayDamageProtected(u)){return true;}
+    if(nmOwn[49]&&NMLive(u)&&!NMStruct(h)){
+        k=NMKey(u,"assist");
+        g=DataTableGetUnitGroup(true,k);
+        if(g==null){g=UnitGroupEmpty();DataTableSetUnitGroup(true,k,g);}
+        if(!UnitGroupHasUnit(g,h)){UnitGroupAdd(g,h);}
+    }
+    kind="";if(fx!=""&&CatalogEntryIsValid(c_gameCatalogEffect,fx)){kind=CatalogFieldValueGet(c_gameCatalogEffect,fx,"Kind",nmPlayer);}
+    shot=kind=="Ranged"||kind=="Melee"||kind=="Splash"||kind==""&&UnitWeaponCount(h)>0;
+    if(!shot){return true;}
+    if(nmOwn[16]&&NMLive(u)){if(UnitBehaviorCount(u,"NM16")<3){UnitBehaviorAdd(u,"NM16",h,1);}UnitBehaviorSetDurationRemaining(u,"NM16",4.0);}
+    if(nmOwn[18]&&(NMBoss(u)||NMGiant(u))&&NMMax(u)>1000.0){NMTime(h,"NM18",2.0);bonus+=4.0;}
+    if(nmOwn[25]&&UnitHasBehavior(h,"NM25")){bonus+=DataTableGetFixed(true,NMKey(h,"nail"));NMOff(h,"NM25");NMScale(h);}
+    if(nmOwn[33]&&SFWorker(h)){APRG_RelicResources(4,0);if(APRG_RelicIsMeleeUnit(h)){bonus+=MaxF(0.0,25.0-d);}}
+    if(nmOwn[34]&&NMTroop(h)&&PlayerGetPropertyInt(nmPlayer,c_playerPropMinerals)>=400){APRG_RelicResources(-2,0);bonus+=d*0.35;}
+    if(nmOwn[38]&&UnitHasBehavior(h,"NM38")){
+        UnitBehaviorRemove(h,"NMSteps",1);if(!UnitHasBehavior(h,"NMSteps")){NMOff(h,"NM38");}
+    }
+    if(nmOwn[39]&&NMMax(h)<NMMax(u)){bonus+=d*0.2;}
+    if(nmOwn[39]&&NMMax(h)>NMMax(u)&&NMLive(u)){UnitSetPropertyFixed(u,c_unitPropLife,NMVal(u,c_unitPropLife)+0.1*d);}
+    if(nmOwn[40]&&NMLive(u)&&APRG_RelicIsMeleeUnit(h)&&!NMStruct(u)&&NMVal(u,c_unitPropLifePercent)<20.0&&(!NMBoss(u)||NMVal(u,c_unitPropLifePercent)<8.0)){
+        g=NMNear(UnitGetPosition(u),4.0,nmPlayer);
+        for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){v=UnitGroupUnit(g,i);if(!NMStruct(v)&&APRG_RelicGameplayUnit(v)){NMHeal(v,25.0/MaxF(1.0,NMMax(v)),0.0);}}
+        bonus+=NMMax(u)+NMVal(u,c_unitPropShieldsMax);
+    }
+    if(nmOwn[42]&&(NMHero(h)||NMGiant(h)&&NMSup(h)>=4.0)&&!UnitHasBehavior(h,"NMFury")){NMTime(h,"NMFury",3.0);NMHitAllies(h,u);}
+    if(nmOwn[43]&&UnitHasBehavior(h,"NM43")){bonus+=DataTableGetFixed(true,NMKey(h,"twin"));}
+    if(nmOwn[52]&&NMTroop(h)){NMHeal(h,(d*0.15)/MaxF(NMMax(h),1.0),0.0);}
+    if(bonus>0.0){NMHit(h,u,bonus);}
+    return true;
+}
+
+void NMFog(point p){
+    unitgroup g;
+    int i;
+    int j;
+    int a;
+    fixed r;
+    unit v;
+    fixed duration=1.1;
+    PlayerCreateEffectPoint(nmPlayer,"NMMist",p);
+    for(j=0;j<8;j+=1){
+        if(j==7){duration=1.0;}
+        g=NMNear(p,6.0,c_playerAny);
+        for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+            v=UnitGroupUnit(g,i);
+            if(UnitGetOwner(v)==nmPlayer){NMTime(v,"NMRush",duration);}
+            else if(NMFoe(v)&&UnitWeaponCount(v)>0){
+                r=0.0;
+                for(a=1;a<=UnitWeaponCount(v);a+=1){r=MaxF(r,UnitWeaponRange(v,a));}
+                r+=0.5*IntToFixed(UnitBehaviorCount(v,"NMBlind"));
+                NMStacks(v,"NMBlind",MinI(80,MaxI(0,FixedToInt((r-1.5)*2.0+0.99))));
+                if(UnitHasBehavior(v,"NMBlind")){UnitBehaviorSetDurationRemaining(v,"NMBlind",duration);}
+            }
+        }
+        Wait(1.0,c_timeGame);
+    }
+}
+void NMPuppet(string link,point p){
+    unit a=NMCreate(link,p);
+    if(a==null){return;}
+    UnitSetState(a,c_unitStateUsingSupply,false);NMPut(a,"NMChild");NMPut(a,"NM44");
+    Wait(30.0,c_timeGame);
+    if(NMLive(a)){UnitRemove(a);}
+}
+bool NMDeath(bool test,bool run){
+    unit u=EventUnit();
+    unit h=EventUnitDamageSourceUnit();
+    unit v;
+    unitgroup g;
+    unitgroup helpers;
+    point p;
+    int i;
+    bool fog=false;
+    bool puppet=false;
+    string k;
+    string id;
+    if(!run||!nmOn||u==null){return true;}
+    if(nmOwn[49]){
+        id=NMKey(u,"assist");
+        helpers=DataTableGetUnitGroup(true,id);
+        if(helpers!=null){DataTableValueRemove(true,id);}
+    }
+    if(EventUnitDamageDeathCheck(c_deathTypeMorph)||EventUnitDamageDeathCheck(c_deathTypeUnlink)||EventUnitDamageDeathCheck(c_deathTypeCancel)||!APRG_RelicGameplayUnit(u)){return true;}
+    k=UnitGetType(u);p=UnitGetPosition(u);
+    if(UnitFilterMatch(u,nmPlayer,UnitFilterStr("Missile;-"))){return true;}
+    if(nmOwn[28]&&nmSoul<500&&!NMTemp(u)&&!NMStruct(u)&&(UnitGetOwner(u)==nmPlayer||NMFoe(u))){
+        g=NMNear(p,12.0,nmPlayer);
+        for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+            v=UnitGroupUnit(g,i);if(NMHero(v)||NMHome(v)){nmSoul+=1;break;}
+        }
+    }
+    if(UnitGetOwner(u)==nmPlayer){
+        NSBurst(u);
+        if(NMStruct(u)){
+            if(nmOwn[31]&&!libNtve_gf_UnitIsUnderConstruction(u)&&!UnitHasBehavior(u,"NMChild")){
+                NMBlast(u,p,6.0,NMMax(u)*0.5,3.0,false);
+            }
+            UnitGroupRemove(nmBases,u);DataTableValueRemove(true,NMKey(u,"cash"));DataTableValueRemove(true,NMKey(u,"alert"));
+        }else if(NMTroop(u)){
+            if(nmOwn[21]&&!nmWhistle){
+                nmWhistle=true;nmHowl=GameGetMissionTime()+20.0;
+                APRG_RelicResources(5*NMCost(k,"Minerals")/2,5*NMCost(k,"Vespene")/2);NMAll(0.0,0.0,"NM21");
+            }
+            if(nmOwn[45]&&UnitTestPlane(u,c_planeAir)){NMBlast(u,p,4.0,150.0,0.0,true);}
+            if(!NMTemp(u)){
+                if(nmOwn[26]){nmLost+=1;fog=nmLost%12==0;}
+                if(nmOwn[53]&&!NMHero(u)&&NMSup(u)>0.0){id=NMCombatLink(k);if(id!=""){nmGrave[nmSaveCount%20]=id;nmSaveCount+=1;}}
+            }
+        }
+        DataTableValueRemove(true,NMKey(u,"twin"));DataTableValueRemove(true,NMKey(u,"nail"));DataTableValueRemove(true,NMKey(u,"steps"));DataTableValueRemove(true,NMKey(u,"grow"));
+        if(fog){NMFog(p);}
+    }else if(NMFoe(u)){
+        if(EventUnitDamageSourcePlayer()==nmPlayer||h!=null&&UnitGetOwner(h)==nmPlayer){
+            if(NMBoss(u)){
+                if(nmOwn[27]){NMAdd(1);}
+                if(nmOwn[19]&&GameGetMissionTime()>=nmNext){
+                    nmNext=GameGetMissionTime()+60.0;NMAdd(2);NMAll(0.4,1.0,"");APRG_RelicResources(400,200);
+                }
+            }else{
+                if(nmOwn[27]){nmSoakKills+=1;if(nmSoakKills==18){nmSoakKills=0;NMAdd(1);}}
+                puppet=nmOwn[44]&&!NMStruct(u)&&!NMTemp(u)&&NMTroop(u)&&!APRG_IsSlayDamageProtected(u)&&!APRG_IsEpilogueStoryUnit(u)&&RandomInt(1,100)<=12;
+            }
+            if(UnitGroupHasUnit(nmHunters,u)){UnitGroupRemove(nmHunters,u);APRG_RelicResources(260,130);}
+            if(h!=null&&nmOwn[30]&&NMDef(h)){id=NMKey(h,"cash");DataTableSetInt(true,id,DataTableGetInt(true,id)+7);}
+            if(nmOwn[49]){NMHeal(h,0.12,0.12);}
+        }
+        if(helpers!=null){
+            for(i=UnitGroupCount(helpers,c_unitCountAlive);i>0;i-=1){
+                v=UnitGroupUnit(helpers,i);
+                if(v!=h&&NMLive(v)&&UnitGetOwner(v)==nmPlayer){NMHeal(v,0.12,0.12);}
+            }
+        }
+        if(puppet){NMPuppet(k,p);}
+    }
+    return true;
+}
+void NMDefense(unit u){
+    unitgroup g;
+    unit v;
+    unit shot;
+    int j;
+    int n;
+    fixed best=14.0;
+    fixed d;
+    point p=UnitGetPosition(u);
+    bool gun=nmOwn[29]&&NMHome(u);
+    fixed alert=0.0;
+    bool blocked=false;
+    string k;
+    if(libNtve_gf_UnitIsUnderConstruction(u)){return;}
+    if(UnitHasBehavior(u,"NMAlert")){alert=DataTableGetFixed(true,NMKey(u,"alert"))-GameGetMissionTime();}
+    if(gun||alert>0.0){
+        g=NMNear(p,13.0,c_playerAny);
+        for(j=UnitGroupCount(g,c_unitCountAlive);j>0;j-=1){
+            v=UnitGroupUnit(g,j);if(!NMFoe(v)||APRG_IsSlayDamageProtected(v)){continue;}
+            d=DistanceBetweenPoints(p,UnitGetPosition(v));
+            if(d<=10.0){
+                if(gun){NMTime(v,"NMSlow",1.3);}
+                if(alert>0.0){NMTime(v,"NM11",MinF(1.3,alert));}
+            }
+            if(gun&&d<best&&UnitFilterMatch(v,nmPlayer,UnitFilterStr("Visible;Invulnerable"))){shot=v;best=d;}
+        }
+        if(shot!=null){NMFX(u,"KtSparks",UnitGetPosition(shot));NMHit(u,shot,45.0);}
+    }
+    if(nmOwn[35]&&NMDef(u)&&UnitBehaviorCount(u,"NM35")<4){
+        k=NMKey(u,"grow");n=DataTableGetInt(true,k)+1;
+        if(n>=90){
+            d=NMVal(u,c_unitPropRadius)*(1.10+0.1*IntToFixed(UnitBehaviorCount(u,"NM35")));
+            g=NMNear(p,d+3.0,c_playerAny);
+            for(j=UnitGroupCount(g,c_unitCountAlive);j>0;j-=1){
+                v=UnitGroupUnit(g,j);
+                if(v!=u&&!UnitTestPlane(v,c_planeAir)&&DistanceBetweenPoints(p,UnitGetPosition(v))<d+NMVal(v,c_unitPropRadius)){blocked=true;break;}
+            }
+            if(!blocked){NMStacks(u,"NM35",UnitBehaviorCount(u,"NM35")+1);NMScale(u);NMFX(u,"KtEmerge",p);n=0;}
+        }
+        DataTableSetInt(true,k,n);
+    }
+}
+void NMCount(unitgroup g){
+    unit u;
+    int i;
+    int n;
+    int a=0;
+    int b=0;
+    string link;
+    string k;
+    nmAir=0;nmCount=0;nmFirst="";nmSecond="";
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        u=UnitGroupUnit(g,i);if(!NMTroop(u)){continue;}
+        nmCount+=1;if(UnitTestPlane(u,c_planeAir)){nmAir+=1;}
+        if(nmOwn[41]){
+            link=UnitGetType(u);k="NMqty"+link;
+            if(DataTableGetInt(true,"NMtime"+link)!=nmClock){DataTableSetInt(true,"NMtime"+link,nmClock);DataTableSetInt(true,k,0);}
+            n=1+DataTableGetInt(true,k);DataTableSetInt(true,k,n);
+            if(n>a){if(link!=nmFirst){nmSecond=nmFirst;b=a;nmFirst=link;}a=n;}
+            else if(link!=nmFirst&&n>b){nmSecond=link;b=n;}
+        }
+    }
+    if(b<4||a-b>2){nmFirst="";nmSecond="";}
+}
+void NMUnitTick(unit u){
+    string k;
+    int step;
+    bool on;
+    if(!APRG_RelicGameplayUnit(u)){return;}
+    NMEquip(u);
+    if(NMStruct(u)){if(nmOwn[29]||nmOwn[35]||nmOwn[11]){NMDefense(u);}return;}
+    if(UnitHasBehavior(u,"NM24")){UnitSetPropertyFixed(u,c_unitPropLife,1.0);return;}
+    if(nmOwn[57]&&nmClock>=840){NMHeal(u,0.015,0.0);}
+    if(nmOwn[51]){on=NMVal(u,c_unitPropLifePercent)<35.0;if(NMClean(u,on)||on){NMTime(u,"NM51",2.0);}}
+    if(!NMTroop(u)){return;}
+    if(nmOwn[38]){
+        k=NMKey(u,"steps");step=DataTableGetInt(true,k);
+        if(NMVal(u,c_unitPropMovementSpeedCurrent)>0.05){step=MaxI(0,step)+1;if(step>=2&&!UnitHasBehavior(u,"NM38")){NMTime(u,"NM38",4.0);NMStacks(u,"NMSteps",3);step=0;}}
+        else{step=MaxI(-5,MinI(0,step)-1);}
+        NMSet(u,"NMStand",step<=-5);DataTableSetInt(true,k,step);
+    }
+    if(nmOwn[41]){NMSet(u,"NM41",UnitGetType(u)==nmFirst||UnitGetType(u)==nmSecond);}
+    if(nmOwn[46]){
+        on=nmCount<=12;
+        if(UnitHasBehavior(u,"NM46")!=on){NMSet(u,"NM46",on);NMScale(u);}
+        if(on){NMHeal(u,0.03,0.0);}
+    }
+    if(nmOwn[52]&&NMVal(u,c_unitPropLifePercent)>70.0){UnitSetPropertyFixed(u,c_unitPropLifePercent,70.0);}
+    if(nmOwn[64]){
+        NMSet(u,"NM64",nmAir==0);NMSet(u,"NMAirOnly",nmCount==nmAir);
+        if(nmCount==nmAir){NMHeal(u,0.03,0.03);}
+    }
+}
+
+void NMRosterConfig(){
+    int i;
+    string k;
+    int cost;
+    int top=-1;
+    fixed food;
+    int choices=0;
+    bool air;
+    for(i=1;i<=nmTypes;i+=1){
+        k=nmRoster[i];
+        if(!CatalogEntryIsValid(c_gameCatalogUnit,k)||UnitTypeTestAttribute(k,c_unitAttributeStructure)||UnitTypeTestAttribute(k,c_unitAttributeHeroic)){continue;}
+        food=-StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit,k,"Food",nmPlayer));
+        if(food<=0.0||StringContains(k,"Drone",c_stringAnywhere,c_stringNoCase)||StringContains(k,"SCV",c_stringAnywhere,c_stringNoCase)||k=="AP_Probe"||StringContains(k,"Overlord",c_stringAnywhere,c_stringNoCase)){continue;}
+        if(nmOwn[47]&&food>=4.0){TechTreeUnitAllow(nmPlayer,k,false);continue;}
+        if(nmOwn[47]&&food<=2.0){CatalogFieldValueSet(c_gameCatalogUnit,k,"Food",nmPlayer,FixedToString(-food*0.5,c_fixedPrecisionAny));}
+        // Utility-only hulls still receive production bonuses, never the combat-only rolls.
+        if(k=="AP_Medic"||k=="AP_Medivac"||k=="AP_Observer"||k=="AP_WarpPrism"||k=="AP_Overseer"||k=="AP_Hercules"){continue;}
+        cost=NMCost(k,"Minerals")+NMCost(k,"Vespene");
+        if(cost<=0){continue;}
+        air=CatalogFieldValueGet(c_gameCatalogUnit,k,"PlaneArray[Air]",nmPlayer)=="1";
+        if(!air){nmFleet+=1;nmGround[nmFleet]=k;}
+        choices+=1;if(RandomInt(1,choices)==1){nmChosen=k;}
+        if(cost>top){top=cost;nmElite=i;}
+    }
+    for(i=1;i<=nmTypes;i+=1){NMPrice(nmRoster[i],nmRoster[i]);}
+    for(i=1;i<=nmForms;i+=1){NMForm(nmAlternate[i],DataTableGetString(true,"NMparent"+nmAlternate[i]));}
+}
+void NMEnemies(){
+    unitgroup g=NMUnits(c_playerAny);
+    int i;
+    unit u;
+    bool hit=nmOwn[60]&&nmClock>=720&&!nmGift;
+    bool boss;
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(!NMLive(u)||!APRG_RelicGameplayUnit(u)){continue;}
+        if(NMFoe(u)&&!APRG_IsSlayDamageProtected(u)){
+            if(nmOwn[55]){NMPut(u,"NM55");}
+            if(nmOwn[58]&&NMBigBoss(u)&&!UnitHasBehavior(u,"NMTried")){
+                NMPut(u,"NMTried");if(!UnitHasBehavior(u,"NM58")){NMTime(u,"NM58",45.0);}
+            }
+            if(hit){
+                boss=NMBoss(u);
+                if(!boss&&NMVal(u,c_unitPropLifePercent)<50.0){UnitKill(u);continue;}
+                if(boss||NMStruct(u)){NMPut(u,"NM60");}
+            }
+        }
+        if(nmOwn[59]&&UnitWeaponCount(u)>0&&(UnitGetOwner(u)==nmPlayer||NMFoe(u))){
+            NMSet(u,"NMMoon",nmLaw==0);NMSet(u,"NMFog",nmLaw==1&&!APRG_RelicIsMeleeUnit(u));
+            NMSet(u,"NMAir",nmLaw==1&&UnitTestPlane(u,c_planeAir));
+        }
+    }
+    if(hit){nmGift=true;}
+}
+void NMHunt(){
+    unitgroup g;
+    unit u;
+    unit den;
+    int i;
+    fixed dist;
+    fixed best=24.0;
+    if(!NMLive(nmBase)){return;}
+    if(nmClock>=nmSpawn*300&&nmSpawn<=3){
+        g=NMUnits(c_playerAny);
+        for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+            u=UnitGroupUnit(g,i);
+            if(!NMFoe(u)||!NMStruct(u)){continue;}
+            dist=DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(nmBase));
+            if(dist>best){den=u;best=dist;}
+        }
+        nmSpawn+=1;
+        if(den!=null){
+            u=UnitGroupUnit(UnitCreate(1,"AP_Mutalisk",c_unitCreateIgnorePlacement,UnitGetOwner(den),UnitGetPosition(den),0.0),1);
+            if(u!=null){
+                UnitGroupAdd(nmHunters,u);NMPut(u,"NMHunter");NMPut(u,"NM54");UnitSetScale(u,180.0,180.0,180.0);
+                UnitSetPropertyFixed(u,c_unitPropLifeMax,2200.0);NMHeal(u,1.0,0.0);NMFX(u,"KtEmerge",UnitGetPosition(den));
+            }
+        }
+    }
+    for(i=UnitGroupCount(nmHunters,c_unitCountAlive);i>0;i-=1){
+        u=UnitGroupUnit(nmHunters,i);if(NMLive(u)){UnitIssueOrder(u,OrderTargetingUnit(AbilityCommand("attack",0),nmBase),c_orderQueueReplace);}
+    }
+}
+void NMEconomy(){
+    int gas;
+    int i;
+    string k;
+    fixed room;
+    if(nmOwn[37]&&NMLive(nmBase)&&UnitGroupCount(nmBases,c_unitCountAlive)==1){APRG_RelicResources(10,5);}
+    if(nmOwn[32]){
+        gas=PlayerGetPropertyInt(nmPlayer,c_playerPropVespene);
+        if(gas>nmGasCap){
+            nmGas+=gas-nmGasCap;
+            PlayerModifyPropertyInt(nmPlayer,c_playerPropVespene,c_playerPropOperSetTo,nmGasCap);
+        }
+    }
+    // Keep overflow during a base loss and resume delivery once a home is available.
+    if(!NMLive(nmBase)){return;}
+    if(nmOwn[65]&&nmElite>0){
+        for(i=0;i<2;i+=1){NMCreate(nmRoster[nmElite],UnitGetPosition(nmBase));}
+        nmElite=0;
+    }
+    if(nmOwn[32]){
+        room=MinF(PlayerGetPropertyFixed(nmPlayer,c_playerPropSuppliesMade),PlayerGetPropertyFixed(nmPlayer,c_playerPropSuppliesLimit))-PlayerGetPropertyFixed(nmPlayer,c_playerPropSuppliesUsed);
+        for(i=0;i<8&&nmGas>=nmGasPerUnit;i+=1){
+            nmGas-=nmGasPerUnit;
+            if(nmFleet>0){k=nmGround[RandomInt(1,nmFleet)];}
+            if(nmFleet==0||room<UnitTypeGetProperty(k,c_unitPropSuppliesUsed)){NMAll(0.08,0.0,"");}
+            else{room-=UnitTypeGetProperty(k,c_unitPropSuppliesUsed);NMCreate(k,UnitGetPosition(nmBase));}
+        }
+    }
+}
+bool NMTick(bool test,bool run){
+    unitgroup g;
+    int i;
+    int prev=nmLaw;
+    unit u;
+    if(!run||!nmOn||!g_aprgStarted){return true;}
+    nmClock+=1;nmFx=0;
+    if(!nmOwn[27]&&nmClock%nmTimer==0){NMAdd(1);}
+    nmLaw=(nmClock/90)%3;
+    if(nmOwn[59]&&prev!=nmLaw){SFCarousel(nmLaw==2);}
+    if(nmOwn[61]){nmStock=NSStock();}
+    g=NMUnits(nmPlayer);
+    if(nmOwn[41]||nmOwn[46]||nmOwn[64]){NMCount(g);}
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){
+        u=UnitGroupUnit(g,i);if(NMLive(u)){NMUnitTick(u);}
+    }
+    NMEconomy();
+    if(nmOwn[54]&&nmClock%4==0){NMHunt();}
+    if(nmOwn[59]&&(prev!=nmLaw||nmClock%4==1)||nmOwn[60]&&nmClock>=720&&!nmGift||nmOwn[58]&&nmClock%5==1||nmOwn[55]&&nmClock%8==1){NMEnemies();}
+    return true;
+}
+bool NMFormsPacket(bool test,bool run){
+    string msg=EventChatMessage(false);
+    string parent;
+    string k;
+    int i;
+    if(!run||nmOn||StringWord(msg,1)!="?NMForms"){return true;}
+    for(i=2;i<50&&nmForms<255;i+=2){
+        parent=StringWord(msg,i);k=StringWord(msg,i+1);
+        if(k==""){break;}
+        if(DataTableGetBool(true,"NMroster"+parent)&&!DataTableGetBool(true,"NMroster"+k)&&APRG_PlayerSpawnCatalogType(k)==k){
+            DataTableSetString(true,"NMparent"+k,parent);
+            nmForms+=1;nmAlternate[nmForms]=k;
+        }
+    }
+    return true;
+}
+bool NMTypesPacket(bool test,bool run){
+    int i;
+    string msg=EventChatMessage(false);
+    string k;
+    if(!run||nmOn||StringWord(msg,1)!="?NMUnits"){return true;}
+    for(i=2;i<=50&&nmTypes<255;i+=1){
+        k=StringWord(msg,i);
+        if(k==""){break;}
+        if(!DataTableGetBool(true,"NMroster"+k)&&APRG_PlayerSpawnCatalogType(k)==k){
+            DataTableSetBool(true,"NMroster"+k,true);nmTypes+=1;nmRoster[nmTypes]=k;
+        }
+    }
+    return true;
+}
+// Campaign intros can snapshot the HUD before the relic packet arrives.
+// Only invalidate this player's minimap in the three native restore slots.
+void NMHideMinimap(){
+    libNtve_gv__GameUIVisible[nmPlayer][c_syncFrameTypeMinimapPanel][libNtve_ge_GameUIStoreIndex_GameUI]=false;
+    libNtve_gv__GameUIVisible[nmPlayer][c_syncFrameTypeMinimapPanel][libNtve_ge_GameUIStoreIndex_CinematicMode]=false;
+    libNtve_gv__GameUIVisible[nmPlayer][c_syncFrameTypeMinimapPanel][libNtve_ge_GameUIStoreIndex_StoryMode]=false;
+    UISetFrameVisible(PlayerGroupSingle(nmPlayer),c_syncFrameTypeMinimapPanel,false);
+}
+bool NMBlindfoldTick(bool test,bool run){
+    // A phase change can explicitly rebuild or show the console independently
+    // of the native restore slots. No army, base or combat-phase gate here.
+    if(run&&nmOn&&nmOwn[56]&&UIFrameVisible(nmPlayer,c_syncFrameTypeMinimapPanel)){NMHideMinimap();}
+    return true;
+}
+bool NMConfig(bool test,bool run){
+    int i;
+    string msg=EventChatMessage(false);
+    string flags=StringWord(msg,2);
+    unitgroup g;
+    playergroup pg;
+    if(!run||nmOn||StringWord(msg,1)!="?NMShell"||StringLength(flags)!=66){return true;}
+    nmPlayer=APRG_GetPrimaryPlayer();
+    if(nmPlayer<1||nmPlayer>15){return true;}
+    nmOn=true;nmSpawn=1;pg=PlayerGroupSingle(nmPlayer);
+    for(i=1;i<=66;i+=1){nmOwn[i]=StringSub(flags,i,i)=="1";}
+    nmTimer=30;nmFront=StringToInt(StringWord(msg,3))>=2;nmBossMap=StringWord(msg,4)=="1";
+    if(nmOwn[4]){nmTimer=24;}
+    if(nmOwn[20]&&nmBossMap){
+        nmTimer=20;
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareTerranInfantryWeapons",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareTerranInfantryArmors",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareTerranVehicleWeapons",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareTerranVehicleArmors",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareTerranShipWeapons",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareTerranShipArmors",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareProtossGroundWeapons",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareProtossGroundArmors",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareProtossAirWeapons",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareProtossAirArmors",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareProtossShields",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareZergMeleeWeapons",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareZergMissileWeapons",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareZergGroundArmors",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareZergFlyerWeapons",2);
+        TechTreeUpgradeAddLevel(nmPlayer,"SpireNightmareZergFlyerArmors",2);
+    }
+    nmBases=UnitGroupEmpty();nmHunters=UnitGroupEmpty();
+    nmHud=DialogCreate(172,40,c_anchorBottomLeft,10,360,false);
+    DialogSetTransparency(nmHud,10.0);
+    nmLabel=DialogControlCreate(nmHud,c_triggerControlTypeLabel);
+    DialogControlSetSize(nmLabel,pg,156,32);DialogControlSetPosition(nmLabel,pg,c_anchorCenter,0,0);
+    DialogControlSetPropertyAsText(nmLabel,c_triggerControlPropertyTooltip,pg,StringExternal("Behavior/Tooltip/NMReserve"));
+    DialogControlSetVisible(nmLabel,pg,true);DialogSetVisible(nmHud,pg,true);
+    NMAdd(0);if(nmOwn[1]){NMAdd(2);}
+    if(nmOwn[56]){
+        NMHideMinimap();
+        TriggerAddEventTimePeriodic(TriggerCreate("NMBlindfoldTick"),0.25,c_timeGame);
+        APRG_RelicResources(1000,500);
+    }
+    NMRosterConfig();
+    TriggerAddEventUnitDamageAbsorbed(TriggerCreate("NMIncoming"),null,"NMReady");
+    TriggerAddEventUnitBehaviorChange(TriggerCreate("NMFatal"),null,"NMHit",c_unitBehaviorChangeCreate);
+    TriggerAddEventTimePeriodic(TriggerCreate("NMTick"),1.0,c_timeGame);
+    TriggerAddEventUnitChangeOwner(TriggerCreate("NMBaseOwnerChanged"),null);
+    TriggerAddEventUnitDied(TriggerCreate("NMDeath"),null);
+    TriggerAddEventUnitCreated(TriggerCreate("NMBirth"),null,null,null);
+    TriggerAddEventUnitConstructProgress(TriggerCreate("NMBuild"),null,c_unitProgressStageStart);
+    TriggerAddEventUnitConstructProgress(TriggerCreate("NMDone"),null,c_unitProgressStageComplete);
+    TriggerAddEventUnitTrainProgress(TriggerCreate("NMTrain"),null,c_unitProgressStageComplete);
+    TriggerAddEventUnitDamaged(TriggerCreate("NMDamage"),null,c_unitDamageTypeAny,c_unitDamageEither,null);
+    g=NMUnits(nmPlayer);
+    for(i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1){NMEquip(UnitGroupUnit(g,i));}
+    if(nmOwn[55]||nmOwn[59]||nmOwn[58]){NMEnemies();}
+    return true;
+}
+void NMInit(){
+    TriggerAddEventChatMessage(TriggerCreate("NMConfig"),c_playerAny,"?NMShell",false);
+    TriggerAddEventChatMessage(TriggerCreate("NMFormsPacket"),c_playerAny,"?NMForms",false);
+    TriggerAddEventChatMessage(TriggerCreate("NMTypesPacket"),c_playerAny,"?NMUnits",false);
+}

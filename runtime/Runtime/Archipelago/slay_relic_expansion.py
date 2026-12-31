@@ -133,6 +133,8 @@ def acquired(s,c,key):
     if key=='magnifying_glass':
         cp_ledger=__import__('slay_checkpoint_cards').ledger(s,c)
         cp_ledger['bonus_charges']=int(cp_ledger.get('bonus_charges',0))+3
+    elif key=='old_key':
+        d['old_key_seen']=list(s.chosen_path(c))
     elif key=='mirror':
         gdata=__import__('slay_adventure_gear').gear(s,c)
         sup=gdata.get('support',[])
@@ -140,7 +142,7 @@ def acquired(s,c,key):
             sup.append(sup[0])
         else:
             rooms_state=s.state(c).setdefault('rooms',{})
-            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+150
+            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+200
     elif key=='empty_lunchbox':
         d['lunchbox_seen']=[m for m in s.chosen_path(c) if (s.node(c,m) or {}).get('room_type')]
         d.setdefault('lunchbox_count',0)
@@ -176,20 +178,20 @@ def on_items(s,c,names,before):
     for name in names:
         if owned(s,c,'plastic_fish') and (unit(s,name) or name in technologies_catalog(s)):
             rooms_state=s.state(c).setdefault('rooms',{})
-            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+15
+            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+20
         if owned(s,c,'jukebox') and unit(s,name) and before.get(name,0)==0:
             rooms_state=s.state(c).setdefault('rooms',{})
-            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+50
+            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+65
         if owned(s,c,'bone_shard') and name in technologies_catalog(s):
             rooms_state=s.state(c).setdefault('rooms',{})
-            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+25
+            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+35
             cnt_bs=int(d.get('bone_shard_count',0))+1
             d['bone_shard_count']=cnt_bs
             if cnt_bs%4==0:
-                d['bone_shard_minerals']=int(d.get('bone_shard_minerals',0))+400
-        if owned(s,c,'thick_scale') and (str(name).startswith('dehaka_organ::') or str(name).startswith('dehaka_gene::') or str(name).startswith('dehaka_module::')):
+                d['bone_shard_minerals']=int(d.get('bone_shard_minerals',0))+500
+        if owned(s,c,'thick_scale') and (str(name).startswith('dehaka_organ::') or str(name).startswith('dehaka_gene::')):
             rooms_state=s.state(c).setdefault('rooms',{})
-            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+45
+            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+60
         if unit(s,name) and before.get(name,0)==0:
             egg={1:'molten_egg',2:'toxic_egg',3:'frozen_egg'}.get(stage(s,name))
             if egg and owned(s,c,egg):
@@ -224,7 +226,7 @@ def sync(s,c):
         from slay_performance import invalidate, persist_batch
         # Shop quotes also synchronize rewards. Only a settlement changes their inputs.
         with persist_batch(s,c,invalidate_on_exit=False):
-            changed=False
+            changed=__import__('slay_relic_rewards50').sync(s,c)
             piggy_bank_updated=False
             try:
                 if __import__('slay_mengsk_statecraft').sync_progression(s,c,persist=False):
@@ -250,7 +252,7 @@ def sync(s,c):
                 if cur_act>=2:
                     d['spoils_map_cashed']=True
                     rooms_state=s.state(c).setdefault('rooms',{})
-                    rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+600
+                    rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+800
                     changed=True
             if owned(s,c,'stone_sword'):
                 seen=d.setdefault('stone_sword_seen',list(battles))
@@ -364,7 +366,7 @@ def sync(s,c):
                         bal=s.credits(c)
                         if bal>=500:
                             rooms_state=s.state(c).setdefault('rooms',{})
-                            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+min(100,bal//10)
+                            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+min(150,bal*13//100)
                     elif key=='ammo_crate' and count%3==0:
                         _grant_random_support(s,c,f'ammo:{mid}')
                     elif key=='whistle_candy':
@@ -372,12 +374,12 @@ def sync(s,c):
                     elif key=='piggy_stamp':
                         if _bank_minerals_over_4000(s,c):
                             rooms_state=s.state(c).setdefault('rooms',{})
-                            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+150
+                            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+200
                     elif key=='piggy_bank':
                         stacks=int(d.get('piggy_bank_stacks',0))
                         if stacks>0:
                             rooms_state=s.state(c).setdefault('rooms',{})
-                            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+40*stacks
+                            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+55*stacks
                             d['piggy_bank_stacks']=0
                     elif key=='iou_note' and s.credits(c)<0:
                         r=rng(s,c,f'iou:{mid}')
@@ -395,7 +397,7 @@ def sync(s,c):
                         d['empty_bottle_seen_serials']=sorted(cur_uses)
                         if used_support>0:
                             rooms_state=s.state(c).setdefault('rooms',{})
-                            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+30*used_support
+                            rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+40*used_support
                     elif key=='white_beast':
                         r=rng(s,c,f'statue:{mid}')
                         from slay_adventure_gear import available_catalog,add_gear
@@ -433,7 +435,7 @@ def _grant_random_support(s,c,seed_key):
 
 def _grant_old_key(s,c,mid):
     rooms_state=s.state(c).setdefault('rooms',{})
-    rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+120
+    rooms_state['credit_bonus']=int(rooms_state.get('credit_bonus',0))+160
     if rng(s,c,f'oldkey:{mid}').randrange(100)<50:
         _grant_random_support(s,c,f'oldkey:{mid}:sup')
 
@@ -496,12 +498,84 @@ def combat_unit_count(s,c):
     return sum(1 for name,count in counts.items() if count>0 and name not in disabled and name not in structures
                and (name in roster or unit(s,name)))
 
+def specimen_sets(s,c,keys=None):
+    from slay_adventure_gear import effect_quality
+    if keys is None:
+        keys={key for key in records(s,c).get('gear',{}).get('relics',()) if owned(s,c,key)}
+    counts=Counter(effect_quality(s,key) for key in set(keys))
+    return min(4,counts[1],counts[2],counts[3])
+
+
+def punch_card(s,c,previous=None,current=None):
+    if not owned(s,c,'spire_16'):return
+    d=data(s,c)
+    count=1
+    if current is not None:
+        # A copy already stamped on another host cannot be farmed by dragging it back.
+        def totals(groups):
+            return Counter(key for slots in groups.values() for key in slots.values() if key)
+        peak=d.setdefault('organ_peak',{})
+        before=totals(previous)
+        after=totals(current)
+        count=0
+        for key in before.keys() | after.keys():
+            old=max(before[key],int(peak.get(key,0)))
+            count+=max(0,after[key]-old)
+            peak[key]=max(old,after[key])
+    if count:d['punches']=int(d.get('punches',0))+count
+
+
+def rerolled(s,c):
+    if owned(s,c,'spire_13'):
+        d=data(s,c)
+        d['notepad']=min(3+d.get('field_spent',{}).get('notepad',0),int(d.get('notepad',0))+1)
+
+
+def settle50(s,c,mid,rerolls=0):
+    # Only consume the stacks actually frozen for this launch. Post-victory
+    # checkpoint redraws and recruiting can be processed before the next sync.
+    d=data(s,c)
+    pending=d.pop('field_spent',{})
+    for key,count in pending.items():
+        d[key]=max(0,int(d.get(key,0))-count)
+
+
+def field_command(s,c,mid,keys,freeze=False):
+    if not any(key.startswith('spire_') for key in keys):return ''
+    from slay_relic_shop50 import lamp_minerals
+    d=data(s,c)
+    notes=min(3,int(d.get('notepad',0))) if 'spire_13' in keys else 0
+    punches=int(d.get('punches',0)) if 'spire_16' in keys else 0
+    if freeze:
+        d['field_spent']={'notepad':notes,'punches':punches}
+
+    minerals=notes*130+punches*260+(lamp_minerals(s,c) if 'spire_10' in keys else 0)
+    gas=punches*130
+    active={i for i in (15,17,18,20,21,*range(23,45),48,49,50) if f'spire_{i:02}' in keys}
+    if 17 in active and len(set(filter(None,records(s,c).get('gear',{}).get('support',[])[:6])))<3:active.remove(17)
+    sets=specimen_sets(s,c,keys) if 20 in active else 0
+    if 'spire_45_plus' in keys:active.add(45)
+    if 'spire_46_plus' in keys:
+        minerals+=520
+        gas+=260
+        node=s.node(c,mid) or {}
+        from slay_boss_factors import is_boss
+        if node.get('high_risk') or node.get('kind')=='boss' or is_boss(node,c.slay_config):active.add(46)
+    if not active and not minerals and not gas:return ''
+    # Character N is relic N. No signed integer overflow or dependence on pool sorting.
+    flags=''.join('1' if i in active else '0' for i in range(1,51))
+    return f'?SpireField {flags} {minerals} {gas} {sets}'
+
+
 def prepare(s,c,mid):
+    __import__('slay_relic_rewards50').prepare(s,c,mid)
     from slay_gear_rules import mission_snapshot,mission_scope
     snapshot=mission_snapshot(s,c,mid)
     if snapshot is None:return
     keys={e['name'][7:] for e in snapshot.get('sources',[]) if e['name'].startswith('relic::')}
     d=data(s,c)
+    if 'field50' not in snapshot:
+        snapshot['field50']=field_command(s,c,mid,keys,freeze=True)
     if 'expansion_tech' not in snapshot:
         from slay_gear_rules import launch_mission
         race=launch_mission(c,mid).race.name.lower()
@@ -534,12 +608,12 @@ def prepare(s,c,mid):
         snapshot['old_dog_tag_active']=('combat_5' in sup)
         b_min=0;b_gas=0
         if 'abacus_bead' in keys and int(s.credits(c))>=500:
-            b_min+=400;b_gas+=150
+            b_min+=500;b_gas+=200
         if 'warp_stone' in keys:
             from slay_commanders import unity
             uc=unity(s,c,mid)
             sets=min(10,min(uc.get('aiur',0),uc.get('nerazim',0),uc.get('taldarim',0),uc.get('purifier',0)))
-            b_min+=75*sets;b_gas+=35*sets
+            b_min+=100*sets;b_gas+=50*sets
         if 'red_inkpad' in keys and int(d.get('red_inkpad_minerals',0))>0:
             b_min+=int(d.get('red_inkpad_minerals',0))
             d['red_inkpad_minerals']=0
@@ -610,6 +684,11 @@ def native_commands(s,c,mid):
     dh_org=int(snap.get('relic4_dh_organs',0)) if snap else 0
     if mask4 or b_min or b_gas:
         commands.append(f'?SlayRelics4 {mask4} {b_min} {b_gas} {rg_cnt} {dh_org}')
+    field=snap['field50'] if snap and 'field50' in snap else field_command(s,c,mid,keys)
+    if field:commands.append(field)
+    if c.slay_config.get('nightmare'):
+        if not field:commands.append('?SpireField '+'0'*50+' 0 0 0')
+        commands.extend(__import__('slay_seven').commands(s,c,mid,keys))
     if 'mini_cannon' in keys:
         full=[]
         for parent in full_tech_units(s,c,mid):
@@ -662,7 +741,7 @@ def install(s):
                 from slay_commanders import mercenary_contracts
                 if name in mercenary_contracts(s):
                     rooms_jb=s.state(c).setdefault('rooms',{})
-                    extra_jb=25 if (__import__('slay_balance').unit(s,name) and before.get(name,0)==0) else 75
+                    extra_jb=35 if (__import__('slay_balance').unit(s,name) and before.get(name,0)==0) else 100
                     rooms_jb['credit_bonus']=int(rooms_jb.get('credit_bonus',0))+extra_jb
                     s._persist_state(c)
             except Exception:
@@ -703,7 +782,7 @@ def install(s):
         shown=records(module,c).get('encounters',{})
         # The reveal ledger is populated only on actual node entry.
         if is_unknown and str(mid) in shown:
-            changed_reveal=False
+            changed_reveal=__import__('slay_relic_rewards50').enter(module,c,mid,unknown=True)
             if owned(module,c,'prayer_beads'):
                 seen=data(module,c).setdefault('beads_seen',[])
                 if mid not in seen:
@@ -729,11 +808,27 @@ def install(s):
 
 
 
+def grant_cache_item(s,c,item):
+    from slay_adventure_gear import add_gear
+    inkpad=item.startswith('relic::') and owned(s,c,'red_inkpad')
+    if not add_gear(s,c,item):return False
+    if inkpad:inkpad_reward(s,c,1)
+    return True
+
+
+def inkpad_reward(s,c,count):
+    if count<=0:return
+    rooms=s.state(c).setdefault('rooms',{})
+    d=data(s,c)
+    rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+125*count
+    d['red_inkpad_minerals']=int(d.get('red_inkpad_minerals',0))+200*count
+
+
 def on_event_resolved(s,c,mid,record,option,rooms):
     d=data(s,c)
     act=int((s.node(c,mid) or {}).get('act',record.get('act',0)) or 0)
     if owned(s,c,'signpost'):
-        rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+75
+        rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+100
         if d.get('signpost_last_was_event') and int(d.get('signpost_last_act',-1))==act and int(d.get('signpost_relic_act',-1))!=act:
             from slay_relic_rewards import pool as _rpool
             from slay_adventure_gear import add_gear as _add_g
@@ -752,6 +847,4 @@ def on_event_resolved(s,c,mid,record,option,rooms):
         if option.get('event_relic'):gained_relics+=1
         for ex in (option.get('resolved_extra_rewards') or ()):
             if isinstance(ex.get('item'),str) and ex.get('item').startswith('relic::'):gained_relics+=1
-        if gained_relics>0:
-            rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+100*gained_relics
-            d['red_inkpad_minerals']=int(d.get('red_inkpad_minerals',0))+150*gained_relics
+        inkpad_reward(s,c,gained_relics)

@@ -1,52 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>星际尖塔 · 战术资料库 Wiki</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>星际尖塔 · 战术资料库</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data/wiki-bundle.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-kicker">SLAY THE STARCRAFT</div>
-        <div class="brand-title">星际尖塔 · 资料库</div>
-        <div class="brand-sub" id="brandMeta">实时同步数据</div>
-      </div>
-      <nav class="nav-list" id="navList"></nav>
-      <div class="sidebar-foot">
-        <div>支持启动器内置与独立网页浏览</div>
-        <div style="margin-top:4px;">快捷键：<kbd>Ctrl+K</kbd> 全局检索</div>
-      </div>
-    </aside>
-
-    <div class="main-wrap">
-      <header class="topbar">
-        <button class="menu-toggle" id="menuToggle" aria-label="切换导航">☰</button>
-        <div class="search-box">
-          <span class="search-icon">⌕</span>
-          <input id="globalSearch" type="search" placeholder="搜索单位、科技、遗物、支援、指挥官、突变、事件…" autocomplete="off" />
-          <span class="search-kbd">Ctrl K</span>
-        </div>
-        <div class="topbar-meta" id="topbarMeta"></div>
-      </header>
-
-      <main class="content" id="appMain"></main>
-    </div>
-  </div>
-
-  <div class="drawer-backdrop" id="drawerBackdrop">
-    <div class="drawer" role="dialog" aria-modal="true">
-      <div class="drawer-head">
-        <strong id="drawerTitle" style="font-size:16px;color:#fff;">详情</strong>
-        <button class="drawer-close" id="drawerClose">关闭 ✕</button>
-      </div>
-      <div class="drawer-body" id="drawerBody"></div>
-    </div>
-  </div>
-
-  <script src="data/wiki-bundle.js"></script>
-  <script src="app.js"></script>
+  <header>
+    <button id="menu" class="square" aria-label="切换目录" aria-controls="nav" aria-expanded="false"></button>
+    <a href="#home" id="brand"><span class="mark" aria-hidden="true"></span>战术资料库<small id="version"></small></a>
+    <form role="search" id="find">
+      <label for="query" aria-label="全库搜索"></label>
+      <input id="query" type="search" aria-label="全库搜索" placeholder="搜索名称、效果或英文名" autocomplete="off" maxlength="120">
+      <kbd>Ctrl K</kbd>
+    </form>
+    <button id="back" class="action">返回</button>
+  </header>
+  <nav id="nav" aria-label="资料分类"></nav>
+  <button id="shade" aria-label="关闭目录" hidden></button>
+  <main id="main" tabindex="-1">
+    <p class="message">正在读取资料。若页面未更新，请确认已完整解压 Wiki 文件夹，再重新打开。</p>
+  </main>
+  <noscript>离线资料库需要启用 JavaScript，也可以直接打开 data 文件夹中的 CSV 表格。</noscript>
 </body>
 </html>

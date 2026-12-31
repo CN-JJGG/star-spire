@@ -897,3 +897,56 @@ html[data-anim="off"] .ss-setup-busy__bar > span,
 html[data-anim="off"] .ss-setup-busy__log li {
   animation: none;
 }
+
+/* The tooltip portal sits outside the scaled commander canvas. */
+.ss-setup .mh-tooltip:has(.ss-nightmare) {
+  --mh-edge: transparent;
+  --mh-fill: transparent;
+  --mh-fill-image: none;
+  padding: 0;
+  max-width: none;
+  background: none;
+}
+.ss-setup .ss-nightmare {
+  width: min(780px, calc(100vw - 32px));
+  --_a: var(--ss-home-command-marker);
+  --mh-fill: var(--mh-bg-2);
+  color: var(--mh-fg);
+  text-align: left;
+  white-space: normal;
+}
+.ss-nightmare__columns {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 18px;
+  font-size: clamp(13px, 1.8vh, 16px);
+  line-height: 1.47;
+  font-weight: 400;
+}
+.ss-nightmare section { --tone: color-mix(in srgb, var(--_danger) 68%, white); }
+.ss-nightmare section + section {
+  --tone: #76e4c2;
+  border-left: 1px solid var(--_a-30);
+  padding-left: 18px;
+}
+.ss-nightmare h3 {
+  color: var(--tone);
+  font-size: 1.12em;
+  letter-spacing: .1em;
+  margin: 0 0 .5em;
+  font-weight: 700;
+}
+.ss-nightmare dl, .ss-nightmare dd { margin: 0; }
+.ss-nightmare dl > div { display: flex; gap: .8em; }
+.ss-nightmare dl > div + div { margin-top: .48em; }
+.ss-nightmare dt { flex: none; font-weight: 600; color: var(--tone); }
+.ss-nightmare__loot {
+  --tone: #ffda80;
+  margin-top: 1em;
+  border-top: 1px solid var(--_a-30);
+  padding-top: .8em;
+}
+.ss-nightmare__loot strong { color: var(--tone); font-size: 1.1em; }
+@media (max-height: 610px) {
+  .ss-nightmare__columns { font-size: 12px; line-height: 1.3; }
+}

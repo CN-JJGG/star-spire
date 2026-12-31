@@ -42,14 +42,14 @@ RELICS=[
  ('heavy_tablet','沉重石板','Heavy Tablet','拾取时，从三个史诗单位中选择一个获得。','On pickup, choose one of three Epic units.'),
  ('orange_censer','橙形香盒','Orange Censer','拾取时，从五项史诗单位科技中选择一项获得（不含攻防升级），优先提供已有史诗单位的科技，不足时随机补齐。','On pickup, choose one of five Epic-unit technologies (excluding weapon and armor upgrades). Prioritize owned Epic units and fill remaining options randomly.'),
  ('fishing_rod','钓鱼竿','Fishing Rod','每完成两场战斗，随机获得一项科技，优先选择已有单位的科技。','After every two completed battles, gain a random technology, prioritizing technologies for units you own.'),
- ('roaring_conch','轰鸣海螺','Roaring Conch','进入高危战斗时，开局额外获得400晶体矿和200高能瓦斯，前三座建筑瞬间建造。','In high-risk battles, start with 400 extra minerals and 200 extra vespene gas; your first three buildings complete instantly.'),
- ('golden_pearl','金色珍珠','Golden Pearl','拾取时，获得相当于当前军费40%的额外军费（向下取整）。','On pickup, gain additional credits equal to 40% of your current credits (rounded down).'),
+ ('roaring_conch','轰鸣海螺','Roaring Conch','进入高危战斗时，开局额外获得650晶体矿和650高能瓦斯，前三座建筑瞬间建造。','In high-risk battles, start with 650 extra minerals and 650 extra vespene gas. Your first three buildings complete instantly.'),
+ ('golden_pearl','金色珍珠','Golden Pearl','拾取时，获得相当于当前军费50%的额外军费（向下取整）。','On pickup, gain additional credits equal to 50% of your current credits (rounded down).'),
  ('giant_capsule','巨大扭蛋','Giant Capsule','获得两个随机单位和一件随机遗物。优先获得精良遗物，若已抽空，则依次从稀有、普通和史诗遗物中抽取。','Gain two random units and one random relic. Prefer Uncommon, then Rare, Common, and Epic if earlier tiers are exhausted.'),
  ('small_capsule','小扭蛋','Small Capsule','拾取时，随机获得一个非初始遗物。','On pickup, gain a random non-initial relic.'),
  ('scroll_case','卷轴箱','Scroll Case','拾取时，从两套单位组合中选择一套获得。每套包含两个初级单位和一个中级单位。','On pickup, choose one of two unit bundles. Each contains two basic units and one intermediate unit.'),
  ('jade_charm','玉兽的护符','Jade Beast Charm','拾取时，随机获得一项种族通用科技和一项史诗单位科技（不含攻防升级），单位科技优先选择已有史诗单位。','On pickup, gain a random race-wide technology and a random Epic-unit technology (excluding weapon and armor upgrades), prioritizing an owned Epic unit.'),
  ('shrimp_dice','虾米的骰子','Shrimp Dice','拾取时，随机获得两个其他初始遗物（不会再获得虾米的骰子）。','On pickup, gain two other random initial relics. Shrimp Dice cannot grant itself.'),
- ('cursed_pearl','诅咒珍珠','Cursed Pearl','拾取时，当前军费翻倍；帝国领域第 3 层的全部检查点奖励改为军费。','On pickup, double current credits. All checkpoint rewards on the third floor of the first act become credits.'),
+ ('cursed_pearl','诅咒珍珠','Cursed Pearl','拾取时获得1250军费。每经过一层失去50军费，余额可为负数。','Gain 1250 credits on pickup. Lose 50 credits per completed floor, even if your balance becomes negative.'),
  ('consumable_case','消耗品收纳袋','Consumable Case','拾取时，物资栏位上限增加1（最多10格），并随机获得两件消耗品（物资或支援）。支援栏位固定为6格。','On pickup, increase supply capacity by one (maximum ten) and gain two random consumables (supplies or support). Support capacity stays at six.')
 ]
 RELICS=[row for row in RELICS if row[0] not in {'heavy_tablet','orange_censer','scroll_case','small_capsule','consumable_case'}]
@@ -187,7 +187,7 @@ def acquired(s,ctx,effect):
     elif key in ('golden_pearl','cursed_pearl'):
         credits=s.credits(ctx)
         rooms=s.state(ctx).setdefault('rooms',{})
-        rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+(credits*40//100 if key=='golden_pearl' else 1000)
+        rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+(credits*50//100 if key=='golden_pearl' else 1250)
         if key=='cursed_pearl':state['cursed_acquired_floor']=(len(s.state(ctx).get('endless',{}).get('history',[]))-1 if s.endless_mode(ctx) else max([int((s.node(ctx,m) or {}).get('layer',0)) for m in s.chosen_path(ctx) if ctx.is_mission_completed(m)]+[-1]))
     elif key=='giant_capsule':
         for quality in (2,3,1,4):

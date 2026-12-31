@@ -22,8 +22,8 @@ MUTATORS = (
      'Some existing enemy combat units become giant elites with Voidcoat guards. Until all linked guards die, each hit on the elite deals at most 10 damage.',
      '部分敌方精英由虚空覆层守卫保护。消灭全部守卫前，精英每次最多受到10点伤害。'),
     (KILLBOTS, 'KillBots', 'Kill Bots', '杀戮机器人', 6,
-     'Kill bots arrive periodically with 5,000 shields and 1,500 life. Broken shields never return. Each player combat unit they kill drains 500 shields; sacrificing combat units also works.',
-     '杀戮机器人定期来袭，拥有5000护盾和1500生命。每击杀一名己方作战单位损失500护盾，破盾后无法恢复。'),
+     'Kill bots arrive every 180 seconds. On expanding maps the countdown starts in phase two, except on Rendezvous. They have 5,000 shields and 1,500 life. Broken shields never return. Each player combat unit they kill drains 500 shields; sacrificing combat units also works.',
+     '杀戮机器人每180秒来袭一次。扩图关卡从第二阶段开始计时，《集合点》除外。每台机器人拥有5000护盾和1500生命。每击杀一名己方作战单位损失500护盾，破盾后无法恢复。'),
 )
 FACTORS = tuple(row[0] for row in MUTATORS)
 SEVERITY = {row[0]: row[4] for row in MUTATORS}

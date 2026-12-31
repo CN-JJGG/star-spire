@@ -90,6 +90,46 @@ class BarTest(unittest.TestCase):
                     files[0].write_text(f'<Bank><Section name="RelicStats"><Key name="BountyContract0"><Value int="{-bounty._receipt(123,active[0])}"/></Key></Section></Bank>')
                     self.assertIs(bounty.freeze_bounties(self.s,self.c,dict(mid=73),None)[group[0]],False)
 
+    def test_air_contract_uses_killer_and_form_after_death(self):
+        script = (AP / "APRogueRelicExpansion.galaxy").read_text("utf-8-sig")
+        air = script.split("bool APRG_BountyAirKill(", 1)[1].split("\n}", 1)[0]
+        self.assertIn("libNtve_gf_KillingPlayer() != player", air)
+        self.assertIn("UnitGroupHasUnit(g_aprgJetpacksProcessed, u)", air)
+        self.assertNotIn("UnitHasBehavior", air)
+        self.assertIn('"PlaneArray[Air]", owner) == "1"', air)
+        self.assertIn('"PlaneArray[Ground]", owner) != "1"', air)
+        death = script.split("void APRG_BountyOnDeath(unit u, int player) {", 1)[1].split("\n}", 1)[0]
+        self.assertNotIn("c_targetFilterAir", death)
+        self.assertLess(death.index("g_aprgBountyKillsStruct += 1"), death.index("APRG_BountyAirKill("))
+        self.assertEqual(script.count("g_aprgBountyAir += 1"), 1)
+        self.assertIn("if (kind == 8) { g_aprgBountyAirTarget = MaxI(g_aprgBountyAirTarget, tgt); }", script)
+        self.assertIn("kind == 8 && g_aprgBountyAir >= tgt", script)
+
+    def test_air_and_structure_contracts_have_independent_kinds_and_receipts(self):
+        import tempfile
+        self.s.test_potion_run_token.return_value = 123
+        active = [dict(id=kind, kind=kind, kind_code=bounty.KIND_CODES[kind],
+                       target=4, tier=1, accepted_cycle=0)
+                  for kind in ("kill_air", "kill_structure", "kill_armored", "kill_light")]
+        self.d["active"] = active
+        with patch.object(bar, "commands", return_value=[]):
+            commands = [line.split() for line in bounty.native_commands(self.s, self.c, 17)]
+        self.assertEqual([(int(line[1]), int(line[2])) for line in commands],
+                         [(0, 8), (1, 4), (2, 3), (3, 9)])
+        receipts = [int(line[7]) for line in commands]
+        self.assertEqual(len(set(receipts)), 4)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'contracts.SC2Bank'
+            with patch('slay_battle_potions.bank_paths', return_value=[path]):
+                for air_done in (False, True):
+                    values = [receipts[0] if air_done else -receipts[0], *receipts[1:]]
+                    keys = ''.join(f'<Key name="BountyContract{i}"><Value int="{value}"/></Key>'
+                                   for i, value in enumerate(values))
+                    path.write_text(f'<Bank><Section name="RelicStats">{keys}</Section></Bank>')
+                    checks = bounty.freeze_bounties(self.s, self.c, dict(mid=17), None)
+                    self.assertEqual(checks, dict(kill_air=air_done, kill_structure=True,
+                                                  kill_armored=True, kill_light=True))
+
     def test_shopping_old_save(self):
         self.s._is_mercenary_unit.side_effect=lambda n:n=="War Pigs"
         self.c.slay_state.update(shop_cycle_purchase_victory_count=0,

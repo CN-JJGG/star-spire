@@ -367,7 +367,8 @@ def quote(s,ctx,name,state):
     from slay_expedition import enabled as expedition
     if expedition(ctx):
         return s.price_for_item(name,ctx)
-    return entry(name,state)["price"]
+    from slay_relic_shop50 import discounted
+    return discounted(s,ctx,name,entry(name,state)["price"])
 
 
 def purchase(s,ctx,name,quoted,hold):

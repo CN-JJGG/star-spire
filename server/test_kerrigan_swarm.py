@@ -53,8 +53,11 @@ class SwarmChecks(unittest.TestCase):
             periods[10]=interval
             self.assertEqual((count(10)*m,count(10)*v),total)
         self.assertIn('amount=MinI(amount,18-APRG_CountNearbyLarva',self.script)
+        injection = self.script.split('void KhSpawnLarva(int amount) {', 1)[1].split('void KhSwarmPulse', 1)[0]
+        self.assertIn('UnitBehaviorAdd(KhHome,"AP_QueenSpawnLarva",KhHome,amount)', injection)
+        self.assertNotIn('UnitBehaviorSpawn(', injection)
         self.assertIn('remainder="KhRemainder_"+link;',self.script)
-        self.assertEqual(periods[11],120)  # separate infection world cadence
+        self.assertNotIn(11,periods)  # independent, finite legion schedule
 
     def test_leader_loss_does_not_stop_guard_replacements(self):
         defense = self.script.split("void KhDefense(")[1].split("\n}")[0]
@@ -105,6 +108,38 @@ class SwarmChecks(unittest.TestCase):
         self.assertLess(release.index("KhHatchGroup("), release.index("KhNydusCount=0"))
         self.assertIn("KhDue[9]=KhSeconds+KhPeriodForQueen(120)-4", release)
 
+    def test_legion_rotation_and_expansion(self):
+        script=self.script
+        self.assertIn("KhArmySize<=0 || KhSeconds<KhArmyNext",script)
+        self.assertIn("squads=MinI(2+KhArmySize/5,KhArmySize)",script)
+        self.assertIn("KhArmySize<2*squads && KhArmySent==squads",script)
+        self.assertIn("if (KhArmySent>=KhArmySize) { KhArmySent=0; }",script)
+        self.assertIn("KhArmyNext=KhSeconds+60",script)
+        self.assertIn("KhArmySize<=2) { KhArmyNext=KhSeconds+90",script)
+        self.assertIn("KhArmySize==20) { KhArmyNext=KhSeconds+45",script)
+        self.assertIn("slot=112;slot<c_khTrackedLimit",script)
+        self.assertIn("c_khTrackedLimit=172",script)
+        self.assertIn("KhExit[slot]=KhSeconds+90",script)
+        self.assertLess(script.index("    KhSweep();"),script.index("    KhSwarmPulse(home);"))
+        for size in range(1,21):
+            with self.subTest(size=size):
+                wave=min(size,2+size//5)
+                interval=45 if size==20 else 90 if size<=2 else 60
+                cursor=0
+                last=[-100]*size
+                picks=[]
+                for second in range(45 if size==20 else 90,1801,interval):
+                    n=size-wave if size<2*wave and cursor==wave else wave
+                    self.assertEqual(n, min(wave,sum(second-x>=90 for x in last)))
+                    for _ in range(n):
+                        self.assertGreaterEqual(second-last[cursor],90)
+                        last[cursor]=second
+                        picks.append(cursor)
+                        cursor=(cursor+1)%size
+                    self.assertLessEqual(sum(second-x<90 for x in last)*5,60)
+                self.assertEqual(picks[:2*size],list(range(size))*2)
+                self.assertEqual(wave*5,min(5*size,(10,15,20,25,30)[size//5]))
+
     def test_thirty_minutes_of_saturated_reinforcement_timers(self):
         # Stress the actual admission sizes, taking the maximum empress bonus
         # every time, even for waves whose partial bonuses normally alternate.
@@ -113,16 +148,8 @@ class SwarmChecks(unittest.TestCase):
         tunnel = re.search(r"KhCanMuster\(9,(\d+),(\d+)\)", self.script)
         self.assertIsNotNone(tunnel)
         sizes[9] = sum(map(int, tunnel.groups()))
-        infected = re.search(r"int infected=(\d+)\*MinI\((\d+),", self.script)
-        self.assertIsNotNone(infected)
-        marines = int(infected[1]) * int(infected[2])
-        sizes[11] = marines
-        self.assertEqual(marines,12)
-        self.assertIn("if (slot!=11) { delay=KhPeriodForQueen(seconds); }",self.script)
-        self.assertIn("KhWaveReady(11,120,infected,0)",self.script)
-        self.assertIn('KhHatchGroup("AP_SIInfestedMarine",infected,home,false,true,false)',self.script)
         self.assertIn("if (council && KhForm==3 && !reserve)",self.script)
-        order = (1, 2, 3, 4, 7, 5, 6, 9, 13, 11)  # KhSwarmPulse order
+        order = (1, 2, 3, 4, 7, 5, 6, 9, 13)  # KhSwarmPulse order
         self.assertEqual(set(sizes), set(order))
         self.assertEqual(sizes[9], 20)
         self.assertIn("KhTicket[i]<KhTicket[slot]", self.script)
@@ -135,7 +162,6 @@ class SwarmChecks(unittest.TestCase):
         for rank in (0, 1, 2):
             with self.subTest(calling_rank=rank):
                 periods = {k: (self.periods[k] * (100 - rank * 8) + 99) // 100 for k in order}
-                periods[11] = self.periods[11]
                 due = {k: self.starts.get(k, periods[k]) for k in order}
                 due[9] += 4
                 sent = {k: [] for k in order}
@@ -249,7 +275,7 @@ class SwarmChecks(unittest.TestCase):
         self.assertIn(f"int duration={self.lifetime};",self.script)
         self.assertIn("int budget=72;",self.script)
         self.assertIn("KhSeconds<240) { budget=56;",self.script)
-        self.assertIn("unit[112] KhHandles;",self.script)
+        self.assertIn("unit[c_khTrackedLimit] KhHandles;",self.script)
         self.assertIn("n=MinI(n,40-UnitGroupCount(KhInvaders",self.script)
         self.assertIn("KhNextThreat=KhSeconds+60;",self.script)
         self.assertIn("KhMarch=MaxI(KhMarch,KhNextThreat);",self.script)

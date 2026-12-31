@@ -10,8 +10,10 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const files = (await readdir(directory)).filter(name => name.endsWith('.glb')).sort();
 if (!files.length) throw new Error(`No preview GLBs in ${directory}`);
 
-await Promise.all(Array.from({ length: 4 }, async (_, worker) => {
-  for (let i = worker; i < files.length; i += 4) {
+// Model textures and the Python image pass share the memory budget.
+const workers = 2;
+await Promise.all(Array.from({ length: workers }, async (_, worker) => {
+  for (let i = worker; i < files.length; i += workers) {
     const path = join(directory, files[i]);
     const { size } = await stat(path);
     const document = await io.read(path);

@@ -265,20 +265,19 @@ bool HTCanThink(unit h) {
     return false;
 }
 
+// Kerrigan's regular spells are handled entirely by the data editor.
+// Only the third distinct hit of a manual spell has a historical location.
 void HTThink(unit h,point p,unitgroup own) {
     unitgroup enemies=HTNear(p,9.0,true);
     int foes=HTSize(enemies);
     int i;
     int air=0;
-    int magic=0;
     int hurt=0;
     int army=0;
     int close=0;
     unit heavy;
-    unit caster;
     unit plane;
     unit repair;
-    unit drain;
     unit sick;
     unit receiver;
     unit ally;
@@ -286,104 +285,45 @@ void HTThink(unit h,point p,unitgroup own) {
     unit u;
     unit nearest=UnitGroupNearestUnit(enemies,p);
     string life;
-    bool k=htHero==1;
-    unit blast;
-    fixed blastValue=0.0;
-    fixed durability;
-    bool seekBlast=k && HTReady(h,7);
-    unit ground;
-    unit mutate;
-    int planesChecked=0;
-    fixed banesRange=0.0;
-    bool seekPair=k && HTReady(h,19);
-    bool seekMutation=k && foes>0 && HTReady(h,10);
-    if (k && htHas[11]) {banesRange=StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil,htCmd[11],"Range[0]",htPlayer));}
     for (i=foes;i>0;i-=1) {
         u=UnitGroupUnit(enemies,i);
         if (HTClose(u,p,7.0)) {close+=1;}
-        if (HTMatch(u,"Air;-")) {
-            air+=1;
-            if (!k) {plane=u;}
-            else if (seekPair && plane==null && planesChecked<8) {
-                planesChecked+=1;
-                if (HTSize(UnitGroupAlliance(htPlayer,c_unitAllianceEnemy,RegionCircle(UnitGetPosition(u),2.5),
-                        UnitFilterStr("Air,Visible;Dead,Hidden,Missile,Structure,Invulnerable,Stasis"),2))>=2) {plane=u;}
-            }
-        }
-        if (k) {
-            // Rank by remaining durability, then let the native ability reject
-            // invalid targets. A wave of light infantry is still a valid target.
-            if (seekBlast) {
-                durability=HTP(u,c_unitPropLife)+HTP(u,c_unitPropShields);
-                if (durability>blastValue && UnitOrderIsValid(h,OrderTargetingUnit(AbilityCommand(htCmd[7],0),u))) {
-                    blastValue=durability;
-                    blast=u;
-                }
-            }
-            if (banesRange>0.0 && HTMatch(u,"Ground;-") && HTClose(u,p,banesRange)) {ground=u;}
-        }
-        if (HTMatch(u,"Armored;-") && HTClose(u,p,9.0-IntToFixed(htHero%2)) && (k || HTBuff(u,"HTFocus")) && (heavy==null || HTP(u,c_unitPropLife)>HTP(heavy,c_unitPropLife))) {heavy=u;}
-        if (HTP(u,c_unitPropEnergyMax)>0.0 && HTClose(u,p,8.0)) {
-            caster=u;magic+=1;
-            if (HTP(u,c_unitPropEnergy)>=50.0 && !HTMatch(u,"Heroic;-")) {drain=u;}
-        }
+        if (HTMatch(u,"Air;-")) {air+=1;plane=u;}
+        if (HTMatch(u,"Armored;-") && HTClose(u,p,9.0) && HTBuff(u,"HTFocus") &&
+            (heavy==null || HTP(u,c_unitPropLife)>HTP(heavy,c_unitPropLife))) {heavy=u;}
     }
     for (i=HTSize(own);i>0;i-=1) {
         u=UnitGroupUnit(own,i);
+        life=HTLife(u);
         if (u!=h && HTClose(u,p,6.0)) {
-            if (!k) {army+=1;}
-            else if (seekMutation && HTMatch(u,"Biological;Heroic,Invulnerable")) {
-                army+=1;
-                if (mutate==null || DistanceBetweenPoints(UnitGetPosition(u),p)<DistanceBetweenPoints(UnitGetPosition(mutate),p)) {mutate=u;}
-            }
-            if (HTBuff(u,"HTRecent") && (k || HTLife(u)!="")) {hurt+=1;ally=u;}
+            army+=1;
+            if (HTBuff(u,"HTRecent") && life!="") {hurt+=1;ally=u;}
         }
-        if (!k) {
-            if (APRG_SH_BiomassCapacity(u)>0) {
-                if (HTP(u,c_unitPropLifePercent)<55.0 && HTClose(u,p,7.0) && (repair==null || HTP(u,c_unitPropLifeMax)>HTP(repair,c_unitPropLifeMax))) {repair=u;}
-                if (HTBuff(u,"HTRecent") && !HTBuff(u,htBio)) {receiver=u;}
-            }
-            life=HTLife(u);
-            if (life!="") {
-                if (HTStrain(u)!="" && UnitBehaviorDuration(u,life)<5.0) {sick=u;}
-                if (HTStrain(u)=="" && !HTBuff(u,"SpireExperiment_SEPlagueCooldown")) {host=u;}
-            }
+        if (APRG_SH_BiomassCapacity(u)>0) {
+            if (HTP(u,c_unitPropLifePercent)<55.0 && HTClose(u,p,7.0) && (repair==null || HTP(u,c_unitPropLifeMax)>HTP(repair,c_unitPropLifeMax))) {repair=u;}
+            if (HTBuff(u,"HTRecent") && !HTBuff(u,htBio)) {receiver=u;}
+        }
+        if (life!="") {
+            if (HTStrain(u)!="" && UnitBehaviorDuration(u,life)<5.0) {sick=u;}
+            if (HTStrain(u)=="" && !HTBuff(u,"SpireExperiment_SEPlagueCooldown")) {host=u;}
         }
     }
-    if (k) {
-        if (HTP(h,c_unitPropLifePercent)<55.0 && HTBuff(h,"HTRecent") && HTOrder(h,17,null,null)) {return;}
-        if ((hurt>=3 || HTP(h,c_unitPropLifePercent)<45.0) && HTOrder(h,9,null,null)) {return;}
-        if (hurt>=3 && HTOrder(h,20,null,null)) {return;}
-        if (drain!=null && HTOrder(h,18,drain,null)) {return;}
-        if (magic>=2 && HTOrder(h,21,null,UnitGetPosition(caster))) {return;}
-        if (htImpact!=null && htNext[22]>htClock && HTClose(h,htImpact,8.0) && HTOrder(h,22,null,htImpact)) {htImpact=null;return;}
-        if (plane!=null && HTOrder(h,19,null,UnitGetPosition(plane))) {return;}
-        if (heavy!=null && !HTBuff(heavy,"HTMark") && HTOrder(h,16,heavy,null)) {return;}
-        if (close>=2 && HTOrder(h,15,nearest,null)) {return;}
-        if (close>=3 && HTOrder(h,8,null,UnitGetPosition(nearest))) {return;}
-        if (army>=4 && mutate!=null && HTOrder(h,10,null,UnitGetPosition(mutate))) {return;}
-        if (blast!=null && HTOrder(h,7,blast,null)) {return;}
-        if (foes>=4 && HTOrder(h,12,null,null)) {return;}
-        if (foes>=2 && ground!=null) {HTOrder(h,11,null,UnitGetPosition(ground));}
-    }
-    else {
-        if (repair!=null && HTOrder(h,15,repair,null)) {return;}
-        if (HTAlive(htRecent) && HTClose(htRecent,p,8.0) && HTBuff(htRecent,"HTRecent") && HTSize(HTNear(p,8.0,true))==0 && HTOrder(h,16,null,UnitGetPosition(htRecent))) {return;}
-        if (hurt>=4 && HTOrder(h,21,null,UnitGetPosition(ally))) {return;}
-        if (htDeaths>=3 && htClock-htDied[htDeaths%3]<=8 && HTOrder(h,18,null,p)) {return;}
-        if (sick!=null && HTOrder(h,22,sick,null)) {return;}
-        if (receiver!=null && HTDonor(receiver)!=null && HTOrder(h,17,receiver,null)) {return;}
-        if (air>=2 && HTOrder(h,20,null,UnitGetPosition(plane))) {return;}
-        if (heavy!=null && HTOrder(h,19,heavy,null)) {return;}
-        if (hurt>=2 && HTOrder(h,7,null,UnitGetPosition(ally))) {return;}
-        if (foes<1) {return;}
-        if (host!=null && HTOrder(h,6,host,null)) {return;}
-        if (nearest!=null && HTOrder(h,8,nearest,null)) {return;}
-        if (close>=3 && HTOrder(h,12,null,UnitGetPosition(nearest))) {return;}
-        if (army>=2 && HTOrder(h,11,nearest,null)) {return;}
-        if (close>0 && !HTMatch(nearest,"Heroic;-") && HTOrder(h,9,nearest,null)) {return;}
-        HTOrder(h,10,null,UnitGetPosition(nearest));
-    }
+    if (repair!=null && HTOrder(h,15,repair,null)) {return;}
+    if (HTAlive(htRecent) && HTClose(htRecent,p,8.0) && HTBuff(htRecent,"HTRecent") && HTSize(HTNear(p,8.0,true))==0 && HTOrder(h,16,null,UnitGetPosition(htRecent))) {return;}
+    if (hurt>=4 && HTOrder(h,21,null,UnitGetPosition(ally))) {return;}
+    if (htDeaths>=3 && htClock-htDied[htDeaths%3]<=8 && HTOrder(h,18,null,p)) {return;}
+    if (sick!=null && HTOrder(h,22,sick,null)) {return;}
+    if (receiver!=null && HTDonor(receiver)!=null && HTOrder(h,17,receiver,null)) {return;}
+    if (air>=2 && HTOrder(h,20,null,UnitGetPosition(plane))) {return;}
+    if (heavy!=null && HTOrder(h,19,heavy,null)) {return;}
+    if (hurt>=2 && HTOrder(h,7,null,UnitGetPosition(ally))) {return;}
+    if (foes<1) {return;}
+    if (host!=null && HTOrder(h,6,host,null)) {return;}
+    if (nearest!=null && HTOrder(h,8,nearest,null)) {return;}
+    if (close>=3 && HTOrder(h,12,null,UnitGetPosition(nearest))) {return;}
+    if (army>=2 && HTOrder(h,11,nearest,null)) {return;}
+    if (close>0 && !HTMatch(nearest,"Heroic;-") && HTOrder(h,9,nearest,null)) {return;}
+    HTOrder(h,10,null,UnitGetPosition(nearest));
 }
 
 int htChain;
@@ -402,11 +342,24 @@ bool HTDamage(bool testConds,bool runActions) {
     unit a=EventUnitDamageSourceUnit();
     unitgroup g;
     int i;
-    if (!runActions || htDealing || !HTAlive(h) || !HTAlive(a)) {return true;}
-    if (UnitGetOwner(u)==htPlayer && HTClose(u,UnitGetPosition(h),10.0)) {
+    if (!runActions || htDealing || h==null || u==null || a==null) {return true;}
+    // The native Mend, Carapace and Swarm Reinforcements validators read
+    // HTRecent. Track only their eligible targets, before the mark shortcut.
+    if (htHero==1 && ((u==h && htHas[17]) ||
+        (u!=h && (htHas[9] || htHas[20]) && UnitGetOwner(u)==htPlayer)) &&
+        HTAlive(h) && UnitGetOwner(h)==htPlayer && HTAlive(u) &&
+        (u==h || (HTClose(u,UnitGetPosition(h),6.0) && HTMatch(u,"-;Structure,Missile,Stasis,Hidden,Invulnerable")))) {
+        if (HTBuff(u,"HTRecent")) {UnitBehaviorSetDurationRemaining(u,"HTRecent",2.0);}
+        else {HTGive(u,"HTRecent");}
+    }
+    if (htHero==1 && u!=h && a!=h && (!htHas[16] || htMarkDmg>=10 || UnitGetOwner(a)!=htPlayer || !HTBuff(u,"HTMark"))) {return true;}
+    if (!HTAlive(h) || !HTAlive(a)) {return true;}
+    if (htHero==2 && UnitGetOwner(u)==htPlayer && HTClose(u,UnitGetPosition(h),10.0)) {
         htRecent=u;
         HTGive(u,"HTRecent");
-        if (htHero==1 && htHas[25] && u==h && EventUnitDamageAmount()>50.0 && htClock>=htNext[25]) {HTGive(h,"HTReflect");htNext[25]=htClock+24;}
+    }
+    if (htHero==1 && u==h && htHas[25] && UnitGetOwner(h)==htPlayer && EventUnitDamageAmount()>50.0 && htClock>=htNext[25]) {
+        HTGive(h,"HTReflect");htNext[25]=htClock+24;
     }
     if (UnitGetOwner(a)!=htPlayer || !HTMatch(u,"Enemy;-")) {return true;}
     if (htHero==2) {
@@ -518,23 +471,57 @@ bool HTCommanderKerrigan(unit u) {
     return HTAlive(u) && UnitGetOwner(u)==htPlayer && APRG_IsNativeKerriganType(UnitGetType(u)) &&
            !APRG_IsEpilogueStoryUnit(u) && !DataTableGetBool(true,"APRG_KerriganSupport_"+IntToString(UnitGetTag(u)));
 }
+// The engine suppresses targeted autocasts during an explicit focus-fire
+// order. Only fill this gap, using the very same Data validators as SC2.
+// Never retarget the attack, interrupt a move, or queue a spell out of range.
+bool HTKFocusedCast(unit h,int id,unit v,fixed range,bool pointCast) {
+    if (!htHas[id] || !HTClose(v,UnitGetPosition(h),range) || !HTReady(h,id)) {return false;}
+    // Compare to the campaign's unconditional validator (AP_Dummy),
+    // just as the player library does for AP_TargetisHybrid.
+    if (ValidatorExecute("HTKAutoCheck"+IntToString(id),h,v)!=ValidatorExecute("AP_Dummy",h,v)) {return false;}
+    if (pointCast) {return HTOrder(h,id,null,UnitGetPosition(v));}
+    return HTOrder(h,id,v,null);
+}
+void HTKFocus(unit h,point p) {
+    order current;
+    unit target;
+    unitgroup friends;
+    int i;
+    if (UnitOrderCount(h)==0 || UnitOrderIsAcquired(h,0)) {return;}
+    current=UnitOrder(h,0);
+    if (AbilityCommandGetAbility(OrderGetAbilityCommand(current))!="attack") {return;}
+    target=OrderGetTargetUnit(current);
+    if (!HTAlive(target) || !HTClose(target,p,9.0) || !HTMatch(target,"Visible,Enemy;Hidden,Missile,Stasis,Structure,Invulnerable")) {return;}
+    if (HTKFocusedCast(h,18,target,8.0,false) || HTKFocusedCast(h,21,target,8.0,true) ||
+        HTKFocusedCast(h,19,target,9.0,true) || HTKFocusedCast(h,16,target,8.0,false) ||
+        HTKFocusedCast(h,15,target,7.0,false) || HTKFocusedCast(h,8,target,7.0,true)) {return;}
+    if (HTReady(h,10) && ValidatorExecute("HTAutoArmy",h,target)==ValidatorExecute("AP_Dummy",h,target)) {
+        friends=UnitGroup(null,htPlayer,RegionCircle(p,6.0),UnitFilterStr("Biological;Dead,Hidden,Heroic,Missile,Stasis,Structure,Invulnerable"),8);
+        for(i=HTSize(friends);i>0;i-=1) {
+            if (HTKFocusedCast(h,10,UnitGroupUnit(friends,i),6.0,true)) {return;}
+        }
+    }
+    if (!HTKFocusedCast(h,7,target,9.0,false)) {HTKFocusedCast(h,11,target,6.0,true);}
+}
+
 bool HTTick(bool testConds,bool runActions) {
     unit h;
     unitgroup g;
     point p;
     int i;
-    if (!runActions || SpireNightPaused || GameIsMissionTimePaused()) {return true;}
+    // Some objectives stop the mission clock while combat continues.
+    if (!runActions || SpireNightPaused || (htHero!=1 && GameIsMissionTimePaused())) {return true;}
     htClock+=1;
     if (htClock%2==0) {htMarkDmg=0;}
     h=htLeader;
     if (htHero==1) {
         if (HTCommanderKerrigan(g_aprgShopKerrigan)) {h=g_aprgShopKerrigan;}
         else if (!HTCommanderKerrigan(h)) {
-            h=lib15EF4C78_gf_AP_Player_getKerriganUnit(htPlayer);
-            if (!HTCommanderKerrigan(h)) {
-                if (htClock%4!=1) {return true;}
-                h=APRG_FindShopKerrigan(htPlayer);
-            }
+            // Avoid three campaign-wide type scans twice a second while the
+            // hero is in her cocoon. The primary handle is checked every tick.
+            if (htClock%4!=1) {return true;}
+            h=APRG_FindShopKerrigan(htPlayer);
+            if (!HTCommanderKerrigan(h)) {return true;}
         }
     }
     else if (!HTAlive(h) || UnitGetOwner(h)!=htPlayer) {h=APRG_StukovFindHero(htPlayer);}
@@ -542,17 +529,46 @@ bool HTTick(bool testConds,bool runActions) {
     htLeader=h;
     if (htDead && htHas[28] && htHero==1) {HTGive(h,"HTSprint");HTGive(h,"HTRebirth");}
     htDead=false;
-    p=UnitGetPosition(h);g=HTNear(p,8.0,false);
+    p=UnitGetPosition(h);
+    if (htHero==2 || (htHas[26] && htClock%2==0)) {g=HTNear(p,8.0,false);}
     if (htHero==2) {HTArmy(p,g);}
     else if (htHas[26] && htClock%2==0) {
         for (i=HTSize(g);i>0;i-=1) {
             if (HTBuff(UnitGroupUnit(g,i),"HTChild") && HTClose(UnitGroupUnit(g,i),p,7.0)) {HTGive(UnitGroupUnit(g,i),"HTGuard");}
         }
     }
-    if (HTCanThink(h)) {HTThink(h,p,g);}
+    if (htHero==2) {
+        if (HTCanThink(h)) {HTThink(h,p,g);}
+    }
+    else if (HTCanThink(h)) {
+        if (htImpact!=null && htNext[22]>htClock && HTClose(h,htImpact,8.0) && HTOrder(h,22,null,htImpact)) {htImpact=null;}
+        else {HTKFocus(h,p);}
+    }
     return true;
 }
 
+// Native autocasts execute without a player order, even when transient.
+// Track player orders separately so they alone trigger manual-cast talents.
+unit htKIntentHero;
+int htKIntentId;
+int htKIntentUntil;
+bool HTKIntent(bool conditions,bool actions) {
+    int i;
+    string link;
+    if (!actions || !HTCommanderKerrigan(EventUnit())) {return true;}
+    link=AbilityCommandGetAbility(OrderGetAbilityCommand(EventUnitOrder()));
+    for(i=7;i<=21;i+=1) {
+        if (htCmd[i]==link) {
+            if (htOrdered!=i || htClock>htPending) {
+                htKIntentHero=EventUnit();
+                htKIntentId=i;
+                htKIntentUntil=htClock+4;
+            }
+            break;
+        }
+    }
+    return true;
+}
 bool HTCast(bool testConds,bool runActions) {
     unit h=EventUnit();
     unit v;
@@ -580,7 +596,16 @@ bool HTCast(bool testConds,bool runActions) {
     if (p==null && v!=null) {p=UnitGetPosition(v);}
     if (p==null) {p=UnitGetPosition(h);}
     manual=htOrdered!=id || htClock>htPending;
-    htOrdered=0;
+    if (htHero==1 && ((id>=7 && id<=12) || (id>=15 && id<=21))) {
+        // An instant command may execute before its order event in this frame.
+        if (manual && (htKIntentHero!=h || htKIntentId!=id)) {
+            Wait(0.0,c_timeGame);
+            if (!HTAlive(h) || h!=htLeader) {return true;}
+        }
+        manual=manual && htKIntentHero==h && htKIntentId==id && htClock<=htKIntentUntil;
+        if (htKIntentId==id) {htKIntentId=0;}
+    }
+    if (htOrdered==id) {htOrdered=0;}
     if (htHero==1) {
         if (id<=2 && htHas[23]) {htCrit=htClock+8;HTGive(h,"HTPounce");}
         if (manual && !(id==14 && HTAlive(htShell))) {
@@ -624,12 +649,29 @@ bool HTBorn(bool testConds,bool runActions) {
     if (runActions && EventUnit()==htLeader && HTAlive(EventUnitCreatedUnit())) {HTGive(EventUnitCreatedUnit(),"HTChild");}
     return true;
 }
+bool HTKAuto(int id) {
+    return (id>=7 && id<=12) || (id>=15 && id<=22);
+}
+void HTWatchImpact() {
+    trigger t=TriggerCreate("HTSpellDamage");
+    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeSpell,c_unitDamageEither,null);
+    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeSplash,c_unitDamageEither,null);
+}
+bool htDamageWatching;
+void HTWatchDamage() {
+    trigger t;
+    if (htDamageWatching) {return;}
+    htDamageWatching=true;
+    t=TriggerCreate("HTDamage");
+    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeMelee,c_unitDamageEither,null);
+    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeRanged,c_unitDamageEither,null);
+}
 void HTStart() {
     int i;
     trigger t=TriggerCreate("HTCast");
     htBuildings=UnitGroupEmpty();
     for (i=1;i<=22;i+=1) {
-        if (htHas[i]) {TriggerAddEventUnitAbility(t,null,AbilityCommand(htCmd[i],0),c_unitAbilStageExecute,false);}
+        if (htHas[i] || (htHero==1 && HTKAuto(i))) {TriggerAddEventUnitAbility(t,null,AbilityCommand(htCmd[i],0),c_unitAbilStageExecute,false);}
     }
     if (htHero==2 && htHas[29]) {
         TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_SH_SIBarracksLiftOff",0),c_unitAbilStageComplete,false);
@@ -644,16 +686,16 @@ void HTStart() {
         TriggerAddEventUnitBehaviorChange(t,null,"SpireExperiment_PrimalForm",c_unitBehaviorChangeDestroy);
         TriggerAddEventUnitBehaviorChange(t,null,"SpireExperiment_Aspl@BuffSpiritLink",c_unitBehaviorChangeDestroy);
     }
-    if (htHero==1 && htHas[26]) {t=TriggerCreate("HTBorn");TriggerAddEventUnitCreated(t,null,"","");}
-    t=TriggerCreate("HTDamage");
-    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeMelee,c_unitDamageEither,null);
-    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeRanged,c_unitDamageEither,null);
-    if (htHero==1 && htHas[22]) {
-        t=TriggerCreate("HTSpellDamage");
-        TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeSpell,c_unitDamageEither,null);
-        TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeSplash,c_unitDamageEither,null);
+    if (htHero==1) {
+        t=TriggerCreate("HTKIntent");
+        for(i=7;i<=21;i+=1) {
+            if (HTKAuto(i)) {TriggerAddEventUnitOrder(t,null,AbilityCommand(htCmd[i],0));}
+        }
     }
-    t=TriggerCreate("HTDeath");TriggerAddEventUnitDied(t,null);
+    if (htHero==1 && htHas[26]) {t=TriggerCreate("HTBorn");TriggerAddEventUnitCreated(t,null,"","");}
+    if (htHero==2 || htHas[9] || htHas[16] || htHas[17] || htHas[20] || htHas[23] || htHas[24] || htHas[25] || htHas[27]) {HTWatchDamage();}
+    if (htHero==1 && htHas[22]) {HTWatchImpact();}
+    if (htHero==2 || htHas[14] || htHas[28]) {t=TriggerCreate("HTDeath");TriggerAddEventUnitDied(t,null);}
     t=TriggerCreate("HTTick");TriggerAddEventTimePeriodic(t,0.5,c_timeGame);
 }
 
@@ -670,18 +712,27 @@ bool HTReceive(bool testConds, bool runActions) {
     int hero = StringToInt(StringWord(msg,2));
     int i;
     string prefix = "HTK";
-    if (!runActions || htHero != 0 || EventPlayer()!=APRG_GetPrimaryPlayer() || StringWord(msg,1)!="?SpireHeroes" || StringLength(encoded)!=39 || (hero!=1 && hero!=2)) {return true;}
-    if (hero==2) {prefix="HTS";}
-    htHero=hero;
-    htPlayer=EventPlayer();
-    HTConfigure();
-    libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+"Mode",1);
+    bool initial=htHero==0;
+    if (!runActions || EventPlayer()!=APRG_GetPrimaryPlayer() || StringWord(msg,1)!="?SpireHeroes" || StringLength(encoded)!=39 || (hero!=1 && hero!=2)) {return true;}
+    if (initial) {
+        if (hero==2) {prefix="HTS";}
+        htHero=hero;
+        htPlayer=EventPlayer();
+        HTConfigure();
+        libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+"Mode",1);
+    }
+    else if (htHero!=1 || hero!=1 || EventPlayer()!=htPlayer) {return true;}
+    // A checkpoint can unlock a command after the initial loadout. Register
+    // it once, leaving the player's right-click toggles and current orders intact.
     for (i=1;i<=39;i+=1) {
+        if (!initial && (!HTKAuto(i) || htHas[i])) {continue;}
         if (StringSub(encoded,i,i)=="1") {
             if (i>=31) {
                 libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+"Base"+IntToString(i),1);
             } else {
                 htHas[i]=true;
+                if (!initial && (i==9 || i==16 || i==17 || i==20)) {HTWatchDamage();}
+                if (!initial && i==22) {HTWatchImpact();}
                 libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+IntToString(i)+"Ready",1);
             }
         }
@@ -694,7 +745,7 @@ bool HTReceive(bool testConds, bool runActions) {
         HTNativeSkill(11,"AP_K5SpawnBanelings");
         HTNativeSkill(12,"AP_KerriganAssimilationAura");
     }
-    HTStart();
+    if (initial) {HTStart();}
     return true;
 }
 void HTInit() {

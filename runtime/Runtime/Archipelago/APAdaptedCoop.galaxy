@@ -1,0 +1,704 @@
+// Adapted co-op lifecycle. Damage, warning timing, aura and cap live in GameData.
+const int APCM4_FUSION = 2048;
+const int APCM4_INSPIRATION = 4096;
+const int APCM4_HARDENED = 8192;
+const int APCM4_KILLBOTS = 16384;
+unit[8] g_apcm4Fusion;
+int[8] g_apcm4FusionOwner;
+string[8] g_apcm4FusionType;
+unit[4] g_apcm4Leaders;
+int[4] g_apcm4LeaderOwner;
+string[4] g_apcm4LeaderType;
+unit[3] g_apcm4Elites;
+int[3] g_apcm4EliteOwner;
+string[3] g_apcm4EliteType;
+unit[9] g_apcm4Guards;
+int[9] g_apcm4GuardOwner;
+string[9] g_apcm4GuardType;
+unit[2] g_apcm4Bots;
+int[2] g_apcm4BotOwner;
+bool[2] g_apcm4BotBroken;
+bool[2] g_apcm4BotShieldArmed;
+fixed[2] g_apcm4BotNextOrder;
+unit[2] g_apcm4PendingVictim;
+fixed[2] g_apcm4PendingTime;
+int[2] g_apcm4LastKillTag;
+fixed[2] g_apcm4LastKillTime;
+unitgroup g_apcm4Victims;
+bool g_apcm4Initialized = false;
+bool g_apcm4Active = false;
+bool g_apcm4ShieldBusy = false;
+fixed g_apcm4NextSelect = 45.0;
+fixed g_apcm4NextBot = -1.0;
+
+bool APCM4_Has(int bit) {
+    return g_aprgCoopExtraFlags >= 0 && (g_aprgCoopExtraFlags & bit) != 0;
+}
+
+bool APCM4_Protected(unit u) {
+    if (u == null) { return true; }
+    return APRG_ExtraObjective(u) || APRG_IsCampaignNullCircuit(u) ||
+        APRG_IsRakShirObjectiveUnit(u) || APRG_IsScriptedPurifier(u);
+}
+
+bool APCM4_RealUnit(unit u, bool allowDead) {
+    string kind;
+    if (u == null || !UnitIsValid(u) || (!allowDead && !UnitIsAlive(u))) { return false; }
+    if (APCM4_Protected(u) || UnitTestState(u, c_unitStateHallucination) ||
+        UnitTestState(u, c_unitStateInvulnerable)) { return false; }
+    if (!allowDead && (UnitTestState(u, c_unitStateHidden) || UnitTestState(u, c_unitStateInsideTransport))) { return false; }
+    kind = UnitGetType(u);
+    if (kind == "AP_CM4_KillBot" || UnitGetMagazine(u) != null || APRG_UnitHasTimedLife(u)) { return false; }
+    if (!UnitFilterMatch(u, APRG_GetPrimaryPlayer(), UnitFilter(0, 0,
+        (1 << c_targetFilterMissile) | (1 << c_targetFilterUncommandable), 0))) { return false; }
+    // Existing project rules identify disposable children without a Heroic veto.
+    if (!APRG_IsWorkerTypeForDeath(kind) && APRG_DeathSpawnExcluded(u, kind)) { return false; }
+    return true;
+}
+
+bool APCM4_PlayerEligible(unit u, bool allowDead) {
+    string kind;
+    bool structure;
+    bool worker;
+    if (!APCM4_RealUnit(u, allowDead) || UnitGetOwner(u) != APRG_GetPrimaryPlayer()) { return false; }
+    kind = UnitGetType(u);
+    structure = UnitTypeTestAttribute(kind, c_unitAttributeStructure);
+    worker = APRG_IsWorkerTypeForDeath(kind);
+    if (structure) {
+        if (!APRG_IsSlayStructureEffectEligibleType(kind)) { return false; }
+        return StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, kind, "CostResource[Minerals]", UnitGetOwner(u))) > 0.0 ||
+            StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, kind, "CostResource[Vespene]", UnitGetOwner(u))) > 0.0;
+    }
+    return worker || UnitWeaponCount(u) > 0 || UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent) > 0.0;
+}
+
+bool APCM4_SacrificeEligible(unit u) {
+    string kind;
+    if (!APCM4_PlayerEligible(u, true)) { return false; }
+    kind = UnitGetType(u);
+    return !APRG_IsWorkerTypeForDeath(kind) && !UnitTypeTestAttribute(kind, c_unitAttributeStructure) &&
+        UnitWeaponCount(u) > 0 && !APRG_DeathSpawnExcluded(u, kind);
+}
+
+bool APCM4_EnemyEligible(unit u) {
+    string kind;
+    int owner;
+    if (!APCM4_RealUnit(u, false)) { return false; }
+    kind = UnitGetType(u);
+    owner = UnitGetOwner(u);
+    return owner > 0 && owner < c_playerAny &&
+        libNtve_gf_PlayerIsEnemy(owner, APRG_GetPrimaryPlayer(), libNtve_ge_PlayerRelation_Enemy) &&
+        !UnitTypeTestAttribute(kind, c_unitAttributeStructure) && UnitWeaponCount(u) > 0 &&
+        !APRG_DeathSpawnExcluded(u, kind);
+}
+
+void APCM4_RemoveBehavior(unit u, string behavior) {
+    if (u != null && UnitIsValid(u) && UnitBehaviorCount(u, behavior) > 0) {
+        UnitBehaviorRemove(u, behavior, UnitBehaviorCount(u, behavior));
+    }
+}
+
+void APCM4_RefreshBehavior(unit u, string behavior) {
+    if (UnitBehaviorCount(u, behavior) == 0) { UnitBehaviorAdd(u, behavior, u, 1); }
+    else { UnitBehaviorSetDurationRemaining(u, behavior, 1.25); }
+}
+
+void APCM4_Notify(string key) {
+    UIDisplayMessage(PlayerGroupSingle(APRG_GetPrimaryPlayer()), c_messageAreaSubtitle, StringExternal(key));
+}
+
+int APCM4_BotSlot(unit u) {
+    int i;
+    i = 0;
+    while (i < 2) {
+        if (u != null && g_apcm4Bots[i] == u) { return i; }
+        i = i + 1;
+    }
+    return -1;
+}
+
+bool APCM4_Busy(unit u) {
+    int i;
+    if (u == null) { return true; }
+    i = 0;
+    while (i < 9) {
+        if (i < 8 && g_apcm4Fusion[i] == u) { return true; }
+        if (i < 4 && g_apcm4Leaders[i] == u) { return true; }
+        if (i < 3 && g_apcm4Elites[i] == u) { return true; }
+        if (g_apcm4Guards[i] == u) { return true; }
+        i = i + 1;
+    }
+    return APCM4_BotSlot(u) >= 0;
+}
+
+void APCM4_ClearTeam(int team) {
+    int j;
+    unit elite;
+    elite = g_apcm4Elites[team];
+    g_apcm4Elites[team] = null;
+    APCM4_RemoveBehavior(elite, "AP_CM4_HardenedCap");
+    APCM4_RemoveBehavior(elite, "AP_CM4_HardenedElite");
+    j = team * 3;
+    while (j < team * 3 + 3) {
+        APCM4_RemoveBehavior(g_apcm4Guards[j], "AP_CM4_HardenedGuard");
+        g_apcm4Guards[j] = null;
+        j = j + 1;
+    }
+}
+
+void APCM4_RefreshTeam(int team) {
+    int j;
+    int alive;
+    unit elite;
+    unit guard;
+    elite = g_apcm4Elites[team];
+    if (elite == null) { return; }
+    if (!APCM4_Has(APCM4_HARDENED) || !APCM4_EnemyEligible(elite) ||
+        UnitGetOwner(elite) != g_apcm4EliteOwner[team] || UnitGetType(elite) != g_apcm4EliteType[team]) {
+        APCM4_ClearTeam(team);
+        return;
+    }
+    alive = 0;
+    j = team * 3;
+    while (j < team * 3 + 3) {
+        guard = g_apcm4Guards[j];
+        if (guard != null) {
+            if (!APCM4_EnemyEligible(guard) || UnitGetOwner(guard) != g_apcm4GuardOwner[j] ||
+                UnitGetOwner(guard) != UnitGetOwner(elite) || UnitGetType(guard) != g_apcm4GuardType[j]) {
+                APCM4_RemoveBehavior(guard, "AP_CM4_HardenedGuard");
+                g_apcm4Guards[j] = null;
+            }
+            else { alive = alive + 1; }
+        }
+        j = j + 1;
+    }
+    if (alive > 0) { APCM4_RefreshBehavior(elite, "AP_CM4_HardenedCap"); }
+    else { APCM4_RemoveBehavior(elite, "AP_CM4_HardenedCap"); }
+}
+
+void APCM4_Forget(unit u) {
+    int i;
+    int team;
+    if (u == null) { return; }
+    i = 0;
+    while (i < 8) {
+        if (g_apcm4Fusion[i] == u) {
+            g_apcm4Fusion[i] = null;
+            APCM4_RemoveBehavior(u, "AP_CM4_FusionCarrier");
+        }
+        if (i < 4 && g_apcm4Leaders[i] == u) {
+            g_apcm4Leaders[i] = null;
+            APCM4_RemoveBehavior(u, "AP_CM4_InspirationLeader");
+        }
+        if (i < 3 && g_apcm4Elites[i] == u) { APCM4_ClearTeam(i); }
+        if (i < 2 && g_apcm4Bots[i] == u) {
+            g_apcm4Bots[i] = null;
+            g_apcm4PendingVictim[i] = null;
+        }
+        if (i < 2 && g_apcm4PendingVictim[i] == u) { g_apcm4PendingVictim[i] = null; }
+        i = i + 1;
+    }
+    team = 0;
+    while (team < 3) {
+        i = team * 3;
+        while (i < team * 3 + 3) {
+            if (g_apcm4Guards[i] == u) {
+                g_apcm4Guards[i] = null;
+                APCM4_RemoveBehavior(u, "AP_CM4_HardenedGuard");
+            }
+            i = i + 1;
+        }
+        APCM4_RefreshTeam(team);
+        team = team + 1;
+    }
+    APCM4_RemoveBehavior(u, "AP_CM4_FusionVictim");
+    if (g_apcm4Victims != null) { UnitGroupRemove(g_apcm4Victims, u); }
+}
+
+void APCM4_ClearVictims() {
+    int i;
+    if (g_apcm4Victims == null) { return; }
+    i = UnitGroupCount(g_apcm4Victims, c_unitCountAll);
+    while (i > 0) {
+        APCM4_RemoveBehavior(UnitGroupUnitFromEnd(g_apcm4Victims, i), "AP_CM4_FusionVictim");
+        i = i - 1;
+    }
+    UnitGroupClear(g_apcm4Victims);
+}
+
+void APCM4_MarkVictims() {
+    unitgroup current;
+    unitgroup accepted;
+    unit u;
+    int i;
+    if (!APCM4_Has(APCM4_FUSION) && !APCM4_Has(APCM4_KILLBOTS)) { APCM4_ClearVictims(); return; }
+    current = UnitGroup(null, APRG_GetPrimaryPlayer(), RegionPlayableMap(),
+        UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterUncommandable),
+            (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) |
+            (1 << (c_targetFilterInvulnerable - 32)) | (1 << (c_targetFilterHallucination - 32))), 0);
+    accepted = UnitGroupEmpty();
+    i = UnitGroupCount(current, c_unitCountAlive);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(current, i);
+        if (APCM4_PlayerEligible(u, false)) {
+            UnitGroupAdd(accepted, u);
+            if (UnitBehaviorCount(u, "AP_CM4_FusionVictim") == 0) { UnitBehaviorAdd(u, "AP_CM4_FusionVictim", u, 1); }
+            else { UnitBehaviorSetDurationRemaining(u, "AP_CM4_FusionVictim", 2.5); }
+        }
+        i = i - 1;
+    }
+    if (g_apcm4Victims != null) {
+        i = UnitGroupCount(g_apcm4Victims, c_unitCountAll);
+        while (i > 0) {
+            u = UnitGroupUnitFromEnd(g_apcm4Victims, i);
+            if (!UnitGroupHasUnit(accepted, u)) { APCM4_RemoveBehavior(u, "AP_CM4_FusionVictim"); }
+            i = i - 1;
+        }
+    }
+    g_apcm4Victims = accepted;
+}
+
+int APCM4_Quota(int count, int step, int cap) {
+    int quota;
+    quota = 0;
+    while (count > 0 && quota < cap) {
+        quota = quota + 1;
+        count = count - step;
+    }
+    return quota;
+}
+
+bool APCM4_ArmTeam(unit elite, int team, unitgroup pool) {
+    int i;
+    int j;
+    int linked;
+    unit candidate;
+    unit closest;
+    fixed distance;
+    fixed best;
+    linked = 0;
+    j = team * 3;
+    while (j < team * 3 + 3) {
+        closest = null;
+        best = 12.01;
+        i = UnitGroupCount(pool, c_unitCountAlive);
+        while (i > 0) {
+            candidate = UnitGroupUnitFromEnd(pool, i);
+            if (candidate != elite && APCM4_EnemyEligible(candidate) && !APCM4_Busy(candidate) && UnitGetOwner(candidate) == UnitGetOwner(elite)) {
+                distance = DistanceBetweenPoints(UnitGetPosition(candidate), UnitGetPosition(elite));
+                if (distance <= 12.0 && distance < best) { closest = candidate; best = distance; }
+            }
+            i = i - 1;
+        }
+        if (closest != null) {
+            g_apcm4Guards[j] = closest;
+            g_apcm4GuardOwner[j] = UnitGetOwner(closest);
+            g_apcm4GuardType[j] = UnitGetType(closest);
+            linked = linked + 1;
+        }
+        j = j + 1;
+    }
+    if (linked == 0) { return false; }
+    g_apcm4Elites[team] = elite;
+    g_apcm4EliteOwner[team] = UnitGetOwner(elite);
+    g_apcm4EliteType[team] = UnitGetType(elite);
+    UnitBehaviorAdd(elite, "AP_CM4_HardenedElite", elite, 1);
+    j = team * 3;
+    while (j < team * 3 + 3) {
+        if (g_apcm4Guards[j] != null) { UnitBehaviorAdd(g_apcm4Guards[j], "AP_CM4_HardenedGuard", g_apcm4Guards[j], 1); }
+        j = j + 1;
+    }
+    APCM4_RefreshTeam(team);
+    return true;
+}
+
+void APCM4_SelectRoles() {
+    unitgroup pool;
+    unitgroup scan;
+    unit u;
+    int i;
+    int j;
+    int count;
+    int offset;
+    int index;
+    int fusionQuota;
+    int leaderQuota;
+    int teamQuota;
+    scan = UnitGroupAlliance(APRG_GetPrimaryPlayer(), c_unitAllianceEnemy, RegionPlayableMap(),
+        UnitFilter(0, 0, (1 << c_targetFilterStructure) | (1 << c_targetFilterWorker) | (1 << c_targetFilterMissile),
+            (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32))), 512);
+    pool = UnitGroupEmpty();
+    i = UnitGroupCount(scan, c_unitCountAlive);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(scan, i);
+        if (APCM4_EnemyEligible(u)) { UnitGroupAdd(pool, u); }
+        i = i - 1;
+    }
+    count = UnitGroupCount(pool, c_unitCountAlive);
+    if (count == 0) { return; }
+    fusionQuota = APCM4_Quota(count, 20, 8);
+    leaderQuota = APCM4_Quota(count, 50, 4);
+    teamQuota = APCM4_Quota(count, 70, 3);
+    offset = RandomInt(0, count - 1);
+    i = 0;
+    while (i < count) {
+        index = ((i + offset) % count) + 1;
+        u = UnitGroupUnitFromEnd(pool, index);
+        if (!APCM4_Busy(u)) {
+            j = 0;
+            while (APCM4_Has(APCM4_HARDENED) && j < teamQuota && !APCM4_Busy(u)) {
+                if (g_apcm4Elites[j] == null) { APCM4_ArmTeam(u, j, pool); }
+                j = j + 1;
+            }
+            j = 0;
+            while (APCM4_Has(APCM4_INSPIRATION) && j < leaderQuota && !APCM4_Busy(u)) {
+                if (g_apcm4Leaders[j] == null) {
+                    g_apcm4Leaders[j] = u;
+                    g_apcm4LeaderOwner[j] = UnitGetOwner(u);
+                    g_apcm4LeaderType[j] = UnitGetType(u);
+                    UnitBehaviorAdd(u, "AP_CM4_InspirationLeader", u, 1);
+                }
+                j = j + 1;
+            }
+            j = 0;
+            while (APCM4_Has(APCM4_FUSION) && j < fusionQuota && !APCM4_Busy(u)) {
+                if (g_apcm4Fusion[j] == null) {
+                    g_apcm4Fusion[j] = u;
+                    g_apcm4FusionOwner[j] = UnitGetOwner(u);
+                    g_apcm4FusionType[j] = UnitGetType(u);
+                    UnitBehaviorAdd(u, "AP_CM4_FusionCarrier", u, 1);
+                }
+                j = j + 1;
+            }
+        }
+        i = i + 1;
+    }
+}
+
+void APCM4_BreakShield(int slot) {
+    unit bot;
+    bool first;
+    bot = g_apcm4Bots[slot];
+    if (bot == null || !UnitIsAlive(bot)) { return; }
+    first = !g_apcm4BotBroken[slot];
+    g_apcm4BotBroken[slot] = true;
+    g_apcm4ShieldBusy = true;
+    UnitSetPropertyFixed(bot, c_unitPropShieldsMax, 0.0);
+    UnitSetPropertyFixed(bot, c_unitPropShields, 0.0);
+    g_apcm4ShieldBusy = false;
+    if (first) { APCM4_Notify("Slay/CoopFour/KillBotShieldBreak"); }
+}
+
+bool APCM4_ShieldChanged(bool testConds, bool runActions) {
+    int slot;
+    unit bot;
+    fixed shields;
+    if (!runActions || g_apcm4ShieldBusy) { return true; }
+    bot = EventUnit();
+    slot = APCM4_BotSlot(bot);
+    if (slot < 0 || !UnitIsAlive(bot) || UnitGetOwner(bot) != g_apcm4BotOwner[slot]) { return true; }
+    shields = UnitGetPropertyFixed(bot, c_unitPropShields, c_unitPropCurrent);
+    if (!g_apcm4BotShieldArmed[slot]) {
+        if (shields > 0.0) { g_apcm4BotShieldArmed[slot] = true; }
+        return true;
+    }
+    if (g_apcm4BotBroken[slot] || shields <= 0.0) { APCM4_BreakShield(slot); }
+    return true;
+}
+
+unit APCM4_PlayerTarget(point origin) {
+    int i;
+    unit u;
+    unit best;
+    fixed distance;
+    fixed bestDistance;
+    bool combat;
+    bool bestCombat;
+    best = null;
+    bestDistance = 999999.0;
+    bestCombat = false;
+    if (g_apcm4Victims == null) { return null; }
+    i = UnitGroupCount(g_apcm4Victims, c_unitCountAlive);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(g_apcm4Victims, i);
+        if (APCM4_PlayerEligible(u, false)) {
+            combat = APCM4_SacrificeEligible(u);
+            distance = DistanceBetweenPoints(origin, UnitGetPosition(u));
+            if (best == null || (combat && !bestCombat) || (combat == bestCombat && distance < bestDistance)) {
+                best = u; bestDistance = distance; bestCombat = combat;
+            }
+        }
+        i = i - 1;
+    }
+    return best;
+}
+
+void APCM4_Maintain() {
+    int i;
+    unit u;
+    unit target;
+    fixed now;
+    now = GameGetMissionTime();
+    i = 0;
+    while (i < 8) {
+        u = g_apcm4Fusion[i];
+        if (u != null && (!APCM4_Has(APCM4_FUSION) || !APCM4_EnemyEligible(u) ||
+            UnitGetOwner(u) != g_apcm4FusionOwner[i] || UnitGetType(u) != g_apcm4FusionType[i])) { APCM4_Forget(u); }
+        if (i < 4) {
+            u = g_apcm4Leaders[i];
+            if (u != null && (!APCM4_Has(APCM4_INSPIRATION) || !APCM4_EnemyEligible(u) ||
+                UnitGetOwner(u) != g_apcm4LeaderOwner[i] || UnitGetType(u) != g_apcm4LeaderType[i])) { APCM4_Forget(u); }
+        }
+        if (i < 3) { APCM4_RefreshTeam(i); }
+        if (i < 2) {
+            u = g_apcm4Bots[i];
+            if (u != null) {
+                if (!APCM4_Has(APCM4_KILLBOTS) || !UnitIsAlive(u) || UnitGetType(u) != "AP_CM4_KillBot" || UnitGetOwner(u) != g_apcm4BotOwner[i] ||
+                    !libNtve_gf_PlayerIsEnemy(UnitGetOwner(u), APRG_GetPrimaryPlayer(), libNtve_ge_PlayerRelation_Enemy)) {
+                    g_apcm4Bots[i] = null;
+                    g_apcm4PendingVictim[i] = null;
+                    if (UnitIsValid(u)) { UnitRemove(u); }
+                }
+                else {
+                    if (UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent) > 0.0) { g_apcm4BotShieldArmed[i] = true; }
+                    if (g_apcm4BotBroken[i] || (g_apcm4BotShieldArmed[i] && UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent) <= 0.0)) { APCM4_BreakShield(i); }
+                    if (now >= g_apcm4BotNextOrder[i]) {
+                        g_apcm4BotNextOrder[i] = now + 4.0;
+                        if (!AIUnitIsInCombat(u)) {
+                            target = APCM4_PlayerTarget(UnitGetPosition(u));
+                            if (target != null) { UnitIssueOrder(u, OrderTargetingPoint(AbilityCommand("attack", 0), UnitGetPosition(target)), c_orderQueueReplace); }
+                        }
+                    }
+                }
+            }
+            if (g_apcm4PendingVictim[i] != null && now > g_apcm4PendingTime[i] + 1.0) { g_apcm4PendingVictim[i] = null; }
+        }
+        i = i + 1;
+    }
+}
+
+bool APCM4_SpawnPointAllowed(point p, point home, point target, int player) {
+    return p != null && RegionContainsPoint(RegionPlayableMap(), p) && PointPathingPassable(p) &&
+        DistanceBetweenPoints(p, home) >= 25.0 && APRG_LabRatEnemySpawnAllowed(p, player) &&
+        !APRG_PointNearRakShirDuel(p, 24.0) && PointPathingIsConnected(p, target);
+}
+
+void APCM4_SpawnBot() {
+    int slot;
+    int i;
+    int count;
+    int owner;
+    int player;
+    unit homeUnit;
+    unit targetUnit;
+    unit anchor;
+    unit bot;
+    unitgroup hostiles;
+    unitgroup created;
+    point home;
+    point target;
+    point candidate;
+    if (!APRG_MutationSpawnsReady() || g_apcm4NextBot < 0.0 || GameGetMissionTime() < g_apcm4NextBot) { return; }
+    slot = 0;
+    while (slot < 2 && g_apcm4Bots[slot] != null) { slot = slot + 1; }
+    if (slot >= 2 || !APCM4_Has(APCM4_KILLBOTS) || !CatalogEntryIsValid(c_gameCatalogUnit, "AP_CM4_KillBot")) { return; }
+    player = APRG_GetPrimaryPlayer();
+    homeUnit = APRG_FindPlayerHomeStructure(player);
+    if (homeUnit != null && UnitIsAlive(homeUnit)) { home = UnitGetPosition(homeUnit); }
+    else {
+        if (g_apcm4Victims == null || UnitGroupCount(g_apcm4Victims, c_unitCountAlive) == 0) { return; }
+        home = UnitGetPosition(UnitGroupUnitFromEnd(g_apcm4Victims, 1));
+    }
+    targetUnit = APCM4_PlayerTarget(home);
+    if (targetUnit == null) { return; }
+    target = UnitGetPosition(targetUnit);
+    hostiles = UnitGroupAlliance(player, c_unitAllianceEnemy, RegionPlayableMap(),
+        UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) |
+            (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32))), 256);
+    count = UnitGroupCount(hostiles, c_unitCountAlive);
+    candidate = null;
+    i = 0;
+    while (i < 32) {
+        if (i < 20 && count > 0) {
+            anchor = UnitGroupUnitFromEnd(hostiles, RandomInt(1, count));
+            candidate = PointWithOffsetPolar(UnitGetPosition(anchor), RandomFixed(3.0, 8.0), RandomFixed(0.0, 360.0));
+        }
+        else { candidate = PointWithOffsetPolar(home, RandomFixed(35.0, 50.0), RandomFixed(0.0, 360.0)); }
+        if (APCM4_SpawnPointAllowed(candidate, home, target, player)) {
+            owner = APRG_FindHostileOwnerNearPoint(player, candidate);
+            if (owner <= 0 || owner >= c_playerAny || !libNtve_gf_PlayerIsEnemy(owner, player, libNtve_ge_PlayerRelation_Enemy)) { owner = APRG_FindFallbackHostilePlayer(player); }
+            if (owner > 0 && owner < c_playerAny && libNtve_gf_PlayerIsEnemy(owner, player, libNtve_ge_PlayerRelation_Enemy)) {
+                created = UnitCreate(1, "AP_CM4_KillBot", 0, owner, candidate, 270.0);
+                bot = UnitGroupUnitFromEnd(created, 1);
+                if (bot != null) {
+                    if (!APCM4_SpawnPointAllowed(UnitGetPosition(bot), home, target, player) || !UnitPathableToPoint(bot, target, 2.0, 1000.0)) { UnitRemove(bot); }
+                    else {
+                        g_apcm4Bots[slot] = bot;
+                        g_apcm4BotOwner[slot] = owner;
+                        g_apcm4BotBroken[slot] = false;
+                        g_apcm4BotShieldArmed[slot] = UnitGetPropertyFixed(bot, c_unitPropShields, c_unitPropCurrent) > 0.0;
+                        g_apcm4BotNextOrder[slot] = GameGetMissionTime() + 4.0;
+                        g_apcm4PendingVictim[slot] = null;
+                        g_apcm4LastKillTag[slot] = 0;
+                        UnitIssueOrder(bot, OrderTargetingPoint(AbilityCommand("attack", 0), target), c_orderQueueReplace);
+                        APCM4_Notify("Slay/CoopFour/KillBotSpawn");
+                        return;
+                    }
+                }
+            }
+        }
+        i = i + 1;
+    }
+}
+
+bool APCM4_FatalDamage(bool testConds, bool runActions) {
+    int slot;
+    unit victim;
+    fixed now;
+    if (!runActions || !g_aprgStarted || !APCM4_Has(APCM4_KILLBOTS)) { return true; }
+    victim = EventUnit();
+    slot = APCM4_BotSlot(EventUnitDamageSourceUnit());
+    now = GameGetMissionTime();
+    if (slot < 0 || !APCM4_SacrificeEligible(victim)) { return true; }
+    if (g_apcm4LastKillTag[slot] == UnitGetTag(victim) && g_apcm4LastKillTime[slot] == now) { return true; }
+    g_apcm4PendingVictim[slot] = victim;
+    g_apcm4PendingTime[slot] = now;
+    return true;
+}
+
+bool APCM4_Death(bool testConds, bool runActions) {
+    unit dead;
+    unit source;
+    unit bot;
+    point deathPoint;
+    int i;
+    int owner;
+    int slot;
+    bool fusion;
+    bool botDeath;
+    bool gameplayDeath;
+    fixed now;
+    fixed shields;
+    if (!runActions || !g_aprgStarted) { return true; }
+    dead = EventUnit();
+    if (dead == null) { return true; }
+    gameplayDeath = APRG_GameplayDeathAllowed(dead);
+    now = GameGetMissionTime();
+    source = EventUnitDamageSourceUnit();
+    slot = APCM4_BotSlot(source);
+    botDeath = APCM4_BotSlot(dead) >= 0;
+    if (slot < 0 && source == null && EventUnitDamageEffect() == "AP_CM4_KillBotDamage") {
+        i = 0;
+        while (i < 2) {
+            if (g_apcm4PendingVictim[i] == dead && now <= g_apcm4PendingTime[i] + 1.0) { slot = i; }
+            i = i + 1;
+        }
+    }
+    if (slot < 0 && source != null) {
+        i = 0;
+        while (i < 2) {
+            if (g_apcm4PendingVictim[i] == dead) { g_apcm4PendingVictim[i] = null; }
+            i = i + 1;
+        }
+    }
+    if (gameplayDeath && slot >= 0 && APCM4_Has(APCM4_KILLBOTS) && APCM4_SacrificeEligible(dead)) {
+        bot = g_apcm4Bots[slot];
+        if (bot != null && UnitIsAlive(bot) && UnitGetOwner(bot) == g_apcm4BotOwner[slot] &&
+            !(g_apcm4LastKillTag[slot] == UnitGetTag(dead) && g_apcm4LastKillTime[slot] == now)) {
+            g_apcm4LastKillTag[slot] = UnitGetTag(dead);
+            g_apcm4LastKillTime[slot] = now;
+            shields = UnitGetPropertyFixed(bot, c_unitPropShields, c_unitPropCurrent);
+            if (!g_apcm4BotBroken[slot] && shields > 0.0) {
+                UnitSetPropertyFixed(bot, c_unitPropShields, MaxF(0.0, shields - 500.0));
+                if (shields <= 500.0) { APCM4_BreakShield(slot); }
+            }
+        }
+        g_apcm4PendingVictim[slot] = null;
+    }
+    fusion = false;
+    owner = -1;
+    deathPoint = UnitGetPosition(dead);
+    i = 0;
+    while (i < 8) {
+        if (g_apcm4Fusion[i] == dead) {
+            owner = g_apcm4FusionOwner[i];
+            fusion = gameplayDeath && APCM4_Has(APCM4_FUSION) && UnitGetOwner(dead) == owner &&
+                UnitGetType(dead) == g_apcm4FusionType[i] && !APCM4_Protected(dead) &&
+                libNtve_gf_PlayerIsEnemy(owner, APRG_GetPrimaryPlayer(), libNtve_ge_PlayerRelation_Enemy);
+            // Clear the handle before executing any effect or cleanup event.
+            g_apcm4Fusion[i] = null;
+            APCM4_RemoveBehavior(dead, "AP_CM4_FusionCarrier");
+        }
+        i = i + 1;
+    }
+    APCM4_Forget(dead);
+    if (fusion && deathPoint != null) { PlayerCreateEffectPoint(owner, "AP_CM4_FusionWarning", deathPoint); }
+    if (botDeath && APCM4_Has(APCM4_KILLBOTS)) { APCM4_Notify("Slay/CoopFour/KillBotDeath"); }
+    return true;
+}
+
+bool APCM4_Cleanup(bool testConds, bool runActions) {
+    unit u;
+    int slot;
+    bool capturedBot;
+    if (!runActions) { return true; }
+    u = EventUnit();
+    slot = APCM4_BotSlot(u);
+    capturedBot = slot >= 0 && UnitGetOwner(u) != g_apcm4BotOwner[slot];
+    // Removed units and ownership changes never start death effects.
+    APCM4_Forget(u);
+    if (capturedBot && UnitIsValid(u) && UnitIsAlive(u)) { UnitRemove(u); }
+    return true;
+}
+
+bool APCM4_Tick(bool testConds, bool runActions) {
+    fixed now;
+    bool enabled;
+    if (!runActions || !g_aprgStarted) { return true; }
+    now = GameGetMissionTime();
+    enabled = APCM4_Has(APCM4_FUSION) || APCM4_Has(APCM4_INSPIRATION) || APCM4_Has(APCM4_HARDENED) || APCM4_Has(APCM4_KILLBOTS);
+    if (!enabled) {
+        if (g_apcm4Active) {
+            APCM4_Maintain();
+            APCM4_ClearVictims();
+            g_apcm4Active = false;
+            g_apcm4NextSelect = now + 45.0;
+            g_apcm4NextBot = -1.0;
+        }
+        return true;
+    }
+    if (!APRG_MutationSpawnsReady()) { return true; }
+    g_apcm4Active = true;
+    APCM4_MarkVictims();
+    APCM4_Maintain();
+    if (now >= g_apcm4NextSelect) {
+        g_apcm4NextSelect = now + 20.0;
+        if (APCM4_Has(APCM4_FUSION) || APCM4_Has(APCM4_INSPIRATION) || APCM4_Has(APCM4_HARDENED)) { APCM4_SelectRoles(); }
+    }
+    // Phase handoffs set their own deadline. Otherwise start on the first
+    // playable tick, never at an absolute mission timestamp.
+    if (!APCM4_Has(APCM4_KILLBOTS)) { g_apcm4NextBot = -1.0; }
+    else if (g_apcm4NextBot < 0.0) { g_apcm4NextBot = now + 180.0; }
+    else if (now >= g_apcm4NextBot) {
+        APCM4_SpawnBot();
+        g_apcm4NextBot = now + 180.0;
+    }
+    return true;
+}
+
+void APCM4_Init() {
+    trigger t;
+    if (g_apcm4Initialized) { return; }
+    g_apcm4Initialized = true;
+    t = TriggerCreate("APCM4_Tick");
+    TriggerAddEventTimePeriodic(t, 0.5, c_timeGame);
+    t = TriggerCreate("APCM4_Death");
+    TriggerAddEventUnitDied(t, null);
+    t = TriggerCreate("APCM4_Cleanup");
+    TriggerAddEventUnitRemoved(t, null);
+    TriggerAddEventUnitChangeOwner(t, null);
+    t = TriggerCreate("APCM4_FatalDamage");
+    TriggerAddEventUnitDamaged(t, null, c_unitDamageTypeAny, c_unitDamageFatal, "AP_CM4_KillBotDamage");
+    t = TriggerCreate("APCM4_ShieldChanged");
+    TriggerAddEventUnitProperty(t, null, c_unitPropShields);
+}

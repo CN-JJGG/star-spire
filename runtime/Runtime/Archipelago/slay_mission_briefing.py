@@ -77,9 +77,12 @@ def mission_model(ctx, mid):
                 status = lang('Active this battle', '本关生效') if name in active_names else lang('Disabled', '本关停用') if name in disabled else lang('Not prepared', '未准备') if prefix == gear.POTION and effect not in inventory.get('pending', []) else lang('Not applicable', '不适用于本关')
                 equipment.append(dict(name=tr(s.shop_entry_display_name(name)), description=tr(gear.effect_description(s, name)),
                                       icon=entry.get('icon', ''), status=status, count=count, kind=prefix))
+        from slay_gear_rules import economy_relic_mask
+        economy=economy_relic_mask(s,ctx,mid,active)
         def effects(names):
             return [dict(id=name, name=tr(s.EFFECT_DISPLAY_NAMES.get(name, name)),
-                         description=tr(s.EFFECT_DESCRIPTIONS.get(name, '')),
+                         description=(lang(*gear.ECONOMY_DESCRIPTIONS[name]) if economy & gear.ECONOMY_RELIC_BITS.get(name,0)
+                                      else tr(s.EFFECT_DESCRIPTIONS.get(name, ''))),
                          severity=int(s.GOLDEN_GOOSE_MUTATIONS.get(name, 0)),
                          icon=__import__('slay_assets_resolver').effect_icon(name)) for name in names]
         base=(300,300,400,500,500)[max(0,min(4,int(data.get('mission_pool',0))))]

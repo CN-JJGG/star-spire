@@ -10,7 +10,8 @@ def pending(s,ctx):
     if not s.enabled(ctx) or not s.state_ready(ctx):return []
     __import__('slay_initial_relics').sync_battles(s,ctx)
     data=records(s,ctx).setdefault('battle_supplies',{'claimed':[],'offers':{}})
-    claimed = set(data['claimed'])
+    data.setdefault('offers', {})
+    claimed = set(data.setdefault('claimed', []))
     remaining = [mid for mid in completed_battles(s,ctx) if mid not in claimed]
     from slay_commanders import recruitment_id, RECRUIT_INTERVAL
     if recruitment_id(ctx.slay_config) == 'mengsk':
@@ -43,9 +44,15 @@ def _roll_drops(s,ctx):
     data=records(s,ctx)['battle_supplies'];rolls=data.setdefault('drops',{})
     chance=int(data.get('potion_chance',20))
     if chance in (30,60,90):chance=chance*2//3
+    claimed = set(data['claimed'])
     for mid in completed_battles(s,ctx):
         key=str(mid)
-        if mid in data['claimed']:continue
+        if mid in claimed:continue
+        # Pre-ledger saves kept their initial roll on the offer itself.
+        legacy=data.get('offers',{}).get(key) or {}
+        if key not in rolls and ('potion' in legacy or 'relic' in legacy):
+            rolls[key]={field:legacy.get(field) for field in ('potion','relic','potion_chance')}
+            rolls[key]['balance_version']=legacy.get('balance_version',3)
         if key in rolls:
             old=rolls[key]
             if old.get('potion') and (not is_combat(old['potion']) or not commander_allows_potion(ctx,old['potion'])):
@@ -146,14 +153,20 @@ def _offers(s,ctx,mid):
     from slay_commanders import recruitment_id, recruitment, RECRUIT_INTERVAL
     cid=recruitment_id(ctx.slay_config)
     version=5 if cid else 3
-    current=saved.get(key,{})
+    current=saved.get(key) or {}
+    # Keep already rolled rewards when only the recruit cards were persisted.
+    drop=records(s,ctx)['battle_supplies'].get('drops',{}).get(key,{})
+    if current and drop:
+        for field in ('potion','relic'):
+            if not current.get(field) and drop.get(field):
+                current[field]=drop[field]
     floor_offer = cid == "mengsk" and key.startswith("floor:")
     due=floor_offer or cid and cid != "mengsk" and (completed_battles(s,ctx).index(mid)+1)% RECRUIT_INTERVAL[cid]==0
     kind,pool=recruitment(s,ctx) if due else (None,[])
     from slay_checkpoint_cards import limit_reached
     capped=kind=='technology' and limit_reached(s,ctx,mid)
     if capped:pool=[]
-    stale=bool(cid and (current.get('recruit_kind')!=kind or not set(current.get('items',())).issubset(pool) or (pool and not current.get('items'))))
+    stale=bool(cid and (current.get('recruit_kind')!=kind or not set(current.get('items') or ()).issubset(pool) or (pool and not current.get('items'))))
     from slay_adventure_gear import restricted_blessing_relic
     from slay_battle_potions import is_combat, commander_allows_potion
     from slay_adventure_gear import random_relic_allowed
@@ -164,13 +177,13 @@ def _offers(s,ctx,mid):
         if invalid_potion: current['potion'] = drop.get('potion')
         if invalid_relic: current['relic'] = drop.get('relic')
         s._persist_state(ctx)
-    if current.get('offer_version')!=version or stale or restricted_blessing_relic(ctx,current.get('relic')):
+    if current.get('offer_version')!=version or current.get('items') is None or stale or restricted_blessing_relic(ctx,current.get('relic')):
         # Replace legacy three-way item choices without touching existing drop results.
         if floor_offer:
             existing = dict(current, potion=None, relic=None)
         else:
             drop = roll_drops(s,ctx)[key]
-            existing = dict(current or drop, relic=drop.get('relic'))
+            existing = dict(current or drop, potion=drop.get('potion'), relic=drop.get('relic'))
             node=(s.node(ctx,mid) or {}) if mid>=0 else s.state(ctx)['endless']['history'][-mid-1]
             if not node.get('high_risk'):existing['relic']=None
         existing.update(items=[] if capped else victory_items(s,ctx,mid),offer_version=version,recruiter=cid,recruit_kind=kind)
@@ -183,15 +196,23 @@ def _offers(s,ctx,mid):
         s._persist_state(ctx)
     return offer
 
+def unclaimed_drops(s,ctx,mid,reward):
+    from slay_expedition import records
+    ledger=records(s,ctx)['battle_supplies']
+    if str(mid) in ledger.get('received_drops',{}):return {}
+    return {kind:reward[kind] for kind in ('potion','relic') if reward.get(kind)}
+
+
 def discard_drop(s,ctx,mid,kind,expected):
     if kind not in ("potion","relic") or not expected:return False
     reward=offers(s,ctx,mid)
-    if not reward or reward.get(kind)!=expected:return False
+    if not reward or unclaimed_drops(s,ctx,mid,reward).get(kind)!=expected:return False
     from slay_expedition import records,transaction
     def remove():
         ledger=records(s,ctx)["battle_supplies"]
         for key in ("offers","drops"):
-            ledger[key][str(mid)][kind]=None
+            row=ledger.get(key,{}).get(str(mid))
+            if row is not None:row[kind]=None
         return True
     return transaction(s,ctx,remove)
 
@@ -233,6 +254,8 @@ def claim(s,ctx,mid,name):
             __import__('slay_adventure_shop').defer_reward_stock(s,ctx)
         if name is not None:
             grant(s,ctx,[name])
+            if (reward.get('recruit_kind')=='unit' or not reward.get('recruiter')) and not __import__('slay_dehaka_genetics').enabled(ctx):
+                __import__('slay_relic_expansion').punch_card(s,ctx)
             if reward.get('recruit_kind')=='technology':
                 __import__('slay_overmind').free_tech(s,ctx,'recruit:'+str(mid),name)
         receipt=receive_drops(s,ctx,mid,reward)

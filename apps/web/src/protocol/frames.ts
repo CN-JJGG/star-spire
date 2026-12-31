@@ -59,6 +59,8 @@ export interface ChartNode {
 /** session.py:394-407 —— report_snapshot() 的整帧；这些键全在同一个 dict(...) 里，无一可选。 */
 export interface RouteFrame extends FrameBase, SupportStatus {
   event: "route";
+  /** 存档清单中的旅程名。旧版回放帧可能缺失。 */
+  journeyName?: string;
   /** facility.py:19-21 —— "dehaka"，否则 recruitment_id(...)（六指挥官之一）。 */
   commander: string;
   running: boolean;
@@ -150,6 +152,13 @@ export interface VictoryFrame extends FrameBase {
 export interface LaunchFrame extends FrameBase {
   event: "launch";
   accepted: boolean;
+}
+
+export interface LaunchStatusFrame extends FrameBase {
+  event: "launch_status";
+  stage: string;
+  cancelToken?: string | null;
+  elapsed?: number;
 }
 
 /**
@@ -250,7 +259,8 @@ export interface RewardChoicesFrame extends ChoicesBase {
   unit: boolean;
   /** rewards.py:63-64 有 checkpoint 行时是 dict（count 可以是 0）；:110 可能显式 null。 */
   refresh: RefreshToken | null;
-  /** rewards.py:46-64 —— 只有「科技/器官抽取」那一支带 drops；常规战后补给帧（:110）没有这个键。 */
+  /** 纯战后掉落一并领取，选卡帧的 drops 则是随卡附赠的物品。 */
+  claimAll?: boolean;
   drops?: DropOption[];
   scene?: undefined;
   preview?: undefined;
@@ -875,6 +885,7 @@ export type Frame =
   | VictoryFrame
   | SettlementFrame
   | LaunchFrame
+  | LaunchStatusFrame
   | SavePromptFrame
   | ClosedFrame
   | ShopFrame

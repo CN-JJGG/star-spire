@@ -38,6 +38,11 @@ _NOTICES_EN = {
     "Nydus": "Naktul has completed your first Nydus Network and refunded its cost.",
 }
 _BUFFS = {
+    "Rush": ("扎加拉的突袭", "增援部队移动速度提高20%。"),
+    "Execution": ("掠食器官", "对生命值低于30%的目标造成的伤害提高15%。"),
+    "Legion": ("感染军团", "按编制循环出击，军团扩编后每批最多6队（30人口）。由电脑控制，不占玩家人口，最多存活90秒。"),
+    "LegionGuard": ("感染甲壳", "刚刚部署，受到的伤害降低20%，持续10秒。"),
+    "LegionMatrix": ("感染母体", "感染军团最大生命和伤害提高15%。"),
     "Will1": ("侵略虫群", "攻击速度和移动速度提高10%。"),
     "Will2": ("再生修补", "每秒恢复1点生命，护甲提高1点。"),
     "Will3": ("天空领主", "空中单位伤害和移动速度提高20%。"),
@@ -53,6 +58,11 @@ _BUFFS = {
     "Tunnel": ("地下帝国", "最大生命提高50%。"),
 }
 _BUFFS_EN = {
+    "Rush": ("Zagara’s Rush", "Reinforcements move 20% faster."),
+    "Execution": ("Predatory Organs", "Deal 15% more damage against targets below 30% life."),
+    "Legion": ("Infested Legion", "Up to 6 squads (30 supply) deploy in rotation at full strength. Computer-controlled, cost no supply and last up to 90 seconds."),
+    "LegionGuard": ("Infested Plating", "Reduces damage taken by 20% for 10 seconds after deployment."),
+    "LegionMatrix": ("Infestation Matrix", "Increases maximum life and damage of the Infested Legion by 15%."),
     "Will1": ("Aggressive Swarm", "Attack and movement speeds increased by 10%."),
     "Will2": ("Regeneration", "Regenerates 1 life per second and gains 1 armor."),
     "Will3": ("Sky Lords", "Air units gain 20% damage and movement speed."),
@@ -68,6 +78,11 @@ _BUFFS_EN = {
     "Tunnel": ("Underground Empire", "Maximum life increased by 50%."),
 }
 _ICONS = {
+    "Rush": "btn-upgrade-zerg-hotsmetabolicboost",
+    "Execution": "btn-ability-zerg-frenzy",
+    "Legion": "btn-unit-zerg-infestedmarine",
+    "LegionGuard": "btn-ability-kerrigan-wildmutation",
+    "LegionMatrix": "btn-ability-zerg-infestation",
     "Will1": "btn-ability-kerrigan-fury",
     "Will2": "btn-ability-zerg-transfusion-color",
     "Will3": "btn-unit-zerg-mutalisk",
@@ -79,7 +94,7 @@ _ICONS = {
     "LeviathanBase": "btn-unit-zerg-leviathan",
     "Leviathan": "btn-unit-zerg-leviathan",
     "Brood": "btn-ability-kerrigan-wildmutation",
-    "Captain": "slay-tactical-info-2901",
+    "Captain": "btn-unit-terran-marine-mengsk",
     "Tunnel": "btn-building-zerg-nydusworm",
 }
 
@@ -95,7 +110,8 @@ def strings(locale="zhCN"):
         values["Behavior/Tooltip/Kh" + name] = tooltip
         if name.startswith("Will"):
             values["Slay/Kh/" + name] = f"{queen} · {title}"
-    return values
+    from slay_kerrigan_field import strings as field_strings
+    return values | field_strings(locale)
 
 
 def catalog():
@@ -107,7 +123,7 @@ def catalog():
         result.append(f'    <MaxStackCount value="{cap}"/><MaxStackCountPerCaster value="{cap}"/>')
         if name in _BUFFS:
             result.append(f'    <Name value="Behavior/Name/Kh{name}"/><Tooltip value="Behavior/Tooltip/Kh{name}"/>')
-            result.append(fr'    <InfoIcon value="Assets\Textures\{_ICONS[name]}.dds"/>')
+            result.append(fr'    <InfoIcon value="Assets\Textures\SpireCards\{_ICONS[name]}.dds"/>')
         else:
             result.append('    <InfoFlags index="Hidden" value="1"/>')
         if attrs or body:
@@ -123,14 +139,14 @@ def catalog():
         return f'<VitalMaxFractionArray index="Life" value="{value}"/>'
     def train(value):
         return f'<RateMultiplierArray index="Progress" value="{value}"/>'
-    buff("Will1", 'AttackSpeedMultiplier="1.1" MoveSpeedMultiplier="1.1"')
+    buff("Will1", 'AdditiveAttackSpeedFactor="0.1" AdditiveMoveSpeedFactor="0.1"')
     buff("Will2", 'LifeArmorBonus="1"', regen("Life", 1))
     buff("Will3", 'MoveSpeedMultiplier="1.2"', damage(0.2))
     buff("Will4", 'WeaponRange="2"', regen("Life", 5))
     buff("Will5", body=train(1.3))
     buff("Will6", body='<VitalRegenFractionArray index="Energy" value="0.5"/>')
     buff("Overlord", body=train(1.1))
-    buff("Ground", 'MoveSpeedMultiplier="1.08"')
+    buff("Ground", 'AdditiveMoveSpeedFactor="0.08"')
     buff("Sky", 'MoveSpeedMultiplier="1.15"')
     buff("Composite", 'LifeArmorBonus="1"')
     buff("Burrow", body=regen("Life", 5))
@@ -138,13 +154,18 @@ def catalog():
     buff("Giant", body=hp(0.2))
     buff("Symbiosis", body=regen("Life", 1))
     buff("Energy", body='<VitalRegenFractionArray index="Energy" value="0.2"/>')
-    buff("Ruins", body='<VitalRegenFractionArray index="Energy" value="0.15"/>', cap=4)
-    buff("Ice", 'MoveSpeedMultiplier="1.08"', cap=4)
+    buff("Ruins", body='<VitalRegenFractionArray index="Energy" value="0.10"/>', cap=4)
+    buff("Ice", 'AdditiveMoveSpeedFactor="0.03"', cap=4)
     buff("Lava", body=damage(0.03), cap=4)
     buff("Primal", body=hp(0.03), cap=4)
     buff("Tunnel", body=hp(0.5))
     buff("LeviathanBase", body=hp(0.2) + regen("Life",3))
     buff("Leviathan", body=hp(0.4) + regen("Life",5))
+    buff("Legion", extra='<Duration value="90"/>', parent="TimedLife")
+    buff("LegionHealth", body=hp(0.10))
+    buff("LegionSpeed", 'AttackSpeedMultiplier="1.10"')
+    buff("LegionGuard", extra='<Duration value="10"/><DamageResponse Location="Defender" Chance="1" ModifyFraction="0.8"/>')
+    buff("LegionMatrix", body=hp(0.15) + damage(0.15))
     buff("Brood", extra='<Duration value="75"/>', parent="TimedLife")
     buff("Captain", body=hp(0.5) + damage(0.15))
     buff("Rush", 'MoveSpeedMultiplier="1.2"')
@@ -155,7 +176,7 @@ def catalog():
     for k in kinds:
         result.append(f'  <CValidatorUnitType id="Kh{k}"><WhichUnit Value="Source"/><Value value="{k}"/></CValidatorUnitType>')
     result.append('  <CValidatorCombine id="KhHybrid"><Type value="Or"/>' + ''.join(f'<CombineArray value="Kh{k}"/>' for k in kinds) + '</CValidatorCombine>')
-    for i in range(1,8):
+    for i in range(1,13):
         buff("Void" + str(i), extra=f'<DamageResponse Location="Defender" Chance="1" ModifyFraction="{1-i*.05:.2f}"><ValidatorArray value="KhHybrid"/></DamageResponse>')
     # The AP unit already swaps to this id for Birth, then back to its combat
     # model. Its tentacle actors publish AP-prefixed scope references.
@@ -185,6 +206,7 @@ def catalog():
         '    <On Terms="Behavior.KhStasis.On" Send="Create"/><On Terms="ActorCreation" Send="TimerSet 3 End"/>',
         '    <On Terms="TimerExpired; TimerName End" Send="Destroy"/><On Terms="UnitDeath" Send="Destroy"/>',
         '  </CActorModel>',
+        __import__('slay_kerrigan_field').catalog(),
         '</Catalog>',
     ])
     return '\n'.join(result) + '\n'

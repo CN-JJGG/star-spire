@@ -180,6 +180,15 @@ def _native_memory_report(text):
     match = re.search(r'<ErrorType>\s*(\w+)', text)
     if match:
         result['error_type'] = match[1]
+    # Only retain the script identifier and game clock, never arguments,
+    # account data, user paths, binary dumps or replay content.
+    context = re.search(r'(?m)^<Set\.FunctionContext>[ \t]+TrigFunc[ \t]+([A-Za-z_]\w{0,127})[ \t]*\r?$', text)
+    if context:
+        result['trigger'] = context[1]
+    for field, key in (('GameLoop', 'game_loop'), ('GameTime', 'game_seconds')):
+        value = re.search(r'(?m)^' + field + r'[ \t]+(\d{1,10}(?:\.\d{1,10})?)[ \t]*\r?$', text)
+        if value:
+            result[key] = int(float(value[1])) if field == 'GameLoop' else float(value[1])
     for name, key in (('Physical Mem Free', 'free_ram_mib'),
                       ('Process Commit Free', 'free_commit_mib'),
                       ('Pagefile Usage', 'game_commit_mib')):
@@ -197,7 +206,9 @@ def _recent_native_error(process):
     for root in startup_log_directories(process):
         if not root.is_dir():
             continue
-        for folder in root.glob('* Error'):
+        for folder in root.iterdir():
+            if not folder.name.endswith((' Error', ' Crash')) or not folder.is_dir():
+                continue
             if folder.is_symlink() or getattr(folder, 'is_junction', lambda: False)():
                 continue
             try:
@@ -218,9 +229,11 @@ def capture_startup_failure(process, error):
     """Keep small native log tails before the API-owned temp folder is removed."""
     record = getattr(process, '_slay_startup_record', None)
     portable = os.environ.get('SLAY_DATA_DIR', '').strip() or os.environ.get('SLAY_PORTABLE_ROOT', '').strip()
+    native = None
     if record and (record.get('process_state_before_cleanup') or {}).get('exit_code') not in (None, 0):
         native = _recent_native_error(process)
         if native:
+            record['native_error'] = native
             LOG.error('SC2 native error near exit: %s', native)
     if not portable or not record or record.get('joined'):
         return None
@@ -232,6 +245,8 @@ def capture_startup_failure(process, error):
               'launcher_integrity_rid': record.get('launcher_integrity_rid'),
               'process_state_before_cleanup': record.get('process_state_before_cleanup'),
               'logs': []}
+    if native:
+        report['native_error'] = native
     roots = startup_log_directories(process)
     cutoff = getattr(process, '_slay_startup_started', time.time()) - 2
     candidates = []
@@ -246,6 +261,8 @@ def capture_startup_failure(process, error):
                 if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
                     continue
                 if path.is_dir() and depth < 2:
+                    if path.name.endswith((' Error', ' Crash')):
+                        continue
                     pending.append((path, depth + 1))
                 elif path.suffix.casefold() in {'.log', '.txt'} and path.is_file() and path.stat().st_mtime >= cutoff:
                     candidates.append(path)

@@ -74,6 +74,8 @@ class SettledVictoryUnlocksRouteTest(JourneyCase):
         from worlds.sc2.slay_launcher import RUN_DIR_ENV
 
         rules, ctx, identity = self.open_journey(chosen=[1], completed=[])
+        # Seed 7 rolls genuine drops on both battles, independent of recruit choices.
+        ctx.slay_config.update(run_seed=7, enable_potions=True)
         victory = get_location_id(1, 0)
         ctx.missing_locations = ctx.server_locations = {victory, get_location_id(2, 0)}
 
@@ -280,6 +282,8 @@ class UnclaimedRewardQueueTest(JourneyCase):
         import slay_battle_supplies as supplies
         import slay_raynor_bar as bar
         rules,ctx,_=self.open_journey(chosen=[1],completed=[1])
+        # Seed 7 rolls genuine drops on both battles, independent of recruit choices.
+        ctx.slay_config.update(run_seed=7, enable_potions=True)
         ctx.slay_config.update(commander_mode=True,commander_id="raynor",enable_potions=True)
         bag=gear.gear(rules,ctx)['support']
         bag[:]=['combat_1']*6
@@ -312,6 +316,8 @@ class UnclaimedRewardQueueTest(JourneyCase):
 
     async def test_old_rewards_survive_reopen_and_are_claimed_once(self):
         rules, ctx, _ = self.open_journey(chosen=[1, 2], completed=[1, 2])
+        # Seed 7 rolls genuine drops on both battles, independent of recruit choices.
+        ctx.slay_config.update(run_seed=7, enable_potions=True)
         rewards = self.open_rewards(rules, ctx)
 
         # Both wins are still queued, oldest first: nothing is lost by leaving.

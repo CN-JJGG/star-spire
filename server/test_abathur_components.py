@@ -83,12 +83,12 @@ class Components(unittest.TestCase):
                 "slay_relic_expansion.owned",side_effect=lambda s,ctx,k:k in {"notepad","membership_card","counterfeit_coin"}):
             stock=lab.shelf(s,ctx,5,self.shop.hold())
             key=max(stock,key=lambda k:lab.entry(k,self.state)["price"])
-            amount=lab.entry(key,self.state)["price"]*75//100*7//10
+            amount=lab.entry(key,self.state)["price"]*70//100*6//10
             self.assertEqual(lab.quote(s,ctx,key,self.state),amount)
             self.assertTrue(lab.purchase(s,ctx,key,amount,self.shop.hold())[0])
             self.assertEqual(adv.economy(s,ctx)["coin_bought"],1)
             self.assertTrue(adv.economy(s,ctx)["membership_used"])
-            self.assertEqual(s.state(ctx)["rooms"]["credit_bonus"],amount*15//100)
+            self.assertEqual(s.state(ctx)["rooms"]["credit_bonus"],amount*20//100)
 
     def test_coop_commander_assets(self):
         import gzip, hashlib, json, re

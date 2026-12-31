@@ -527,8 +527,7 @@ bool APRG_SH_Tactical_Func(bool testConds, bool runActions) {
     unit old;
     if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
     player = UnitGetOwner(EventUnit());
-    UnitCreate(1, "NydusCanal", c_unitCreateIgnoreBirth, player, EventUnitTargetPoint(), 0.0);
-    UnitGroupAdd(g_aprgSHNydus[player], UnitLastCreated());
+    UnitGroupAddUnitGroup(g_aprgSHNydus[player], UnitCreate(1, "AP_SH_NydusCanal", c_unitCreateIgnoreBirth, player, EventUnitTargetPoint(), 0.0));
     while (UnitGroupCount(g_aprgSHNydus[player], c_unitCountAlive) > 2) {
         old = UnitGroupUnit(g_aprgSHNydus[player], 1);
         UnitGroupRemove(g_aprgSHNydus[player], old);

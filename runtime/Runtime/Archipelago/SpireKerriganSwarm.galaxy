@@ -15,9 +15,12 @@ int KhWillB;
 int KhWave;
 int KhMarch;
 int KhNextThreat;
-unit[112] KhHandles;
-int[112] KhExit;
-int[112] KhTag;
+// Slots 0..111 belong to raids and council support. Two six-squad
+// Legion waves need at most 60 more slots, even with infantry only.
+const int c_khTrackedLimit=172;
+unit[c_khTrackedLimit] KhHandles;
+int[c_khTrackedLimit] KhExit;
+int[c_khTrackedLimit] KhTag;
 int KhNuke;
 int KhHunt;
 int KhFleet;
@@ -78,9 +81,7 @@ int KhPeriodForQueen(int seconds) {
 }
 
 bool KhInterval(int slot, int seconds) {
-    int delay=seconds;
-    // Infected worlds share the army budget, but not the broodmother talents.
-    if (slot!=11) { delay=KhPeriodForQueen(seconds); }
+    int delay=KhPeriodForQueen(seconds);
     if (KhDue[slot]==0) { KhDue[slot]=delay; }
     if (KhSeconds<KhDue[slot]) { return false; }
     KhDue[slot]=KhSeconds+delay;
@@ -133,7 +134,14 @@ void KhBenefit(unit u, string buff, int stacks) {
 }
 
 bool KhZerg(string link) {
-    return CatalogFieldValueGet(c_gameCatalogUnit,link,"Race",KhOwner)=="Zerg";
+    string key="KhRace:"+link;
+    int race=DataTableGetInt(true,key);
+    if(race==0){
+        race=-1;
+        if(CatalogFieldValueGet(c_gameCatalogUnit,link,"Race",KhOwner)=="Zerg"){race=1;}
+        DataTableSetInt(true,key,race);
+    }
+    return race==1;
 }
 
 unit KhBuilding(string link) {
@@ -142,9 +150,13 @@ unit KhBuilding(string link) {
 
 // The mission profile cannot change once applied. Skip even the snapshot
 // when none of the equipped effects can target the player army.
+void KaEquip(unit u);
+void KaSetup();
+void KaSecond();
+void KaLoss(unit u);
 bool KhNeedsArmyRefresh() {
     return KhQueen[5] || KhPower>=20 || KhRank[25]>0 || KhRank[26]>0 || KhForm==3 ||
-        KhWorld[4]>0 || KhWorld[5]>0 || KhWorld[6]>0 || KhWorld[7]>0 || KhWorld[9]>0 ||
+        KhWorld[4]>0 || KhWorld[5]>0 || KhWorld[6]>0 || KhWorld[7]>0 || KhWorld[9]>0 || KhRift ||
         KhGene[1] || KhGene[3] || KhGene[5] || KhGene[6] || KhGene[7] || KhGene[8] ||
         KhGene[9] || KhGene[10] || KhGene[11] || KhGene[12];
 }
@@ -161,6 +173,7 @@ void KhEmpower(unit u) {
     int protection=MinI(4,KhWorld[9]);
     if (APRG_IsEpilogueStoryUnit(u)) { return; }
     KhArmy(u);
+    KaEquip(u);
     if (KhQueen[5]) {
         for (i=1;i<=6;i+=1) {
             on=i==KhWillA || i==KhWillB;
@@ -177,6 +190,7 @@ void KhEmpower(unit u) {
     if (structure || egg || k=="AP_Larva" || k=="Larva") { return; }
     if (KhWorld[7]>0 && energy) { KhBenefit(u,"KhRuins",MinI(4,KhWorld[7])); }
     if (KhGene[11]) { protection+=3; }
+    if (KhRift) { protection+=5; }
     if (protection>0) { KhBenefit(u,"KhVoid"+IntToString(protection),1); }
     if (!KhZerg(k)) { return; }
     if (KhWorld[5]>0) {
@@ -300,7 +314,7 @@ void KhReleaseSlot(int i) {
 void KhSweep() {
     int i;
     unit u;
-    for (i=0;i<112;i+=1) {
+    for (i=0;i<c_khTrackedLimit;i+=1) {
         u=KhHandles[i];
         if (u==null && KhTag[i]==0) { continue; }
         if (u!=null && UnitIsValid(u) && UnitIsAlive(u) && ((i<40 && UnitFilterMatch(u,KhOwner,UnitFilterStr("Enemy;-"))) || (i>=40 && UnitGetOwner(u)==KhOwner))) {
@@ -566,12 +580,12 @@ void KhFleetPanel() {
         DialogControlSetPropertyAsString(KhLeviButton,c_triggerControlPropertyHoverImage,pg,"Assets\\Textures\\ui_commandcard_zergframe_highlighted.dds");
         DialogControlSetPropertyAsText(KhLeviButton,c_triggerControlPropertyTooltip,pg,StringExternal("Slay/Kh/Help"));
         TriggerAddEventDialogControl(TriggerCreate("KhHatchLeviathan"),KhOwner,KhLeviButton,c_triggerControlEventTypeClick);
-        KhPanelArt(29,28,44,44,"Assets\\Textures\\btn-unit-zerg-leviathan.dds",Color(100,100,100));
+        KhPanelArt(29,28,44,44,"Assets\\Textures\\SpireCards\\btn-unit-zerg-leviathan.dds",Color(100,100,100));
         libNtve_gf_SetDialogItemRenderPriority(DialogControlLastCreated(),513,pg);
         KhLeviTitle=KhPanelLabel(86,25,139,StringExternal("Slay/Kh/Leviathan"));
         KhLeviValue=KhPanelLabel(86,50,139,StringExternal("Slay/Kh/LeviPrice"));
         KhPanelArt(222,22,56,56,frame,Color(100,100,100));
-        KhPanelArt(228,28,44,44,"Assets\\Textures\\btn-unit-zerg-primalguardian.dds",Color(100,100,100));
+        KhPanelArt(228,28,44,44,"Assets\\Textures\\SpireCards\\btn-unit-zerg-primalguardian.dds",Color(100,100,100));
         KhPanelLabel(286,23,108,StringExternal("Slay/Kh/Escort"));
         KhEscortValue=KhPanelLabel(286,43,108,StringToText(""));
         KhEscortProgress=DialogControlCreate(KhLeviDialog,c_triggerControlTypeProgressBar);
@@ -753,14 +767,80 @@ void KhTunnel(point home) {
 void KhSpawnLarva(int amount) {
     amount=MinI(amount,18-APRG_CountNearbyLarva(KhHome,KhOwner,9.0));
     if (amount<=0) { return; }
-    if (UnitHasBehavior(KhHome,"AP_SpawnLarva")) { UnitBehaviorSpawn(KhHome,"AP_SpawnLarva",amount); }
-    else if (UnitHasBehavior(KhHome,"SpawnLarva")) { UnitBehaviorSpawn(KhHome,"SpawnLarva",amount); }
+    // Ordinary spawn stops at three. Use the native injection stacks so larvae
+    // remain attached to the hatchery without consuming the queen's timer.
+    if (UnitHasBehavior(KhHome,"AP_SpawnLarva") || UnitHasBehavior(KhHome,"AP_DH_SpawnLarva")) { UnitBehaviorAdd(KhHome,"AP_QueenSpawnLarva",KhHome,amount); }
     else { UnitCreate(amount,"AP_Larva",0,KhOwner,UnitGetPosition(KhHome),270.0); }
+}
+
+// Two 30-supply waves can coexist. KhSweep releases the oldest before
+// the third arrives, including at the 45-second full-army cadence.
+void KhLegionSpawn(string link,int amount,point home) {
+    unitgroup squad;
+    unit u;
+    int i;
+    int slot;
+    if (!CatalogEntryIsValid(c_gameCatalogUnit,link)) { return; }
+    squad=UnitCreate(amount,link,0,KhOwner,home,270.0);
+    APRG_MakeGroupUncommandable(squad);
+    UnitGroupAddUnitGroup(g_aprgAlliedSupport,squad);
+    UnitGroupAddUnitGroup(KhPendingTroops,squad);
+    for (i=UnitGroupCount(squad,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnit(squad,i);
+        for (slot=112;slot<c_khTrackedLimit;slot+=1) {
+            if (KhHandles[slot]==null) {
+                KhTag[slot]=UnitGetTag(u);
+                KhHandles[slot]=u;
+                KhExit[slot]=KhSeconds+90;
+                break;
+            }
+        }
+        UnitBehaviorAdd(u,"KhLegion",u,1);
+        if (KhArmySize>=5) { UnitBehaviorAdd(u,"KhLegionHealth",u,1); }
+        if (KhArmySize>=10) { UnitBehaviorAdd(u,"KhLegionSpeed",u,1); }
+        if (KhArmySize>=15) { UnitBehaviorAdd(u,"KhLegionGuard",u,1); }
+        if (KhMatrix) { UnitBehaviorAdd(u,"KhLegionMatrix",u,1); }
+        UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
+        APRG_BeginSummonArrival(u,i==1);
+    }
+}
+
+void KhLegionWave(point home) {
+    int i;
+    int kind;
+    int marines=0;
+    int squads;
+    if (KhArmySize<=0 || KhSeconds<KhArmyNext) { return; }
+    // KhArmySent is the next zero-based roster position. Never repeat
+    // a squad within its 90s lifetime, even across an odd roster boundary.
+    squads=MinI(2+KhArmySize/5,KhArmySize);
+    KhArmyNext=KhSeconds+60;
+    if (KhArmySize<=2) { KhArmyNext=KhSeconds+90; }
+    else if (KhArmySize<2*squads && KhArmySent==squads) {
+        // Three or five squads: the second wave uses the remaining slots.
+        squads=KhArmySize-squads;
+    }
+    else if (KhArmySize==20) { KhArmyNext=KhSeconds+45; }
+    i=0;
+    while (i<squads) {
+        i=i+1;
+        KhArmySent=KhArmySent+1;
+        kind=StringToInt(StringSub(KhArmyCode,KhArmySent+2,KhArmySent+2));
+        if (KhArmySent>=KhArmySize) { KhArmySent=0; }
+        marines+=2;
+        if (kind==1) { marines+=3; }
+        else if (kind==2) { KhLegionSpawn("AP_SH_StukovCivilian",3,home); }
+        else if (kind==3) { KhLegionSpawn("AP_SIVolatileInfested",3,home); }
+        else if (kind==4) { KhLegionSpawn("AP_InfestedAbomination",1,home); }
+        else if (kind==5) { KhLegionSpawn("AP_StukovInfestedDiamondBack",1,home); }
+        else if (kind==6) { KhLegionSpawn("AP_StukovInfestedBanshee",1,home); }
+        else if (kind==7) { KhLegionSpawn("AP_StukovInfestedSiegeTankUprooted",1,home); }
+    }
+    KhLegionSpawn("AP_SIInfestedMarine",marines,home);
 }
 
 void KhSwarmPulse(point home) {
     unit building;
-    int infected=2*MinI(6,KhWorld[3]+KhInfected);
     int bonus=0;
     int delay=90;
     if (KhQueen[1]) {
@@ -821,7 +901,7 @@ void KhSwarmPulse(point home) {
         if (KhUp[8]) { KhHatch("AP_SIInfestedMarine",7,home,false); }
         else { KhHatch("AP_SIInfestedMarine",3,home,false); }
     }
-    if (infected>0 && KhWaveReady(11,120,infected,0)) { KhHatchGroup("AP_SIInfestedMarine",infected,home,false,true,false); }
+    KhLegionWave(home);
 }
 
 void KhWarning(point at, fixed seconds) {
@@ -857,8 +937,8 @@ unit KhImperial(string link,int n,int owner,point at,point goal,bool royal) {
         if (royal) {
             vet="AP_MengskVeterancy"+StringSub(link,4,StringLength(link));
             level=RandomInt(2,3);
-            if (KhPower>=75) { level+=1; }
-            if (KhPower>=100) { level=4; }
+            if (KhThreat>=75) { level+=1; }
+            if (KhThreat>=100) { level=4; }
             if (UnitHasBehavior(u,vet)) {
                 UnitXPSetCurrentLevel(u,vet,MinI(UnitXPGetNumLevels(u,vet),level));
                 UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
@@ -886,25 +966,25 @@ void KhExpedition(point home,bool revenge) {
     KhImperial("AP_Marine",6,owner,at,home,false);
     KhImperial("AP_Marauder",2,owner,at,home,false);
     KhImperial("AP_Medic",1,owner,at,home,false);
-    if (KhPower>=20) {
+    if (KhThreat>=20) {
         KhImperial("AP_Hellion",2,owner,at,home,false);
         if (KhWave%2==0) { KhImperial("AP_VikingFighter",2,owner,at,home,false); }
         else { KhImperial("AP_SiegeTank",1,owner,at,home,false); }
     }
-    if (KhPower>=50) {
+    if (KhThreat>=50) {
         if (KhWave%5==1) { type="AP_ThorMengsk"; }
         if (KhWave%5==2) { type="AP_BattlecruiserMengsk"; }
         if (KhWave%5==3) { type="AP_GhostMengsk"; }
         if (KhWave%5==4) { type="AP_MarineMengsk"; }
         chief=KhImperial(type,1,owner,at,home,true);
-        if (chief!=null && KhPower>=100) { UnitGroupAdd(KhOfficers,chief); KhBenefit(chief,"KhCaptain",1); }
+        if (chief!=null && KhThreat>=100) { UnitGroupAdd(KhOfficers,chief); KhBenefit(chief,"KhCaptain",1); }
         if (KhWave%5==1) { KhImperial("AP_Thor",1,owner,at,home,false); }
         if (KhWave%5==2) { KhImperial("AP_Battlecruiser",1,owner,at,home,false); }
         if (KhWave%5==3) { KhImperial("AP_Banshee",2,owner,at,home,false); }
         if (KhWave%5==4) { KhImperial("AP_Marauder",3,owner,at,home,false); }
         if (KhWave%5==0) { KhImperial("AP_Firebat",4,owner,at,home,false); }
     }
-    if (KhPower>=75) { KhImperial("AP_MarineMengsk",1,owner,at,home,true); }
+    if (KhThreat>=75) { KhImperial("AP_MarineMengsk",1,owner,at,home,true); }
     KhDock=at;
     KhTransport=KhImperial("AP_Medivac",1,owner,at,null,false);
     KhUnload=KhSeconds+10;
@@ -951,7 +1031,7 @@ void KhTarget() {
         if (!KhFieldSafe(at)) { continue; }
         owner=APRG_FindHostileOwnerNearPoint(KhOwner,at);
         if (owner<=0) { return; }
-        if (KhPower>=75) { KhSniper=KhImperial("AP_GhostMengsk",1,owner,at,null,true); }
+        if (KhThreat>=75) { KhSniper=KhImperial("AP_GhostMengsk",1,owner,at,null,true); }
         else { KhSniper=KhImperial("AP_Ghost",1,owner,at,null,false); }
         if (KhSniper==null) { return; }
         KhImpact=KhSeconds+18;
@@ -985,10 +1065,10 @@ void KhSiegePulse(point home) {
     KhDeployImperials(KhLandingForce,home);
     if (KhHero!=null && UnitIsAlive(KhHero)) { KhDeployImperials(KhHuntingForce,UnitGetPosition(KhHero)); }
     else { KhDeployImperials(KhHuntingForce,home); }
-    if (KhPower>=20) { duration=240; }
-    if (KhPower>=50) { duration=210; }
-    if (KhPower>=75) { duration=180; }
-    if (KhPower>=100) { duration=150; }
+    if (KhThreat>=20) { duration=240; }
+    if (KhThreat>=50) { duration=210; }
+    if (KhThreat>=75) { duration=180; }
+    if (KhThreat>=100) { duration=150; }
     if (KhUnload>0 && KhSeconds>=KhUnload) {
         if (KhTransport!=null && UnitIsAlive(KhTransport)) {
             owner=UnitGetOwner(KhTransport);
@@ -1011,9 +1091,9 @@ void KhSiegePulse(point home) {
         KhMarch=KhSeconds+KhPeriod(duration);
         KhExpedition(home,false);
     }
-    if (KhPower>=75 && KhSeconds>=KhHunt && KhSeconds>=KhNextThreat) {
+    if (KhThreat>=75 && KhSeconds>=KhHunt && KhSeconds>=KhNextThreat) {
         KhHunt=KhSeconds+300;
-        if (KhPower>=100) { KhHunt=KhSeconds+240; }
+        if (KhThreat>=100) { KhHunt=KhSeconds+240; }
         KhMark();
         if (KhLanding!=null) { KhNextThreat=KhLandTime+45; }
     }
@@ -1026,9 +1106,9 @@ void KhSiegePulse(point home) {
         }
         KhLanding=null;
     }
-    if (KhPower>=20 && KhSeconds>=KhNuke && KhImpact==0 && KhSeconds>=KhNextThreat) {
+    if (KhThreat>=20 && KhSeconds>=KhNuke && KhImpact==0 && KhSeconds>=KhNextThreat) {
         KhNuke=KhSeconds+360;
-        if (KhPower>=50) { KhNuke=KhSeconds+270; }
+        if (KhThreat>=50) { KhNuke=KhSeconds+270; }
         KhTarget();
         if (KhImpact>0) { KhNextThreat=KhImpact+45; }
     }
@@ -1041,7 +1121,7 @@ void KhSiegePulse(point home) {
         if (KhIndicator!=null) { ActorSend(KhIndicator,"Destroy"); KhIndicator=null; }
         KhImpact=0;
     }
-    if (KhPower>=100 && KhSeconds>=KhFleet && KhSeconds>=KhNextThreat) {
+    if (KhThreat>=100 && KhSeconds>=KhFleet && KhSeconds>=KhNextThreat) {
         KhFleet=KhSeconds+600;
         at=APRG_FindInvasionFleetDropPoint(KhOwner);
         if (at!=null) {
@@ -1066,6 +1146,7 @@ bool KhDeath(bool test,bool run) {
     int i;
     int chance=25;
     if (!run || u==null) { return false; }
+    KaLoss(u);
     if (UnitGetOwner(u)!=KhOwner && ((!KhQueen[8] || KhParasites<=0) && !UnitGroupHasUnit(KhGuards,u))) { return true; }
     if (!APRG_GameplayDeathAllowed(u)) { return false; }
     k=UnitGetType(u);
@@ -1114,6 +1195,7 @@ bool KhCampaignPulse(bool test,bool run) {
         }
     }
     KhSeconds+=1;
+    KaSecond();
     KhAcidBudget=24;
     KhParasites=3;
     home=UnitGetPosition(KhHome);
@@ -1129,7 +1211,8 @@ bool KhCampaignPulse(bool test,bool run) {
 void KhSwarmInit(int p,unit hero) {
     if (KhOwner!=0 || p<=0) { return; }
     KhOwner=p;
-    KhWatchArmy=KhNeedsArmyRefresh();
+    KhWatchArmy=true;
+    KaSetup();
     KhTroops=UnitGroupEmpty();
     KhBroodlings=UnitGroupEmpty();
     KhRetinue=UnitGroupEmpty();
@@ -1150,13 +1233,1538 @@ void KhSwarmInit(int p,unit hero) {
     KhNuke=360;
     KhHunt=300;
     KhFleet=600;
-    if (KhPower>=50) { KhMarch=210; KhNuke=270; }
-    if (KhPower>=75) { KhMarch=180; }
-    if (KhPower>=100) { KhMarch=150; KhHunt=240; }
+    if (KhThreat>=50) { KhMarch=210; KhNuke=270; }
+    if (KhThreat>=75) { KhMarch=180; }
+    if (KhThreat>=100) { KhMarch=150; KhHunt=240; }
     KhMarch=KhPeriod(KhMarch);
     if (KhMercy) { KhMarch+=120; KhNuke+=120; KhHunt+=120; }
     TriggerAddEventUnitDied(TriggerCreate("KhDeath"),null);
     if (KhWatchArmy || KhGene[4]) { TriggerAddEventUnitTrainProgress(TriggerCreate("KhTrainedEvent"),null,c_unitProgressStageComplete); }
     if (KhQueen[6]) { TriggerAddEventUnitConstructProgress(TriggerCreate("KhNetworkEvent"),null,c_unitProgressStageStart); }
     TriggerAddEventTimePeriodic(TriggerCreate("KhCampaignPulse"),1.0,c_timeGame);
+}
+
+// Runtime-only journey adapter. The launcher compiles this into the isolated AP cache.
+bool KaStarted;
+bool KaPresent;
+bool[5][12] KaHas;
+int KaFX;
+int KaSavedThisWindow;
+int KaNextWindow;
+unitgroup KaRoster;
+unitgroup KaBabies;
+unitgroup KaBugs;
+unitgroup KaLocusts;
+unitgroup KaWings;
+unitgroup KaPups;
+unitgroup KaRegular;
+unitgroup KaContracts;
+unitgroup KaTanks;
+unitgroup KaBoss;
+// Council support still uses KhAdvanced/KhUp. Field research has its own paid tiers.
+// Paid specialties are per strain, even where two broodmothers affect the same unit.
+bool KaAdvanced(int skill){return KaResearch[skill]>=1;}
+bool KaUltimate(int skill){return KaResearch[skill]==2;}
+unitgroup KaEscorts;
+int KaType(unit u){
+    string k=UnitGetType(u);
+    if(k=="AP_Zergling"||k=="AP_ZerglingBurrowed"){return 1;}
+    if(k=="AP_Hydralisk"||k=="AP_HydraliskBurrowed"){return 2;}
+    if(k=="AP_Queen"||k=="AP_QueenBurrowed"){return 3;}
+    if(k=="AP_Baneling"||k=="AP_BanelingBurrowed"){return 4;}
+    if(k=="AP_Impaler"||k=="AP_ImpalerBurrowed"){return 5;}
+    if(k=="AP_Lurker"||k=="AP_LurkerBurrowed"){return 6;}
+    if(k=="AP_GuardianSCBW"){return 7;}
+    if(k=="AP_DevourerSCBW"){return 8;}
+    if(k=="AP_BroodLord"){return 9;}
+    if(k=="AP_Mutalisk"){return 10;}
+    if(k=="AP_Viper"){return 11;}
+    if(k=="AP_Overseer"){return 12;}
+    if(k=="AP_Ultralisk"||k=="AP_UltraliskBurrowed"){return 13;}
+    if(k=="AP_Pygalisk"||k=="AP_PygaliskBurrowed"){return 14;}
+    if(k=="AP_NydusWorm"){return 15;}
+    if(k=="AP_EchidnaWorm"){return 16;}
+    if(k=="APRogueQuakeBeast"||k=="APRogueQuakeBeastBurrowed"){return 17;}
+    if(k=="AP_SwarmHost"||k=="AP_SwarmHostBurrowed"||k=="AP_SwarmHostRooted"){return 18;}
+    // Other recruitable combat strains share brood-wide effects only.
+    if(k=="AP_Roach"||k=="AP_RoachBurrowed"||k=="AP_Corruptor"||k=="AP_Infestor"||k=="AP_InfestorBurrowed"||
+       k=="AP_InfestedAbomination"||k=="AP_InfestedAbominationBurrowed"||k=="AP_DefilerSCBW"||k=="AP_DefilerSCBW@Burrowed"||k=="AP_Scourge"||k=="AP_Ravager"||k=="AP_RavagerBurrowed"){return 19;}
+    if(k=="AP_MercZergling"||k=="AP_MercZerglingBurrowed"){return 21;}
+    if(k=="AP_HunterKiller"||k=="AP_HunterKillerBurrowed"){return 22;}
+    if(k=="AP_MercUltralisk"||k=="AP_MercUltraliskBurrowed"){return 23;}
+    if(k=="AP_Yggdrasil"){return 24;}
+    return 0;
+}
+void KaFlag(int m){
+    if(m>0 && m<=4 && KaHas[m][0]){KaFought=KaFought|(1<<(m-1));}
+}
+bool KaAlly(unit u){return KhServing(u) && UnitHasBehavior(u,"KaEligible");}
+bool KaSoldier(unit u){return KaAlly(u) && UnitGroupHasUnit(KaRegular,u);}
+void KaOpen(unit u,int skill){
+    string a="KaCast"+IntToString(skill);
+    KtGive(u,"KaOpen"+IntToString(skill));
+    if(!UnitAbilityExists(u,a)){
+        if(UnitAbilityCount(u)>=32){KtDrop(u,"KaOpen"+IntToString(skill));return;}
+        UnitAbilityAdd(u,a);
+        if(skill!=5&&skill!=15&&skill!=20&&skill!=21){
+            UnitIssueOrder(u,OrderSetAutoCast(AbilityCommand(a,0),true),c_orderQueueAddToFront);
+        }
+    }
+}
+void KaTalent(unit u,int q,int s,int cast){
+    if(!KhQueen[q]){return;}
+    KtGive(u,"KaS"+IntToString(s));
+    if(cast>0 && KaAdvanced(s)){KaOpen(u,cast);}
+}
+void KaEquip(unit u){
+    int t;
+    int i;
+    int m;
+    fixed life;
+    if(!KhServing(u)||UnitHasBehavior(u,"KaTemporary")){return;}
+    t=KaType(u);
+    if(t==0){return;}
+    if(UnitHasBehavior(u,"KaEligible") && UnitBehaviorCount(u,"KaCount16")==t){
+        if(t==17&&UnitGetType(u)=="APRogueQuakeBeast"){KtDrop(u,"KaCount7");}
+        return;
+    }
+    if(UnitHasBehavior(u,"KaEligible")){
+        for(i=1;i<=27;i+=1){KtDrop(u,"KaS"+IntToString(i));}
+        for(i=1;i<=21;i+=1){
+            if(UnitHasBehavior(u,"KaOpen"+IntToString(i))){
+                KtDrop(u,"KaOpen"+IntToString(i));
+                if(UnitAbilityExists(u,"KaCast"+IntToString(i))){UnitAbilityRemove(u,"KaCast"+IntToString(i));}
+            }
+        }
+        UnitGroupRemove(KaEscorts,u);UnitGroupRemove(KaTanks,u);
+        KtDrop(u,"KaEye");KtDrop(u,"KaObserver");KtDrop(u,"KaCount16");
+        // Cast charges belong to the strain, not the larva's persistent unit tag.
+        KtDrop(u,"KaCount6");KtDrop(u,"KaMark14");
+    }
+    if(DataTableGetBool(true,"APRG_Uncommandable_"+IntToString(UnitGetTag(u))) || UnitHasBehavior(u,"KtRaised") || UnitHasBehavior(u,"KhBrood") || UnitFilterMatch(u,KhOwner,UnitFilterStr("Hallucination;-"))){return;}
+    if(t>20){
+        m=t-20;
+        if(!KaHas[m][0] || !UnitGroupHasUnit(KaContracts,u)){return;}
+    }
+    else if(!KaPresent || (g_aprgSupplyExempt!=null&&UnitGroupHasUnit(g_aprgSupplyExempt,u))){return;}
+    life=KtValue(u,c_unitPropLifePercent);
+    KtGive(u,"KaEligible");
+    UnitBehaviorAdd(u,"KaCount16",u,t);
+    UnitGroupAdd(KaRoster,u);
+    if(t>20){
+        KtGive(u,"KaM"+IntToString(m));
+        if(KaHas[m][8]){KaOpen(u,17+m);}
+        if(m==1&&KaHas[1][11]){KtGive(u,"KaRescue");}
+        if(m==3){UnitGroupAdd(KaBoss,u);}
+    }
+    else{
+        if(t!=15 && t!=16){
+            UnitGroupAdd(KaRegular,u);
+            if(KhPower>=75){KtGive(u,"KaArmy3");}
+            else if(KhPower>=50){KtGive(u,"KaArmy2");}
+            else{KtGive(u,"KaArmy1");}
+            if((KhQueen[7]||KaHas[3][11])&&t!=4&&!UnitHasBehavior(u,"KaUsed")){KtGive(u,"KaRescue");}
+        }
+        if(t==1){KaTalent(u,1,1,0);KaTalent(u,5,16,0);}
+        if(t==2){KaTalent(u,1,2,1);KaTalent(u,2,5,3);KaTalent(u,8,27,0);}
+        if(t==3){KaTalent(u,1,3,0);KaTalent(u,7,21,16);}
+        if(t==4){KaTalent(u,1,4,2);KaTalent(u,8,25,0);KtDrop(u,"KaRescue");}
+        if(t==5){KaTalent(u,2,6,4);}
+        if(t==6){KaTalent(u,2,7,5);KaTalent(u,6,20,0);}
+        if(t==7){KaTalent(u,3,8,6);}
+        if(t==8){KaTalent(u,3,9,7);}
+        if(t==9){KaTalent(u,3,10,8);KaTalent(u,8,26,0);}
+        if(t==10){KaTalent(u,4,11,9);}
+        if(t==11){KaTalent(u,4,12,10);}
+        if(t==12){if(KhQueen[4]){KtGive(u,"KaObserver");}if(KhQueen[2]){KtGive(u,"KaEye");}KaTalent(u,4,13,11);KaTalent(u,7,22,0);}
+        if(t==13||t==14){UnitGroupAdd(KaEscorts,u);}
+        if(t==13){KaTalent(u,5,14,12);UnitGroupAdd(KaTanks,u);}
+        if(t==14){KaTalent(u,5,15,13);KaTalent(u,7,23,0);}
+        if(t==15){KaTalent(u,6,17,14);}
+        if(t==16){KaTalent(u,6,18,0);}
+        if(t==17){KaTalent(u,6,19,15);}
+        if(t==18){KaTalent(u,8,24,17);}
+    }
+    if(life>=99.99){UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);}
+}
+bool KaRecruit(bool test,bool run){
+    unit u=EventUnitProgressUnit();
+    if(run&&KhServing(u)&&KaType(u)>20&&EventUnit()!=null&&UnitGetType(EventUnit())=="AP_ZergMercenaryCompound"){
+        UnitGroupAdd(KaContracts,u);KaEquip(u);
+    }
+    return true;
+}
+void KaInitEvents();
+void KaPulse();
+void KaDeath(unit u);
+void KaSetup(){
+    int i;
+    int j;
+    KaRoster=UnitGroupEmpty(); KaRegular=UnitGroupEmpty();KaContracts=UnitGroupEmpty();KaBoss=UnitGroupEmpty();KaTanks=UnitGroupEmpty();
+    KaBabies=UnitGroupEmpty();KaBugs=UnitGroupEmpty();KaLocusts=UnitGroupEmpty();KaWings=UnitGroupEmpty();KaPups=UnitGroupEmpty();
+    for(i=1;i<=8;i+=1){if(KhQueen[i]){KaPresent=true;}}
+    for(i=1;i<=4;i+=1){for(j=0;j<12;j+=1){KaHas[i][j]=(KaPrizes[i]&(1<<j))!=0;}}
+    if(!KaPresent&&KaPrizes[1]+KaPrizes[2]+KaPrizes[3]+KaPrizes[4]==0){KhWatchArmy=KhNeedsArmyRefresh();return;}
+    KaEscorts=UnitGroupEmpty();
+    // One active command-card tier for each specialty. The launch packet is
+    // validated again here so an incomplete middle tier cannot grant a capstone.
+    for(i=1;i<=8;i+=1){
+        if(KhQueen[i]){TechTreeUpgradeAddLevel(KhOwner,"KaBond"+IntToString(i),1);}
+    }
+    for(i=1;i<=28;i+=1){
+        j=KaQueenOf(i);
+        if(!KhQueen[j]||!KhAdvanced(j)){KaResearch[i]=0;}
+        else if(!KhUp[j]||!KaTierReady[j]){KaResearch[i]=MinI(1,KaResearch[i]);}
+        if(KhQueen[j]){TechTreeUpgradeAddLevel(KhOwner,"KaQ"+IntToString(i)+"L"+IntToString(KaResearch[i]+1),1);}
+    }
+    for(i=1;i<=4;i+=1){
+        for(j=0;j<12;j+=1){
+            if(j!=8 && KaHas[i][j]){TechTreeUpgradeAddLevel(KhOwner,"KaLab"+IntToString(i)+"R"+IntToString(j),1);}
+        }
+    }
+    KaInitEvents();KaStarted=true;
+    TriggerAddEventUnitTrainProgress(TriggerCreate("KaRecruit"),null,c_unitProgressStageComplete);
+
+}
+void KaSecond(){if(KaStarted){KaFX=0;KaPulse();}}
+void KaLoss(unit u){if(KaStarted){KaDeath(u);}}
+
+
+int[5] KaTeamDue;
+int KaPulseSlot;
+void KaTime(unit u,string b,fixed span){
+    if(!UnitHasBehavior(u,b)){UnitBehaviorAdd(u,b,u,1);}
+    UnitBehaviorSetDurationRemaining(u,b,span);
+}
+bool KaOnce(unit u,int id,fixed span){
+    string k="KaWait"+IntToString(id);
+    if(UnitHasBehavior(u,k)){return false;}
+    KaTime(u,k,span);return true;
+}
+bool KaEvery(unit u,int id,int limit){
+    string k="KaCount"+IntToString(id);
+    if(UnitBehaviorCount(u,k)+1>=limit){KtDrop(u,k);return true;}
+    UnitBehaviorAdd(u,k,u,1);return false;
+}
+void KaShield(unit u,int n,fixed span){
+    if(KtAlive(u)){KaTime(u,"KaShield"+IntToString(n),span);}
+}
+void KaFXAt(unit u,string fx,point at){
+    if(KaFX<18 && KtAlive(u)){KaFX+=1;UnitCreateEffectPoint(u,fx,at);}
+}
+bool KaHeavy(unit u){return UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeArmored)||UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure);}
+fixed KaHP(unit u){return KtValue(u,c_unitPropLifePercent);}
+fixed KaWpn(unit u){
+    int i;
+    fixed amount=0.0;
+    for(i=1;i<=UnitWeaponCount(u);i+=1){if(UnitWeaponIsEnabled(u,i)){amount=MaxF(amount,UnitWeaponDamage(u,i,c_unitAttributeNone,false));}}
+    return amount;
+}
+bool KaReach(unit u,unit v){
+    int i;
+    fixed d=DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(v));
+    for(i=1;i<=UnitWeaponCount(u);i+=1){
+        if(UnitWeaponIsEnabled(u,i)&&UnitWeaponRange(u,i)+0.75>=d && UnitOrderIsValid(u,OrderTargetingUnit(AbilityCommand("attack",0),v))){return true;}
+    }
+    return false;
+}
+unitgroup KaNear(point p,fixed r){
+    return UnitGroup(null,KhOwner,RegionCircle(p,r),UnitFilterStr("-;Missile,Dead,Hidden,Structure,Worker,Invulnerable"),0);
+}
+void KaAid(point p,fixed r,int max,fixed hp,int shield,fixed span,string buff,int lock){
+    unitgroup g=KaNear(p,r);
+    unit v;
+    int i;
+    for(i=MinI(48,UnitGroupCount(g,c_unitCountAll));i>0 && max>0;i-=1){
+        v=UnitGroupUnit(g,i);
+        if(KaSoldier(v)&&(lock!=59||KaHP(v)<100.0)&&(shield>0||KaHP(v)<100.0||buff!="") && (lock==0||((lock>=54&&lock<=57&&KaOnce(v,lock,0.95))||((lock<54||lock>57)&&KaOnce(v,lock,4.0))))){
+            if(hp>0.0){KtAdd(v,c_unitPropLife,hp);}
+            if(shield>0){KaShield(v,shield,span);}
+            if(buff!=""){KaTime(v,buff,span);}
+            max-=1;
+        }
+    }
+}
+void KaCC(unit u,string buff,fixed life,fixed interval){
+    if(KtNormal(u)&&!APRG_IsSlayDamageProtected(u)&&KaOnce(u,58,interval)){KaTime(u,buff,life);}
+}
+int KaArea(unit h,point p,fixed radius,unit skip,fixed amount,int limit,int layer,string status,fixed span){
+    unitgroup g=KtEnemies(p,radius);
+    unit v;
+    int i;
+    int hits=0;
+    for(i=MinI(48,UnitGroupCount(g,c_unitCountAll));i>0&&hits<limit;i-=1){
+        v=UnitGroupUnit(g,i);
+        if(v==skip || !KtAlive(v) || (layer==1&&UnitTestPlane(v,c_planeAir)) || (layer==2&&!UnitTestPlane(v,c_planeAir)) || APRG_IsSlayDamageProtected(v)){continue;}
+        if(status!=""&&KtNormal(v)){
+            if(status=="KaDisarm"||status=="KaStun"||status=="KaRoot"||status=="KaMute"){if(UnitGroupHasUnit(KaContracts,h)){KaCC(v,status,span,8.0);}else{KaCC(v,status,span,12.0);}}
+            else{KaTime(v,status,span);}
+        }
+        if(amount>0.0){KtHit(h,v,amount,0);}
+        hits+=1;
+    }
+    return hits;
+}
+void KaSpawn(unitgroup pool,string type,int n,int cap,point p,fixed life,int mode,unit parentUnit){
+    unitgroup g;
+    unit v;
+    int i;
+    n=MinI(n,cap-UnitGroupCount(pool,c_unitCountAlive));
+    if(n<=0){return;}
+    g=UnitCreate(n,type,0,KhOwner,p,270.0);
+    APRG_MakeGroupUncommandable(g);
+    UnitGroupAddUnitGroup(pool,g);
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+        v=UnitGroupUnit(g,i);APRG_ExemptReinforcement(v);KtGive(v,"KaTemporary");KaTime(v,"KaBorn",life);
+        if(mode==1||mode==2){KaShield(v,50,5.0);KtGive(v,"KaSpines");}
+        if(mode==2){KtGive(v,"KaLocust");}
+        if(parentUnit!=null){DataTableSetUnit(true,"KaDam"+IntToString(UnitGetTag(v)),parentUnit);}
+        UnitIssueOrder(v,OrderTargetingPoint(AbilityCommand("attack",0),p),c_orderQueueReplace);
+    }
+}
+void KaVolley(unit h,unit v,int max,int kind,fixed ratio){
+    unitgroup g=KaNear(UnitGetPosition(v),12.0);
+    int i;
+    unit u;
+    for(i=MinI(36,UnitGroupCount(g,c_unitCountAll));i>0 && max>0 && KtAlive(v);i-=1){
+        u=UnitGroupUnit(g,i);
+        if(!KaSoldier(u)||!KaReach(u,v)|| (kind==2&&KaType(u)!=2)||(kind==3&&!UnitTestPlane(u,c_planeAir))){continue;}
+        if(kind==1&&(UnitWeaponRange(u,1)<=2.0||!KaOnce(u,3,5.0))){continue;}
+        if(kind==3&&KaUltimate(13)){KaShield(u,65,5.0);}
+        KtHit(u,v,KaWpn(u)*ratio,0);max-=1;
+    }
+}
+// Ground effects are independent of their caster. One active clock drives both
+// gameplay and presentation, so no cast, on-kill or battery callback sleeps.
+const int KaFieldCapacity=128;
+int KaFieldEnd;
+int[KaFieldCapacity] KaFieldKind;
+fixed[KaFieldCapacity] KaFieldRadius;
+fixed[KaFieldCapacity] KaFieldLeft;
+fixed[KaFieldCapacity] KaFieldNext;
+fixed[KaFieldCapacity] KaFieldLast;
+unit[KaFieldCapacity] KaFieldCaster;
+unit[KaFieldCapacity] KaFieldAnchor;
+unitgroup[KaFieldCapacity] KaFieldSeen;
+point[KaFieldCapacity] KaFieldAt;
+point[KaFieldCapacity] KaFieldA;
+point[KaFieldCapacity] KaFieldB;
+actorscope[KaFieldCapacity] KaFieldScope;
+actor[KaFieldCapacity] KaFieldFx;
+actor[KaFieldCapacity] KaFieldRing;
+bool[KaFieldCapacity] KaFieldEcho;
+bool[KaFieldCapacity] KaFieldBomb;
+void KaClean(unit u);
+fixed KaZoneRadius(int kind){
+    if(kind==5){return 2.0;}
+    if(kind==7||kind==23||kind==25){return 3.0;}
+    if(kind==14){return 5.0;}
+    if(kind==16){return 3.5;}
+    if(kind==21){return 4.0;}
+    if(kind==22){return 6.0;}
+    return 2.5;
+}
+unit KaZoneSource(unit h){
+    if(KhServing(h)){return h;}
+    if(KhServing(KhHero)){return KhHero;}
+    if(KhServing(KhHome)){return KhHome;}
+    h=UnitGroupUnitFromEnd(KaRoster,1);
+    if(KhServing(h)){return h;}
+    return UnitGroupUnit(UnitGroup(null,KhOwner,RegionPlayableMap(),UnitFilterStr("-;Dead,Hidden,Missile,Item"),1),1);
+}
+void KaZonePosition(actor a,point p){
+    if(a!=null){ActorSend(a,libNtve_gf_SetPosition2D(PointGetX(p),PointGetY(p)));}
+}
+actor KaZoneActor(int i,string name,point p,fixed scale,fixed alpha,string tint){
+    actor a=ActorCreate(KaFieldScope[i],name,"","","");
+    if(a!=null){
+        KaZonePosition(a,p);
+        ActorSend(a,libNtve_gf_SetScale(scale,scale,scale,0.0));
+        ActorSend(a,libNtve_gf_SetOpacity(alpha,0.0));
+        ActorSend(a,tint);
+    }
+    return a;
+}
+void KaZoneArt(int i){
+    point p=KaFieldAt[i];
+    fixed r=KaFieldRadius[i];
+    int kind=KaFieldKind[i];
+    string tint="SetTintColor {138,255,38 1.500000}";
+    KaFieldScope[i]=ActorScopeCreate("");
+    if(KaFieldScope[i]==null){return;}
+    if(kind==25){
+        KaFieldRing[i]=KaZoneActor(i,"KaZoneFootprint",p,r,0.51,"SetTintColor {255,180,40 1.500000}");return;
+    }
+    if(kind==5){
+        tint="SetTintColor {255,160,60 1.500000}";
+        KaZoneActor(i,"KaZoneFootprint",KaFieldA[i],r/3.0,0.65,tint);
+        KaZoneActor(i,"KaZoneFootprint",p,r/3.0,0.65,tint);
+        KaZoneActor(i,"KaZoneFootprint",KaFieldB[i],r/3.0,0.65,tint);
+        return;
+    }
+    if(kind==6){tint="SetTintColor {255,178,38 1.500000}";}
+    if(kind==7||kind==23){tint="SetTintColor {215,82,255 1.500000}";}
+    if(kind==21){tint="SetTintColor {102,186,255 1.500000}";}
+    if(kind==14||kind==16||kind==22){
+        tint="SetTintColor {65,255,183 1.500000}";
+        KaFieldFx[i]=KaZoneActor(i,"KaZoneHeal",p,1.25,0.75,tint);
+    }else{
+        // AP_NoxiousCloud has a native radius of three.
+        KaFieldFx[i]=KaZoneActor(i,"KaZoneAcid",p,r/3.0,0.58,tint);
+    }
+    KaFieldRing[i]=KaZoneActor(i,"KaZoneFootprint",p,r,0.37,tint);
+}
+void KaZoneClear(int i){
+    if(KaFieldScope[i]!=null){ActorScopeKill(KaFieldScope[i]);}
+    KaFieldScope[i]=null;KaFieldRing[i]=null;KaFieldFx[i]=null;
+    KaFieldSeen[i]=null;KaFieldCaster[i]=null;KaFieldAnchor[i]=null;
+    KaFieldA[i]=null;KaFieldB[i]=null;KaFieldAt[i]=null;KaFieldKind[i]=0;
+}
+unitgroup KaZoneEnemies(point p,fixed r){
+    return UnitGroupAlliance(KhOwner,c_unitAllianceEnemy,RegionCircle(p,r),UnitFilterStr("-;Dead,Hidden,Invulnerable,Stasis,Missile,Item"),48);
+}
+void KaZoneSupport(int slot){
+    point p=KaFieldAt[slot];
+    fixed r=KaFieldRadius[slot];
+    int kind=KaFieldKind[slot];
+    unitgroup g;
+    int i;
+    unit u;
+    if(kind==14){KaAid(p,r,8,14.0,0,0.0,"",54);}
+    if(kind==21){KaAid(p,r,8,20.0,0,0.0,"",56);}
+    if(kind!=16&&kind!=22){return;}
+    if(kind==16){KaAid(p,r,8,16.0,0,0.0,"",55);if(!KaUltimate(21)){return;}}
+    else{KaAid(p,r,12,20.0,0,0.0,"",57);}
+    g=KaNear(p,r);
+    i=MinI(48,UnitGroupCount(g,c_unitCountAll));
+    while(i>0){
+        u=UnitGroupUnit(g,i);i-=1;
+        if(!KaSoldier(u)||UnitGroupHasUnit(KaFieldSeen[slot],u)){continue;}
+        UnitGroupAdd(KaFieldSeen[slot],u);
+        if(kind==22){KaShield(u,120,6.0);}
+        else{KaClean(u);KaShield(u,50,5.0);}
+    }
+}
+void KaZonePulse(int slot,bool pulse){
+    int kind=KaFieldKind[slot];
+    point p=KaFieldAt[slot];
+    fixed r=KaFieldRadius[slot];
+    unitgroup g;
+    unit h;
+    unit v;
+    int i;
+    int n=0;
+    if(kind==25){return;}
+    if(pulse&&kind>=14&&kind<=22){KaZoneSupport(slot);}
+    if(kind==14||kind==16||kind==22){return;}
+    h=KaZoneSource(KaFieldCaster[slot]);
+    if(h==null){return;}
+    g=KaZoneEnemies(p,r);
+    i=UnitGroupCount(g,c_unitCountAll);
+    while(i>0&&n<8){
+        v=UnitGroupUnit(g,i);i-=1;
+        if(APRG_IsSlayDamageProtected(v)){continue;}
+        if(kind==21){KtHit(h,v,32.0,0);n+=1;continue;}
+        if(kind==23){if(KaOnce(v,61,0.95)){if(KtNormal(v)){KaTime(v,"KaAcid",1.1);}KtHit(h,v,20.0,0);}continue;}
+        if(kind==7){
+            if(UnitTestPlane(v,c_planeAir)){
+                if(!UnitGroupHasUnit(KaFieldSeen[slot],v)){
+                    UnitGroupAdd(KaFieldSeen[slot],v);
+                    if(KtNormal(v)&&KaOnce(v,66,12.0)){KaTime(v,"KaDisarm",1.0);}
+                }
+                if(pulse){KtHit(h,v,20.0,0);}
+            }
+            continue;
+        }
+        if(UnitTestPlane(v,c_planeAir)){continue;}
+        if(kind==5){
+            if(DistanceBetweenPoints(p,UnitGetPosition(v))>r/3.0&&DistanceBetweenPoints(KaFieldA[slot],UnitGetPosition(v))>r/3.0&&DistanceBetweenPoints(KaFieldB[slot],UnitGetPosition(v))>r/3.0){continue;}
+            if(!UnitGroupHasUnit(KaFieldSeen[slot],v)){
+                UnitGroupAdd(KaFieldSeen[slot],v);
+                if(KaOnce(v,2,6.0)){KaCC(v,"KaRoot",0.75,12.0);KtHit(h,v,95.0,0);KaFXAt(h,"KtEmerge",UnitGetPosition(v));}
+            }
+            if(KtAlive(v)&&KaUltimate(7)&&pulse&&KaOnce(v,51,0.95)){KtHit(h,v,25.0,0);}
+            continue;
+        }
+        if(!KaOnce(v,46+kind,0.95)){continue;}
+        if(kind==2){if(KaUltimate(4)&&KtNormal(v)){KaTime(v,"KaWeaken",3.0);}KtHit(h,v,15.0,0);}
+        if(kind==6){if(KaUltimate(8)&&UnitTypeTestAttribute(UnitGetType(v),c_unitAttributeStructure)){KtHit(h,v,48.0,0);}else{KtHit(h,v,24.0,0);}}
+    }
+}
+void KaZone(unit h,point p,unit follow,int kind,int seconds){
+    int i;
+    fixed angle;
+    fixed r=KaZoneRadius(kind);
+    if(p==null){return;}
+    i=0;
+    while(i<KaFieldEnd&&KaFieldKind[i]!=0){i+=1;}
+    if(i>=KaFieldCapacity){
+        // A mass detonation can exhaust the visual budget. Only refresh a
+        // nearby same-kind field. Never evict an unrelated active ability.
+        if(kind==2||kind==6||kind==23){
+            i=0;
+            while(i<KaFieldEnd){
+                if(KaFieldKind[i]==kind&&DistanceBetweenPoints(KaFieldAt[i],p)<r*0.5){
+                    KaFieldLeft[i]=IntToFixed(seconds);return;
+                }
+                i+=1;
+            }
+        }
+        return;
+    }
+    KaFieldEnd=MaxI(i+1,KaFieldEnd);
+    KaFieldKind[i]=kind;KaFieldRadius[i]=r;KaFieldAt[i]=p;
+    KaFieldCaster[i]=KaZoneSource(h);KaFieldAnchor[i]=follow;
+    KaFieldLeft[i]=IntToFixed(seconds);KaFieldNext[i]=1.0;KaFieldLast[i]=GameGetMissionTime();
+    KaFieldEcho[i]=false;KaFieldBomb[i]=false;
+    if(kind==5||kind==7||kind==16||kind==22){KaFieldSeen[i]=UnitGroupEmpty();}
+    if(kind==5){
+        angle=AngleBetweenPoints(UnitGetPosition(h),p)+90.0;
+        KaFieldA[i]=PointWithOffsetPolar(p,r*2.0/3.0,angle);
+        KaFieldB[i]=PointWithOffsetPolar(p,r*2.0/3.0,angle+180.0);
+    }
+    if(kind==2&&!KtAlive(h)){
+        KaFieldEcho[i]=KaUltimate(4);
+        KaFieldBomb[i]=KaUltimate(25)&&UnitGroupCount(KaZoneEnemies(p,4.0),c_unitCountAll)>=4;
+    }
+    KaZoneArt(i);
+    if(!SpireNightPaused&&!GameIsMissionTimePaused()){KaZonePulse(i,true);}
+    else{KaFieldNext[i]=0.0;}
+}
+void KaZoneDelayedBurst(int i){
+    unit h=KaZoneSource(KaFieldCaster[i]);
+    point p=KaFieldAt[i];
+    if(KaFieldEcho[i]&&KaFieldLeft[i]<=4.2){
+        KaFieldEcho[i]=false;KaArea(h,p,2.5,null,40.0,12,1,"",0.0);KaFXAt(h,"KtBurst",p);
+    }
+    if(KaFieldBomb[i]&&KaFieldLeft[i]<=2.0){
+        KaFieldBomb[i]=false;KaArea(h,p,3.0,null,80.0,12,1,"",0.0);KaFXAt(h,"KtBurst",p);
+    }
+}
+bool KaZoneTick(bool test,bool run){
+    int i;
+    int n=KaFieldEnd;
+    int kind;
+    unit anchor;
+    point p;
+    bool pulse;
+    fixed now=GameGetMissionTime();
+    fixed delta;
+    if(!run||n==0){return true;}
+    if(SpireNightPaused||GameIsMissionTimePaused()){
+        i=0;
+        while(i<n){KaFieldLast[i]=now;i+=1;}
+        return true;
+    }
+    i=-1;
+    while(i+1<n){
+        i+=1;
+        kind=KaFieldKind[i];
+        if(kind==0){continue;}
+        delta=MaxF(0.0,MinF(0.25,now-KaFieldLast[i]));KaFieldLast[i]=now;
+        KaFieldLeft[i]-=delta;
+        if(KaFieldLeft[i]<=0.0){
+            if(kind==25){KaFieldBomb[i]=true;KaZoneDelayedBurst(i);}
+            KaZoneClear(i);continue;
+        }
+        anchor=KaFieldAnchor[i];
+        if(anchor!=null){
+            if(KtAlive(anchor)){
+                p=UnitGetPosition(anchor);
+                if(DistanceBetweenPoints(KaFieldAt[i],p)>0.0625){
+                    KaFieldAt[i]=p;
+                    KaZonePosition(KaFieldFx[i],p);KaZonePosition(KaFieldRing[i],p);
+                }
+            }else if(kind==22){KaZoneClear(i);continue;}
+            else{KaFieldAnchor[i]=null;}
+        }
+        if(KaFieldEcho[i]||KaFieldBomb[i]){KaZoneDelayedBurst(i);}
+        KaFieldNext[i]-=delta;
+        pulse=KaFieldNext[i]<=0.0&&KaFieldLeft[i]>0.0;
+        if(pulse){KaFieldNext[i]+=1.0;}
+        if(pulse||kind==5||kind==7){KaZonePulse(i,pulse);}
+    }
+    while(KaFieldEnd>0&&KaFieldKind[KaFieldEnd-1]==0){KaFieldEnd-=1;}
+    return true;
+}
+
+// Bound the local query and restrict penetration to the target plane and shot axis.
+void KaPierce(unit h,unit v,fixed length,fixed amount,int limit,bool along){
+    point origin=UnitGetPosition(h);
+    point p=UnitGetPosition(v);
+    fixed angle=AngleBetweenPoints(origin,p);
+    fixed dist;
+    fixed delta;
+    unitgroup g;
+    int i;
+    unit u;
+    if(along){length=MinF(16.0,DistanceBetweenPoints(origin,p));p=origin;}
+    g=KtEnemies(PointWithOffsetPolar(p,length*0.5,angle),length*0.5+1.0);
+    i=MinI(32,UnitGroupCount(g,c_unitCountAll));
+    while(i>0&&limit>0){
+        u=UnitGroupUnit(g,i);i-=1;
+        if(u==v||UnitTestPlane(u,c_planeAir)!=UnitTestPlane(v,c_planeAir)||APRG_IsSlayDamageProtected(u)){continue;}
+        dist=DistanceBetweenPoints(p,UnitGetPosition(u));
+        delta=AbsF(AngleBetweenPoints(p,UnitGetPosition(u))-angle);
+        if(dist<=length&&(delta<=30.0||delta>=330.0)&&DistanceBetweenPoints(PointWithOffsetPolar(p,dist,angle),UnitGetPosition(u))<=1.0){
+            KtHit(h,u,amount,0);limit-=1;
+        }
+    }
+}
+void KaFront(unit h,fixed radius,fixed amount,int limit){
+    point p=UnitGetPosition(h);
+    unitgroup g=KtEnemies(p,radius);
+    int i;
+    unit u;
+    fixed delta;
+    i=MinI(32,UnitGroupCount(g,c_unitCountAll));
+    while(i>0&&limit>0){
+        u=UnitGroupUnit(g,i);i-=1;
+        if(UnitTestPlane(u,c_planeAir)||APRG_IsSlayDamageProtected(u)){continue;}
+        delta=AbsF(AngleBetweenPoints(p,UnitGetPosition(u))-UnitGetFacing(h));
+        if(delta<=60.0||delta>=300.0){KtHit(h,u,amount,0);limit-=1;}
+    }
+}
+void KaDash(unit h,point p,fixed hit,int max){
+    int i;
+    point a=UnitGetPosition(h);
+    KaTime(h,"KaCharge",1.5);
+    UnitIssueOrder(h,OrderTargetingPoint(AbilityCommand("move",0),p),c_orderQueueReplace);
+    for(i=0;i<24&&KaAlly(h);i+=1){
+        if(DistanceBetweenPoints(UnitGetPosition(h),p)<1.6){break;}
+        Wait(0.125,c_timeGame);
+    }
+    if(KaAlly(h)&&DistanceBetweenPoints(UnitGetPosition(h),p)<2.5){
+        KaFXAt(h,"KtEmerge",p);
+        KaArea(h,p,3.0,null,hit,max,1,"",0.0);
+    }
+}
+void KaFlank(unit h,bool assault);
+bool KaCast(bool cond,bool run){
+    unit h=EventUnit();
+    unit v=EventUnitTargetUnit();
+    point p=EventUnitTargetPoint();
+    string link=AbilityCommandGetAbility(EventUnitAbility());
+    int s=StringToInt(StringSub(link,7,StringLength(link)));
+    int i;
+    int n=0;
+    unitgroup g;
+    unit u;
+    unit a;
+    unit b;
+    fixed amt;
+    if(!run||!KaAlly(h)||s<1||s>21||!UnitHasBehavior(h,"KaOpen"+IntToString(s))){return true;}
+    if(v!=null){p=UnitGetPosition(v);}
+    if(p==null){p=UnitGetPosition(h);}
+    if(s>=18){KaFlag(s-17);}
+    if(s==12||s==14||s==17){p=UnitGetPosition(h);}
+    if(s==16||s==21){KaFXAt(h,"KtHealFX",p);}
+    else if(s==8||s==17||s==14||s==15||s==20){KaFXAt(h,"KtEmerge",p);}
+    else if(s==7||s==10||s==5){KaFXAt(h,"KtStorm",p);}
+    else{KaFXAt(h,"KtBurst",p);}
+    if(s==1){
+        g=KtEnemies(UnitGetPosition(h),6.0);
+        for(i=0;i<=UnitGroupCount(g,c_unitCountAll)&&n<2;i+=1){
+            u=v;if(i>0){u=UnitGroupUnit(g,i);if(u==v){continue;}}
+            if(!KtAlive(u)){continue;}
+            amt=45.0;if(UnitHasBehavior(u,"KaMark1")){amt=75.0;}
+            KtHit(h,u,amt,0);n+=1;
+            if(KaUltimate(2)&&KtAlive(u)){if(a==null){a=u;}else{b=u;}}
+        }
+    }
+    if(s==1&&a!=null){
+        for(i=0;i<4&&KaAlly(h);i+=1){
+            Wait(1.0,c_timeGame);
+            if(KtAlive(a)){KtHit(h,a,12.0,0);}
+            if(KtAlive(b)){KtHit(h,b,12.0,0);}
+        }
+        if(!KtAlive(a)||(b!=null&&!KtAlive(b))){
+            g=KtEnemies(p,6.0);n=1;if(b!=null&&!KtAlive(a)&&!KtAlive(b)){n=2;}
+            for(i=MinI(n,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){u=UnitGroupUnit(g,i);KaFXAt(h,"KtSparks",UnitGetPosition(u));KtHit(h,u,45.0,0);}
+        }
+    }
+    if((s==12||s==13)&&KaUltimate(16)){KaFlank(h,true);}
+    if(s==2){KaArea(h,p,2.5,null,45.0,16,1,"",0.0);KaZone(h,p,null,2,5);}
+    if(s==3){
+        Wait(0.35,c_timeGame);
+        if(!KtAlive(v)){return true;}
+        amt=65.0;if(KaUltimate(5)){if(KaHeavy(v)){amt+=40.0;}KhBenefit(h,"KaCount6",2);}
+        KaPierce(h,v,0.0,35.0,4,true);KtHit(h,v,amt,0);
+    }
+    if(s==4){
+        Wait(0.8,c_timeGame);KtHit(h,v,240.0,0);
+        if(KaUltimate(6)){Wait(1.0,c_timeGame);KaFXAt(h,"KtBurst",p);KaArea(h,p,2.5,v,110.0,5,1,"",0.0);}
+    }
+    if(s==5){
+        for(i=-2;i<=2;i+=1){KaFXAt(h,"KtEmerge",PointWithOffsetPolar(p,IntToFixed(i)*1.0,90.0+AngleBetweenPoints(UnitGetPosition(h),p)));}
+        KaZone(h,p,null,5,6);}
+    if(s==6){
+        KaArea(h,p,2.5,null,160.0,16,1,"",0.0);
+        KaZone(h,p,null,6,5);
+        if(KaUltimate(8)){Wait(1.5,c_timeGame);KaArea(h,p,2.5,null,120.0,16,1,"",0.0);KaFXAt(h,"KtBurst",p);}
+    }
+    if(s==7){KaArea(h,p,3.0,null,110.0,16,2,"KaMute",1.5);if(KaUltimate(9)){KaZone(h,p,v,7,5);}}
+    if(s==8){KaArea(h,p,2.5,null,100.0,12,1,"",0.0);KaSpawn(KaBugs,"AP_Broodling",4,20,p,12.0,1,h);}
+    if(s==9){
+        n=KaArea(h,p,4.0,null,40.0,4,0,"",0.0);KtAdd(h,c_unitPropLife,45.0);
+        if(KaUltimate(11)){Wait(0.45,c_timeGame);if(n==1){KtHit(h,v,90.0,0);}else{KaArea(h,p,4.0,null,30.0,4,0,"",0.0);}}
+    }
+    if(s==10&&KtAlive(v)){
+        amt=MinF(70.0,KtValue(v,c_unitPropEnergy));KtAdd(v,c_unitPropEnergy,-amt);KtAdd(h,c_unitPropEnergy,amt);
+        KaCC(v,"KaMute",1.5,12.0);KtHit(h,v,80.0,0);
+        if(KaUltimate(12)&&amt>0.0){g=KaNear(UnitGetPosition(h),5.0);
+            for(i=UnitGroupCount(g,c_unitCountAll);i>0&&n<3;i-=1){u=UnitGroupUnit(g,i);if(u!=h&&KtValue(u,c_unitPropEnergyMax)>0.0){KtAdd(u,c_unitPropEnergy,25.0);n+=1;}}
+        }
+    }
+    if(s==11){KaVolley(h,v,4,3,1.0);}
+    if(s==12){KaTime(h,"KaWall",8.0);}
+    if(s==13){
+        KaDash(h,p,0.0,0);
+        if(KaAlly(h)&&KtAlive(v)&&DistanceBetweenPoints(UnitGetPosition(h),UnitGetPosition(v))<2.5){
+            if(KaUltimate(15)){KtDrop(h,"KaWait12");}
+            KaTime(v,"KaSlow20",3.0);KtHit(h,v,110.0,0);
+        }
+    }
+    if(s==14){KaArea(h,p,3.5,null,125.0,16,1,"KaStun",0.375);if(KaUltimate(17)){KaZone(h,p,null,14,8);}}
+    if(s==15){DataTableSetPoint(true,"KaEpic"+IntToString(UnitGetTag(h)),p);KhBenefit(h,"KaCount7",3);}
+    if(s==16){KaZone(h,p,null,16,8);}
+    if(s==17){KaSpawn(KaLocusts,"AP_Locust",4,16,p,12.0,2,h);}
+    if(s==18||s==19){
+        g=KaNear(p,7.0);
+        for(i=UnitGroupCount(g,c_unitCountAll);i>0&&n<4;i-=1){
+            u=UnitGroupUnit(g,i);
+            if(!KaAlly(u)||KaType(u)!=s+3){continue;}
+            if(s==18){KtHit(u,v,85.0,0);KaTime(u,"KaStim",1.0);n+=1;}
+            else if(n<2&&KaReach(u,v)){KtHit(u,v,190.0,0);n+=1;}
+        }
+        if(s==19){KaVolley(h,v,6,2,1.0);}
+    }
+    if(s==20){if(!PointPathingIsConnected(UnitGetPosition(h),p)){return true;}KaTime(h,"KaGuard35",8.0);KaArea(h,PointWithOffsetPolar(UnitGetPosition(h),DistanceBetweenPoints(UnitGetPosition(h),p)/2.0,AngleBetweenPoints(UnitGetPosition(h),p)),3.0,null,180.0,16,1,"",0.0);KaDash(h,p,160.0,16);}
+    if(s==21){KaZone(h,p,null,21,10);}
+    return true;
+}
+void KaStartCombat();
+void KaInitEvents(){
+    trigger t=TriggerCreate("KaCast");
+    int i;
+    for(i=1;i<=21;i+=1){TriggerAddEventUnitAbility(t,null,AbilityCommand("KaCast"+IntToString(i),0),c_unitAbilStageExecute,false);}
+    KaStartCombat();
+}
+
+
+// Squad interactions. Proc damage uses KtStrike and never re-enters weapon dispatch.
+unitgroup KaCargo;
+int KaSavedKing;
+int KaKingDue;
+void KaHeal(unit u,fixed percent){KtAdd(u,c_unitPropLife,KtValue(u,c_unitPropLifeMax)*percent);}
+void KaClean(unit u){
+    KtDrop(u,"KaAcid");KtDrop(u,"KaRoot");KtDrop(u,"FungalGrowth");KtDrop(u,"Slow");KtDrop(u,"MarauderSlow");
+}
+
+// Native cargo and creation events retain the parent. No map-wide summon searches.
+bool KaOffspring(bool cond,bool run){
+    unit h=EventUnit();
+    unit u=EventUnitCreatedUnit();
+    string k;
+    if(!run||!KaSoldier(h)||!KhServing(u)){return true;}
+    k=UnitGetType(u);
+    if((k=="AP_Broodling"||k=="AP_BroodlingEscort")&&KaType(h)==9&&KhQueen[3]){
+        KaShield(u,50,5.0);KtGive(u,"KaSpines");UnitGroupAdd(KaBugs,u);
+    }
+    else if((k=="AP_Locust"||k=="AP_LocustFlying")&&KaType(h)==18&&KhQueen[8]){
+        KtGive(u,"KaSpines");UnitGroupAdd(KaLocusts,u);KtDrop(h,"KaBroodKills");
+    }else{return true;}
+    DataTableSetUnit(true,"KaDam"+IntToString(UnitGetTag(u)),h);
+    return true;
+}
+void KaFlank(unit h,bool assault){
+    unitgroup g=KaNear(UnitGetPosition(h),6.0);
+    unitgroup targets;
+    unit u;
+    unit v;
+    int i;
+    int limit=4;
+    if(assault){limit=8;}
+    for(i=MinI(36,UnitGroupCount(g,c_unitCountAll));i>0 && limit>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(!KaSoldier(u)||KaType(u)!=1){continue;}
+        if(assault&&KaOnce(u,60,12.0)){KaTime(u,"KaHaste35",6.0);limit-=1;}
+        if(!assault&&!UnitHasBehavior(u,"KaWait62")){
+            targets=KtEnemies(UnitGetPosition(u),1.6);
+            if(UnitGroupCount(targets,c_unitCountAll)>0){
+                v=UnitGroupUnit(targets,1);
+                if(!UnitTestPlane(v,c_planeAir)){KtHit(u,v,KaWpn(u)+10.0,0);KaTime(u,"KaWait62",5.0);limit-=1;}
+            }
+        }
+    }
+}
+bool KaUnload(bool cond,bool run){
+    unit h=EventUnit();
+    unit u=EventUnitCargo();
+    if(!run||!KhServing(h)||!KhServing(u)){return true;}
+    if(KaType(h)==24&&KaAlly(h)){
+        if(KaOnce(u,49,22.0)){
+            KaFlag(4);KaShield(u,100,7.0);KaFXAt(h,"KtHealFX",UnitGetPosition(u));
+            if(KaHas[4][5]){KaTime(u,"KaBelt",6.0);KhBenefit(u,"KaCount3",3);KaClean(u);}
+        }
+    }
+    if(KhQueen[6]&&StringContains(UnitGetType(h),"Nydus",c_stringAnywhere,c_stringNoCase)&&KaSoldier(u)){
+        if(KaOnce(u,63,18.0)){
+            KaShield(u,90,7.0);
+            if(KaUltimate(17)){
+                KaTime(u,"KaMark13",7.0);
+            }
+            if(KaUltimate(20)&&KaType(u)==6){
+                KhBenefit(u,"KaCount6",2);
+                UnitIssueOrder(u,Order(AbilityCommand("AP_BurrowLurkerDown",0)),c_orderQueueReplace);
+            }
+        }
+        if(KaOnce(u,7,14.0)){KhBenefit(u,"KaCount2",3);KaTime(u,"KaMark6",5.0);}
+    }
+    return true;
+}
+void KaProtectWorkers(unit h,unit v){
+    point p=UnitGetPosition(v);
+    unitgroup g=UnitGroup("AP_EchidnaWorm",KhOwner,RegionCircle(p,7.0),UnitFilterStr("-;Dead,Hidden"),0);
+    unit u;
+    int i;
+    int n=12;
+    if(UnitGroupCount(g,c_unitCountAll)==0){return;}
+    u=UnitGroupUnit(g,1);if(!KaAlly(u)){return;}
+    if(KaUltimate(18)&&DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(h))<=8.0&&KaOnce(u,64,10.0)){KtHit(u,h,120.0,0);KaFXAt(u,"KtSparks",UnitGetPosition(h));}
+    if(!KaOnce(u,65,1.0)){return;}
+    g=UnitGroup(null,KhOwner,RegionCircle(UnitGetPosition(u),7.0),UnitFilterStr("Worker;-"),0);
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0&&n>0;i-=1){
+        u=UnitGroupUnit(g,i);if(KaOnce(u,63,18.0)){KaShield(u,75,7.0);n-=1;}
+    }
+}
+bool KaSpell(bool test,bool run){
+    unit h=EventUnit();
+    point p=EventUnitTargetPoint();
+    unit u=EventUnitTargetUnit();
+    if(!run||!KaSoldier(h)||KaType(h)!=11||!KhQueen[4]||!KaOnce(h,64,6.0)){return true;}
+    if(KtAlive(u)){p=UnitGetPosition(u);}
+    if(p!=null){KaArea(h,p,3.0,null,45.0,5,0,"",0.0);KaFXAt(h,"KtStorm",p);
+        if(KaUltimate(12)){KaArea(h,p,5.0,u,45.0,2,0,"",0.0);}
+    }
+    return true;
+}
+void KaTransfer(unit h,unit v){
+    unitgroup g;
+    unit u;
+    int i;
+    if(!KaUltimate(22)){return;}
+    g=KaNear(UnitGetPosition(v),6.0);
+    for(i=MinI(48,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(KaSoldier(u)&&KaType(u)==12){KaShield(v,100,6.0);KhBenefit(u,"KaCount15",MinI(3,UnitBehaviorCount(u,"KaCount15")+1));return;}
+    }
+}
+void KaEgg(unit h,unit v){
+    string k="KaEgg"+IntToString(UnitGetTag(v));
+    DataTableSetUnit(true,k,h);KaTime(v,"KaMark10",6.0);
+    Wait(6.0,c_timeGame);
+    DataTableValueRemove(true,k);
+    if(KaAlly(h)&&KtAlive(v)&&KaAdvanced(26)){
+        KtDrop(v,"KaMark10");KaSpawn(KaBugs,"AP_Broodling",1,20,UnitGetPosition(v),10.0,1,h);KtHit(h,v,100.0,0);
+    }
+}
+
+bool KaFatalHit(bool cond,bool run){
+    unit u=EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit v;
+    int i;
+    bool rescued=false;
+    if(!KaAlly(u)){u=EventPlayerEffectUsedUnit(c_effectUnitTarget);}
+    if(!run||!KaAlly(u)||UnitHasBehavior(u,"KaUsed")){return true;}
+    KtDrop(u,"KaRescue");KtDrop(u,"KaFatal");
+    if(KaType(u)==21 && KaHas[1][11]){
+        KtGive(u,"KaUsed"); KaTime(u,"KaSilk",3.0);
+        UnitSetPropertyFixed(u,c_unitPropLife,1.0);Wait(3.0,c_timeGame);
+        if(KaAlly(u)){KaHeal(u,0.70);KaFXAt(u,"KtEmerge",UnitGetPosition(u));KaArea(u,UnitGetPosition(u),3.0,null,130.0,12,1,"",0.0);}
+        return true;
+    }
+    if(KaHas[3][11] && KaSavedKing<3){
+        for(i=UnitGroupCount(KaBoss,c_unitCountAlive);i>0;i-=1){
+            v=UnitGroupUnit(KaBoss,i);
+            if(KaAlly(v)&&DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(v))<=5.0){
+                if(KaSavedKing==0){KaKingDue=KhSeconds+30;}KaSavedKing+=1;
+                KtGive(u,"KaUsed");UnitSetPropertyFixed(u,c_unitPropLife,1.0);KaShield(u,150,5.0);KaFlag(3);return true;
+            }
+        }
+    }
+    if(KhQueen[7]&&KaSavedThisWindow<2){
+        if(KaSavedThisWindow==0){KaNextWindow=KhSeconds+30;}
+        KaSavedThisWindow+=1;KtGive(u,"KaUsed");KaTime(u,"KaSilk",2.0);
+        UnitSetPropertyFixed(u,c_unitPropLife,1.0);Wait(2.0,c_timeGame);
+        if(KaAlly(u)){KaClean(u);KaHeal(u,0.25);KaTransfer(u,u);KaFXAt(u,"KtHealFX",UnitGetPosition(u));}
+    }
+    else{UnitKill(u);}
+    return true;
+}
+// A Zergling shares its own carapace cooldown across all Zagara triggers.
+void KaRaiderShield(unit u){
+    if(!KhQueen[1]||u==null||!KaAlly(u)||KaType(u)!=1||!KaOnce(u,8,30.0)){return;}
+    KaShield(u,15,4.0);
+    if(KaAdvanced(1)){KaTime(u,"KaMark16",4.0);KtGive(u,"KaReady");}
+}
+void KaHuntShield(unit u){
+    if(!KaAlly(u)){return;}
+    if(KaType(u)==1){KaRaiderShield(u);}
+    else if(KaOnce(u,5,8.0)){KaShield(u,20,5.0);}
+}
+bool KaTriple(unit h,unit v,string key,int mark){
+    string k=key+IntToString(UnitGetTag(v));
+    unit a;
+    unit b;
+    if(mark==7&&UnitHasBehavior(h,"KaWait1")){return false;}
+    if(!UnitHasBehavior(v,"KaMark"+IntToString(mark))){
+        DataTableSetUnit(true,k+"a",h);DataTableSetUnit(true,k+"b",null);
+        KaTime(v,"KaMark"+IntToString(mark),2.0);return false;
+    }
+    a=DataTableGetUnit(true,k+"a");b=DataTableGetUnit(true,k+"b");
+    if(h==a||h==b){return false;}
+    if(b==null){DataTableSetUnit(true,k+"b",h);return false;}
+    if(mark==7){
+        if(!KaSoldier(a)||!KaSoldier(b)||UnitHasBehavior(a,"KaWait1")||UnitHasBehavior(b,"KaWait1")){return false;}
+        KaTime(a,"KaWait1",6.0);KaTime(b,"KaWait1",6.0);KaTime(h,"KaWait1",6.0);
+        DataTableSetUnit(true,k+"c",h);
+    }
+    if(mark==3){
+        KaHuntShield(h);KaHuntShield(a);KaHuntShield(b);
+    }
+    return true;
+}
+void KaArmyShot(unit h,unit v,int t,fixed d){
+    point p=UnitGetPosition(v);
+    fixed extra=0.0;
+    int n;
+    int l=1;
+    if(UnitTestPlane(v,c_planeAir)){l=2;}
+    if(KhQueen[1]&&!UnitHasBehavior(v,"KaWait4")&&KaTriple(h,v,"Kas",3)){
+        KaOnce(v,4,8.0);KaTime(v,"KaCrack",5.0);KaFXAt(h,"KtBurst",p);
+    }
+    if(KhQueen[3]&&KaHeavy(v)){
+        if(KaOnce(v,6,10.0)){KaTime(v,"KaMark4",6.0);KhBenefit(v,"KaCount1",8);
+            if(UnitTypeTestAttribute(UnitGetType(v),c_unitAttributeStructure)&&!UnitTypeTestAttribute(UnitGetType(v),c_unitAttributeHeroic)&&!APRG_IsSlayDamageProtected(v)){KaTime(v,"KaDisarm",1.0);}}
+        if(UnitHasBehavior(v,"KaMark4")&&UnitHasBehavior(v,"KaCount1")){extra+=4.0;UnitBehaviorRemove(v,"KaCount1",1);if(!UnitHasBehavior(v,"KaCount1")){KtDrop(v,"KaMark4");}}
+    }
+    if(UnitHasBehavior(h,"KaMark5")){KtDrop(h,"KaMark5");extra+=d*0.20;}
+    if(KhQueen[6]&&CreepIsPresent(UnitGetPosition(h))&&KaOnce(h,7,14.0)){KhBenefit(h,"KaCount2",3);KaTime(h,"KaMark6",5.0);}
+    if(UnitHasBehavior(h,"KaMark6")&&UnitHasBehavior(h,"KaCount2")){extra+=d*0.18;UnitBehaviorRemove(h,"KaCount2",1);if(!UnitHasBehavior(h,"KaCount2")){KtDrop(h,"KaMark6");}}
+    if(UnitHasBehavior(h,"KaBelt")&&UnitHasBehavior(h,"KaCount3")){extra+=30.0;UnitBehaviorRemove(h,"KaCount3",1);if(!UnitHasBehavior(h,"KaCount3")){KtDrop(h,"KaBelt");}}
+    if(KhQueen[1]){
+        if(t==1){
+            KaTime(v,"KaMark1",5.0);
+            if(KaUltimate(1)&&!UnitHasBehavior(v,"KaWait9")&&KaTriple(h,v,"Kal",7)){KaOnce(v,9,6.0);extra+=30.0;KaTime(v,"KaMark8",3.0);}
+        }
+        if(t==2&&UnitHasBehavior(v,"KaMark1")){extra+=3.0;if(KaEvery(h,9,2)&&KaOnce(v,10,7.0)){KaTime(v,"KaMark1",5.0);}}
+    }
+    if(KhQueen[2]){
+        if(t==2&&(KaUltimate(5)||KaEvery(h,4,2))){
+            if(KaUltimate(5)){KaPierce(h,v,4.0,0.55*d,3,false);}
+            else{KaPierce(h,v,4.0,0.45*d,3,false);}
+            if(UnitHasBehavior(h,"KaCount6")){UnitBehaviorRemove(h,"KaCount6",1);extra+=0.30*d;}
+        }
+        if(t==5){
+            if(KaHeavy(v)&&DataTableGetUnit(true,"KaLast"+IntToString(UnitGetTag(h)))==v){extra+=45.0;}
+            DataTableSetUnit(true,"KaLast"+IntToString(UnitGetTag(h)),v);
+        }
+        if(t==6&&(KaUltimate(7)||KaEvery(h,4,2))){KaArea(h,p,2.7,v,0.65*d,5,1,"",0.0);}
+        if(UnitHasBehavior(v,"KaMark9")&&KaOnce(v,11,6.0)){extra+=55.0;KaArea(h,p,2.5,v,25.0,8,0,"",0.0);}
+        if(KaHP(v)<=50.0&&!UnitHasBehavior(v,"KaScar")){KtGive(v,"KaScar");KaVolley(h,v,2,1,0.45);}
+    }
+    if(KhQueen[3]){
+        if(t==7){KaArea(h,p,2.5,v,0.55*d,5,1,"",0.0);if(UnitTypeTestAttribute(UnitGetType(v),c_unitAttributeStructure)){extra+=30.0;}}
+        if(t==8){KaTime(v,"KaWeaken",5.0);KaArea(h,p,2.0,v,0.50*d,5,2,"KaWeaken",5.0);}
+    }
+    if(t==10&&KhQueen[4]){KaArea(h,p,3.0,v,d*0.55,2,0,"",0.0);}
+    if(t==1&&UnitHasBehavior(h,"KaHaste35")){KtAdd(h,c_unitPropLife,d*0.2);}
+    if(UnitHasBehavior(h,"KaMark13")){KtDrop(h,"KaMark13");extra+=40.0;}
+    if(t==14&&KhQueen[5]&&KaOnce(h,12,7.0)){
+        extra+=70.0;
+        if(l==1){KaCC(v,"KaStun",0.5,12.0);}
+        if(KaUltimate(15)){KaPierce(h,v,3.0,65.0,4,false);KtAdd(h,c_unitPropLife,55.0);}
+    }
+    if(KhQueen[8]){
+        if(t==9&&!UnitHasBehavior(v,"KaMark10")&&KaOnce(h,13,8.0)){KaEgg(h,v);}
+        if(t==2&&UnitHasBehavior(h,"KaCount5")){extra+=12.0;UnitBehaviorRemove(h,"KaCount5",1);
+            if(KaAdvanced(27)){KaArea(h,p,3.0,v,16.0,2,l,"",0.0);}
+            if(KaUltimate(27)&&KaEvery(h,10,4)){KaArea(h,p,3.0,null,50.0,4,l,"",0.0);KaFXAt(h,"KtSparks",p);}
+        }
+    }
+    if(extra>0.0){KtHit(h,v,extra,0);}
+}
+void KaMercShot(unit h,unit v,int m,fixed d){
+    string key="KaLast"+IntToString(UnitGetTag(h));
+    bool same=DataTableGetUnit(true,key)==v;
+    fixed extra=0.0;
+    point p=UnitGetPosition(v);
+    int limit=3;
+    unit u;
+    unitgroup g;
+    int i;
+    int left;
+    KaFlag(m);
+    if(!same){DataTableSetUnit(true,key,v);KtDrop(h,"KaCount8");}
+    if(m==1){
+        KtAdd(h,c_unitPropLife,0.2*d);
+        if(!UnitHasBehavior(h,"KaWait14")){KaShield(h,60,5.0);}KaTime(h,"KaWait14",8.0);
+        if(KaHas[1][2]&&KaOnce(v,15,8.0)){if(KtNormal(v)){KaCC(v,"KaRoot",2.0,8.0);}else{extra+=45.0;}}
+        if(KaHas[1][10]&&KaOnce(h,16,24.0)){KaTime(h,"KaStim",8.0);KtDrop(h,"KaCount11");}
+        if(UnitHasBehavior(h,"KaStim")&&KaHas[1][10]){limit=2;}
+        if(KaEvery(h,8,limit)){
+            extra+=35.0;if(UnitHasBehavior(v,"KaMark11")){extra+=7.0;}
+            if(KaHas[1][4]){extra+=0.8*d;KaTime(v,"KaMark11",5.0);}
+            if(KaHas[1][6]){KaArea(h,p,2.5,v,45.0,4,1,"",0.0);if(KaHeavy(v)){extra+=55.0;}}
+            KaFXAt(h,"KtBurst",p);
+        }
+    }
+    if(m==2){
+        if(KaHas[2][2]){KaTime(v,"KaReveal",5.0);if(KaHeavy(v)){extra+=12.0;}}
+        if(KaEvery(h,4,3)){extra+=48.0;if(KaHas[2][4]){extra+=10.0+20.0*IntToFixed(MinI(3,FixedToInt((100.0-KaHP(v))/25.0)));}}
+        if(KaHas[2][6]&&KaEvery(h,8,3)&&KaOnce(v,17,10.0)){
+            extra+=100.0;if(KtNormal(v)&&KtValue(v,c_unitPropEnergyMax)>0.0){KaCC(v,"KaMute",3.0,8.0);}else{extra+=50.0;}
+        }
+        if(KaHas[2][10]){
+            if(UnitBehaviorCount(h,"KaCount17")>=5&&KaOnce(h,18,8.0)){
+                KtDrop(h,"KaCount17");extra+=240.0;if(KaHeavy(v)){extra+=120.0;}KaFXAt(h,"KtSparks",p);
+            }else{KhBenefit(h,"KaCount17",MinI(5,UnitBehaviorCount(h,"KaCount17")+1));}
+        }
+        left=1;if(KaHas[2][9]&&UnitHasBehavior(h,"KaStaying")){left=3;if(KaOnce(h,19,18.0)){KaShield(h,120,8.0);}}
+        limit=left;
+        g=KtEnemies(UnitGetPosition(h),9.0);
+        for(i=MinI(20,UnitGroupCount(g,c_unitCountAll));i>0&&left>0;i-=1){
+            u=UnitGroupUnit(g,i);if(u!=v&&KaReach(h,u)){
+                if(KaHas[2][3]){KaArea(h,UnitGetPosition(u),2.0,u,18.0,3,0,"",0.0);}
+                KtHit(h,u,0.6*d,0);left-=1;
+            }
+        }
+        if(left==limit){extra+=10.0;if(KaHas[2][3]){KtAdd(h,c_unitPropLife,12.0);}}
+    }
+    if(m==3){
+        if(KaHas[3][2]){KaArea(h,p,3.0,v,d*0.6,8,1,"",0.0);if(KaHeavy(v)){extra+=25.0;}}
+        if(KaHas[3][4]&&KaEvery(h,4,3)){KaArea(h,p,3.0,null,110.0,12,1,"KaStun",1.0);KaFXAt(h,"KtEmerge",p);}
+        if(KaHas[3][10]&&KaOnce(h,20,12.0)){
+            for(i=1;i<=3;i+=1){
+                p=PointWithOffsetPolar(UnitGetPosition(h),2.0*IntToFixed(i),UnitGetFacing(h));KaFXAt(h,"KtEmerge",p);
+                KaArea(h,p,1.95,null,150.0,12,1,"",0.0);
+            }
+        }
+    }
+    if(extra>0.0){KtHit(h,v,extra,0);}
+    if(m==2&&KaHas[2][5]&&KaOnce(h,21,10.0)){KaZone(h,p,null,23,5);}
+}
+
+void KaCover(unit v,unit h,fixed amount,int t){
+    unit u;
+    unit best=null;
+    fixed rate=0.0;
+    int max=100;
+    int left;
+    int i;
+    fixed dist;
+    fixed share;
+    unitgroup g;
+    if(t==21&&KaHas[1][7]&&KaHP(v)<50.0){
+        g=KaNear(UnitGetPosition(v),4.0);left=0;
+        for(i=UnitGroupCount(g,c_unitCountAll);i>0&&left<3;i-=1){
+            u=UnitGroupUnit(g,i);
+            if(u!=v&&KaAlly(u)&&KaType(u)==21&&KaHP(u)>50.0){left+=1;}
+        }
+        if(left==0){return;}
+        share=0.15*amount/IntToFixed(left);KtAdd(v,c_unitPropLife,amount*0.30);
+        for(i=UnitGroupCount(g,c_unitCountAll);i>0&&left>0;i-=1){
+            u=UnitGroupUnit(g,i);
+            if(u!=v&&KaAlly(u)&&KaType(u)==21&&KaHP(u)>50.0){KtAdd(u,c_unitPropLife,-MinF(share,KtValue(u,c_unitPropLife)-1.0));left-=1;}
+        }
+        return;
+    }
+    if(t==15||t==16||t>=20){return;}
+    if(KaHas[3][5]&&KaHP(v)<50.0){
+        for(i=UnitGroupCount(KaBoss,c_unitCountAll);i>0;i-=1){
+            u=UnitGroupUnit(KaBoss,i);
+            if(KaAlly(u)&&DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(v))<=5.0){best=u;rate=0.35;max=160;break;}
+        }
+    }
+    if(KhQueen[5]&&t!=13){
+        for(i=MinI(16,UnitGroupCount(KaTanks,c_unitCountAll));i>0;i-=1){
+            u=UnitGroupUnit(KaTanks,i);if(!KaAlly(u)){continue;}
+            dist=DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(v));
+            if(dist<=6.0&&UnitHasBehavior(u,"KaWall")){best=u;rate=0.45;max=180;break;}
+            if(dist<=4.0&&rate<0.30&&(t==2||t==3||UnitTypeTestAttribute(UnitGetType(v),c_unitAttributeLight))){best=u;rate=0.30;break;}
+        }
+    }
+    if(best==null){return;}
+    left=max-UnitBehaviorCount(best,"KaCount12");
+    if(left<=0){return;}
+    share=MinF(IntToFixed(left),amount*rate);
+    UnitBehaviorAdd(best,"KaCount12",best,MaxI(1,FixedToInt(share)));
+    KtAdd(v,c_unitPropLife,share);
+    if(KaType(best)==23){share*=0.5;KaFlag(3);}
+    else{
+        if(KaUltimate(14)){KhBenefit(best,"KaCount6",MinI(240,UnitBehaviorCount(best,"KaCount6")+FixedToInt(share)));}
+        if(UnitHasBehavior(best,"KaWall")){share*=0.4;}
+    }
+    KtAdd(best,c_unitPropLife,-MinF(share,MaxF(0.0,KtValue(best,c_unitPropLife)-1.0)));
+    if(KaUltimate(14)&&KaType(best)==13&&UnitBehaviorCount(best,"KaCount6")>=120&&KaOnce(best,22,4.0)){
+        UnitBehaviorRemove(best,"KaCount6",120);
+        if(UnitHasBehavior(best,"KaWall")){KaArea(best,UnitGetPosition(best),3.5,null,150.0,12,1,"",0.0);}
+        else{KaFront(best,3.5,150.0,12);}
+        KtAdd(best,c_unitPropLife,80.0);
+    }
+}
+void KaQuake(unit h,point p){
+    int n=UnitBehaviorCount(h,"KaCount7");
+    unitgroup g;
+    unit v;
+    int i;
+    fixed hit=75.0;
+    if(n>0){
+        p=DataTableGetPoint(true,"KaEpic"+IntToString(UnitGetTag(h)));
+        UnitBehaviorRemove(h,"KaCount7",1);hit=125.0;
+    }
+    KaFXAt(h,"KtEmerge",p);
+    g=KtEnemies(p,3.0);
+    for(i=MinI(18,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
+        v=UnitGroupUnit(g,i);if(UnitTestPlane(v,c_planeAir)){continue;}
+        if(KaUltimate(19)&&KaHeavy(v)){KtHit(h,v,hit+65.0,0);}else{KtHit(h,v,hit,0);}
+    }
+    if(n==1&&KaUltimate(19)){KaArea(h,p,3.0,null,180.0,16,1,"KaStun",0.75);}
+}
+bool KaDamage(bool test,bool run){
+    unit v=EventUnit();
+    unit h=EventUnitDamageSourceUnit();
+    fixed d=EventUnitDamageAmount();
+    int t;
+    int n;
+    if(!run||KtDealing||SpireNightPaused||d<=0.0||v==null||h==null||
+        (UnitGetOwner(h)!=KhOwner&&UnitGetOwner(v)!=KhOwner)||EventUnitDamageEffect()=="KtStrike"){return true;}
+    if(KaAdvanced(18)&&KhServing(v)&&UnitFilterMatch(v,KhOwner,UnitFilterStr("Worker;-"))&&UnitFilterMatch(h,KhOwner,UnitFilterStr("Enemy;-"))){KaProtectWorkers(h,v);}
+    if(UnitGetOwner(v)==KhOwner&&KaAlly(v)&&UnitFilterMatch(h,KhOwner,UnitFilterStr("Enemy;-"))){
+        t=UnitBehaviorCount(v,"KaCount16");
+        if(t>=21){KaFlag(t-20);}
+        if(t==1&&KhQueen[1]){KaRaiderShield(v);}
+        if(KaUltimate(3)&&UnitHasBehavior(v,"KaShield65")&&UnitHasBehavior(v,"KaCount15")&&DistanceBetweenPoints(UnitGetPosition(v),UnitGetPosition(h))<=7.0){
+            UnitBehaviorRemove(v,"KaCount15",1);KaTime(h,"KaMark1",5.0);KtHit(v,h,18.0,0);
+        }
+        if((t==13||t==14)&&KaAdvanced(16)&&KaOnce(v,62,1.0)){KaFlank(v,false);}
+        if(KaHP(v)>0.0){
+            if((KhQueen[5]||KaHas[3][5]||t==21)&&EventUnitDamageEffect()!=""){KaCover(v,h,d,t);}
+            if(t==21&&KaHas[1][5]&&KaHP(v)<45.0&&KaOnce(v,23,22.0)){KaShield(v,110,5.0);KaTime(v,"KaRegen",5.0);}
+            if(t==23&&KaHas[3][6]){
+                n=DataTableGetInt(true,"KaFury"+IntToString(UnitGetTag(v)))+FixedToInt(d);
+                if(n>=300&&KaOnce(v,24,8.0)){n-=300;KaTime(v,"KaStim",5.0);}
+                DataTableSetInt(true,"KaFury"+IntToString(UnitGetTag(v)),MinI(n,300));
+            }
+            if(t==23&&KaHas[3][7]&&KaHP(v)<10.0&&KaOnce(v,25,45.0)){KaAid(UnitGetPosition(v),6.0,16,0.0,165,8.0,"",0);KaShield(v,400,10.0);}
+            if(t<20&&KhQueen[5]&&KaHP(v)<50.0&&!UnitHasBehavior(v,"KaHatch")&&KaOnce(v,26,24.0)){KtGive(v,"KaHatch");KtGive(v,"KaReturn");KaTime(v,"KaGuard20",4.0);}
+        }
+    }
+    if(KaUltimate(24)&&UnitHasBehavior(h,"KaLocust")&&UnitGroupHasUnit(KaLocusts,h)&&UnitFilterMatch(v,KhOwner,UnitFilterStr("Enemy;-"))){
+        KtDrop(h,"KaLocust");
+        KtAdd(DataTableGetUnit(true,"KaDam"+IntToString(UnitGetTag(h))),c_unitPropLife,15.0);
+    }
+    if(KaUltimate(26)&&KhServing(h)&&UnitGroupHasUnit(KaBugs,h)&&UnitHasBehavior(h,"KaSpines")&&UnitBehaviorCount(h,"KaCount15")<4){
+        UnitBehaviorAdd(h,"KaCount15",h,1);KtAdd(DataTableGetUnit(true,"KaDam"+IntToString(UnitGetTag(h))),c_unitPropLife,8.0);
+    }
+    if(!KaAlly(h)||!KtAlive(v)||!UnitFilterMatch(v,KhOwner,UnitFilterStr("Enemy;Missile,Invulnerable"))||APRG_IsSlayDamageProtected(v)){return true;}
+    t=UnitBehaviorCount(h,"KaCount16");
+    if(t==17&&KhQueen[6]&&UnitGetType(h)=="APRogueQuakeBeastBurrowed"&&KaOnce(h,27,0.45)&&KaEvery(h,8,2)){KaQuake(h,UnitGetPosition(v));}
+    // Debounce splash hits without adding/removing a behavior per weapon hit.
+    if(DataTableGetFixed(true,"KaHit"+IntToString(UnitGetTag(h)))>GameGetMissionTime()){return true;}
+    DataTableSetFixed(true,"KaHit"+IntToString(UnitGetTag(h)),GameGetMissionTime()+0.125);
+    if(t==6&&KhQueen[6]&&UnitGetType(h)=="AP_LurkerBurrowed"){
+        if(UnitHasBehavior(h,"KaCount6")){UnitBehaviorRemove(h,"KaCount6",1);KaTime(h,"KaMark14",3.0);KaTime(h,"KaWait29",8.0);KtHit(h,v,45.0,0);}
+        else if(!UnitHasBehavior(h,"KaMark14")){
+            KaTime(h,"KaMark14",3.0);
+            if(KaOnce(h,29,8.0)){KtHit(h,v,45.0,0);}
+        }
+        if(!KtAlive(v)){return true;}
+    }
+    if(t>=21){KaMercShot(h,v,t-20,d);}
+    else if(KaSoldier(h)){KaArmyShot(h,v,t,d);}
+    return true;
+}
+
+bool KaBattery(bool test,bool run);
+void KaStartCombat(){
+    trigger spells;
+    TriggerAddEventTimePeriodic(TriggerCreate("KaZoneTick"),0.25,c_timeGame);
+    if(KhQueen[3]||KhQueen[8]){TriggerAddEventUnitCreated(TriggerCreate("KaOffspring"),null,null,null);}
+    if(KhQueen[4]){
+        spells=TriggerCreate("KaSpell");
+        TriggerAddEventUnitAbility(spells,null,AbilityCommand("KaCast10",0),c_unitAbilStageExecute,false);
+        TriggerAddEventUnitAbility(spells,null,AbilityCommand("AP_Yoink",0),c_unitAbilStageExecute,false);
+        TriggerAddEventUnitAbility(spells,null,AbilityCommand("AP_ParasiticBomb",0),c_unitAbilStageExecute,false);
+        TriggerAddEventUnitAbility(spells,null,AbilityCommand("AP_DisablingCloud",0),c_unitAbilStageExecute,false);
+    }
+    TriggerAddEventUnitCargo(TriggerCreate("KaUnload"),null,false);
+    if(KaHas[4][0]){TriggerAddEventTimePeriodic(TriggerCreate("KaBattery"),1.4,c_timeGame);}
+    TriggerAddEventUnitDamaged(TriggerCreate("KaDamage"),null,c_unitDamageTypeAny,c_unitDamageEither,null);
+    TriggerAddEventPlayerEffectUsed(TriggerCreate("KaFatalHit"),c_playerAny,"KaSave");
+    KaCargo=UnitGroupEmpty();
+}
+unit KaHurt(point p,fixed r,fixed pct,int gate,unit skip){
+    unitgroup g=KaNear(p,r);
+    int i;
+    unit best=null;
+    unit u;
+    for(i=MinI(48,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(u!=skip&&KaSoldier(u)&&KaHP(u)<pct&&!UnitHasBehavior(u,"KaWait"+IntToString(gate))){best=u;pct=KaHP(u);}
+    }
+    return best;
+}
+void KaMedic(unit h,int t){
+    point p=UnitGetPosition(h);
+    unit v;
+    int i;
+    int n=2;
+    if(t==3&&KhQueen[1]&&!UnitHasBehavior(h,"KaWait30")){
+        if(KaUltimate(3)){n=3;}
+        for(i=0;i<n;i+=1){
+            v=KaHurt(p,7.0,60.0,31,null);if(v==null){break;}
+            KaTime(h,"KaWait30",9.0);KaTime(v,"KaWait31",5.0);KaShield(v,65,5.0);
+            if(KaAdvanced(3)){KtGive(v,"KaSource");}
+            if(KaUltimate(3)&&KaType(v)!=12){KhBenefit(v,"KaCount15",3);}
+        }
+    }
+    if(t==3&&KhQueen[7]&&!UnitHasBehavior(h,"KaWait32")){
+        v=KaHurt(p,7.0,50.0,33,null);
+        if(v!=null){KaTime(h,"KaWait32",8.0);KaTime(v,"KaWait33",6.0);
+            KtAdd(v,c_unitPropLife,75.0);KaFXAt(h,"KtHealFX",UnitGetPosition(v));
+            if(KaUltimate(21)){KaAid(UnitGetPosition(v),3.0,4,35.0,0,0.0,"",34);}
+        }
+    }
+    if((t==12&&KhQueen[7])||(t==24&&KaHas[4][3])){
+        if(t==24){n=3;if(!KaOnce(h,35,4.0)){return;}}
+        else if(!KaOnce(h,35,6.0)){return;}
+        for(i=0;i<n;i+=1){
+            v=KaHurt(p,6.0,100.0,36,null);if(v==null){break;}
+            KaTime(v,"KaWait36",0.9);KtAdd(v,c_unitPropLife,35.0);KaFXAt(h,"KtHealFX",UnitGetPosition(v));if(t==24){KaFlag(4);}
+        }
+    }
+}
+void KaShip(unit h){
+    unitgroup g=UnitCargoGroup(h);
+    unit u;
+    int i;
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(KhServing(u)){UnitGroupAdd(KaCargo,u);KtAdd(u,c_unitPropLife,35.0);KaFlag(4);}
+    }
+    if(!UnitHasBehavior(h,"KaWait37")&&KaHas[4][4]&&KaArea(h,UnitGetPosition(h),7.0,null,90.0,4,2,"KaSlow20",4.0)>0){KaTime(h,"KaWait37",7.0);KaFlag(4);}
+    if(KaHas[4][7]&&KaOnce(h,38,12.0)){KaSpawn(KaWings,"AP_Mutalisk",2,6,UnitGetPosition(h),14.0,0,null);}
+}
+bool KaBattery(bool test,bool run){
+    unit h;
+    unit v;
+    unit u;
+    unitgroup g;
+    point p;
+    int i;
+    int n;
+    if(!run||SpireNightPaused){return true;}
+    for(i=MinI(12,UnitGroupCount(KaContracts,c_unitCountAll));i>0;i-=1){
+        h=UnitGroupUnit(KaContracts,i);
+        if(!KaAlly(h)||KaType(h)!=24||UnitTransport(h)!=null){continue;}
+        p=UnitGetPosition(h);g=KtEnemies(p,6.0);n=UnitGroupCount(g,c_unitCountAll);
+        if(n==0){continue;}
+        v=UnitGroupUnit(g,1);p=UnitGetPosition(v);KaFlag(4);KaFXAt(h,"KtSparks",p);
+        if(KaHas[4][6]&&KaEvery(h,5,3)){KaArea(h,p,2.5,null,80.0,12,0,"KaCrack",5.0);}
+        u=null;if(n>1){u=UnitGroupUnit(g,2);}
+        if(KaHas[4][2]&&KaEvery(h,4,2)){if(u!=null){KtHit(h,u,60.0,0);}else{KtHit(h,v,30.0,0);}}
+        if(KaHas[4][10]&&UnitHasBehavior(h,"KaStaying")){KtHit(h,v,64.0,0);if(u!=null){KtHit(h,u,64.0,0);}}
+        KtHit(h,v,32.0,0);KtHit(h,v,32.0,0);
+        if(KaHas[4][11]&&KaOnce(h,39,25.0)){KaZone(h,UnitGetPosition(h),h,22,12);}
+    }
+    return true;
+}
+
+void KaStep(unit h){
+    int t=UnitBehaviorCount(h,"KaCount16");
+    point p=UnitGetPosition(h);
+    unitgroup g;
+    unit v;
+    int i;
+    int n=0;
+    string k;
+    point old;
+    if(UnitTransport(h)!=null||UnitHasBehavior(h,"KaSilk")){return;}
+    if(t==13||t==23){KtDrop(h,"KaCount12");}
+    if(UnitHasBehavior(h,"KaReturn")&&!UnitHasBehavior(h,"KaGuard20")){KtDrop(h,"KaReturn");KaHeal(h,0.08);}
+    if(UnitHasBehavior(h,"KaHatch")&&KaHP(h)>=50.0){KtDrop(h,"KaHatch");}
+    if(UnitHasBehavior(h,"KaSource")&&!UnitHasBehavior(h,"KaShield65")){KtDrop(h,"KaSource");KtAdd(h,c_unitPropLife,40.0);KaSpawn(KaBabies,"AP_Zergling",1,8,p,10.0,0,null);}
+    if(t==1&&KaAdvanced(1)&&UnitHasBehavior(h,"KaReady")&&!UnitHasBehavior(h,"KaShield15")){
+        KtDrop(h,"KaReady");if(UnitHasBehavior(h,"KaMark16")){KaFront(h,2.0,24.0,6);}else{KtAdd(h,c_unitPropLife,15.0);}
+    }
+    if(t==1&&KhQueen[5]&&UnitGroupCount(KaEscorts,c_unitCountAlive)>0&&!UnitHasBehavior(h,"KaWait40")){
+        g=KaNear(p,4.0);
+        for(i=MinI(32,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
+            v=UnitGroupUnit(g,i);
+            if(UnitGroupHasUnit(KaEscorts,v)&&KaSoldier(v)){
+                KaShield(h,20,10.0);KaTime(h,"KaWait40",10.0);
+                if(KaAdvanced(16)){KaTime(h,"KaHaste20",6.0);}
+                break;
+            }
+        }
+    }
+    if(t==1){return;}
+    if(t==3||t==12||t==24){KaMedic(h,t);}
+    if(t==12&&!UnitHasBehavior(h,"KaWait41")&&(KhQueen[2]||KhQueen[4])){
+        g=KtEnemies(p,8.0);
+        for(i=MinI(24,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
+            v=UnitGroupUnit(g,i);
+            if(KaHeavy(v)||UnitFilterMatch(v,KhOwner,UnitFilterStr("Cloaked;-"))){
+                KaTime(v,"KaReveal",6.0);if(KaAdvanced(28)&&n==0){KtDrop(v,"KaRelayCount");KaTime(v,"KaMark9",6.0);}
+                KaTime(h,"KaWait41",8.0);n+=1;if(!KhQueen[4]||n==3){break;}
+            }
+        }
+    }
+    if(t==12&&KaAdvanced(22)){
+        if(KaOnce(h,42,12.0)){KhBenefit(h,"KaCount15",MinI(3,UnitBehaviorCount(h,"KaCount15")+1));}
+        if(UnitHasBehavior(h,"KaCount15")){
+            v=KaHurt(p,6.0,35.0,43,null);
+            if(v!=null){UnitBehaviorRemove(h,"KaCount15",1);KtAdd(v,c_unitPropLife,80.0);KaTime(v,"KaWait43",8.0);KaFXAt(h,"KtHealFX",UnitGetPosition(v));}
+        }
+    }
+    if(t==6&&KhQueen[6]){
+        if(UnitGetType(h)!="AP_LurkerBurrowed"){KtDrop(h,"KaMark14");}
+        else if(UnitHasBehavior(h,"KaMark14")){KaTime(h,"KaMark14",3.0);}
+        if(!KaAdvanced(20)){return;}
+        if(UnitGetType(h)!="AP_LurkerBurrowed"){KtDrop(h,"KaBuried");KtDrop(h,"KaDetect");KtDrop(h,"KaWait51");}
+        else if(!UnitHasBehavior(h,"KaBuried")){KtGive(h,"KaBuried");KaTime(h,"KaWait51",3.0);}
+        else if(!UnitHasBehavior(h,"KaWait51")){
+            KtGive(h,"KaDetect");
+            if(KaOnce(h,46,10.0)){
+                g=KtEnemies(p,6.0);n=0;
+                for(i=UnitGroupCount(g,c_unitCountAll);i>0&&n<3;i-=1){
+                    v=UnitGroupUnit(g,i);
+                    if(UnitFilterMatch(v,KhOwner,UnitFilterStr("Cloaked;-"))){KaTime(v,"KaReveal",5.0);KtHit(h,v,70.0,0);n+=1;}
+                }
+            }
+        }
+    }
+    if(t==14&&KhQueen[7]){
+        if(KaHP(h)<60.0){KtAdd(h,c_unitPropLife,8.0);}
+        else if(KaAdvanced(23)&&KaHP(h)>=99.99&&KaOnce(h,42,6.0)){
+            KaShield(h,30,6.0);if(KaUltimate(23)){KaAid(p,4.0,3,25.0,0,0.0,"",43);}
+        }
+    }
+    if(t==16&&KhQueen[6]&&KhSeconds%2==0){
+        g=KtEnemies(p,6.0);if(UnitGroupCount(g,c_unitCountAll)>0){
+            v=UnitGroupUnit(g,1);KaFXAt(h,"KtSparks",UnitGetPosition(v));KtHit(h,v,70.0,0);
+            if(KaUltimate(18)){KaArea(h,p,6.0,v,65.0,2,2,"",0.0);}
+        }
+    }
+    if(t==21&&KaHas[1][3]){
+        g=KtEnemies(p,4.0);
+        for(i=MinI(20,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
+            if(KaHP(UnitGroupUnit(g,i))<50.0){KaTime(h,"KaScent",3.0);break;}
+        }
+    }
+    if(t==22||t==24){
+        k="KaHold"+IntToString(UnitGetTag(h));old=DataTableGetPoint(true,k);
+        if(old==null||DistanceBetweenPoints(p,old)>0.25){
+            DataTableSetPoint(true,k,p);KtDrop(h,"KaStaying");KtDrop(h,"KaCount13");
+        }else if(UnitBehaviorCount(h,"KaCount13")>=t/2-10){KtGive(h,"KaStaying");}
+        else{UnitBehaviorAdd(h,"KaCount13",h,1);}
+    }
+    if(t==22){
+        if(KaHas[2][7]&&!UnitHasBehavior(h,"KaWait44")&&KaArea(h,p,6.0,null,72.0,4,2,"",0.0)>0){KaTime(h,"KaWait44",6.0);KaFlag(2);}
+        if(KaHas[2][11]&&!UnitHasBehavior(h,"KaWait45")){
+            g=KtEnemies(p,6.0);n=UnitGroupCount(g,c_unitCountAll);
+            if(n==1||n>=3){KaTime(h,"KaWait45",16.0);KhBenefit(h,"KaCount14",3);KaFlag(2);}
+        }
+        if(UnitHasBehavior(h,"KaCount14")){
+            UnitBehaviorRemove(h,"KaCount14",1);g=KtEnemies(p,6.0);n=UnitGroupCount(g,c_unitCountAll);
+            if(n==1){KtHit(h,UnitGroupUnit(g,1),85.0,0);}else{KaArea(h,p,6.0,null,48.0,6,0,"",0.0);}
+            if(n>0){KaFXAt(h,"KtSparks",UnitGetPosition(UnitGroupUnit(g,1)));}
+        }
+    }
+    if(t==23){
+        KaAid(p,5.0,12,0.0,0,1.5,"KaAura",0);
+        if(KaHas[3][3]){if(KaHP(h)<60.0){KtAdd(h,c_unitPropLife,18.0);}if(KaOnce(h,47,10.0)){KaClean(h);}}
+    }
+    if(t==24){KaShip(h);}
+    if((t==23||t==24)&&KaHas[t-20][9]&&KaTeamDue[t-20]<=KhSeconds){
+        g=KaNear(p,6.0);
+        for(i=MinI(48,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
+            v=UnitGroupUnit(g,i);if(KaSoldier(v)&&KaHP(v)<IntToFixed(290-t*10)){n+=1;}
+        }
+        if(t==23&&n>=4){KaTeamDue[3]=KhSeconds+24;KaArea(h,p,6.0,null,0.0,16,0,"KaDisarm",2.0);KaAid(p,6.0,16,0.0,120,6.0,"KaAura",0);KaFlag(3);}
+        if(t==24&&n>=3){KaTeamDue[4]=KhSeconds+22;KaAid(p,5.0,8,120.0,0,0.0,"",0);KaFXAt(h,"KtHealFX",p);KaFlag(4);}
+    }
+}
+void KaPulse(){
+    int i;
+    unit u;
+    int n=MinI(128,UnitGroupCount(KaRoster,c_unitCountAll));
+    if(KhSeconds>=KaNextWindow){KaSavedThisWindow=0;}
+    if(KhSeconds>=KaKingDue){KaSavedKing=0;}
+    for(i=UnitGroupCount(KaCargo,c_unitCountAll);i>0;i-=1){
+        u=UnitGroupUnit(KaCargo,i);
+        if(!KhServing(u)||UnitTransport(u)==null){
+            UnitGroupRemove(KaCargo,u);
+            if(KhServing(u)&&KaOnce(u,49,22.0)){
+                KaShield(u,100,7.0);
+                if(KaHas[4][5]&&KaSoldier(u)){KaTime(u,"KaBelt",6.0);KhBenefit(u,"KaCount3",3);KaClean(u);}
+            }
+        }
+    }
+    for(i=0;i<n;i+=1){
+        if(KaPulseSlot>=UnitGroupCount(KaRoster,c_unitCountAll)){KaPulseSlot=0;}
+        KaPulseSlot+=1;u=UnitGroupUnit(KaRoster,KaPulseSlot);
+        if(!KaAlly(u)){UnitGroupRemove(KaRoster,u);KaPulseSlot-=1;continue;}
+        KaStep(u);
+    }
+}
+
+void KaRelay(unit lost,point p){
+    int transfers=UnitBehaviorCount(lost,"KaRelayCount");
+    unitgroup g;
+    unit v;
+    unit best;
+    fixed highest=0.0;
+    int i;
+    if(transfers>=2||!UnitHasBehavior(lost,"KaMark9")){return;}
+    g=KtEnemies(p,6.0);
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+        v=UnitGroupUnit(g,i);
+        if(v!=lost&&KtAlive(v)&&!UnitHasBehavior(v,"KaMark9")&&KtValue(v,c_unitPropLife)>highest){
+            best=v;highest=KtValue(v,c_unitPropLife);
+        }
+    }
+    if(best!=null){
+        KtDrop(best,"KaWait11");KtDrop(best,"KaRelayCount");
+        UnitBehaviorAdd(best,"KaRelayCount",best,transfers+1);
+        KaTime(best,"KaReveal",6.0);KaTime(best,"KaMark9",6.0);
+    }
+}
+void KaBroodBurst(point p){
+    unitgroup g=KtEnemies(p,1.5);
+    unit v;
+    int i;
+    if(!KtAlive(KhHero)){return;}
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+        v=UnitGroupUnit(g,i);
+        if(!KtAlive(v)||UnitBehaviorCount(v,"KaBroodHits")>=4||APRG_IsSlayDamageProtected(v)){continue;}
+        UnitBehaviorAdd(v,"KaBroodHits",v,1);
+        if(UnitTypeTestAttribute(UnitGetType(v),c_unitAttributeStructure)){KtHit(KhHero,v,40.0,0);}
+        else{KtHit(KhHero,v,16.0,0);}
+    }
+    KaFXAt(KhHero,"KtBurst",p);
+}
+// Both launch weapons use a local weapon period plus the same unit cooldown
+// as a manual cast. Reducing one clock must not replace the other clock.
+void KaAdvanceBrood(unit host){
+    int i;
+    string weapon;
+    string link="Abil/AP_LocustLaunch";
+    fixed remaining;
+    fixed seconds=3.0;
+    if(!KaSoldier(host)||KaType(host)!=18||UnitBehaviorCount(host,"KaBroodKills")>=2){return;}
+    remaining=UnitGetCooldown(host,link);
+    if(remaining>0.0){UnitModifyCooldown(host,link,MaxF(0.0,remaining-seconds),c_cooldownOperationSet);}
+    for(i=UnitWeaponCount(host);i>0;i-=1){
+        weapon=UnitWeaponGet(host,i);
+        if(weapon=="AP_LocustLaunch"||weapon=="AP_LocustFlyingLaunch"){
+            // Weapon clocks count simulation loops (16 per game second), unlike the shared ability cooldown.
+            remaining=UnitWeaponPeriodRemaining(host,i);
+            if(remaining>0.0){UnitWeaponSetPeriodRemaining(host,i,MaxF(0.0,remaining-seconds*16.0));}
+        }
+    }
+    UnitBehaviorAdd(host,"KaBroodKills",host,1);
+}
+void KaDeath(unit u){
+    unit h=EventUnitDamageSourceUnit();
+    string k;
+    int t;
+    int i;
+    int n;
+    point p;
+    unitgroup g;
+    unit v;
+    if(!APRG_GameplayDeathAllowed(u)){return;}
+    p=UnitGetPosition(u);
+    if(UnitGetOwner(u)!=KhOwner){
+        if(!UnitFilterMatch(u,KhOwner,UnitFilterStr("Enemy;Missile"))){return;}
+        if(KaUltimate(28)){KaRelay(u,p);}
+        if(KaUltimate(24)&&h!=null&&UnitGroupHasUnit(KaLocusts,h)){
+            v=DataTableGetUnit(true,"KaDam"+IntToString(UnitGetTag(h)));
+            KaAdvanceBrood(v);
+        }
+        if(KhQueen[4]&&KaSoldier(h)&&!UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure)){
+            g=KaNear(UnitGetPosition(h),5.0);n=4;
+            if(KaOnce(h,50,8.0)){KaHeal(h,0.06);KaTime(h,"KaMark5",6.0);}
+            for(i=MinI(32,UnitGroupCount(g,c_unitCountAll));i>0&&n>0;i-=1){
+                v=UnitGroupUnit(g,i);if(v!=h&&KaSoldier(v)&&KaOnce(v,50,8.0)){KaHeal(v,0.06);KaTime(v,"KaMark5",6.0);n-=1;}
+            }
+        }
+        if(KaHas[1][10]&&KaAlly(h)&&KaType(h)==21&&UnitHasBehavior(h,"KaStim")&&UnitBehaviorCount(h,"KaCount11")<3){
+            g=KtEnemies(p,4.0);
+            for(i=MinI(8,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
+                v=UnitGroupUnit(g,i);if(!UnitTestPlane(v,c_planeAir)&&PointPathingIsConnected(p,UnitGetPosition(v))){
+                    UnitBehaviorAdd(h,"KaCount11",h,1);KaFXAt(h,"KtBurst",UnitGetPosition(v));KtHit(h,v,90.0,0);break;
+                }
+            }
+        }
+        if(UnitHasBehavior(u,"KaMark10")){
+            n=2;if(KaUltimate(26)&&UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure)){n=4;}
+            KaSpawn(KaBugs,"AP_Broodling",n,20,p,10.0,1,DataTableGetUnit(true,"KaEgg"+IntToString(UnitGetTag(u))));
+        }
+        k=IntToString(UnitGetTag(u));
+        if(UnitHasBehavior(u,"KaMark8")){
+            KaRaiderShield(DataTableGetUnit(true,"Kal"+k+"a"));KaRaiderShield(DataTableGetUnit(true,"Kal"+k+"b"));
+            KaRaiderShield(DataTableGetUnit(true,"Kal"+k+"c"));
+        }
+        if(KhQueen[1]){
+            DataTableValueRemove(true,"Kal"+k+"a");DataTableValueRemove(true,"Kal"+k+"b");DataTableValueRemove(true,"Kal"+k+"c");
+            DataTableValueRemove(true,"Kas"+k+"a");DataTableValueRemove(true,"Kas"+k+"b");
+        }
+        return;
+    }
+    t=KaType(u);k=IntToString(UnitGetTag(u));
+    if(UnitGroupHasUnit(KaContracts,u)){
+        UnitGroupRemove(KaContracts,u);UnitGroupRemove(KaBoss,u);KaFlag(t-20);
+        if(t==21&&KaHas[1][9]){
+            KaSpawn(KaPups,"AP_Zergling",2,8,p,12.0,0,null);
+            g=KaNear(p,4.0);n=4;
+            for(i=UnitGroupCount(g,c_unitCountAll);i>0&&n>0;i-=1){
+                v=UnitGroupUnit(g,i);if(KaAlly(v)&&KaType(v)==21){KtAdd(v,c_unitPropLife,70.0);n-=1;}
+            }
+        }
+        if(t==24){for(i=UnitGroupCount(KaWings,c_unitCountAll);i>0;i-=1){KaTime(UnitGroupUnit(KaWings,i),"KaBorn",3.0);}}
+        DataTableValueRemove(true,"KaFury"+k);DataTableValueRemove(true,"KaHold"+k);DataTableValueRemove(true,"KaLast"+k);
+    }
+    UnitGroupRemove(KaPups,u);UnitGroupRemove(KaBabies,u);UnitGroupRemove(KaWings,u);
+    if(UnitGroupHasUnit(KaLocusts,u)||UnitGroupHasUnit(KaBugs,u)){
+        DataTableValueRemove(true,"KaDam"+k);
+        if(UnitGroupHasUnit(KaBugs,u)){
+            if(KaUltimate(10)){KaBroodBurst(p);}
+        }
+        else if(KtAlive(KhHero)){KaArea(KhHero,p,2.0,null,24.0,4,1,"",0.0);KaFXAt(KhHero,"KtBurst",p);}
+        UnitGroupRemove(KaLocusts,u);UnitGroupRemove(KaBugs,u);
+    }
+    if(!UnitGroupHasUnit(KaRoster,u)){return;}
+    UnitGroupRemove(KaRoster,u);UnitGroupRemove(KaTanks,u);UnitGroupRemove(KaEscorts,u);DataTableValueRemove(true,"KaHit"+k);
+    if(!UnitGroupHasUnit(KaRegular,u)){return;}
+    UnitGroupRemove(KaRegular,u);DataTableValueRemove(true,"KaLast"+k);DataTableValueRemove(true,"KaEpic"+k);
+    if(KhQueen[8]){
+        KaAid(p,5.0,4,12.0,0,5.0,"KaHaste20",53);
+        g=KaNear(p,4.0);n=6;
+        for(i=MinI(48,UnitGroupCount(g,c_unitCountAll));i>0&&n>0;i-=1){
+            v=UnitGroupUnit(g,i);if(KaSoldier(v)&&KaType(v)==2){KhBenefit(v,"KaCount5",MinI(4,UnitBehaviorCount(v,"KaCount5")+2));n-=1;}
+        }
+    }
+    if(t==4){
+        if(KhQueen[8]&&UnitGroupCount(KtEnemies(p,4.0),c_unitCountAll)>0){
+            if(KaAdvanced(25)){KaSpawn(KaBabies,"AP_Zergling",2,8,p,10.0,0,null);}
+            if(KaUltimate(25)){KaAid(p,4.0,5,60.0,45,5.0,"",59);}
+            else{KaAid(p,4.0,5,40.0,0,0.0,"",59);}
+        }
+        if(KhQueen[1]){KaZone(u,p,null,2,5);}
+        else if(KaUltimate(4)&&UnitGroupCount(KaZoneEnemies(p,4.0),c_unitCountAll)>=4){KaZone(u,p,null,25,3);}
+    }
 }

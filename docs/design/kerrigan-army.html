@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凯瑞甘的虫群 · 虫母与佣兵科技 · 第二版</title>
+<style>
+:root{color-scheme:dark;--ink:#dcbaff;--line:#453b56;--jade:#92e4d1;--gold:#ffd78e}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse 80% 450px at 15% 0,#34224e80,transparent),#100f19;margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:#f6f2ff}
+main{max-width:1430px;margin:auto;padding:0 clamp(16px,3vw,50px) 45px}
+header,nav,.bar,.heading,.select,.who{display:flex;align-items:center;gap:12px}
+header,.bar,.heading{justify-content:space-between}
+header{padding:24px 0 14px}h1,h2,p,h3{margin:0}h1{font-size:clamp(25px,3vw,32px);letter-spacing:.035em}h2{font-size:21px;display:inline-block;margin-right:12px}h3{font-size:16px}
+p{color:#e7e1f2}small,footer{font-size:13px;color:#c0bbd1;display:block}strong{color:var(--jade)}b{color:var(--ink)}
+button,input{font:inherit;color:inherit;padding:6px 12px;border:1px solid #594c69;border-radius:6px;background:#201c2c}
+button{cursor:pointer;font-weight:600}button:hover{color:var(--ink);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+button[aria-pressed=true]{background:#402b58;color:var(--ink);border-color:#9778b7}
+nav{border-bottom:1px solid #5f5170;gap:0}
+nav button,nav button[aria-pressed=true]{border:0;background:none;border-radius:0;padding:10px 17px;font-size:17px;color:#c0bbd1}
+nav button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+input{margin-left:auto;width:230px;margin-bottom:5px;background:#14121f}section>p{margin:17px 0 0}section>small{margin:4px 0 14px}
+#queens{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+#queens button{display:flex;align-items:center;text-align:left;gap:9px;padding:9px 7px;background:linear-gradient(115deg,#302542,#1e1a2a);line-height:1.5}
+#queens button[aria-pressed=true]{background:#46305a;box-shadow:inset 0 -3px var(--ink)}
+#queens img,.heading img{width:43px;height:43px;border-radius:50%;border:1px solid #8f7aaf}
+#queens small{font-weight:400;font-size:12px}
+.bar{margin:14px 0;flex-wrap:wrap;font-size:14px}.select{flex-wrap:wrap;gap:6px}
+#hint{padding:11px 16px;border-left:3px solid var(--ink);background:#231d31;font-size:14px}
+article{border:1px solid var(--line);border-radius:14px 4px;overflow:hidden;margin:18px 0 24px;background:#181623}
+.heading{padding:12px 16px;background:linear-gradient(110deg,#412b56,#251e37 60%,#181623)}
+.heading img{width:53px;height:53px}.heading small{text-align:right}
+.heading p{font-size:14px}
+.row{display:grid;grid-template-columns:minmax(116px,12%) 1fr 1.06fr 1fr}
+.row>div{border-top:1px solid #393244;padding:14px 16px;min-width:0}
+.row>div+div,.tech+.tech{border-left:1px solid #393244}
+.row p,.tech p{font-size:14px;margin:4px 0}
+.labels div{font-size:13px;color:#d3c8e2;background:#262033;padding:7px 16px}
+.row img{display:block;width:46px;border-radius:6px;margin-bottom:6px}.unit{font-weight:600;font-size:16px}
+.tag{color:var(--jade);display:inline-block;margin-left:8px;font-size:12px;vertical-align:middle;border:1px solid #41635e;padding:0 6px;border-radius:4px}
+.manual{color:var(--gold);border-color:#71613e}.row small{color:#a9d9d3}
+[data-stage]::before{display:none;content:attr(data-stage);color:#c0bbd1;font-size:12px}
+details{margin:15px 0;background:#1d1927;border:1px solid var(--line);padding:12px 16px;border-radius:8px}summary{color:var(--ink);cursor:pointer;font-weight:650}details p{margin:7px 0;font-size:14px}
+body.trade{--ink:var(--gold)}.trade .heading{background:linear-gradient(105deg,#453128,#292128 60%,#1d1926)}.trade .heading img{border-radius:7px;border-color:#ab874d}
+.empty{text-align:center;padding:36px 12px}[hidden]{display:none!important}
+@media(max-width:1240px){#queens{grid-template-columns:repeat(4,1fr)}#queens button{justify-content:center}#queens img{width:38px;height:38px}.row>div{padding:12px}}
+@media(max-width:900px){.row{grid-template-columns:104px 1fr}.row>div:first-child{grid-row:span 3}.row>div+div{grid-column:2}[data-stage]::before{display:block}.row.labels,.heading>small{display:none}nav button{font-size:15px;padding:10px}input{width:180px}}
+@media(max-width:650px){header,nav{flex-wrap:wrap}header{gap:2px;padding-top:14px}nav button{flex:1;padding:8px 0}input{width:100%;margin:9px 0}#queens{grid-template-columns:1fr 1fr}#queens button{justify-content:flex-start;padding:6px}.row{display:block}.row .unit{display:flex;align-items:center;gap:10px;background:#2a2337;padding:8px 12px}.row img{width:32px;margin:0}.heading{padding:12px}.heading img{width:42px;height:42px}.heading p{font-size:13px}.row p,.tech p{font-size:15px}.select button{padding:5px 8px;font-size:13px}.row>div+div,.tech+.tech{border:0;border-top:1px solid #393244}}
+nav button span{font-size:13px;color:var(--gold);margin-left:4px}
+#find{width:min(30%,270px);font-size:14px}
+#compare{box-shadow:none;font-size:14px;margin:0 0 5px 8px;padding:6px 10px;background:#211c2e;border:1px solid var(--line);border-radius:6px}
+#compare[aria-pressed=true]{color:var(--jade);border-color:#559d90}
+#compare[aria-pressed=true]::before{content:'✓ '}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 8px;gap:8px}
+.steps div{padding:11px 16px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(110deg,#2e2341,#1b1827)}
+.steps small{margin-bottom:3px;color:var(--ink);font-weight:600}
+.steps strong{font-size:clamp(15px,1.27vw,18px);color:#faf6ff}
+.steps em{font-size:14px;font-style:normal;color:var(--jade);display:inline-block;margin-left:12px}
+#council>small{margin-bottom:14px}
+#hint,#costline{line-height:1.6;padding:10px 14px;border-left:3px solid var(--ink);background:#231d31;font-size:14px}
+#costline{background:#2a2123}#costline b{white-space:nowrap}
+.rule{display:flex;align-items:baseline;gap:16px;background:#1c272d;padding:12px 16px;border-top:1px solid #364347}
+.rule strong{flex-shrink:0;font-size:16px}.rule p{font-size:14px;color:#d7ede8}
+.rule small{margin-right:9px;display:inline-block;color:#9ec3c3}
+.row p,.tech p{line-height:1.72;color:#e3dfef}
+.row h3{color:#efdbff}
+.entry>div:last-child h3{color:#ffdb98}
+.row .unit small{color:var(--jade);font-size:12px}
+.row p em,.tech p em,.rule p em{font-style:normal;font-weight:600;color:#fff}
+.prev,.row .prev,.tech .prev{display:none;color:#c6bfd2;font-size:13px;background:#12111c;padding:9px 12px;margin:9px 0;border-radius:6px;line-height:1.6;border-left:2px solid #756980}
+.comparing .prev,.comparing .row .prev,.comparing .tech .prev{display:block}
+.prev b{color:#c9b6dc}
+#squads{gap:8px;display:grid;grid-template-columns:auto repeat(4,1fr)}
+#squads button{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px}
+#squads img{width:36px;height:36px;border-radius:5px;border:1px solid #8d7859}
+#squads small{font-weight:400;font-size:12px}
+.trade button[aria-pressed=true]:not(nav button){background:#382b22;border-color:#af8756;color:var(--gold)}
+.trade #merc[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold)}
+.trade .heading small{font-size:14px}
+.controls{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;flex-wrap:wrap;gap:8px;background:#241f28}
+.controls small{font-size:14px;color:#eddcbf}
+.controls button,.controls select{font-size:13px;font-weight:500;padding:5px 10px}
+select{font:inherit;color:inherit;border:1px solid #645464;border-radius:4px;background:#201c2c}
+label select{margin-left:5px}
+.techrow{display:grid;grid-template-columns:120px 1fr 1fr}
+.tier{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e1a27;border-top:1px solid var(--line);color:var(--tone);font-weight:650;gap:4px}
+.tier small{font-weight:400;font-size:13px}
+.tech{border-left:1px solid #393244;display:block;padding:14px 18px}
+.tech.equipped{background:linear-gradient(115deg,#16312c88,#17242166);box-shadow:inset 0 2px #55887c}
+.tech .techhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tech .techhead b{font-size:13px;font-weight:400;color:#d7bf98}
+.tech h3{color:var(--tone);font-size:17px}
+.tech p{margin:6px 0 0}
+.tech button{font-size:13px;line-height:1.65;padding:4px 12px;min-width:92px;flex:none;margin:0}
+.trade .tech button[aria-pressed=true]{color:var(--jade);background:#203633;border-color:#427b70}
+.trade .tech button:disabled{color:#b8adc1;border-color:#463c53}
+.techrow.routehead{position:relative;background:#28222a;border-top:1px solid var(--line)}
+.routehead div{padding:7px 16px;font-size:14px;font-weight:600;color:#e7cca0}
+.routehead div:first-child{text-align:center}
+.techrow .tag{margin:0 7px 0 0}
+.oldgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 24px}
+.oldgrid p{font-size:13px}
+footer{padding:10px 0 24px}
+.benchmark{display:flex;align-items:baseline;gap:8px 14px;background:#202829;border-top:1px solid #374341;padding:10px 16px;flex-wrap:wrap}
+.benchmark small{color:#d1e3de;font-size:14px}.benchmark b{color:#d9ebe5;font-size:14px}.benchmark strong{font-size:17px;letter-spacing:.015em}
+@media(max-width:650px){.benchmark{padding:9px 12px}.benchmark small{font-size:13px}}
+@media(max-width:1130px){.steps em{display:block;margin-left:0}.steps div{padding:10px 12px}#squads button{gap:7px;font-size:14px;padding:8px}}
+@media(max-width:900px){.steps{grid-template-columns:1fr;gap:4px}.steps div{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:7px 12px}.steps small{min-width:114px;margin:0}.techrow{grid-template-columns:80px 1fr 1fr}.tier small{font-size:12px}.tech{padding:12px}.tech .techhead{align-items:flex-start;flex-wrap:wrap}.rule{display:block}.rule p{margin-top:4px}#squads{grid-template-columns:1fr 1fr}#squads button:first-child{grid-column:1/-1;justify-content:center}.controls label{font-size:14px}.routehead div{padding:6px 8px}nav{flex-wrap:wrap}}
+@media(max-width:650px){nav{gap:6px;padding-bottom:10px}#find{order:3;width:100%;margin:0}nav button{font-size:14px;white-space:nowrap}#compare{font-size:13px;flex:0 0 auto;margin:0;padding:4px}nav button span{display:none}.steps div{display:grid;grid-template-columns:1fr auto;gap:0 4px}.steps strong{grid-row:2;grid-column:1/-1}.steps small{font-size:12px}.steps em{font-size:12px}#squads button{font-size:13px}#squads img{width:29px;height:29px}.trade .heading small{display:block;text-align:left}.trade .heading{flex-wrap:wrap;gap:4px}.techrow,.oldgrid{display:block}.tier{flex-direction:row;gap:10px;padding:6px}.techrow.routehead{display:none}.tech .techhead{align-items:center}.tech{border-left:none}.tech h3:before{content:attr(data-path);color:#cebaa4;margin-right:6px;font-weight:400;font-size:12px}.controls{padding:10px 12px}.controls button{padding:5px 7px}.controls label{display:flex;align-items:center}.heading small{flex-wrap:wrap}.row>div{padding:12px}.heading .who{align-items:flex-start}.heading .who h2{font-size:18px}.heading b{font-size:13px}}
+@media print{body{background:white;color:#222}.row p,.tech p,.heading p,.rule p,small,em,h2,h3,b,strong{color:#222!important}.tier,.steps div,.heading,.rule,.tech,.row,article{background:white!important}#squads,.controls{display:none}}
+</style></head><body><main>
+<header><h1>凯瑞甘的虫群</h1><small>星际尖塔 2.2　／　部队强化设计稿　<strong>第二版</strong></small></header>
+<nav aria-label="强化来源"><button id="army">虫母与常规部队</button><button id="merc">佣兵科技 <span>48</span></button><input type="search" id="find" placeholder="搜索全部虫母、兵种或技能" aria-label="搜索本页所有条目"><button id="compare" aria-pressed="false">对比上一稿</button></nav>
+<section id="council">
+<div class="steps">
+<div><small>任命任意虫母</small><strong>生命 +25%　武器伤害 +20%</strong><em>护甲 +1</em></div>
+<div><small>达到 50 霸权</small><strong>生命 +35%　武器伤害 +30%</strong><em>护甲 +1</em></div>
+<div><small>达到 75 霸权</small><strong>生命 +45%　武器伤害 +40%</strong><em>护甲 +2</em></div>
+</div>
+<p class="prev">上一稿　有虫母在任时生命和武器伤害各 +10%，无全军护甲加成，也没有以下 8 项全军能力。</p>
+<small>上方为全军总加成，随霸权替换，不按席位叠乘。每位在任虫母再提供一项全军能力和指定兵种的三阶段进化，保留原有循环支援。初始仅有扎加拉。可多选虫母查看配合。</small>
+<div id="queens"></div>
+<div class="bar"><div id="presets" class="select"></div><strong id="count" role="status"></strong></div>
+<div id="hint"></div>
+</section>
+<section id="lab" hidden>
+<p>签约即得 <strong>2 项</strong>能力，每队另有 <strong>10 项</strong>专属研究。两路可以混搭，每个品质任选一项即可解锁下一档。传说只需支付一次，战前可免费切换两种形态。</p>
+<small>在进化腔的佣兵合同下固定供应，无需任命虫母。每队前 5 次参战获胜，每胜抵扣本队 100 军费的研究费，残酷难度抵扣 150 军费。</small>
+<p class="prev">上一稿　每队 1 项签约能力和 3 项研究，四队共 16 项。单队学齐需 700 军费，残酷需 1050 军费。</p>
+<div id="squads" class="select"></div>
+<div class="bar"><div class="select"><button id="regular">常规</button><button id="brutal">残酷</button><button id="buyall">全队点满</button><button id="reset">重置试算</button></div><strong id="budget" role="status"></strong></div>
+<div id="costline"></div>
+</section>
+<div id="list"></div>
+<div id="rules"></div>
+<footer>本页为第二版平衡提案，试算不读写存档。技能与数值尚未接入游戏，需通过实战校准。图标引用项目内资源。</footer>
+</main><script>
+const queens=[
+["扎加拉", "撕裂前线", "跳虫咬住前排，刺蛇和虫后就能隔着虫群集火。", "爆虫、爆蚊与畸变体", "群体围猎", "3 只不同的常规单位在 2 秒内命中同一敌军，撕裂其护甲 3 点，持续 5 秒。参与的 3 只各获得 25 点屏障，持续 5 秒。每目标间隔 8 秒，每个单位 8 秒内只获得一次。"],
+["尼雅德拉", "贯穿火网", "刺蛇清成排的敌人，穿刺者专打重甲，潜伏者拦住增援。", "主巢卫队与回巢补员", "交叉射击", "常规部队首次把敌人的生命压到一半时，射程足够的至多 4 只友方常规远程单位各免费补射一发，造成 75% 武器伤害。每名射手间隔 5 秒，目标已死时改射最近的合法敌人。"],
+["克里莎", "压制阵地", "守卫摧毁炮群，吞噬者争夺制空权，巢虫领主把火力引向巢虫。", "利维坦与空中护航", "破城酸液", "常规部队首次命中建筑或重甲目标时覆上强酸，6 秒内每次主武器命中附加 8 点伤害，最多结算 15 次。每目标间隔 10 秒。普通防御建筑另停火 2 秒。"],
+["洛卡尔", "空中追猎", "眼虫锁定优先目标，飞蛇截断施法，异龙带领部队转火。", "异龙与混编空军", "掠空追击", "击杀敌方作战单位后，击杀者和周围 5 格最多 4 只常规部队立即恢复 12% 生命，下一次普攻附带 40% 武器伤害。强化保留 6 秒，每单位间隔 8 秒。"],
+["瑞罗斯", "重甲护卫", "雷兽承伤并反击，幼雷兽扑向绕后单位，后排能在掩护下持续输出。", "意志轮换", "甲壳共鸣", "常规部队生命首次跌破 50% 时，在 4 秒内减伤 25%，期满恢复 15% 最大生命。每单位间隔 24 秒，生命重新过半才可再触发。致命一击不能触发。"],
+["纳可图尔", "地底突袭", "从坑道冲出的部队带盾作战，地面阵线跟随虫道出口前移。", "免费虫道网络与援军", "潜行伏击", "常规单位从己方菌毯上首次攻击、出土或出洞时，接下来 5 秒内前 3 次主武器攻击各附加 35% 武器伤害。每单位间隔 14 秒。飞行单位按正下方地表判定。"],
+["伊兹莎", "战地救护", "虫后救命，眼虫运送治疗孢子，前排能带伤继续作战。", "矿气与幼虫补给", "应急蜕皮", "常规部队受到致命伤时保留 1 点生命，进入不可攻击、无法行动的茧中 2 秒，随后恢复 45% 生命并清除减速。每单位每场 1 次，全军每 20 秒最多救回 3 只。自爆和主动牺牲除外。"],
+["凯莉莎", "以战养战", "牺牲与击杀补充前线，爆虫能让残血友军继续攻坚。", "巢虫与感染步兵", "回收养分", "常规部队每阵亡 1 只，死亡位置 5 格内至多 4 只常规单位各恢复 25 点生命，并获得 20% 攻速，持续 5 秒。每个受益者每 4 秒触发一次。主动自爆有效，衍生物无效。"]
+]
+const units=[
+["1", "跳虫", "突袭甲壳", "生命 +15，普攻 +2。受到攻击时先获得 25 点屏障，持续 4 秒，冷却 10 秒。普攻留下 5 秒咬痕。", "破壳反扑", "屏障破裂时向面前 2 格扇面撕咬，造成 24 点地面伤害。未被击破则期满恢复 15 点生命。", "蜂拥撕裂", "2 秒内有 3 只不同跳虫命中同一目标时，再造成 60 点伤害。若目标随后 3 秒内死亡，参与者立刻重获突袭屏障。每目标和每只跳虫均间隔 6 秒。"],
+["1", "刺蛇", "追猎针", "生命 +15，普攻 +2。对带有咬痕的目标每发额外造成 6 点伤害，攻击 2 次即可延长咬痕 2 秒，最多延长一次。", "裂解双针", "向射程内至多 2 个敌人各发射一枚 45 点毒针，有咬痕时改为 75 点。冷却 10 秒。", "连环猎杀", "毒针命中后使目标每秒损失 12 点生命，持续 4 秒。目标在此期间阵亡时，刺蛇向另一敌人免费补射一枚毒针。每次施放最多补射 2 枚，补射只造成直接伤害。", "自动", "优先有咬痕的敌人，或生命超过 150 的敌军。"],
+["1", "虫后", "分泌护胶", "生命 +50，护甲 +1。每 9 秒为 7 格内生命低于 60% 的至多 2 只常规部队各套 65 点屏障，持续 5 秒。", "战地孵化", "护胶耗尽或到期时，目标回复 40 点生命，身边钻出 1 只持续 10 秒的临时跳虫。每名玩家同时至多 8 只。", "反击孢子", "护胶生效期间每次受击向 7 格内来袭者反射一枚孢子，最多 3 枚，每次造成 18 点伤害并留下咬痕。护胶可再保护 1 名友军。"],
+["1", "爆虫", "强酸腔", "生命 +20，引爆伤害 +15。爆炸留下半径 2.5 格的酸池，持续 5 秒，每秒造成 15 点地面伤害。重叠区域只算一次。", "酸囊喷吐", "向 5 格内喷出一团 45 点强酸并留下同款酸池，保留自身。冷却 10 秒。", "双重爆裂", "直接引爆后 0.8 秒在原地二次引爆，造成首次伤害的 60%。酸池使普通敌军武器伤害降低 25%，离开后持续 2 秒。", "自动", "命中至少 3 名地面敌军或 1 座防御建筑，已经贴身时优先自爆。"],
+["2", "刺蛇", "贯脊针", "生命 +25，普攻 +3。每 2 发贯穿一次，对主目标后方 4 格内至多 3 名同层敌人各造成 70% 武器伤害。", "穿心矢", "蓄力 0.35 秒，对武器射程内主目标造成 90 点伤害，沿途至多 4 名同层敌人各受 55 点。冷却 12 秒。", "贯穿连弩", "每发都能穿透，穿透伤害提高至 85%。穿心矢命中重甲额外造成 60 点，随后的 2 次主武器攻击各追加一枚 50% 伤害的短刺。", "自动", "一线有 3 名以上敌人，或主目标生命超过 250。"],
+["2", "穿刺者", "碎甲楔", "生命 +70，普攻 +10。对同一重甲或建筑从第 2 发起额外造成 45 点伤害，转火重置。", "破壁长钉", "埋地蓄力 0.8 秒，向射程内敌人发射重刺，造成 240 点伤害并无视 6 点护甲。冷却 14 秒。", "二段穿心", "长钉 1 秒后在命中处崩裂，向 2.5 格内至多 5 名其他地面敌人各造成 110 点。主目标死亡时返还 8 秒冷却。", "自动", "优先生命高于 180 的重甲和建筑。"],
+["2", "潜伏者", "交错棘阵", "生命 +60，护甲 +1。埋地后每 2 次攻击额外向左右各刺出一排 65% 伤害的地刺，同一敌人只受伤害最高的一排地刺影响。", "封路棘林", "在射程内铺设 4 格长的横向棘墙，持续 6 秒。首次穿过的地面敌人受到 95 点伤害，普通单位被定身 1.5 秒。冷却 16 秒。", "千棘绞杀", "每次攻击都带两翼地刺。棘墙每秒再刺击范围内敌人 25 点，同类区域不叠加。", "手动", "沿攻击方向的垂线展开，不阻挡寻路。"],
+["2", "眼虫", "猎物显影", "视野 +2，生命 +40。每 8 秒照亮 8 格内一名重甲或隐形敌人，持续 6 秒，显示其当前位置。", "脆弱节点", "己方常规部队首次命中显影目标时，引爆其表面组织，对其造成 90 点伤害，并令 2.5 格内其他敌人各受 40 点。", "传递追踪", "目标阵亡时，显影会传给 6 格内最高生命敌人，并重置脆弱节点。每次初始显影最多传递 2 次。"],
+["3", "守卫", "腐液重炮", "生命 +90，普攻 +10。每炮对 2.5 格内至多 5 名其他地面敌人造成 55% 武器伤害，主目标是建筑时另加 30 点。", "溶城弹", "朝射程内地面区域发射重弹，造成 160 点伤害并留下 5 秒酸雾，每秒造成 24 点伤害。冷却 18 秒。", "接力轰炸", "首弹命中 1.5 秒后追加一发 120 点的追击弹，优先落在原处 4 格内的另一座防御建筑，找不到则轰击原地。建筑承受的酸雾伤害翻倍。", "自动", "优先防御建筑，其次 4 名以上聚集的地面敌人。"],
+["3", "吞噬者", "截击孢子", "生命 +100，护甲 +2。普攻溅射半径 2 格，次要目标受到 50% 武器伤害。命中敌机对我方空军的武器伤害降低 25%，持续 5 秒。", "封空毒云", "向 7 格内空中目标发射毒云，半径 3 格，造成 110 点伤害，普通空军沉默 3 秒。冷却 16 秒。", "空域封锁", "毒云跟随目标 5 秒，目标死亡后留在原地，每秒再造成 20 点伤害。首次进入的普通敌机缴械 2 秒。", "自动", "2 架以上敌机聚集或敌方空中施法者有 50 点能量。"],
+["3", "巢虫领主", "装甲巢群", "生命 +120，普攻 +10。自带巢虫落地时获得 50 点屏障，持续 5 秒，普攻 +5。", "攻城虫囊", "向射程内地面目标投放 4 只同款巢虫，落地时合计造成 100 点范围伤害。额外巢虫存活 12 秒，冷却 18 秒。", "破巢爆破", "每只受强化的巢虫阵亡或到期时，向 1.5 格内敌人造成 22 点伤害，建筑改为 55 点。每目标每秒至多受 4 次。", "自动", "优先建筑和重甲地面目标，至少剩 4 个额外巢虫名额才施放。"],
+["4", "异龙", "回旋刃", "生命 +40，普攻 +4。前两次弹射分别造成主目标伤害的 85% 和 60%，保留原有额外弹射。", "逆飞刃", "向射程内敌人射出一枚飞刃，依次打击最多 4 个不同目标，每次造成 40 点。返回后恢复自身 45 点生命。冷却 10 秒。", "复仇回旋", "飞刃沿原路径返回，对仍在原命中点 2 格内的原目标各补 30 点伤害。仅有 1 名敌人时，回程伤害提升至 90 点。", "自动", "至少 2 名可弹射敌人，或自身生命低于 70%。"],
+["4", "飞蛇", "掠能腺", "生命 +45，最大能量 +75。对敌成功施法后，落点 3 格内至多 5 名敌人各受 45 点伤害。间隔 6 秒。", "封喉刺", "抽取 7 格内敌人至多 70 点能量并补给自身，同时造成 80 点伤害。普通目标沉默 3 秒，冷却 14 秒。", "共生放电", "每次成功抽能，为 5 格内至多 3 名其他友方施法单位各恢复 25 点能量。掠能腺的伤害会再跳向至多 2 个新目标。", "自动", "敌方至少有 40 点能量，优先正在施法的单位。"],
+["4", "眼虫", "空中猎标", "生命 +60，侦测范围 +2。每 8 秒对侦测范围内至多 3 名敌人显形并标记 6 秒，优先隐形与潜地单位。", "集群截杀", "射程内至多 4 只常规空军各向猎标目标补射一发 100% 武器伤害。冷却 12 秒。", "迂回包抄", "截杀时每名射手获得 65 点屏障，持续 5 秒。若目标在 3 秒内死亡，立即向另一个猎标目标再组织一次截杀，每次施放仅追加一次。", "自动", "至少 2 名射手可以原地命中，优先高价值敌军。"],
+["5", "雷兽", "重甲护卫", "生命 +220，护甲 +2。替 4 格内常规轻甲单位、刺蛇和虫后承担 30% 武器伤害，每秒至多 100 点。", "活体甲墙", "展开甲壳 8 秒，保护半径扩大到 6 格，承担比例提升至 45%，每秒至多 180 点。实际转移给自己的伤害降低 60%。冷却 24 秒。", "震怒反击", "每拦截 120 点伤害，向 3.5 格扇面打出 150 点地面伤害，并恢复 80 点生命，间隔 4 秒。展开甲墙时改为环形。", "自动", "4 格内有 2 名可保护的友军正在受击。"],
+["5", "幼雷兽", "断骨撞击", "生命 +85，护甲 +2。近战首击附加 70 点伤害，普通地面敌人晕眩 1 秒，冷却 7 秒。", "截击", "沿可通行路线冲向 6 格内正在攻击友军的地面敌人，造成 110 点伤害，使其攻速降低 35%，持续 5 秒。冷却 12 秒。", "血路", "撞击向目标后方 3 格至多 4 名敌人各溅射 65 点伤害，并恢复自身 55 点生命。截击抵达后立即刷新撞击。", "自动", "优先威胁刺蛇、虫后或虫群宿主的目标。坚守时不自动冲刺。"],
+["5", "跳虫", "伴生甲片", "护甲 +1。4 格内存在友方雷兽或幼雷兽时，额外获得 20 点屏障，每 10 秒补满一次。", "掩护扑杀", "雷兽或幼雷兽被普攻击中时，周围 5 格内最多 4 只跳虫对各自近战目标追加一击，伤害 +10。每只间隔 5 秒。", "追随王兽", "附近雷兽展开甲墙或幼雷兽发动截击时，6 格内最多 8 只跳虫获得 35% 攻速和 20% 武器吸血，持续 6 秒，每只间隔 12 秒。"],
+["6", "坑道虫", "突围甲膜", "生命 +250。出洞的常规部队获得 90 点屏障，持续 7 秒，单目标间隔 18 秒。", "紧急喷发", "出口 3.5 格内地面敌军受到 125 点伤害，普通单位被推开 2 格。每个出口冷却 16 秒。", "地底要塞", "喷发后 8 秒内，坑道虫每秒为 5 格内至多 8 名受伤常规单位各恢复 14 点生命。出洞带盾单位的首次普攻额外造成 40 点伤害。", "自动", "3 格内有至少 3 名地面敌人或正在遭到重甲单位攻击。"],
+["6", "针脊虫", "卫巢针", "生命 +300，护甲 +2。保留资源交付和菌毯功能。每 2 秒向 6 格内最近的地面或空中敌军发射两枚各 35 点防卫刺。", "护矿孢囊", "7 格内工蜂受击时，为至多 12 只工蜂提供 75 点屏障，持续 7 秒。每只工蜂间隔 18 秒。", "防空棘网", "防卫刺额外攻击至多 2 个空中敌人，各造成 65 点伤害。护矿触发时向攻击者发射 120 点反击刺，限 8 格内，每座间隔 10 秒。"],
+["6", "震地兽", "余震", "生命 +110，护甲 +1。埋地每 2 次攻击后，在命中处追加 75 点范围地面伤害。", "震中迁移", "指定 7 格内区域，接下来 3 次余震改在该处释放，半径 3 格，每次 125 点。冷却 16 秒。", "断层崩塌", "余震对重甲与建筑额外造成 65 点伤害。定点余震结束时，塌陷区域再造成 180 点伤害并晕眩普通单位 1.5 秒。", "手动", "仅选可见地面，出土取消余下的定点余震。"],
+["6", "潜伏者", "伏击腔", "埋地时间缩短 50%。埋地后的第 1 次攻击额外造成 45 点伤害，间隔 8 秒。", "地听", "连续埋地 3 秒后，侦测 6 格内潜地与隐形目标。每 10 秒对范围内至多 3 名隐形敌人各发射一根 70 点揭露棘刺。", "地下伏兵", "穿过坑道后立即完成首次埋地，前 2 次攻击都追加伏击伤害。每只间隔 18 秒，出洞保护与潜行伏击均可生效。"],
+["7", "虫后", "急救孢囊", "生命 +75，最大能量 +50。每 8 秒给 7 格内生命低于 50% 的常规单位回复 110 点生命，不占用注卵能量。单目标间隔 6 秒。", "救护巢", "向 7 格内投放半径 3.5 格的治疗区，持续 8 秒。每秒为至多 8 名受伤常规单位各恢复 16 点生命。冷却 22 秒。", "群体蜕皮", "急救同时治疗目标周围 3 格内至多 4 名伤员，各恢复 55 点生命。救护巢首次治疗时清除减速，提供 50 点屏障，持续 5 秒。", "自动", "同一区域有 3 名生命低于 75% 的常规单位。"],
+["7", "眼虫", "救护囊", "生命 +60。每 6 秒为 6 格内生命比例最低的 2 名伤员各投放 35 点治疗孢子。", "随行血库", "每 12 秒储存 1 枚备用孢子，最多 3 枚。附近友军生命低于 35% 时消耗 1 枚，回复 80 点生命，单目标间隔 8 秒。", "破茧接应", "6 格内应急蜕皮的单位破茧时获得 100 点屏障，持续 6 秒，并使该眼虫恢复 1 枚备用孢子。多只眼虫只由最近的一只响应。"],
+["7", "幼雷兽", "再生筋腱", "生命 +60。低于 60% 生命时，每秒恢复 8 点生命。", "储血甲壳", "接受治疗时，将溢出量的 75% 转为持续 8 秒的屏障，最多储存 100 点。不计自然恢复。", "血肉分流", "战斗中每 6 秒消耗至多 40 点储血屏障，为身边 4 格内至多 3 名其他伤员各恢复等量生命。此治疗不能产生新屏障。"],
+["8", "虫群宿主", "寄生蝗群", "生命 +85，蝗虫普攻 +5。蝗虫阵亡或到期后对 2 格内至多 4 个地面敌人各造成 24 点伤害。", "强制孵化", "额外孵出 4 只拥有 50 点屏障的蝗虫，存活 12 秒，不重置常规孵化。冷却 22 秒。", "滚动孵化", "每轮常规孵化之间，蝗虫前 2 次击杀各使下批提前 4 秒。强制孵化的蝗虫首次命中时会治疗母体 20 点。", "自动", "有合法目标、常规孵化还需 6 秒以上且剩余 4 个名额。"],
+["8", "爆虫", "养分爆裂", "引爆命中敌军时，为 4 格内至多 5 名受伤常规部队各恢复 40 点生命。单目标间隔 4 秒。", "孵化残囊", "成功命中后孵出 2 只临时跳虫，持续 10 秒。每位玩家与战地孵化共用 8 只上限。", "反哺", "治疗提高至 60 点并附加 45 点屏障，持续 5 秒。若命中至少 4 名敌军，额外在原地留下一枚 3 秒后引爆的 80 点酸囊。"],
+["8", "巢虫领主", "寄生房", "生命 +70。每 8 秒强化下次普攻，附着寄生卵，目标在 6 秒内死亡时孵出 2 只持续 10 秒的额外巢虫。", "活体巢穴", "目标存活至卵期结束时，改为受到 100 点伤害并孵出 1 只巢虫。一个目标同时只能带 1 枚卵。", "夺取阵地", "额外巢虫每次攻击为母体恢复 8 点生命，每只至多恢复 4 次。寄生卵在建筑上时，孵化数量额外 +2。"],
+["8", "刺蛇", "食腐刺", "普攻 +2。4 格内有友方常规单位阵亡时获得 2 枚腐刺，最多保存 4 枚，单次阵亡最多供给 6 只刺蛇。每次普攻消耗 1 枚腐刺，对主目标追加 12 点伤害。", "腐刺散射", "消耗腐刺时，额外对目标旁边 2 名同层敌军各造成 16 点伤害。", "寄生箭雨", "每消耗 4 枚腐刺，向射程内至多 4 个敌人各追加 1 枚 50 点爆裂刺。每只刺蛇间隔 8 秒。"]
+]
+const mercs=[
+{"name": "噬兽", "role": "群体猎杀", "size": "4 只", "paths": ["撕咬突袭", "破阵求生"], "brief": "用连续扑杀追击后排，或把噬兽留在前线吸收火力。", "tech": [["裂颚", "生命 +65，普攻 +5。每连续命中同一目标 3 次，撕咬造成 35 点额外伤害。触发后重新计数。"], ["噬血甲片", "护甲 +1，近战普攻吸血 20%。首次接敌获得 60 点屏障，持续 5 秒，脱战 8 秒后可再次触发。"], ["倒钩爪", "首次攻击使普通地面敌人定身 2 秒。对无法定身的目标改为额外造成 45 点伤害。每目标间隔 8 秒。"], ["嗅血", "4 格内的敌人生命低于一半时，获得 20% 攻速，每秒额外恢复 5 点生命。离开后维持 3 秒。"], ["双颚交击", "每次裂颚都追加一次 80% 武器伤害的啃咬，并令目标受到的后续裂颚伤害提高 20%，持续 5 秒。"], ["血肉缝合", "生命跌破 45% 时获得 110 点屏障，在 5 秒内恢复 100 点生命。间隔 22 秒，不能抵挡致命一击。"], ["剖腹钩镰", "裂颚向目标身后 2.5 格内最多 4 个地面敌人各溅射 45 点伤害。主目标为重甲时额外造成 55 点伤害。"], ["战群分摊", "生命低于一半时，将所受武器伤害的 30% 平分给 4 格内至多 3 只生命过半的其他噬兽，分摊后伤害再减半。不能递归或致死。"], ["猎杀号令", "自动锁定 6 格内重甲或高生命地面敌军，调动至多 4 只噬兽沿可行路线扑击，各造成 85 点伤害，抵达后重置普攻。全队冷却 24 秒。"], ["断后的幼群", "每只噬兽阵亡时留下 2 只持续 12 秒的临时跳虫，并为 4 格内至多 4 只噬兽各恢复 70 点生命。临时跳虫全队最多 8 只。"], ["刃群狂猎", "首次命中后进入 8 秒狂猎，每 2 击触发裂颚。击杀后可扑向 4 格内另一可达目标并造成 90 点伤害，每轮最多连扑 3 次。单体冷却 24 秒，坚守时原地撕咬。"], ["不死围城", "受到致命伤时潜入地底，3 秒后在原地以 70% 生命钻出，造成 130 点地面范围伤害，对建筑翻倍。每只每场 1 次，不触发阵亡效果。"]]},
+{"name": "屠猎者", "role": "远程歼灭", "size": "2 只", "paths": ["重型狙击", "多目标压制"], "brief": "齐射打掉关键单位，或在敌群之间铺开一片毒刺火网。", "tech": [["穿甲棘簇", "生命 +80，普攻 +8。每 3 次普攻向主目标多射 2 枚各 24 点的重刺，重刺可命中空军。"], ["分裂射腺", "护甲 +1。每次普攻向射程内另一个合法敌人发射 60% 武器伤害的副刺。没有第二个目标时对主目标追加 10 点伤害。"], ["猎杀视野", "普攻击中目标后标记 5 秒，目标无法隐形。对被标记的重甲与巨型目标每发附加 12 点伤害。"], ["爆裂棘", "副刺命中时对 2 格内至多 3 个其他同层目标各造成 18 点溅射，未发射副刺时改为恢复 12 点生命。"], ["骨钻", "重刺无视 5 点护甲，主目标每损失 25% 最大生命，每枚重刺的伤害提高 10 点，最多提高 30 点。"], ["毒刺带", "普攻命中区域留下 3 格毒雾，持续 5 秒，每秒造成 20 点伤害并使普通敌人移速降低 25%。单体冷却 10 秒。"], ["锁喉尖刺", "连续命中同一敌军 3 次后追加 100 点伤害，普通施法者沉默 3 秒，其他目标改为再受 50 点伤害。每目标间隔 10 秒。"], ["反空扇射", "每 6 秒对射程内至多 4 名空中敌人各发射两枚 36 点防空刺。没有空军时保留至下次发现空军。"], ["重棘齐射", "自动标记射程内的高生命敌军，至多 2 只屠猎者各发射 5 枚 38 点重刺，射程内至多 6 只常规刺蛇各补射一次。全队冷却 20 秒。"], ["压制阵地", "静止攻击 2 秒后，副刺能同时射击 3 个目标，并获得 120 点屏障。移动解除多目标射击，屏障每 18 秒最多生成 1 次，持续 8 秒。"], ["弑王骨枪", "普攻命中主目标 5 次后，下一发升级为无视护甲的 240 点骨枪，命中重甲或巨型时再加 120 点。每只间隔 8 秒，可带着蓄力转火。"], ["万针暴雨", "每 16 秒，向射程内至少 3 名敌人自动发起 3 轮针雨，每轮打击最多 6 名敌人，每人受到 48 点伤害。若过程中只剩 1 个目标，此后的每轮集中造成 85 点。"]]},
+{"name": "睿智的老暴龙兽", "role": "前线王兽", "size": "1 只", "paths": ["强攻破阵", "守护复生"], "brief": "冲锋穿过敌阵后反复践踏，或替后排承伤并借复活重整阵形。", "tech": [["远古重甲", "生命 +450，护甲 +3。每次所受武器伤害减免 7 点，至少承受 1 点伤害。"], ["王兽威仪", "普攻 +20。周围 5 格至多 12 名己方常规单位获得 2 点护甲，王兽每秒恢复 10 点生命。"], ["巨镰横扫", "普攻对前方 3 格扇面内其他敌人造成 60% 武器伤害，主目标是重甲时另加 25 点。"], ["再生脊髓", "生命低于 60% 时每秒额外恢复 18 点生命。遭到减速时清除该效果，冷却 10 秒。"], ["撼地重蹄", "每 3 次普攻引发一次半径 3 格的地震，造成 110 点伤害并晕眩普通地面敌人 1 秒。"], ["护卫甲层", "代替 5 格内生命不足一半的常规单位承受 35% 武器伤害。每秒至多拦截 160 点，实际承受其中一半。与雷兽择高生效。"], ["怒意沸腾", "每累计实际损失 300 点生命，立刻重置普攻，接下来 5 秒攻速提高 35%，最多每 8 秒触发一次。"], ["不灭遗骸", "触发原有复活时，为周围 6 格内至多 16 名友军各附加 165 点屏障，持续 8 秒。复活后自身获得 400 点屏障，持续 10 秒。"], ["王兽践踏", "手动向 7 格内可达地点冲锋，沿途造成 180 点伤害，终点 3 格再造成 160 点伤害。随后 8 秒减伤 35%，冷却 32 秒。"], ["坚守战线", "6 格内有至少 4 名友军生命低于 60% 时，自动咆哮，普通敌军缴械 2 秒，友军在 6 秒内各恢复 150 点生命。冷却 28 秒。"], ["山崩", "每 15 秒强化下一次主攻击，向前方 6 格引发 3 段地裂，每段造成 150 点伤害，每名敌人最多受 2 段，建筑和巨型单位承受 3 段。"], ["祖灵庇护", "王兽在场时，5 格内致命受击的常规部队可保留 1 点生命并获得 150 点屏障，持续 5 秒。每 30 秒至多 3 只。王兽复活后立刻补满次数，救回的单位本场不可再次免死。"]]},
+{"name": "尤克特拉希尔", "role": "空中母巢", "size": "1 只", "paths": ["武装巢舰", "空降救护"], "brief": "空载时独立提供对空对地火力，装载后可掩护登陆或充当移动救护站。", "tech": [["孢子炮囊", "生命 +300，护甲 +2。获得对空对地孢子炮，射程 6，每 1.4 秒发射两枚各 32 点的孢子。空载也能攻击。"], ["共生舱", "舱内生物每秒恢复 35 点生命，卸载时每名友军获得 100 点屏障，持续 7 秒，同一目标间隔 22 秒。"], ["副炮囊", "主炮每 2 轮对另一目标发射 2 枚各 30 点的副炮。仅有一名敌人时改为向主目标发射 1 枚。"], ["修复孢子", "每 4 秒为 5 格内生命比例最低的 3 个己方生物各恢复 35 点生命，空载时仍能生效。"], ["拦截孢子", "每 7 秒向 7 格内至多 4 个空中敌军各发射 90 点拦截孢子，并使其攻击速度降低 20%，持续 4 秒。"], ["登陆甲膜", "卸载常规单位时赋予 6 秒强化，前 3 次普攻各附加 30 点伤害并免疫减速。与共生舱共用单目标间隔。"], ["侵蚀弹幕", "每 3 轮主炮向目标倾泻酸雨，2.5 格内敌军受到 80 点伤害，普通敌军护甲降低 3 点，持续 5 秒。"], ["空中育巢", "每 12 秒孵化 2 只持续 14 秒的临时异龙，追击母巢附近 8 格内的敌人。每位玩家最多 6 只，母巢阵亡后 3 秒内撤离。"], ["浮空巢群", "手动在 8 格内投放半径 4 格的孢子云，持续 10 秒。每秒伤害至多 8 名敌人各 32 点，并治疗至多 8 名友军各 20 点。全队冷却 36 秒。"], ["空投急救", "5 格内有至少 3 名常规单位生命低于 50% 时，向最多 8 名伤员各投放一枚 120 点治疗囊，并清除减速。全队冷却 22 秒。"], ["浮空炮垒", "静止开火 3 秒后展开炮囊，主炮每轮改为 4 枚孢子，且可同时对另一目标发射两枚。移动时立即收拢。无额外射程加成。"], ["迁徙母巢", "每 25 秒在附近首次发生交战时展开半径 6 格的移动菌毯，持续 12 秒。每秒为其中至多 12 名友军各恢复 20 点生命，并对首次进入的友军提供持续 6 秒的 120 点屏障。"]]}
+]
+const previousUnits=[
+["1", "跳虫", "突袭甲壳", "生命 +10，普攻 +1。受击前获得 12 点屏障，持续 3 秒，冷却 12 秒。普攻留下 4 秒咬痕。", "破壳反扑", "屏障被打破时，立即撕咬近战范围内的敌人，造成 12 点伤害。", "合围", "同一目标在 2 秒内被 3 只不同跳虫普攻命中时，受到 30 点额外伤害。每目标冷却 3 秒。"],
+["1", "刺蛇", "追猎针", "普攻命中有咬痕的主目标，额外造成 3 点伤害。", "追击", "咬痕目标阵亡时，立即向射程内另一名有咬痕的敌人补射 1 次，冷却 6 秒。", "裂伤", "追猎针使敌人流血 3 秒，每秒 6 点，同目标只刷新时间。"],
+["1", "虫后", "护群分泌", "6 格内跳虫或刺蛇生命低于一半时，给其中 1 只提供 35 点屏障，持续 4 秒，不耗能量，冷却 12 秒。", "成对守护", "每次可额外保护 1 只，优先选择生命比例最低的目标。", "孵化液", "屏障消失时，为存活的受护者恢复 25 点生命。"],
+["1", "爆虫", "滞留强酸", "生命 +10。引爆后留下半径 2 格的酸池，持续 4 秒，每秒造成 8 点伤害，重叠只算一次。", "酸囊喷吐", "消耗 10 点生命，向 5 格内喷出酸液，命中造成 25 点伤害并留下同款酸池。不引爆自己，冷却 12 秒。", "腐蚀肌腱", "酸池内普通敌人武器伤害降低 20%。直接引爆对重甲另加 25 点。", "手动", "选择地面，生命不高于 10 时禁用。"],
+["2", "刺蛇", "贯脊针", "生命 +20，普攻 +2。每 4 发穿透 1 次，对主目标后方 3 格内至多 2 名同层敌人各造成 60% 武器伤害。", "穿心矢", "向 6 格内目标蓄力 0.4 秒，造成 45 点伤害，对沿线至多 3 个其他同层敌人各造成 25 点。冷却 14 秒。", "连弩", "普攻每 3 发穿透 1 次，穿透伤害提高至 90%。穿心矢对重甲额外造成 25 点伤害。", "自动", "直线上至少有 3 名敌人，或主目标生命高于 250。"],
+["2", "穿刺者", "楔甲刺", "生命 +35。连续攻击同一目标，第 2 发起对重甲或建筑额外造成 25 点伤害。", "定点狙杀", "埋地时锁定射程内的重甲或建筑，蓄力 1.2 秒后造成 140 点伤害，无视 5 点护甲。冷却 16 秒。", "贯穿要害", "狙杀后下一次普攻立即就绪，击杀主目标时冷却缩短 8 秒。", "自动", "优先重甲，其次建筑，跳过生命低于 80 的目标。"],
+["2", "潜伏者", "交错棘阵", "生命 +40。每 3 次攻击向两侧各打出 1 列短刺，长度为主列的 70%，伤害为 60%。同一击取最高伤害。", "棘刺封锁", "埋地时在 6 格内制造宽 5 格的横向棘墙，持续 5 秒。敌人穿越时受到 55 点伤害，普通单位定身 1.2 秒。冷却 22 秒。", "潜袭", "埋地后首击必出侧刺，强制触发冷却 10 秒。侧刺伤害提高至 85%。棘墙每 3 秒可再次造成伤害。", "手动", "方向垂直于施法方向，棘墙不堵路。"],
+["3", "守卫", "腐液重炮", "生命 +40，普攻 +5。每 3 炮触发一次半径 2 格的溅射，其他地面敌人受到 50% 武器伤害。", "围攻酸胆", "向射程内建筑或地面重甲目标投出酸胆，造成 100 点伤害，附着后每秒再造成 15 点，持续 4 秒。冷却 18 秒。", "破垒", "溅射炮再攻击附近另一座敌方建筑，造成 100% 武器伤害。没有其他建筑时对原目标追加 40 点。", "自动", "优先防御建筑，跳过已有同款持续伤害的目标。"],
+["3", "吞噬者", "拦截孢子", "生命 +50，护甲 +1。命中后令目标对我方空军的武器伤害降低 15%，持续 4 秒，不叠加。", "禁飞孢子", "向 6 格内喷出半径 2.5 格的孢子团，最多 5 个空中敌人各受 65 点伤害，普通空军 1.5 秒无法开火。冷却 18 秒。", "制空", "孢子团滞留 5 秒，区域内每个敌人每秒受 12 点伤害，多个区域不叠加。", "自动", "至少 2 名空军，或单个占用 4 人口以上的空军。"],
+["3", "巢虫领主", "攻城巢群", "生命 +55。普攻产生的巢虫出生时获得 25 点屏障，持续 4 秒，普攻 +3。", "围巢", "向射程内地面目标投出 3 只短命巢虫，合计落地伤害 75 点，围攻 8 秒。冷却 22 秒，全军最多同时存在 12 只额外巢虫。", "噬城", "自身巢虫阵亡或到期时，对周围 2 格内最多 3 座敌方建筑各造成 30 点伤害。每座建筑每秒最多承受 2 次。", "自动", "优先防御建筑和重甲，余量不足 3 只时暂停。"],
+["4", "异龙", "回旋刃", "生命 +25，主目标伤害 +2。每 3 次攻击强化 1 次，首次弹射伤害不衰减。", "回掠", "强化攻击后若生命低于 60%，脱离火线 1.5 秒即可恢复 35 点生命。冷却 10 秒，受击打断。", "折返", "强化攻击最后一段弹回主目标，造成 60% 武器伤害，单目标同样触发。"],
+["4", "飞蛇", "截击腺", "最大能量 +50。成功对敌施法后，落点 2.5 格内至多 3 名敌人各受 30 点伤害，冷却 8 秒。", "夺能丝", "向 7 格内敌方施法者抽取至多 50 点能量，飞蛇获得等量能量。引导 1 秒，冷却 15 秒。夺能丝不触发截击腺。", "封喉", "截击腺使范围内能量最高的 1 名普通施法者沉默 3 秒，目标冷却 12 秒。", "自动", "自身至少缺 40 点能量，敌人至少有 50 点能量。"],
+["4", "眼虫", "显影孢子", "生命 +40。标记侦测范围内 1 个隐形或潜地敌人，使其离开范围后仍显形 6 秒，冷却 8 秒。", "裂隙照明", "向 8 格内投放持续 10 秒的侦测孢子，提供半径 5 格视野与侦测。冷却 24 秒，每只眼虫最多 1 个。", "追迹", "孢子落地时对范围内至多 5 名敌军各造成 45 点伤害，优先隐形或潜地敌军。", "手动", "可选战争迷雾区域。"],
+["5", "雷兽", "重甲护卫", "生命 +100。替 3 格内的己方跳虫、刺蛇和虫后承担 20% 武器伤害，每只雷兽每秒最多承担 50 点。", "甲墙", "展开甲壳 6 秒，保护范围扩大到 5 格，承担上限提高至每秒 100 点，转移给自己的伤害减半。冷却 24 秒。", "震怒", "每累计承担 100 点转移伤害，向前方 3 格扇形造成 80 点伤害，冷却 6 秒。", "自动", "3 格内至少 2 名可保护的友军正受攻击。"],
+["5", "幼雷兽", "断骨撞击", "生命 +45，护甲 +1。近战命中时对主目标额外造成 35 点伤害，冷却 8 秒。", "拦截", "向 5 格内正在攻击己方后排的地面敌人冲刺，造成 55 点伤害，令其攻速降低 30%，持续 4 秒。冷却 14 秒。", "撕裂阵线", "断骨撞击对目标后方 2 格内最多 3 个敌人各造成 40 点伤害，并为自身恢复 30 点生命。", "手动", "指定正在攻击刺蛇、虫后或宿主的地面敌人。"],
+["6", "坑道虫", "掩护出洞", "出洞的常规部队获得 40 点屏障，持续 5 秒，同一单位冷却 20 秒。", "紧急喷发", "出口 3 格内地面敌军受到 65 点伤害，普通敌军被推开 2 格。每个出口冷却 20 秒。", "反攻", "受护单位首次普攻额外造成 25 点伤害，重新进洞无法重置。", "自动", "3 格内至少有 3 名地面敌人。"],
+["6", "针脊虫", "卫巢针", "生命 +150。每 3 秒向 6 格内最近的地面或空中敌军发射 1 枚 35 点防卫刺。", "护矿孢囊", "6 格内工蜂受击时，为范围内至多 8 只工蜂提供 40 点屏障，持续 6 秒。同一工蜂冷却 20 秒。", "对空分叉", "以空军为主目标时额外攻击另外 2 名空中敌人，各造成 35 点伤害。"],
+["6", "震地兽", "余震", "生命 +60。埋地攻击每 3 次命中，在 0.8 秒后追加一次 40 点范围地面伤害。", "震中迁移", "埋地时指定 6 格内地面区域，下 2 次余震改在该处释放，半径 3 格，每次 80 点。冷却 18 秒。", "断层", "余震对重甲或建筑额外造成 35 点伤害。普通敌人晕眩 1 秒，同一目标冷却 8 秒。", "手动", "仅选可见地面，出土取消未打出的定点余震。"],
+["7", "虫后", "急救孢囊", "生命 +40。6 格内常规单位生命低于 40% 时治疗 65 点，不耗能量，冷却 10 秒，同一目标 8 秒内限 1 次。", "救护巢", "向 7 格内投放治疗区，半径 3 格，持续 6 秒。每秒为至多 6 个常规单位各恢复 10 点，重叠不累加。冷却 24 秒。", "齐愈", "急救孢囊额外治疗周围 3 格内至多 3 个受伤的常规单位，各 35 点。救护巢首次治疗时清除减速。", "自动", "3 格区域内至少 3 个常规单位生命低于 70%。"],
+["8", "虫群宿主", "寄生蝗群", "生命 +45。蝗虫普攻 +3，死亡或到期时对 1.5 格内至多 3 个地面敌人各造成 12 点伤害。", "强制孵化", "立即孵出 2 只带有 30 点屏障的短命蝗虫，存活 10 秒，不重置正常孵化。冷却 26 秒，全军最多同时存在 12 只额外蝗虫。", "共生", "两次常规孵化之间，蝗虫首次击杀使下批孵化提前 4 秒。每轮最多触发一次。", "自动", "有合法目标，正常孵化还需 6 秒以上。"],
+["8", "爆虫", "溶解养分", "引爆命中生物或机械敌军后，治疗 3 格内最多 3 个受伤的常规地面单位，各 20 点。同一受益者冷却 4 秒。", "营养液", "治疗量提高至 35 点，也可治疗空中单位。", "反哺", "同时使受治疗单位获得 20 点屏障，持续 4 秒。"]
+]
+const prevMercs=[
+["噬兽", "撕开前排", "4 只", "裂颚", "生命 +40，普攻 +3。连续攻击同一目标，第 3 次追加 18 点伤害，随后重新计数。", "骨刺倒钩", "命中后使普通地面敌人 2 秒内无法移动，每个目标冷却 8 秒。对英雄改为造成 25 点伤害。", "血肉缝合", "生命低于 40% 时获得 60 点屏障并在 4 秒内恢复 60 点生命，冷却 24 秒。", "群猎号令", "锁定 6 格内一名地面敌人，最多 4 只可抵达目标的附近噬兽各扑击一次，每次造成 45 点伤害。接下来 6 秒每次裂颚再追加 12 点。全队冷却 30 秒。"],
+["屠猎者", "远程集火", "2 只", "尖棘簇", "生命 +50，普攻 +5。每 3 次普攻额外向主目标射出 2 枚各 12 点的尖棘。", "爆裂棘", "额外尖棘各对周围最多 3 个其他同层敌人造成 8 点溅射伤害。", "狩猎本能", "对生命低于一半的目标，每次普攻额外造成 12 点伤害，尖棘不重复触发。", "猎杀齐射", "标记射程内 1 名敌人，最多 2 只屠猎者各齐射 4 枚 22 点尖棘。附近射程足够的至多 6 只常规刺蛇各补射 1 次。全队冷却 24 秒。"],
+["睿智的老暴龙兽", "正面破阵", "1 只", "远古甲层", "生命 +250，护甲 +2。每次受到的武器伤害再减 5 点，至少承受 1 点。", "撼地重蹄", "每 4 次普攻引发一次 3 格冲击，造成 65 点地面伤害，普通敌人晕眩 1 秒。", "不灭遗骸", "触发原有复活时，复活点周围 5 格内至多 12 名友军获得 100 点屏障，持续 8 秒。复活后自身获得 250 点屏障。", "王兽践踏", "向 6 格内可到达地点冲锋，对沿途敌军造成 120 点伤害，终点 3 格再造成 100 点。随后 6 秒内自身受到的伤害降低 35%。冷却 40 秒。"],
+["尤克特拉希尔", "空中母巢", "1 只", "孢子炮囊", "生命 +150。获得对空对地孢子炮，射程 6，每 1.6 秒发射两枚各 18 点的孢子。空载也能攻击。", "共生舱", "运输中的己方生物每秒恢复 20 点生命。卸载时每个单位获得 65 点屏障，持续 6 秒，单目标冷却 25 秒。", "孢子拦截", "每 8 秒对 6 格内至多 3 个敌方空中单位各造成 55 点伤害，优先正在对地开火的敌人。", "浮空巢群", "在 7 格内可见区域展开半径 4 格的孢子云，持续 10 秒。每秒对至多 8 名敌人各造成 18 点伤害，同时为至多 8 名友军各恢复 12 点生命。全队冷却 45 秒。"]
+]
+const icons={"震地兽": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-lurkertremor-izshabrood.png", "跳虫": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-zergling.png", "虫后": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-broodqueen.png", "刺蛇": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-hydralisk.png", "爆虫": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-baneling.png", "畸变体": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-aberration.png", "异龙": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-mutalisk.png", "虫群宿主": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-swarmhost.png", "雷兽": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-ultralisk.png", "爆蚊": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-scourge.png", "坑道虫": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-building-zerg-nydusworm.png", "针脊虫": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-nydusdragon.png", "幼雷兽": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-ultralisk-rcz.png", "穿刺者": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-impaler.png", "潜伏者": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-lurker.png", "巢虫领主": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-broodlord.png", "飞蛇": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-viper.png", "噬兽": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-zergling-scr.png", "屠猎者": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-hydralisk-remastered.png", "睿智的老暴龙兽": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-ultralisk-remastered.png", "尤克特拉希尔": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-overlord@scbw.png", "守卫": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-primalguardian.png", "吞噬者": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-devourerex3.png", "眼虫": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-overseer.png", "暴龙兽": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-collection-primal-tyrannozor.png", "扎加拉": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-zagara-webby-twindrone.png", "尼雅德拉": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-queen.png", "克里莎": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-leviathan.png", "洛卡尔": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-mutalisk.png", "瑞罗斯": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-zerg-overseer.png", "纳可图尔": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-building-zerg-nydusworm.png", "伊兹莎": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-ability-kerrigan-twindrones.png", "凯莉莎": "../../runtime/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-ability-kerrigan-broodlingnest.png"}
+const id=x=>document.getElementById(x),pic=n=>'<img alt="" src="'+icons[n]+'">',btn=(e,v)=>e.setAttribute('aria-pressed',String(v))
+const stages=['任命生效','强化 · 50 霸权','终极 · 75 霸权 + 2 异变点']
+const selected=new Set([1])
+let trade=location.hash==="#merc", squad=-1, hard=false, compare=false
+const notes=(title,ps)=>'<details><summary>'+title+'</summary>'+ps.map(x=>'<p>'+x+'</p>').join('')+'</details>'
+const group=(name,role,text,extra)=>'<div class="heading"><div class="who">'+pic(name)+'<div><h2>'+name+'</h2><b>'+role+'</b><p>'+text+'</p></div></div><small>'+extra+'</small></div>'
+const presets=[['1','开局部队'],['1,2,7','地面齐射'],['3,4,7','空中围攻'],['5,6,8','地底推进'],['1,2,3,4,5,6,7,8','全部对照'],['','清空']]
+const tactics=[
+ [[1,2],'跳虫留下咬痕，刺蛇对前排增伤并贯穿后排。首个目标掉到半血时，附近射手再补一轮。'],
+ [[1,7],'虫后先护盾后治疗，护胶到期再补临时跳虫。急救和护胶都保留注卵能量。'],
+ [[1,8],'爆虫先喷强酸，再近身引爆。引爆治疗友军并补跳虫，二次爆裂不重复产兵。'],
+ [[3,4],'眼虫标记目标并组织截杀，吞噬者封锁空域，守卫和巢虫领主拆除防线。'],
+ [[5,6,8],'从坑道出击，雷兽承伤，宿主在后排补充蝗虫，前排损失转化为附近友军的恢复和攻速。'],
+ [[2,6],'潜伏者出洞后迅速埋地，横向棘墙留住敌人，两翼地刺覆盖整条进攻路线。'],
+ [[3,8],'巢虫领主投放的虫群破坏阵地，宿主与寄生房负责续兵。额外巢虫共用名额。']
+]
+function renderArmy(q){
+const articles=[],seen=new Set(),allies=new Set(),exact=units.some(r=>r[1]===q)
+let commands=0,count=0
+document.querySelectorAll('[data-set]').forEach(el=>btn(el,!q&&el.dataset.set===[...selected].sort().join(',')))
+queens.forEach(([queen,role,desc,old,title,effect],i)=>{
+ const idn=i+1,whole=queens[i].join(' ').includes(q)
+ const rows=units.filter(r=>+r[0]===idn&&(exact?r[1]===q:whole||r.slice(1).join(' ').includes(q)))
+ const active=q?rows.length>0:selected.has(idn)
+ btn(id('queen'+i),active)
+ if(!active||!rows.length)return
+ allies.add(idn)
+ let out='<article>'+group(queen,role,desc,'保留循环支援<br>'+old)
+ out+='<div class="rule"><strong><small>全军</small>'+title+'</strong><p>'+effect+'</p></div>'
+ out+='<div class="row labels"><div>受益兵种</div>'+stages.map(s=>'<div>'+s+'</div>').join('')+'</div>'
+ rows.forEach(r=>{
+  const [,name,,,,,,,mode,condition]=r
+  const prev=previousUnits.find(o=>o[0]===r[0]&&o[1]===name)
+  seen.add(name);count++
+  if(mode)commands++
+  out+='<div class="row entry"><div class="unit">'+pic(name)+name+(!prev?'<small>新增专长</small>':'')+'</div>'
+  stages.forEach((s,j)=>{
+   const k=2+2*j, label=j===1&&mode?'<span class="tag '+(mode==='手动'?'manual':'')+'">'+mode+'</span>':''
+   const older=prev?'<b>原 · '+prev[k]+'</b><br>'+prev[k+1]+(j===1&&prev[8]?'<br>'+prev[8]+'　'+prev[9]:''):'原来没有这项专长。'
+   out+='<div data-stage="'+s+'"><h3>'+r[k]+label+'</h3><p>'+r[k+1]+'</p>'+(label?'<small>'+condition+'</small>':'')+'<div class="prev">'+older+'</div></div>'
+  })
+  out+='</div>'
+ })
+ articles.push(out+'</article>')
+})
+id('list').innerHTML=articles.join('')||'<div class="empty">'+(!q?'选择至少一位虫母，查看对应的部队强化。':'没有匹配的虫母或兵种。')+'</div>'
+id('count').textContent=allies.size+' 位虫母　'+seen.size+' 种单位　'+count+' 组专长　'+commands+' 个指令技能'
+let hint=q?'在全部虫母中搜索，清空后恢复原阵容。':!allies.size?'未任命时没有议会加成。':allies.size<=5?'基础席位需要 '+[0,20,50,75,100][allies.size-1]+' 霸权。':'对照超过 5 位，实战还需额外席位。'
+let links=allies.size===8?['共 8 项全军能力与 84 项兵种强化。点击兵种对应的虫母可缩小范围。']:tactics.filter(([a])=>a.every(i=>allies.has(i))).map(a=>a[1])
+if(!q&&allies.size===1&&allies.has(1))links.push('开局就能用跳虫、刺蛇、虫后围攻同一目标。3 只合击使目标护甲降低 3 点，参战者各获得 25 点屏障。')
+id('hint').innerHTML='<strong>'+hint+'</strong> '+(q?'':links.slice(0,2).join(' '))
+id('rules').innerHTML=notes('任命、进化和受益部队',[
+'扎加拉初始解锁，其他虫母仍在进化腔招募。0、20、50、75、100 霸权分别开放 1 至 5 个基础席位，额外席位按现有遗物与天赋结算，合计最多 8 位。对照时可以超出当前可用席位。',
+'每位在任虫母的全军能力和第一列专长立即生效。50 霸权解锁第二列，75 霸权后每位花费 2 异变点进化并解锁第三列。沿用提前强化和印记规则，提前强化只影响专长。撤任后下一场失去对应能力，已付进化保留。',
+'全军加成限本方自行生产的 16 种常规兵种，包括直接高级变异。同一兵种能获得多位虫母的不同专长。通用百分比按原始数值加算，再加各项固定值。例如 100 点基础生命的刺蛇在 75 霸权时，搭配扎加拉和尼雅德拉获得 145 + 15 + 25 = 185 点生命。',
+'坑道虫和针脊虫只享受各自专长。英雄、佣兵、工蜂、临时援军、复制体、心控和衍生单位不领取常规加成。明确写明的护矿、治疗、同批巢虫强化等例外按各自说明处理。无需凯瑞甘或实体虫母在场。',
+'自动技能可右键关闭和手动使用。无标签的技能为被动。新技能不消耗能量，优先保留原本指令和注卵。命令卡空间不足时使用现有次级菜单，不覆盖埋地、出土与变形。'
+])+notes('实战边界和测试重点',[
+'普通敌军不含英雄、首领与任务目标。减速、沉默、缴械、定身和击退只影响合法目标，同类硬控每目标间隔 8 秒。额外伤害不能跳过剧情无敌、阶段切换或击杀计数。所有自动攻击要求可见、合法射程与命中层级，空投和位移遵守原有路径限制。',
+'普攻按主武器开火次数计数。额外射击、溅射、弹射和持续伤害不能再次触发补射、击杀追击或其他额外攻击。补射不打断移动与引导。转化、装卸和进出坑道均保留原冷却。震中迁移的坍塌只在 3 次余震全部完成后释放。',
+'同名屏障、区域、攻速和减伤只取较强值，重新施加刷新持续时间。不同来源的减伤按剩余伤害相乘，承担伤害仅转移一次。免死按单位自身、祖灵庇护、应急蜕皮的顺序判定。同一单位每场最多接受一次外部免死，未生效的能力不消耗次数。脚本移除与自爆不触发抢救。',
+'每位玩家额外巢虫最多 20 只、强制孵化蝗虫最多 16 只、两种临时跳虫合计最多 8 只。召唤物沿用本模组对应单位，临时部队不占人口、由 AI 就近作战，不能触发新的召唤链。额外巢虫和常规孵化、原议会支援各自计数。',
+'首轮试调对照相同兵种、人口和科技，分别测 0、50、75 霸权。重点记录刺蛇对单体与密集阵线的 30 秒伤害、免死后的有效存活时间、额外单位峰值，以及多次变形后的技能冷却。若专长叠加过强，优先调整额外攻击次数和触发间隔。'
+])
+}
+const comparisons=[
+ ['4 只噬兽齐扑','180 → 340','猎杀号令首轮扑击伤害，冷却从 30 秒缩到 24 秒。未计抵达后的普攻。'],
+ ['2 只屠猎者齐射','176 → 380','一次齐射的尖刺伤害，冷却从 24 秒缩到 20 秒。未计 6 只刺蛇补射。'],
+ ['老暴龙兽冲锋','220 → 340','同一目标同时吃到沿途与落点伤害。冲锋减伤时长从 6 秒延长到 8 秒。'],
+ ['空载主炮每秒伤害','22.5 → 45.7','单体持续开火，不计副炮。选择浮空炮垒并展开后，主目标升至每秒约 91.4 点。']
+]
+const research=mercs.map(()=>({picks:new Set(),wins:0}))
+const ranks=['签约','普通','精良','稀有','史诗','传说']
+const tones=['#92e4d1','#edebf4','#98dd98','#8ccaff','#e1a2fb','#ffc567']
+const prices=()=>hard?[0,150,250,350,450,600]:[0,100,150,250,300,400]
+const rank=k=>Math.floor(k/2)
+const unlocked=(s,t)=>t<=1||s.picks.has(t*2-2)||s.picks.has(t*2-1)
+function toggle(s,k){
+ if(!unlocked(s,rank(k))||k<2||k>11)return
+ if(s.picks.has(k)){
+  s.picks.delete(k)
+  for(let t=2;t<=5;t++)if(!unlocked(s,t)){s.picks.delete(t*2);s.picks.delete(t*2+1)}
+ }else{
+  if(k>=10)s.picks.delete(k===10?11:10)
+  s.picks.add(k)
+ }
+}
+function fill(s,mode){
+ const keep=s.picks.has(11)?11:10
+ s.picks.clear()
+ if(mode==='none')return
+ for(let k=2;k<10;k++)if(mode==='full'||k%2===+mode)s.picks.add(k)
+ s.picks.add(mode==='full'?keep:10+Number(mode))
+}
+function bill(s){
+ const price=prices(),sticker=[...s.picks].reduce((sum,k)=>sum+price[rank(k)],0)
+ const credit=Math.min(sticker,s.wins*price[1])
+ return {amount:sticker-credit,credit,sticker}
+}
+function renderMerc(q){
+ const price=prices(),totals=research.map(bill),total=totals.reduce((n,r)=>n+r.amount,0),credit=totals.reduce((n,r)=>n+r.credit,0)
+ const qty=research.reduce((n,s)=>n+s.picks.size,0)
+ id('budget').textContent='四队合计　'+qty+' / 36 项已选　实付 '+total+' 军费'
+ const shortest=price.reduce((a,b)=>a+b)
+ id('costline').innerHTML='单队各级各选 1 项需 <b>'+shortest+' 军费</b>，前 5 胜抵扣后需 <b>'+(shortest-price[1]*5)+' 军费</b>。双线全研含 1 个传说形态需 <b>'+(2*shortest-price[5])+' 军费</b>。当前合计抵扣 <b>'+credit+' 军费</b>。'
+ btn(id('regular'),!hard);btn(id('brutal'),hard)
+ id('squads').innerHTML='<button data-team="-1" aria-pressed="'+(!q&&squad===-1)+'">全部对照</button>'+mercs.map((m,i)=>'<button data-team="'+i+'" aria-pressed="'+(!q&&squad===i)+'">'+pic(m.name)+'<span>'+m.name+'<small>'+research[i].picks.size+' / 9 项 · '+totals[i].amount+' 军费</small></span></button>').join('')
+ const rows=mercs.map(({name,role,size,paths,brief,tech},i)=>{
+  if(q?![name,role,brief,...paths,...tech.flat()].join(' ').includes(q):squad!==-1&&squad!==i)return ''
+  const s=research[i],sum=totals[i],prev=prevMercs[i]
+  let out='<article>'+group(name,role,brief,'原始单批 '+size+'　·　签约送 2 项<br>本队实付 <strong>'+sum.amount+' 军费</strong>')
+  const [caseTitle,delta,conditions]=comparisons[i]
+  out+='<div class="benchmark"><b>'+caseTitle+'</b><strong>'+delta+'</strong><small>上一稿与本稿对照，均为护甲减免前。'+conditions+'</small></div>'
+  out+='<div class="controls"><div class="select"><button data-plan="'+i+'-0">专精 · '+paths[0]+'</button><button data-plan="'+i+'-1">专精 · '+paths[1]+'</button><button data-plan="'+i+'-full">双线全研</button><button data-plan="'+i+'-none">清除选择</button></div>'
+  out+='<label>本队参战胜场<select data-wins="'+i+'" aria-label="'+name+'参战胜场">'+[0,1,2,3,4,5].map(w=>'<option value="'+w+'" '+(s.wins===w?'selected':'')+'>'+w+(w===5?' 场及以上':' 场')+'</option>').join('')+'</select></label><small>原价 '+sum.sticker+'　抵扣 '+sum.credit+'　已选 '+s.picks.size+' / 9</small></div>'
+  out+='<div class="prev"><b>上一稿 · '+name+'</b><div class="oldgrid">'+[0,1,2,3].map(j=>'<p><b>'+prev[3+j*2]+'</b>　'+prev[4+j*2]+'</p>').join('')+'</div></div>'
+  out+='<div class="techrow routehead"><div>科技品质</div><div>甲　'+paths[0]+'</div><div>乙　'+paths[1]+'</div></div>'
+  for(let t=0;t<6;t++){
+   out+='<div class="techrow" style="--tone:'+tones[t]+'"><div class="tier">'+ranks[t]+'<small>'+(t?price[t]+' 军费':'两项附带')+'</small>'+(t===5?'<small>二选一</small>':'')+'</div>'
+   for(let j=0;j<2;j++){
+    const k=t*2+j, chosen=!t||s.picks.has(k),locked=!unlocked(s,t),swapping=t===5&&!chosen&&s.picks.has(21-k)
+    const text=chosen?t===5?'已启用 · 撤回':'已选 · 撤回':locked?'需'+ranks[t-1]+'一项':swapping?'切换形态':'选择研究'
+    const [title,effect]=tech[k]
+    const action=t?'<button data-buy="'+i+'-'+k+'" aria-label="'+title+'，'+text+'" aria-pressed="'+chosen+'" '+(locked?'disabled':'')+'>'+text+'</button>':'<b>签约获得</b>'
+    out+='<div class="tech '+(chosen&&t?'equipped':'')+'"><div class="techhead"><h3 data-path="'+('甲乙'[j])+'">'+title+'</h3>'+action+'</div><p>'+effect+'</p></div>'
+   }
+   out+='</div>'
+  }
+  return out+'</article>'
+ })
+ id('list').innerHTML=rows.join('')||'<div class="empty">没有找到对应的佣兵或专属科技。</div>'
+ id('rules').innerHTML=notes('研究、胜场抵扣和传说形态',[
+ '每种佣兵有 2 项签约能力、8 项常规研究和 2 个传说形态。签约能力同时生效，普通至史诗两路可以都学。传说按同一项研究收费，战前免费切换，战斗中锁定。每队同时最多 11 项生效，四队共 44 项。',
+ '每个品质的任意一项可以解锁下一品级的两条路线。点选专精会替换本队的试算方案。撤回最后一项前置会一并移除失去前置的研究。双线全研保留当前传说形态，未选择时默认甲路。这些操作只影响网页试算。',
+ '常规和残酷价格分别按当前预设试算，自定义难度沿用品质定价。每位签约佣兵每场至少有一只正式招募单位参与战斗并造成伤害、承伤、治疗或运载后，胜利计 1 次，每胜获得 1 项普通科技等额的研发抵扣。每队最多 5 胜，多批召唤不重复计。抵扣余额可跨层，不返现、不转赠、不抵维护费。试算假定先取得所选胜场再研究，未扣除合同、维护和局内召唤花费。'
+ ])+notes('战斗中如何分队与触发',[
+ '仅本方正式合同招募的对应模组单位获得专属研究。英雄空投囊、感染军团、议会增援、复制体与敌方版本均排除。老暴龙兽仍沿用原有唯一与复活规则。通用佣兵科技与专属研究各结算一次。',
+ '每种佣兵最多增加一个可操作的主动指令。猎杀号令和重棘齐射可关闭自动施放，王兽践踏和浮空巢群手动施放，其余使用被动触发。队伍技能按玩家和佣兵类型共用冷却，多个建筑、批次和复活不能重置。冲锋沿地面可通行路线，坚守不自动位移。',
+ '临时跳虫与临时异龙使用本模组版本，不占人口，由 AI 作战，只继承明确写明的加成。噬兽的临时跳虫与虫母的同类召唤分别计数。附加攻击只应用明文列出的强化，例如副刺可以产生爆裂棘，重棘齐射可享受骨钻。它们不再计入普攻次数，也不能引发下一轮附加攻击。多艘母巢的同名光环与治疗场不叠加。'
+ ])
+}
+function render(){
+ document.body.classList.toggle('trade',trade)
+ document.body.classList.toggle('comparing',compare)
+ id('lab').hidden=!trade;id('council').hidden=trade
+ btn(id('army'),!trade);btn(id('merc'),trade);btn(id('compare'),compare)
+ id('find').placeholder=trade?'搜索全部佣兵或科技':'搜索全部虫母、兵种或技能'
+ const q=id('find').value.trim()
+ if(trade)renderMerc(q);else renderArmy(q)
+}
+id('presets').innerHTML=presets.map(([v,label])=>'<button data-set="'+v+'">'+label+'</button>').join('')
+id('queens').innerHTML=queens.map(([name,role],i)=>'<button id="queen'+i+'">'+pic(name)+'<span>'+name+'<small>'+role+'</small></span></button>').join('')
+function clearQuery(){id('find').value=''}
+queens.forEach((_,i)=>id('queen'+i).onclick=()=>{
+ const k=i+1
+ if(id('find').value.trim()){clearQuery();selected.clear();selected.add(k)}
+ else if(selected.has(k))selected.delete(k);else selected.add(k)
+ render()
+})
+for(const b of document.querySelectorAll('[data-set]'))b.onclick=()=>{clearQuery();selected.clear();if(b.dataset.set)b.dataset.set.split(',').forEach(v=>selected.add(+v));render()}
+for(const tab of ['army','merc'])id(tab).onclick=()=>{
+ trade=tab==='merc'
+ clearQuery()
+ if(location.hash!=='#'+tab)history.replaceState(null,"","#"+tab)
+ render()
+}
+window.addEventListener('hashchange',()=>{
+ const target=location.hash==='#merc'
+ if(target!==trade){trade=target;clearQuery();render()}
+})
+id('compare').onclick=()=>{compare=!compare;btn(id('compare'),compare);document.body.classList.toggle('comparing',compare)}
+id('regular').onclick=()=>{hard=false;render()}
+id('brutal').onclick=()=>{hard=true;render()}
+id('buyall').onclick=()=>{for(const s of research)fill(s,'full');render()}
+id('reset').onclick=()=>{for(const s of research){s.picks.clear();s.wins=0}render()}
+id('find').oninput=render
+function refocus(key,value){
+ render()
+ document.querySelector('[data-'+key+'="'+value+'"]')?.focus({preventScroll:true})
+}
+id('squads').onclick=e=>{
+ const el=e.target.closest('[data-team]')
+ if(el){squad=+el.dataset.team;clearQuery();refocus('team',squad)}
+}
+id('list').onchange=e=>{
+ if(!e.target.matches('[data-wins]'))return
+ const i=e.target.dataset.wins
+ research[i].wins=+e.target.value
+ refocus('wins',i)
+}
+id('list').onclick=e=>{
+ const b=e.target.closest('[data-buy],[data-plan]')
+ if(!b||b.disabled)return
+ const key=b.hasAttribute('data-plan')?'plan':'buy',v=b.dataset[key],[i,k]=v.split('-')
+ if(key==='plan')fill(research[i],k);else toggle(research[i],+k)
+ refocus(key,v)
+}
+render()
+</script></body></html>

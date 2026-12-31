@@ -50,6 +50,9 @@ async def play_copy(run, ctx, mid, windowed, emit, physical_id=None):
                 event = message.get("event")
                 if event == "practice_done":
                     break
+                if event == "launch_status":
+                    # The child owns the process. Never forward its cancel token.
+                    emit("launch_status", stage=message["stage"], elapsed=message.get("elapsed", 0))
                 if event in ("notice", "error"):
                     emit("notice", message=message["message"])
         finally:

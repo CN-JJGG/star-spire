@@ -85,6 +85,114 @@
     <Value value="0" />
   </CValidatorUnitCompareBehaviorCount>
   <CBehaviorBuff id="HTGate" />
+  <CValidatorUnitCompareBehaviorCount id="HTAutoRecent">
+    <WhichUnit Value="Target" />
+    <Behavior value="HTRecent" />
+    <Compare value="GT" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="HTAutoUnderFire">
+    <WhichUnit Value="Caster" />
+    <Behavior value="HTRecent" />
+    <Compare value="GT" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="HTAutoUnmarked">
+    <WhichUnit Value="Target" />
+    <Behavior value="HTMark" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareVital id="HTAutoLow">
+    <WhichUnit Value="Caster" />
+    <Vital value="Life" />
+    <Type value="Fraction" />
+    <Compare value="LT" />
+    <Value value="0.45" />
+  </CValidatorUnitCompareVital>
+  <CValidatorUnitCompareVital id="HTAutoBarrier">
+    <WhichUnit Value="Caster" />
+    <Vital value="Life" />
+    <Type value="Fraction" />
+    <Compare value="LT" />
+    <Value value="0.55" />
+  </CValidatorUnitCompareVital>
+  <CValidatorUnitCompareVital id="HTAutoDrain">
+    <WhichUnit Value="Target" />
+    <Vital value="Energy" />
+    <Compare value="GE" />
+    <Value value="50" />
+  </CValidatorUnitCompareVital>
+  <CValidatorUnitCompareField id="HTAutoCaster">
+    <WhichUnit Value="Target" />
+    <Field value="EnergyMax" />
+    <Compare value="GT" />
+    <Value value="0" />
+  </CValidatorUnitCompareField>
+  <CValidatorLocationEnumArea id="HTAutoHurt">
+    <WhichLocation Value="CasterUnit" />
+    <Compare value="GE" />
+    <Count value="3" />
+    <SearchFilters value="Visible;Self,Enemy,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Compare="GE" Radius="6" Validator="HTAutoRecent" />
+  </CValidatorLocationEnumArea>
+  <CValidatorLocationEnumArea id="HTAutoPair">
+    <WhichLocation Value="CasterUnit" />
+    <Compare value="GE" />
+    <Count value="2" />
+    <SearchFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Compare="GE" Radius="7" />
+  </CValidatorLocationEnumArea>
+  <CValidatorLocationEnumArea id="HTAutoCrowd">
+    <WhichLocation Value="CasterUnit" />
+    <Compare value="GE" />
+    <Count value="3" />
+    <SearchFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Compare="GE" Radius="7" />
+  </CValidatorLocationEnumArea>
+  <CValidatorLocationEnumArea id="HTAutoFight">
+    <WhichLocation Value="CasterUnit" />
+    <Compare value="GE" />
+    <Count value="1" />
+    <SearchFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Compare="GE" Radius="9" />
+  </CValidatorLocationEnumArea>
+  <CValidatorLocationEnumArea id="HTAutoWave">
+    <WhichLocation Value="CasterUnit" />
+    <Compare value="GE" />
+    <Count value="4" />
+    <SearchFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Compare="GE" Radius="9" />
+  </CValidatorLocationEnumArea>
+  <CValidatorLocationEnumArea id="HTAutoArmy">
+    <WhichLocation Value="CasterUnit" />
+    <Compare value="GE" />
+    <Count value="4" />
+    <SearchFilters value="Biological,Visible;Self,Enemy,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Heroic" />
+    <AreaArray Compare="GE" Radius="6" />
+  </CValidatorLocationEnumArea>
+  <CValidatorLocationEnumArea id="HTAutoAir">
+    <WhichLocation Value="TargetUnitOrPoint" />
+    <Compare value="GE" />
+    <Count value="2" />
+    <SearchFilters value="Air,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Compare="GE" Radius="2.5" />
+  </CValidatorLocationEnumArea>
+  <CValidatorLocationEnumArea id="HTAutoMages">
+    <WhichLocation Value="CasterUnit" />
+    <Compare value="GE" />
+    <Count value="2" />
+    <SearchFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Compare="GE" Radius="8" Validator="HTAutoCaster" />
+  </CValidatorLocationEnumArea>
+  <CValidatorCombine id="HTAutoMend">
+    <Type value="Or" />
+    <CombineArray value="HTAutoLow" />
+    <CombineArray value="HTAutoHurt" />
+  </CValidatorCombine>
+  <CTargetSortVital id="HTLifeFirst">
+    <Descending value="1" />
+  </CTargetSortVital>
   <CEffectDamage id="HTHit12">
     <Amount value="12" />
     <Kind value="Spell" />
@@ -932,33 +1040,146 @@
   <CAbilEffectTarget id="AP_MindBolt">
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck7" />
+    <AutoCastRange value="9" />
+    <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <TargetSorts RequestCount="1">
+      <SortArray value="HTLifeFirst" />
+    </TargetSorts>
   </CAbilEffectTarget>
+  <CRequirement id="HTAutoLearned7">
+    <NodeArray index="Use" Link="HTK7Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned7">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned7" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck7">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned7" />
+    <CombineArray value="HTKAutoCheck7Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck7Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CValidatorUnitFilters>
   <CAbilEffectTarget id="AP_PsionicLift">
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck8" />
+    <AutoCastRange value="7" />
+    <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
   </CAbilEffectTarget>
+  <CRequirement id="HTAutoLearned8">
+    <NodeArray index="Use" Link="HTK8Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned8">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned8" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck8">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned8" />
+    <CombineArray value="HTAutoCrowd" />
+    <CombineArray value="HTKAutoCheck8Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck8Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CValidatorUnitFilters>
   <CAbilEffectInstant id="AP_PrimalHeal">
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck9" />
+    <AutoCastRange value="1" />
+    <Flags value="0" index="RequireTargetVision" />
   </CAbilEffectInstant>
+  <CRequirement id="HTAutoLearned9">
+    <NodeArray index="Use" Link="HTK9Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned9">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned9" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck9">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned9" />
+    <CombineArray value="HTAutoMend" />
+  </CValidatorCombine>
   <CAbilEffectTarget id="AP_WildMutation">
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck10" />
+    <AutoCastRange value="6" />
+    <AutoCastFilters value="Biological,Visible;Self,Enemy,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Heroic" />
   </CAbilEffectTarget>
+  <CRequirement id="HTAutoLearned10">
+    <NodeArray index="Use" Link="HTK10Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned10">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned10" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck10">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned10" />
+    <CombineArray value="HTAutoFight" />
+    <CombineArray value="HTAutoArmy" />
+    <CombineArray value="HTKAutoCheck10Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck10Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Biological,Visible;Self,Enemy,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Heroic" />
+  </CValidatorUnitFilters>
   <CAbilEffectTarget id="AP_SpawnBanelings">
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck11" />
+    <AutoCastRange value="6" />
+    <AutoCastFilters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
   </CAbilEffectTarget>
+  <CRequirement id="HTAutoLearned11">
+    <NodeArray index="Use" Link="HTK11Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned11">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned11" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck11">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned11" />
+    <CombineArray value="HTAutoPair" />
+    <CombineArray value="HTKAutoCheck11Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck11Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Ground,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CValidatorUnitFilters>
   <CAbilEffectInstant id="AP_KerriganVoidCoopEconDrop">
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck12" />
+    <AutoCastRange value="1" />
+    <Flags value="0" index="RequireTargetVision" />
   </CAbilEffectInstant>
+  <CRequirement id="HTAutoLearned12">
+    <NodeArray index="Use" Link="HTK12Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned12">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned12" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck12">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned12" />
+    <CombineArray value="HTAutoWave" />
+  </CValidatorCombine>
   <CButton id="HTK13">
     <Icon value="Assets\Textures\btn-ability-zerg-abduct.dds" />
     <Name value="Button/Name/HTK13" />
@@ -1026,7 +1247,9 @@
     <CmdButtonArray index="Execute" DefaultButtonFace="HTK15" Requirements="HTK15Ready" />
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck15" />
+    <AutoCastRange value="7" />
+    <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
   </CAbilEffectTarget>
   <CActorRange id="HTK15Range" parent="RangeAbil" abil="HTK15" />
   <CUpgrade id="HTK15Ready" />
@@ -1037,6 +1260,24 @@
   <CRequirement id="HTK15Ready">
     <NodeArray index="Show" Link="HTK15Ready" />
   </CRequirement>
+  <CRequirement id="HTAutoLearned15">
+    <NodeArray index="Use" Link="HTK15Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned15">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned15" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck15">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned15" />
+    <CombineArray value="HTAutoPair" />
+    <CombineArray value="HTKAutoCheck15Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck15Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CValidatorUnitFilters>
   <CButton id="HTK16">
     <Icon value="Assets\Textures\btn-ability-zerg-viper-ocularparasite.dds" />
     <Name value="Button/Name/HTK16" />
@@ -1054,7 +1295,12 @@
     <CmdButtonArray index="Execute" DefaultButtonFace="HTK16" Requirements="HTK16Ready" />
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck16" />
+    <AutoCastRange value="8" />
+    <AutoCastFilters value="Armored,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <TargetSorts RequestCount="1">
+      <SortArray value="HTLifeFirst" />
+    </TargetSorts>
   </CAbilEffectTarget>
   <CActorRange id="HTK16Range" parent="RangeAbil" abil="HTK16" />
   <CUpgrade id="HTK16Ready" />
@@ -1065,6 +1311,24 @@
   <CRequirement id="HTK16Ready">
     <NodeArray index="Show" Link="HTK16Ready" />
   </CRequirement>
+  <CRequirement id="HTAutoLearned16">
+    <NodeArray index="Use" Link="HTK16Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned16">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned16" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck16">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned16" />
+    <CombineArray value="HTAutoUnmarked" />
+    <CombineArray value="HTKAutoCheck16Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck16Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Armored,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CValidatorUnitFilters>
   <CButton id="HTK17">
     <Icon value="Assets\Textures\btn-ability-zerg-carapace.dds" />
     <Name value="Button/Name/HTK17" />
@@ -1079,7 +1343,9 @@
     <CmdButtonArray index="Execute" DefaultButtonFace="HTK17" Requirements="HTK17Ready" />
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck17" />
+    <AutoCastRange value="1" />
+    <Flags value="0" index="RequireTargetVision" />
   </CAbilEffectInstant>
   <CUpgrade id="HTK17Ready" />
   <CRequirementCountUpgrade id="HTK17Ready">
@@ -1089,6 +1355,20 @@
   <CRequirement id="HTK17Ready">
     <NodeArray index="Show" Link="HTK17Ready" />
   </CRequirement>
+  <CRequirement id="HTAutoLearned17">
+    <NodeArray index="Use" Link="HTK17Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned17">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned17" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck17">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned17" />
+    <CombineArray value="HTAutoBarrier" />
+    <CombineArray value="HTAutoUnderFire" />
+  </CValidatorCombine>
   <CButton id="HTK18">
     <Icon value="Assets\Textures\btn-ability-zerg-siphon.dds" />
     <Name value="Button/Name/HTK18" />
@@ -1106,7 +1386,9 @@
     <CmdButtonArray index="Execute" DefaultButtonFace="HTK18" Requirements="HTK18Ready" />
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck18" />
+    <AutoCastRange value="8" />
+    <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Heroic" />
   </CAbilEffectTarget>
   <CActorRange id="HTK18Range" parent="RangeAbil" abil="HTK18" />
   <CUpgrade id="HTK18Ready" />
@@ -1117,6 +1399,24 @@
   <CRequirement id="HTK18Ready">
     <NodeArray index="Show" Link="HTK18Ready" />
   </CRequirement>
+  <CRequirement id="HTAutoLearned18">
+    <NodeArray index="Use" Link="HTK18Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned18">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned18" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck18">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned18" />
+    <CombineArray value="HTAutoDrain" />
+    <CombineArray value="HTKAutoCheck18Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck18Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Heroic" />
+  </CValidatorUnitFilters>
   <CButton id="HTK19">
     <Icon value="Assets\Textures\btn-ability-zerg-parasiticbomb.dds" />
     <Name value="Button/Name/HTK19" />
@@ -1134,7 +1434,9 @@
     <CmdButtonArray index="Execute" DefaultButtonFace="HTK19" Requirements="HTK19Ready" />
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck19" />
+    <AutoCastRange value="9" />
+    <AutoCastFilters value="Air,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
   </CAbilEffectTarget>
   <CActorRange id="HTK19Range" parent="RangeAbil" abil="HTK19" />
   <CActorSplat id="HTK19Cursor" parent="ZergCursorSplat" abil="HTK19" />
@@ -1149,6 +1451,24 @@
   <CRequirement id="HTK19Ready">
     <NodeArray index="Show" Link="HTK19Ready" />
   </CRequirement>
+  <CRequirement id="HTAutoLearned19">
+    <NodeArray index="Use" Link="HTK19Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned19">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned19" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck19">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned19" />
+    <CombineArray value="HTAutoAir" />
+    <CombineArray value="HTKAutoCheck19Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck19Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Air,Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CValidatorUnitFilters>
   <CButton id="HTK20">
     <Icon value="Assets\Textures\btn-ability-zerg-swarmseeds-color.dds" />
     <Name value="Button/Name/HTK20" />
@@ -1163,7 +1483,9 @@
     <CmdButtonArray index="Execute" DefaultButtonFace="HTK20" Requirements="HTK20Ready" />
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck20" />
+    <AutoCastRange value="1" />
+    <Flags value="0" index="RequireTargetVision" />
   </CAbilEffectInstant>
   <CUpgrade id="HTK20Ready" />
   <CRequirementCountUpgrade id="HTK20Ready">
@@ -1173,6 +1495,19 @@
   <CRequirement id="HTK20Ready">
     <NodeArray index="Show" Link="HTK20Ready" />
   </CRequirement>
+  <CRequirement id="HTAutoLearned20">
+    <NodeArray index="Use" Link="HTK20Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned20">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned20" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck20">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned20" />
+    <CombineArray value="HTAutoHurt" />
+  </CValidatorCombine>
   <CButton id="HTK21">
     <Icon value="Assets\Textures\btn-ability-zerg-slivan-disablingcloud.dds" />
     <Name value="Button/Name/HTK21" />
@@ -1190,7 +1525,9 @@
     <CmdButtonArray index="Execute" DefaultButtonFace="HTK21" Requirements="HTK21Ready" />
     <Flags value="1" index="AutoCast" />
     <Flags value="1" index="AutoCastOn" />
-    <AutoCastValidatorArray value="HTScheduled" />
+    <AutoCastValidatorArray value="HTKAutoCheck21" />
+    <AutoCastRange value="8" />
+    <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
   </CAbilEffectTarget>
   <CActorRange id="HTK21Range" parent="RangeAbil" abil="HTK21" />
   <CActorSplat id="HTK21Cursor" parent="ZergCursorSplat" abil="HTK21" />
@@ -1205,6 +1542,25 @@
   <CRequirement id="HTK21Ready">
     <NodeArray index="Show" Link="HTK21Ready" />
   </CRequirement>
+  <CRequirement id="HTAutoLearned21">
+    <NodeArray index="Use" Link="HTK21Ready" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="HTAutoLearned21">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="HTAutoLearned21" />
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="HTKAutoCheck21">
+    <Type value="And" />
+    <CombineArray value="HTAutoLearned21" />
+    <CombineArray value="HTAutoCaster" />
+    <CombineArray value="HTAutoMages" />
+    <CombineArray value="HTKAutoCheck21Target" />
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="HTKAutoCheck21Target">
+    <WhichUnit Value="Target" />
+    <Filters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CValidatorUnitFilters>
   <CButton id="HTK22">
     <Icon value="Assets\Textures\btn-ability-zerg-yagdra-aoe.dds" />
     <Name value="Button/Name/HTK22" />

@@ -52,7 +52,8 @@ async def wait_until(predicate):
 
 class SessionResumeTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # Match the launcher's canonical path even when Windows TEMP uses different casing.
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.run = root / "Saves" / SAVE_ID
         self.run.mkdir(parents=True)
         for name, data in current_files().items():

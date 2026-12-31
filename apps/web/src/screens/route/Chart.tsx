@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { AssetImage, BattleOverlay, ChartSectorTabs, ChartZoomBar, HudButton, HudProvider, overlay } from "../../ui";
 import { HudInput } from "../../ui/hud";
 import { useSession } from "../../session/client";
+import { useLatest } from "../../session/store";
 import type { Action } from "../../protocol/actions";
 import type { RouteFrame } from "../../protocol/frames";
 import { accentOf } from "../setup/data";
@@ -60,6 +61,23 @@ const useStyles = makeStyles({
   /** xaml:108-114 —— 缩放台：Bottom/Right · Margin 0,0,16,14 */
   zoomBar: { position: "absolute", right: "16px", bottom: "14px" },
 });
+
+function LaunchOverlay({ running }: { running: boolean }) {
+  const status = useLatest("launch_status");
+  const { send } = useSession();
+  if (!status?.stage) return <BattleOverlay running={running} />;
+  const token = status.cancelToken;
+  return (
+    <BattleOverlay running={running} title="关卡启动中" text={
+      <>
+        {status.stage}{status.elapsed ? ` · 已等待 ${status.elapsed} 秒` : ""}
+        {token && (status.elapsed ?? 0) >= 15 && <><br />首次准备或更新后可能需要几分钟。</>}
+      </>
+    }>
+      {token && <HudButton tone="action" block={false} onClick={() => send({ action: "cancel_launch", token })}>取消启动</HudButton>}
+    </BattleOverlay>
+  );
+}
 
 export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (mission: number, preview: boolean) => void }) {
   const s = useStyles();
@@ -335,7 +353,7 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
         />
       </div>
       {/* RouteChart.cs:167 —— Chart.IsEnabled = !running：进行中整张图不可点，这里再盖一层说明 */}
-      <BattleOverlay running={frame.running === true} />
+      <LaunchOverlay running={frame.running === true} />
     </div>
     </HudProvider>
   );

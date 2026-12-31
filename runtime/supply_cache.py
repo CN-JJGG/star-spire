@@ -35,7 +35,8 @@ def claim(rules,ctx,mid,key):
     def apply():
         if key:
             if gear.split(key)[0]:
-                if not gear.add_gear(rules,ctx,key):
+                from slay_relic_expansion import grant_cache_item
+                if not grant_cache_item(rules,ctx,key):
                     return False
             else:
                 expedition.grant(rules,ctx,[key])

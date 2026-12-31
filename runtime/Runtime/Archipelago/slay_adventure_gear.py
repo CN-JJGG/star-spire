@@ -47,6 +47,12 @@ def gear_race_allowed(ctx,name):
     prefix,effect=split(name)
     if prefix==POTION and not gear_catalog()['potion'].get(effect,{}).get('native_consumable'):return False
     if prefix==RELIC and retired_slot_relic(effect):return False
+    if prefix==RELIC and effect.startswith('nm_'):
+        if not ctx.slay_config.get('nightmare'):return False
+        if effect in ('nm_54','nm_65','nm_66'):
+            from worlds.sc2 import slay_the_starcraft as rules
+            if not getattr(ctx,'slay_state_loaded',False) or not rules.state_ready(ctx):return False
+            if effect not in records(rules,ctx).get('gear',{}).get('relics',[]) and not __import__('slay_seven_pickup').eligible(rules,ctx,effect):return False
     if prefix:
         entries=[gear_catalog()['potion' if prefix==POTION else 'relic'].get(effect,{})]
     elif name.startswith('slay_potion::'):
@@ -109,6 +115,7 @@ def _available_catalog(kind,include_initial,include_legendary,ignore_races,races
 
 def developer_relic_allowed(effect):
     row=gear_catalog()['relic'].get(effect)
+    if row and row.get('evolved_from'):return False
     if not row or row.get('disabled') or retired_slot_relic(effect) or effect in __import__('slay_legendary_research').RETIRED:return False
     return shop_relic_allowed(effect) or bool(row.get('event_only') or row.get('initial_only') or row.get('mechanics',{}).get('commander_relic'))
 
@@ -204,10 +211,12 @@ def add_gear(s,ctx,name,ignore_races=False,allow_event=False,raynor_reward=False
     if name.startswith(RELIC) and name[len(RELIC):] in __import__('slay_legendary_research').RETIRED:return False
     if not __import__('slay_battle_potions').commander_allows_potion(ctx,name):return False
     explicit_purchase = developer_purchase and bool(ctx.slay_config.get("developer_mode"))
+    if name.startswith(RELIC+'nm_') and not ctx.slay_config.get('nightmare'):return False
     if name in (RELIC+'initial_tri_race_covenant',RELIC+'initial_consumable_case',RELIC+'military_warehouse'):return False
     if (not explicit_purchase or catalog_entry(name).get('tactical_support')) and not gear_race_allowed(ctx,name):return False
     if not explicit_purchase and not __import__('slay_commanders').track_allowed(s,ctx,name):return False
     prefix,effect=split(name); data=gear(s,ctx)
+    if prefix==RELIC and catalog_entry(name).get('evolved_from'):return False
     if prefix==RELIC and not explicit_purchase and restricted_blessing_relic(ctx,effect):return False
     event_allowed=allow_event and prefix==RELIC and catalog_entry(name).get('event_only') and kind_enabled(ctx,RELIC)
     if name==POTION+"combat_5":
@@ -219,18 +228,18 @@ def add_gear(s,ctx,name,ignore_races=False,allow_event=False,raynor_reward=False
     if not catalog_entry(name) or (not effect_parts(effect) and not mechanics(effect)) or any(e not in s.EFFECT_BANK_BITS for e in effect_parts(effect)): return False
     if prefix==POTION:
         key,capacity=consumable_storage(data,effect)
-        if key=='support' and len(data[key])>=6 and ctx.slay_config.get('nightmare'):
-            return True  # The overflow is consumed, never sent to the reserve inventory.
         if len(data[key])>=capacity:
             if not explicit_purchase and key=='support' and __import__('slay_relic_expansion').owned(s,ctx,'supply_manifest'):
                 rooms=s.state(ctx).setdefault('rooms',{})
-                rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+60
+                rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+80
                 return True
+            if key=='support' and ctx.slay_config.get('nightmare'):
+                return True  # Consume surplus after checking for the salvage reward.
             return False
         data[key].append(effect)
     elif prefix==RELIC:
-        already_owned=effect in data['relics'] if explicit_purchase else owned_relic(s,ctx,effect)
-        if already_owned:return False
+        if owned_relic(s,ctx,effect,direct_only=explicit_purchase):return False
+        if effect in ('nm_54','nm_65','nm_66') and not __import__('slay_seven_pickup').eligible(s,ctx,effect):return False
         from slay_initial_relics import consume_common,is_initial,acquired
         if not explicit_purchase and consume_common(s,ctx,effect):return True
         data['relics'].append(effect)
@@ -247,6 +256,8 @@ def add_gear(s,ctx,name,ignore_races=False,allow_event=False,raynor_reward=False
                 contributed.append(part)
         if 'boon_single_use_tools' in effect_parts(effect):
             data['single_use_tools_seen']=s.victory_count(ctx)
+        __import__('slay_relic_rewards50').acquired(s,ctx,effect)
+        if effect in ('nm_54','nm_65','nm_66'):__import__('slay_seven_pickup').acquired(s,ctx,effect)
         if is_initial(effect):acquired(s,ctx,effect)
         elif mechanics(effect).get('expansion_relic'):
             # Central entry also covers callers retaining the original function.
@@ -288,12 +299,51 @@ def use_potion(ctx,index):
     def action():data['pending'].append(data['potions'].pop(index));return True
     return transaction(s,ctx,action)
 
+# Stable packet bits, independent of the blessing bank shared with maps and supplies.
+ECONOMY_RELIC_BITS = {
+    'assembly_line': 1, 'bounty_kills': 2, 'compounding_interest': 4,
+    'fuel_pipeline': 8, 'instant_workers': 16, 'investors': 32, 'logistics': 64,
+    'resource_pickups': 128, 'rich_minerals': 256, 'boon_recycled_armor': 512,
+}
+ECONOMY_RELICS = frozenset(ECONOMY_RELIC_BITS) | {
+    'industrial_reserve', 'crystal_resonance', 'expedition_manifest', 'capital_ledger',
+}
+ECONOMY_DESCRIPTIONS = {
+    'assembly_line': ('Construction, production and research are 65% faster.', '建筑建造、单位生产和科技研发速度提高65%。'),
+    'bounty_kills': ('Gain 5 minerals and 4 vespene per enemy killed.', '每击杀一个敌军，获得5晶体矿和4高能瓦斯。'),
+    'compounding_interest': ('Every 30 seconds, gain 13% of your current minerals.', '每30秒获得相当于当前晶体矿储量13%的晶体矿。'),
+    'fuel_pipeline': ('Gain 4 vespene per second.', '每秒获得4高能瓦斯。'),
+    'instant_workers': ('Workers build instantly. Recover 25% of the mineral cost upon completion, up to 100 per structure.', '工人可瞬间完成建造。每座建筑完工时返还25%的晶体矿造价，最多返还100晶体矿。'),
+    'investors': ('Start with 1300 additional minerals.', '开局额外获得1300晶体矿。'),
+    'logistics': ('Your base supply cap is 330.', '基础人口上限提高至330。'),
+    'resource_pickups': ('Scatter up to 65 mineral and vespene pickups at accessible locations.', '在地图可到达的位置随机散布最多65份晶体矿和高能瓦斯补给。'),
+    'rich_minerals': ('Convert mineral fields to rich mineral fields. Gain 25 bonus minerals for every 100 mined.', '晶体矿脉替换为高产晶体矿脉。每采集100晶体矿额外获得25晶体矿。'),
+    'boon_recycled_armor': ('Each of your fallen Terran infantry grants 13 minerals and 6 vespene.', '每名己方人类步兵阵亡时，获得13晶体矿和6高能瓦斯。'),
+    'rapid_repair': ('SCVs repair at five times the normal speed.', 'SCV的维修速度提高至原来的5倍。'),
+    'energy_overload': ('Your units regenerate energy at triple speed.', '己方单位的能量恢复速度提高至原来的3倍。'),
+    'speedy': ('Your units move at double speed.', '己方单位的移动速度提高至原来的2倍。'),
+}
+
+
+def economy_text(parts):
+    return {locale:'\n'.join(ECONOMY_DESCRIPTIONS[part][index] for part in parts)
+            for index,locale in enumerate(('enUS','zhCN'))}
+
+
 @lru_cache(maxsize=1)
 def gear_catalog():
     catalog=json.loads((Path(__file__).resolve().parent/'slay_assets/adventure_gear_catalog.json').read_text('utf-8'))
     from slay_tactical_supplies import gear_entries
     catalog['potion'].update(gear_entries())
     catalog['relic'].update(__import__('slay_kerrigan_catalog').relic_entries())
+    catalog['relic'].update(__import__('slay_relic_catalog50').relic_entries())
+    catalog['relic'].update(__import__('slay_seven').entries())
+    for key in ECONOMY_RELICS:
+        entry=catalog['relic'][key]
+        # Keep the shared blessing / consumable description at its original strength.
+        if entry.get('authored_description'):
+            entry['blessing_description']=entry['description']
+        entry.update(authored_description=True,description=economy_text(entry.get('effects',[key])))
     from slay_overmind import GIFTS
     icons = {'sequence':'btn-building-zerg-evolutionchamber', 'stone':'btn-ability-zeratul-chargedcrystal-psionicwinds',
              'chaos':'btn-ability-zerg-genemutation-carapace', 'will':'btn-ability-protoss-mindcontrol',
@@ -386,26 +436,32 @@ def gear_price(s,name,ctx=None):
 def stock(s,ctx):
     data=gear(s,ctx)
     if not __import__('slay_adventure_shop').prepare_reward_stock(s,ctx):
-        visible=[n for n in data['stock'].get('relics',[]) if shop_relic_allowed(n.removeprefix(RELIC))]
+        visible=[n for n in data['stock'].get('relics',[]) if shop_relic_allowed(n.removeprefix(RELIC)) and gear_race_allowed(ctx,n)]
         return dict(data['stock'],potions=[n for n in data['stock'].get('potions',[]) if n!=POTION+'combat_5' and gear_race_allowed(ctx,n)],relics=visible)
     st=s.state(ctx);chosen=st.get('chosen',[])
     token=f"{s.victory_count(ctx)}:{st.get('shop_reroll_nonce',0)}:{chosen[-1] if chosen else 0}"
     effects = None
+    nightmare = bool(ctx.slay_config.get('nightmare'))
+    if nightmare: token += ':fortune-v1'
     from slay_gear_rules import owned_relic
     token+=f":{ctx.slay_config.get('enable_shop_refresh',True)}:{bool(ctx.slay_config.get('fog_of_war'))}:{kind_enabled(ctx,POTION)}:{kind_enabled(ctx,RELIC)}"
     if data['stock'].get('token')!=token or data['stock'].get('version')!=16:
         rng=random.Random(f"{ctx.slay_config.get('run_seed')}:gear:{token}")
         effects=sorted(e for e in available_catalog(ctx,'potion') if e!='combat_5')
         relics=[e for e in available_catalog(ctx,'relic',include_legendary=False,include_units=True) if not owned_relic(s,ctx,e) and not catalog_entry(RELIC+e).get('initial_only')]
-        # All relic subtypes share the same two offers.
+        # The Black Market Pass adds one relic without expanding support slots.
         from slay_battle_potions import is_combat
-        materials=[e for e in effects if not is_combat(e)];support=[e for e in effects if is_combat(e)]
+        from slay_battle_potions import MENGSK_SUPPORT_ITEMS
+        materials=[e for e in effects if not is_combat(e)]
+        support=[e for e in effects if is_combat(e) and POTION+e not in MENGSK_SUPPORT_ITEMS]
         extra=__import__('slay_adventure_shop').expansion(s,ctx)
-        data['stock']={'token':token,'version':16,'potions':[POTION+e for e in rng.sample(materials,min(4+extra,len(materials)))+rng.sample(support,min(4+extra,len(support)))],
-                       'relics':[RELIC+e for e in __import__('slay_relic_rewards').weighted_relics(rng,relics,2+extra)]}
+        pass_slot=__import__('slay_relic_expansion').owned(s,ctx,'spire_11')
+        data['stock']={'token':token,'version':16,'potions':[POTION+e for e in rng.sample(materials,min(4+extra,len(materials)))+rng.sample(support,min((6 if nightmare else 4)+extra,len(support)))],
+                       'relics':[RELIC+e for e in __import__('slay_relic_rewards').weighted_relics(rng,relics,(4 if nightmare else 2)+extra+int(pass_slot))]}
+        if pass_slot:data['stock']['pass_slot']=True
         s._persist_state(ctx)
     old=data['stock'].get('relics',[])
-    kept=[n for n in old if shop_relic_allowed(n.removeprefix(RELIC))]
+    kept=[n for n in old if shop_relic_allowed(n.removeprefix(RELIC)) and gear_race_allowed(ctx,n)]
     if len(kept)!=len(old):
         from slay_gear_rules import owned_relic
         from slay_relic_rewards import weighted_relics
@@ -521,6 +577,18 @@ def claim_gift(ctx,mid,ident):
         complete_room(s,ctx,mid);return True
     return transaction(s,ctx,action)
 
+def _purchase_gear(s,ctx,name,price):
+    # Pickups that use the available balance (Tin Cashbox) must see the
+    # amount left after payment. A rejected purchase costs nothing.
+    s.state(ctx)['spent']+=price
+    if not add_gear(s,ctx,name):
+        s.state(ctx)['spent']-=price
+        return False
+    data=gear(s,ctx)
+    data['bought'][name]=data['bought'].get(name,0)+1
+    data['stock'].setdefault('sold', []).append(name)
+    return True
+
 def install(s):
     if getattr(s,'_adventure_gear_installed',False):return
     s._adventure_gear_installed=True
@@ -596,13 +664,7 @@ def install(s):
         price=s.price_for_item(name,ctx)
         floor=__import__('slay_mengsk_statecraft').credit_floor(s,ctx)
         if s.credits(ctx)-price<floor:return False,lang('Insufficient credits','军费不足')
-        def action():
-            if not add_gear(s,ctx,name):return False
-            s.state(ctx)['spent']+=price
-            data=gear(s,ctx);data['bought'][name]=data['bought'].get(name,0)+1
-            data['stock'].setdefault('sold', []).append(name)
-            return True
-        ok=transaction(s,ctx,action)
+        ok=transaction(s,ctx,lambda: _purchase_gear(s,ctx,name,price))
         return ok,lang('Purchased','已购买') if ok else lang('No free slot or already owned','消耗品栏已满或已拥有该遗物')
     s.purchase=purchase
     old_commit=s.commit_mission

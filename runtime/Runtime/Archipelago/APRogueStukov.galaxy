@@ -540,6 +540,7 @@ bool APRG_Stukov_Func(bool testConds, bool runActions) {
     player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
     while (player >= 0) {
         g_aprgStukovActive[player] = true;
+        if (g_aprgStukovActive[player]) { SpireCommanderBarEnabled(); }
         g_aprgStukovTerran[player] = terran;
         g_aprgStukovZerg[player] = zerg;
         g_aprgStukovInfested[player] = infested;

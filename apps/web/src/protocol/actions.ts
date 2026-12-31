@@ -229,14 +229,15 @@ export type Action =
   | Facility | FacilityBuy | Allocate | BountyAccept | BountyCancel | BountyRefresh
   | DeveloperShop | DeveloperBuy | Shop | ShopBuy | LockTech | RerollShop | ShopService
   | Inventory | UseMaterial | DiscardMaterial | DeveloperPlay | StartDeveloperEvent
-  | SkipBattle | Select | Launch | Choose;
+  | SkipBattle | Select | Launch | Choose
+  | { action: "cancel_launch"; token: string };
 
 export type ActionName = Action["action"];
 
 /** PORT-CONTRACT §3 列的 35 个动作名；漏一个就是协议缺口，用测试守住。 */
 export const ACTION_NAMES = [
   "close", "refresh", "select", "preview", "sector", "stored", "choose", "collect",
-  "launch", "skip_battle", "save_prompt", "save_slot", "shop", "inventory",
+  "launch", "cancel_launch", "skip_battle", "save_prompt", "save_slot", "shop", "inventory",
   "use_material", "discard_material", "facility", "facility_buy", "allocate",
   "bounty_accept", "bounty_refresh", "bounty_cancel", "primal_open", "primal_close",
   "mengsk_fiscal", "mengsk_policy", "mengsk_slider", "mengsk_slot",

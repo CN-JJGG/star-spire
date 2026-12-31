@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { latestMengskPage, latestOf, useFrames } from "../session/store";
-import { Hud } from "../screens/route/Hud";
+import { Hud, journeyTitle } from "../screens/route/Hud";
 import { useEffect } from "react";
 import { useAudio } from "../audio";
 import { openWiki } from "../screens/console/wiki";
@@ -50,7 +50,7 @@ export function SessionChrome() {
       <div style={{ pointerEvents: "auto" }}>
         <Hud
           frame={frame}
-          title={run}
+          title={journeyTitle(frame, run)}
           audioLabel={audio.muted ? "开声" : "静音"}
           onAudio={() => audio.toggle()}
           onInventory={() => navigate(`/session/${run}/inventory`)}

@@ -248,9 +248,13 @@ export default function ShopScreen() {
   const dehaka = frame.commander === "dehaka";   // Market.cs:255-257
 
   const rows = frame.rows;
-  const tech = rows.filter((r) => ["technology","organ","component","catalyst"].includes(r.category));
+  const expandedPrimal = dehaka && rows.some((r) => r.category === "consumable");
+  const techKinds = ["technology", "organ", "component", "catalyst"];
+  if (expandedPrimal) techKinds.push("gene");
+  const tech = rows.filter((r) => techKinds.includes(r.category));
   const relics = rows.filter((r) => r.category === "relic" || r.category === "primal");
-  const supplies = rows.filter((r) => !["technology", "organ", "component","catalyst","relic", "primal"].includes(r.category));
+  const supplies = rows.filter((r) => !techKinds.includes(r.category) && !["relic", "primal"].includes(r.category));
+  const primalTitle = relics.some((r) => r.category === "relic") ? "原始单位与遗物" : "原始单位";
 
   const canRemove = !running && wallet - removeCost >= floor && frame.removeOptions.length > 0;   // Market.cs:268
   const canDiscard = !running && frame.discardOptions.length > 0;                                 // Market.cs:269
@@ -341,13 +345,13 @@ export default function ShopScreen() {
 
         {/* 右栏：三段货架（Market.cs:213-226 的三段与 1 : 1.45 的两栏） */}
         <div className="sh-shelf">
-          {shelf(dehaka ? "器官" : frame.commander === "abathur" ? "组件与催化剂" : "科技", tech, { className: "sh-tech-grid" })}
+          {shelf(expandedPrimal ? "器官与基因" : dehaka ? "器官" : frame.commander === "abathur" ? "组件与催化剂" : "科技", tech, { className: "sh-tech-grid" })}
           <div className="sh-lower">
             <TwoPane
               leftStars={4.4}
               rightStars={6.4}
-              left={shelf(dehaka ? "原始单位" : "遗物", relics, { min: 260 })}
-              right={shelf(dehaka ? "基因" : "消耗品", supplies, { min: 260 })}
+              left={shelf(dehaka ? primalTitle : "遗物", relics, { min: 260 })}
+              right={shelf(dehaka && !expandedPrimal ? "基因" : "消耗品", supplies, { min: 260 })}
             />
           </div>
         </div>

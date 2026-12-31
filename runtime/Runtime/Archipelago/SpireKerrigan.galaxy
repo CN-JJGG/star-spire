@@ -7,13 +7,34 @@ bool[9] KhUp;
 int[10] KhRelic;
 bool[13] KhGene;
 int[10] KhWorld;
-int KhInfected;
+string KhArmyCode;
+int KhArmySize;
+int KhArmySent;
+int KhArmyNext;
+bool KhMatrix;
+bool KhRift;
+int KhThreat;
 bool KhRevenge;
 bool KhMercy;
 int KhWill;
 int KhBattle;
 int KhHarvest;
 int KhLastRecord=-1;
+int[5] KaPrizes;
+int[29] KaResearch;
+bool[9] KaTierReady;
+int KaQueenOf(int skill){
+    if(skill<=4){return 1;}
+    if(skill<=7||skill==28){return 2;}
+    if(skill<=10){return 3;}
+    if(skill<=13){return 4;}
+    if(skill<=16){return 5;}
+    if(skill<=20){return 6;}
+    if(skill<=23){return 7;}
+    return 8;
+}
+int KaFought;
+int KaSaved;
 include "Scripts/SpireKerriganTalents"
 void KhSaveReport();
 include "Scripts/SpireKerriganSwarm"
@@ -22,13 +43,15 @@ include "Scripts/SpireKerriganSwarm"
 void KhSaveReport() {
     int state=MinI(10,KhGuardKills)+16*MinI(5,KhCaptainKills);
     if (KhDied) { state+=128; }
-    if (KhLastRecord==state) {return;}
+    if (KaSaved==KaFought && KhLastRecord==state) {return;}
     APRG_LoadTestPotionState(KhOwner);
     if (g_aprgTestPotionBank==null) {return;}
     BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Battle",KhBattle);
     BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Guards",KhGuardKills);
     BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Captains",KhCaptainKills);
     BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Died",state/128);
+    BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Companies",KaFought);
+    KaSaved=KaFought;
     BankSave(g_aprgTestPotionBank);
     KhLastRecord=state;
 }
@@ -47,6 +70,9 @@ bool KhReceive(bool test, bool run) {
     int p=EventPlayer();
     string msg=EventChatMessage(false);
     string code=StringWord(msg,2);
+    string legion=StringWord(msg,12);
+    string research=StringWord(msg,13);
+    string doctrine=StringWord(msg,14);
     int i;
     unit hero;
     if (!run || KhBattle!=0 || p!=APRG_GetPrimaryPlayer() || StringWord(msg,1)!="?SpireSwarm" ||
@@ -55,7 +81,28 @@ bool KhReceive(bool test, bool run) {
         !APRG_ProfileNat(StringWord(msg,5),6) || !APRG_ProfileNat(StringWord(msg,6),1) ||
         !APRG_ProfileNat(StringWord(msg,7),1) || !APRG_ProfileNat(StringWord(msg,8),6) ||
         !APRG_ProfileNat(StringWord(msg,9),2000000000) || !APRG_ProfileNat(StringWord(msg,10),50000) ||
-        !APRG_ProfileNat(StringWord(msg,11),1) || StringWord(msg,12)!="") { return true; }
+        !APRG_ProfileNat(StringWord(msg,11),1) || StringWord(msg,15)!="") { return true; }
+    // Missing research in old profiles grants basic unit traits only.
+    if (doctrine!="") {
+        if ((StringLength(doctrine)!=28 && StringLength(doctrine)!=8) || research=="") { return true; }
+        for (i=1;i<=StringLength(doctrine);i+=1) {
+            if (!APRG_ProfileNat(StringSub(doctrine,i,i),2)) { return true; }
+        }
+    }
+    if (research!="") {
+        if(StringLength(research)!=16){return true;}
+        for(i=1;i<=4;i+=1){
+            KaPrizes[i]=StringToInt(StringSub(research,i*4-3,i*4));
+            if(KaPrizes[i]<0 || KaPrizes[i]>=3072 || (KaPrizes[i]!=0 && KaPrizes[i]%4!=3)){return true;}
+        }
+    }
+    if (legion!="") {
+        if (StringLength(legion)<2 || StringLength(legion)>22 || StringSub(legion,1,1)!="8" ||
+            !APRG_ProfileNat(StringSub(legion,2,2),1)) { return true; }
+        for (i=3;i<=StringLength(legion);i+=1) {
+            if (!APRG_ProfileNat(StringSub(legion,i,i),7) || StringSub(legion,i,i)=="0") { return true; }
+        }
+    }
     for (i=1;i<=94;i+=1) {
         if (i<=48) {
             if (!APRG_ProfileNat(StringSub(code,i,i),3)) { return true; }
@@ -67,15 +114,38 @@ bool KhReceive(bool test, bool run) {
         else if (i<=85) { KhGene[i-73]=StringSub(code,i,i)=="1"; }
         else { KhWorld[i-85]=StringToInt(StringSub(code,i,i)); }
     }
+    for(i=1;i<=8;i+=1){KaTierReady[i]=true;}
+    for(i=1;i<=28;i+=1){
+        KaResearch[i]=0;
+        if(StringLength(doctrine)==28){KaResearch[i]=StringToInt(StringSub(doctrine,i,i));}
+        else if(StringLength(doctrine)==8){KaResearch[i]=StringToInt(StringSub(doctrine,KaQueenOf(i),KaQueenOf(i)));}
+        if(KaResearch[i]==0){KaTierReady[KaQueenOf(i)]=false;}
+    }
     KhPower=StringToInt(StringWord(msg,3));
     KhForm=StringToInt(StringWord(msg,4));
-    KhInfected=StringToInt(StringWord(msg,5));
+    if (legion=="") {
+        // Old clients transmitted the number of infected worlds.
+        legion="80";
+        for (i=0;i<MinI(20,KhWorld[3]+StringToInt(StringWord(msg,5)));i+=1) { legion=legion+"1"; }
+    }
+    KhArmyCode=legion;
+    KhArmySize=StringLength(legion)-2;
+    KhMatrix=StringSub(legion,2,2)=="1";
+    KhArmyNext=90;
+    if (KhArmySize==20) { KhArmyNext=45; }
     KhRevenge=StringWord(msg,6)=="1";
     KhMercy=StringWord(msg,7)=="1";
     if (KhUp[5]) { KhWill=StringToInt(StringWord(msg,8)); }
     KhBattle=StringToInt(StringWord(msg,9));
     KhHarvest=StringToInt(StringWord(msg,10));
-    if (StringWord(msg,11)=="1") { KhGene[11]=true; }
+    KhRift=StringWord(msg,11)=="1";
+    KhThreat=KhPower;
+    if (KhMercy) {
+        if (KhPower>=100) { KhThreat=75; }
+        else if (KhPower>=75) { KhThreat=50; }
+        else if (KhPower>=50) { KhThreat=20; }
+        else { KhThreat=0; }
+    }
     hero=APRG_FindShopKerrigan(p);
     KhTalentsInit(p,hero);
     KhSwarmInit(p,hero);

@@ -17,6 +17,19 @@ class TalentCatalog(unittest.TestCase):
         cls.xml = ET.parse(AP / 'SpireKerriganTalents.xml').getroot()
         cls.script = (AP / 'SpireKerriganTalents.galaxy').read_text('utf8')
 
+    def test_biomass_survives_rebinding_without_overstacking(self):
+        self.assertIn('50次', catalog.TALENTS[44][2])
+        self.assertIn('const int KT_BIOMASS_CAP=50;', self.script)
+        self.assertIn('const int KT_BIOMASS_KILLS=20;', self.script)
+        self.assertIn('KtKills/KT_BIOMASS_KILLS)-UnitBehaviorCount(h,buff)', self.script)
+        for func in ('void KtApply(', 'bool KtDied('):
+            self.assertIn('KtSyncBiomass(h);', self.script.split(func)[1].split('\n}')[0])
+        for rank in (1, 2):
+            buff = self.xml.find(f"CBehaviorBuff[@id='KtBiomass{rank}']")
+            for limit in ('MaxStackCount', 'MaxStackCountPerCaster'):
+                self.assertEqual(buff.find(limit).get('value'), '50')
+            self.assertEqual(buff.find("Modification/VitalMaxArray[@index='Life']").get('value'), str(20*rank))
+
     def test_generated_and_localized(self):
         self.assertEqual(combat.catalog(), (AP / 'SpireKerriganTalents.xml').read_text('utf8'))
         all_keys = combat.strings() | combat.hotkeys()
@@ -291,7 +304,7 @@ class TalentCatalog(unittest.TestCase):
             self.assertEqual(len(multipliers), 5)
             self.assertTrue(all(a <= b for a, b in zip(previous, multipliers)))
             previous = multipliers
-        self.assertEqual(previous, [1.25, 1.5, 1.75, 2, 2])
+        self.assertEqual(previous, [1.21, 1.42, 1.63, 1.84, 1.84])
 
 
 if __name__ == '__main__':

@@ -4,12 +4,39 @@ from pathlib import Path
 
 ROWS = json.loads(Path(__file__).with_suffix(".json").read_text("utf-8"))
 
+FEEDING_CAP = 3
+PERCEPTION = "Psionic Perception"
+# These three upgrades are also declared in the installed base mod. Override only
+# their maximum level when compiling that mod, preserving the original effects.
+CATALOG_LIMITS = {
+    "Base.SC2Data/GameData/SpireZergTalents.xml": {"SpireFeedingRooms": FEEDING_CAP},
+    "Base.SC2Data/GameData/SpireSwarmCombat.xml": {
+        ROWS[name]["upgrade"]: ROWS[name]["max_level"]
+        for name in ("Progressive Resistant Colonies", "Progressive Territorial Warfare")
+    },
+}
+
+
+def limit_catalog(data, member):
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data)
+    for upgrade, cap in CATALOG_LIMITS[member].items():
+        level = root.find(f"CUpgrade[@id='{upgrade}']/MaxLevel")
+        if level is None:
+            raise ValueError(f"Missing upgrade level: {member} / {upgrade}")
+        level.set("value", str(cap))
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
 def command(s, ctx):
     from slay_run_options import disabled_items
     counts = s._logic_owned_item_counts(ctx)
     disabled = set(disabled_items(s, ctx))
-    levels = [0 if name in disabled else min(limit, max(counts.get(name, 0), s.purchased_count(ctx, name)))
-              for name, limit in [("Resource Exchange", 1), ("Progressive Feeding Rooms", 10)] +
+    from slay_commanders import recruitment_id
+    if recruitment_id(ctx.slay_config) != "kerrigan":
+        disabled.add(PERCEPTION)
+    levels = [0 if name in disabled else min(limit, max(0, counts.get(name, 0), s.purchased_count(ctx, name)))
+              for name, limit in [("Resource Exchange", 1), ("Progressive Feeding Rooms", FEEDING_CAP)] +
               [(k, r["max_level"]) for k, r in sorted(ROWS.items(), key=lambda pair: pair[1]["code"])]]
     # Use a single short payload so late entries survive the game chat transport.
     return "?SlayZergResearch @" + "".join(format(level, "X") for level in levels)

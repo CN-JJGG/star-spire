@@ -11,6 +11,19 @@ _RELIC_THRESHOLDS = {
     "whistle_candy": ("candy_no_shop_wins", 6, "未消费胜场"),
 }
 _RELIC_BATTLE_CYCLES = {"endless_candy": 2, "magnifying_glass": 2, "ammo_crate": 3}
+_MARKET_RELIC_PROGRESS = {
+    "spire_01": ("本层返还次数", 2),
+    "spire_03": ("本层补助次数", 1),
+    "spire_04": ("本层折扣已用", 1),
+    "spire_05": ("本层典当次数", 2),
+    "spire_10": ("下场额外晶体矿", None),
+    "spire_45": ("累计消费军费", 1000),
+}
+_ROUTE_RELIC_PROGRESS = {
+    "spire_02": ("stamps", "已收集邮票", 3),
+    "spire_12": ("scale_battles", "本星区战斗进度", 4),
+    "spire_46": ("compass_nodes", "高危或未知节点", 4),
+}
 
 
 def relic_progress(s, ctx, effect):
@@ -20,8 +33,43 @@ def relic_progress(s, ctx, effect):
     state = journey.get("relic_expansion", {})
 
     def threshold(label, current, target):
+        if target is None:
+            return dict(label=label, current=max(0, int(current)), target=None)
         return dict(label=label, current=max(0, min(int(current), target)), target=target)
 
+    if effect in _MARKET_RELIC_PROGRESS:
+        from slay_relic_shop50 import progress
+        label, target = _MARKET_RELIC_PROGRESS[effect]
+        if effect == "spire_45":
+            from slay_relic_shop50 import gear_target
+            target = gear_target(ctx)
+        return [threshold(label, progress(s, ctx, effect), target)]
+    rewards = journey.get("spire_rewards", {})
+    if effect in _ROUTE_RELIC_PROGRESS:
+        key, label, target = _ROUTE_RELIC_PROGRESS[effect]
+        return [threshold(label, rewards.get(key, 0), target)]
+    if effect == "spire_09":
+        battles = int(rewards.get("box_battles", 0))
+        return [threshold("已开箱" if battles >= 4 else "开箱进度", battles, 4),
+                threshold("箱内军费", rewards.get("box_funds", 0), None)]
+    if effect in ("spire_13", "spire_16"):
+        key = "notepad" if effect == "spire_13" else "punches"
+        # Already committed bonuses belong to the current battle, not the next one.
+        count = max(0, int(state.get(key, 0)) - int(state.get("field_spent", {}).get(key, 0)))
+        if key == "notepad":
+            return [threshold("下场加成层数", min(count, 3), 3),
+                    threshold("下场额外晶体矿", min(count, 3) * 130, None)]
+        return [threshold("下场奖励次数", count, None),
+                threshold("下场额外晶体矿", count * 260, None),
+                threshold("下场额外高能瓦斯", count * 130, None)]
+    if effect == "spire_17":
+        support = journey.get("gear", {}).get("support", ())[:6]
+        return [threshold("不同支援品种类", len(set(filter(None, support))), 3)]
+    if effect == "spire_20":
+        from slay_relic_expansion import specimen_sets
+        return [threshold("完整遗物组合", specimen_sets(s, ctx), 4)]
+    if effect == "spire_22":
+        return [threshold("冷却已过场次", 2 - int(rewards.get("lock_cooldown", 0)), 2)]
     if effect in _RELIC_THRESHOLDS:
         key, target, label = _RELIC_THRESHOLDS[effect]
         return [threshold(label, state.get(key, 0), target)]
@@ -72,13 +120,11 @@ def relic_progress(s, ctx, effect):
         from slay_commanders import unity
         factions = unity(s, ctx)
         return [threshold("完整派系套数", min(factions.get(key, 0) for key in ("aiur", "nerazim", "taldarim", "purifier")), 10)]
-    if effect in ("piggy_bank", "red_inkpad"):
-        key, label, divisor = (
-            ("piggy_bank_stacks", "待结算层数", 1) if effect == "piggy_bank"
-            else ("red_inkpad_minerals", "待结算奖励次数", 150)
-        )
-        count = max(0, int(state.get(key, 0)) // divisor)
-        return [dict(label=label, current=count, target=None)]
+    if effect == "piggy_bank":
+        stacks = max(0, int(state.get("piggy_bank_stacks", 0)))
+        return [threshold("待结算层数", stacks, None), threshold("待结算军费", stacks * 55, None)]
+    if effect == "red_inkpad":
+        return [threshold("下场额外晶体矿", state.get("red_inkpad_minerals", 0), None)]
     return []
 
 
@@ -164,10 +210,19 @@ class Inventory:
         from slay_raynor_bar import armory_technologies
         bar_tech = armory_technologies(self.rules,self.ctx)
         bar_items = {entry["item"]:entry for entry in bar_tech if entry["item"]}
+        # Keep the original save counts, but show only the ranks applied in combat.
+        from slay_hero_level_caps import RECKLESS_CAP
+        from slay_meta_tech import ZERG_TECH
+        caps = {n: TECH[n][3] for n in ZERG_TECH if TECH[n][3] > 1}
+        for key in ("KERRIGAN_RECKLESS_POWER", "KERRIGAN_RECKLESS_SPEED"):
+            if hasattr(self.rules, key):
+                caps[getattr(self.rules, key)] = RECKLESS_CAP
         listed = set()
         for row in inventory:
             canonical=row.get("canonical_name",row["name"])
             if canonical in inherent or canonical in self.rules.RETIRED_BASIC_RESEARCH or canonical.startswith((gear.RELIC,gear.POTION)):continue
+            if canonical in caps:
+                row = dict(row, total=min(caps[canonical], row.get("total", 1)))
             if canonical in RESEARCH_NAMES:
                 row = dict(row, display_name=RESEARCH_NAMES[canonical], total=self.rules.basic_research_level(self.ctx, canonical))
             section=row.get("section","General Upgrades")
@@ -183,6 +238,7 @@ class Inventory:
             related = []
             if category=="单位":
                 for tech, count, source in _armory_related(self.ctx,canonical,bar_items):
+                    count = min(count, caps.get(tech, count))
                     related.append(dict(name=tr(self.rules.shop_entry_display_name(tech)),
                                         description=tr(self.rules.shop_entry_description(tech) or "")+source,owned=count>0,count=count,
                                         **item_visuals(self.rules,tech)))

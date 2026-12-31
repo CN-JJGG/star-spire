@@ -109,7 +109,7 @@ export function Training({ shop, initialPick = "", balance, busy, buy }: {
         </>}
         <div className="ht-line">
           <small>本层兑换后不补货。商品与属性加点共用点数，重置属性不返还兑换支出。</small>
-          <Chip tone="gold">{busy ? "战斗中暂停兑换" : "已支出 " + shop.spent + " 点"}</Chip>
+          <Chip tone="gold">{busy ? "战斗中暂停兑换" : "本店已用 " + shop.spent + " 点"}</Chip>
         </div>
       </div>
       {selected && <Plate tone="raised" className="ht-side">

@@ -439,14 +439,21 @@ def equip(s, ctx, unit_id, module_id, slot_id=None):
     if not enabled(ctx) or not s.state_ready(ctx):
         return False, L('德哈卡指挥官未启用。')
     from slay_expedition import transaction
-    return transaction(s, ctx, lambda: set_module(state(s, ctx), unit_id, module_id, slot_id))
+    def apply():
+        data = state(s, ctx)
+        old = data['loadouts']
+        result = set_module(data, unit_id, module_id, slot_id)
+        if result[0]:
+            __import__('slay_relic_expansion').punch_card(s, ctx, old, data['loadouts'])
+        return result
+    return transaction(s, ctx, apply)
 
 
 def unequip(s, ctx, unit_id, slot_id):
     return equip(s, ctx, unit_id, None, slot_id)
 
 
-def unlock_module(data, module_id, source='shop'):
+def unlock_module(data, module_id, source='shop', *, s=None, ctx=None):
     if module_id not in module_rows():
         return False, L('未知模块。')
     counts = module_counts(data)
@@ -455,6 +462,10 @@ def unlock_module(data, module_id, source='shop'):
     if module_id not in data.setdefault('unlocked', []):
         data['unlocked'].append(module_id)
     data.setdefault('history', []).append(dict(kind='module', module=module_id, amount=1, source=source))
+    # Pay on the actual module grant, not on the checkpoint's capacity increase.
+    if s is not None and ctx is not None and __import__('slay_relic_expansion').owned(s, ctx, 'thick_scale'):
+        rooms = s.state(ctx).setdefault('rooms', {})
+        rooms['credit_bonus'] = int(rooms.get('credit_bonus', 0)) + 60
     return True, L('获得模块 ×1。')
 
 
@@ -464,7 +475,7 @@ def acquire(s, ctx, module_id, source='shop'):
     from slay_expedition import transaction
     def action():
         data = state(s, ctx)
-        result = unlock_module(data, module_id, source)
+        result = unlock_module(data, module_id, source, s=s, ctx=ctx)
         if result[0]:
             s.state(ctx).setdefault('purchases', {})[MODULE_PREFIX + module_id] = module_counts(data)[module_id]
         return result
@@ -677,7 +688,7 @@ def organ_checkpoint_plan(s, ctx, ordinary):
 
 
 def checkpoint(s, ctx, mid, location_ids, plan):
-    from slay_expedition import records, transaction
+    from slay_expedition import records, transaction, checkpoint_payout
     ledger = records(s, ctx).setdefault('checkpoints', {})
     data = state(s, ctx)
     earned = []
@@ -689,7 +700,7 @@ def checkpoint(s, ctx, mid, location_ids, plan):
             from slay_checkpoint_cards import victory_location,reserve,limit_reached
             planned=plan.get(key)
             if (victory_location(mid,loc) or isinstance(planned,dict) and planned.get('kind')=='dehaka_organ') and limit_reached(s,ctx,mid):
-                amount=max(0,int(ctx.slay_config.get('item_credit_reward',50)))
+                amount=checkpoint_payout(ctx,dict(kind='credits',amount=max(0,int(ctx.slay_config.get('item_credit_reward',50)))))['amount']
                 rooms=s.state(ctx).setdefault('rooms',{})
                 rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+amount
                 ledger[key]=dict(kind='credits',amount=amount)
@@ -710,15 +721,13 @@ def checkpoint(s, ctx, mid, location_ids, plan):
                 amount = int(eligible and count < catalog()['limits']['checkpoint_organ_per_map'] and data['organ_capacity'] < catalog()['limits']['organ_capacity_cap'])
                 data['checkpoints'][map_key] = count + int(eligible)
                 data['organ_capacity'] += amount
-                if amount > 0 and __import__('slay_relic_expansion').owned(s, ctx, 'thick_scale'):
-                    rooms_ts = s.state(ctx).setdefault('rooms', {})
-                    rooms_ts['credit_bonus'] = int(rooms_ts.get('credit_bonus', 0)) + 45 * amount
                 module_id = None
                 if eligible:
                     from slay_checkpoint_cards import reserve
                     reserve(s,ctx,mid,loc,within_transaction=True)
                 reward = dict(kind='dehaka_organ', amount=amount, module=module_id,
                               credits=int(reserved.get('credits', 0)), eligible=eligible)
+            reward=checkpoint_payout(ctx,reward)
             credit_amount = int(reward.get('credits', 0)) if isinstance(reward, dict) and reward.get('kind') == 'dehaka_organ' else int(reward.get('amount', 0)) if isinstance(reward, dict) and reward.get('kind') == 'credits' else 0
             if credit_amount:
                 rooms = s.state(ctx).setdefault('rooms', {})
@@ -980,7 +989,7 @@ def salvage(s,ctx,unit_name):
         serial=int(data.get('salvage_serial',0))+1
         reward=salvage_reward(ctx.slay_config.get('run_seed'),serial,unit_name)
         for row in reward['items']:
-            unlock_module(data,row['id'],'salvage:'+str(serial))
+            unlock_module(data,row['id'],'salvage:'+str(serial),s=s,ctx=ctx)
             purchases[MODULE_PREFIX+row['id']]=module_counts(data)[row['id']]
         data['salvage_serial']=serial
         data.setdefault('history',[]).append(dict(kind='salvage',serial=serial,unit=unit_name,reward=deepcopy(reward)))
@@ -1104,7 +1113,7 @@ def install(s):
             usual = old_price(source, None) if source and source in table else int(rows[n].get('base_price', 150))
             total = 3 * int(usual)
             if c is not None and __import__('slay_relic_expansion').owned(s, c, 'thick_scale'):
-                total = max(1, int(round(total * 0.8)))
+                total = max(1, int(round(total * 0.75)))
             return total
         return old_price(n, c)
     s._price_for_item_before_track_discount = base_price
@@ -1166,7 +1175,7 @@ def install(s):
             if not can(ctx,n):return False,L('本轮已购买该商品，请刷新商店后再购买。')
             st = s.state(ctx)
             if n in modules:
-                ok, message = unlock_module(state(s, ctx), modules[n]['id'])
+                ok, message = unlock_module(state(s, ctx), modules[n]['id'], s=s, ctx=ctx)
                 if not ok:
                     return ok, message
                 st.setdefault('purchases', {})[n] = module_counts(state(s, ctx))[modules[n]['id']]
@@ -1240,7 +1249,7 @@ def install(s):
         names=list(names)
         if enabled(ctx):
             for n in names:
-                if n in modules:unlock_module(state(module,ctx),modules[n]['id'],'reward')
+                if n in modules:unlock_module(state(module,ctx),modules[n]['id'],'reward',s=module,ctx=ctx)
         result=old_award(module,ctx,names)
         if enabled(ctx):
             for n in names:
@@ -1327,7 +1336,7 @@ def install(s):
         def action():
             __import__('slay_adventure_shop').defer_reward_stock(module, ctx)
             if n is not None:
-                unlock_module(state(module, ctx), n[len(MODULE_PREFIX):], 'victory:' + str(mid))
+                unlock_module(state(module, ctx), n[len(MODULE_PREFIX):], 'victory:' + str(mid), s=module, ctx=ctx)
                 module.state(ctx).setdefault('purchases', {})[n] = module_counts(state(module, ctx))[n[len(MODULE_PREFIX):]]
             ledger = expedition.records(module, ctx)['battle_supplies']
             ledger['claimed'].append(mid)

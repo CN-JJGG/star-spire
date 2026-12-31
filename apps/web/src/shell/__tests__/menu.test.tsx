@@ -137,6 +137,20 @@ const catalog: ChoicesFrame = {
   event: "choices", seq: 2, mission: 1, title: "阶层馈赠", command: "choose", layout: "cards", unit: false, navigation: [], options: [relic],
 };
 
+it.each(["route", "shop", "inventory", "story"])("%s 顶栏显示旅程名，旧帧和空名称回退到存档标识", async (screen) => {
+  await mount("/session/demo/" + screen);
+  let seq = 0;
+  for (const [journeyName, expected] of [[undefined, "demo"], ["  星际旅程  ", "星际旅程"], ["  ", "demo"]] as const) {
+    act(() => {
+      frames.push({ ...routeFixture, event: "route", seq: ++seq, journeyName } as RouteFrame);
+      if (screen === "story") frames.push({ ...gift, seq: ++seq });
+    });
+    const title = host.querySelector(".ss-tb__title");
+    expect(title?.textContent).toBe(expected);
+    expect(title?.getAttribute("title")).toBe(expected);
+  }
+});
+
 it.each([gift, catalog])("神器选择打开菜单时保留选项，关闭后可以继续选择 ($title)", async (choices) => {
   await mount("/session/demo/story");
   act(() => {

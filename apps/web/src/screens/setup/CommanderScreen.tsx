@@ -18,6 +18,7 @@ import {
   type HudTabItem,
 } from "../../ui";
 import { ACCENT, accentOf, BIO, COMING_SOON_LABEL, isChainLocked, isComingSoon, isPreviewOnly, lockHint, PREVIEW_NOTE, PREVIEW_URL, selectionLabel, type Officer } from "./data";
+import { NightmareBriefing } from "./NightmareBriefing";
 import "./setup.css";
 
 /**
@@ -332,17 +333,7 @@ export function CommanderScreen({
             <HudButton tone="action" sub={nightmare ? "锁定" : difficultyLabel.length > 2 ? undefined : "难度"} arrow={!nightmare} disabled={busy || nightmare} onClick={onDifficulty}>
               {difficultyLabel}
             </HudButton>
-            {onNightmare && <HudTooltip content={
-              <HudDossier name="七咒之梦魇" meta="锁定残酷" detail={[
-                "1. 支援品最多保留 6 件，满额后再获得的支援品将直接作废。",
-                "2. 关卡胜利军费锁定为 80%。",
-                "3. 帝国领域的敌军攻击、护甲、生命与护盾提高 10%。边缘星区的敌军获得 3 攻 3 防，星灵领域起获得 5 攻 5 防。自边缘星区起，敌军护甲、生命与护盾提高 20%。",
-                "4. 自边缘星区起，己方受到的伤害提高 50%。",
-                "5. 科技奖励固定为二选一，且不会出现增加选项数的科技。",
-                "6. 自边缘星区起，高危关卡有 30% 概率附带首领因子；首领关固定 2 个，虚空终章固定 3 个。",
-                "7. 边缘星区的高危与首领关将提前承受星灵领域强度的虚空诅咒。",
-              ].join("\n")} />
-            }>
+            {onNightmare && <HudTooltip content={<NightmareBriefing />}>
               <HudButton tone={nightmare ? "danger" : "action"} sub={nightmare ? "已启用" : "未启用"}
                 aria-label="七咒之梦魇" aria-pressed={!!nightmare} disabled={busy} onClick={onNightmare}>
                 七咒之梦魇

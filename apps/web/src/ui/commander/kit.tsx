@@ -578,13 +578,14 @@ export function HoverTip({
  * 战斗进行中的叠加层：关卡启动中或进行中（route.running）时盖在内容区上，
  * 顶栏与底栏照常可点（菜单 / 导航不拦）。只在 running 时渲染。
  */
-export function BattleOverlay({ running, title, text }: { running: boolean; title?: ReactNode; text?: ReactNode }) {
+export function BattleOverlay({ running, title, text, children }: { running: boolean; title?: ReactNode; text?: ReactNode; children?: ReactNode }) {
   if (!running) return null;
   return (
     <div className="ck-battle" role="status" aria-live="polite">
       <div className="ck-battle-panel">
         <span className="ck-battle-title">{title ?? "战斗进行中"}</span>
         <span className="ck-battle-text">{text ?? "关卡已启动或正在战斗中，结束后回到这里继续。"}</span>
+        {children}
       </div>
     </div>
   );

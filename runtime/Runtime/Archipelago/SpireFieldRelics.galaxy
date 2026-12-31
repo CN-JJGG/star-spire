@@ -1,0 +1,442 @@
+// Slot N is the Nth relic in the launcher catalogue. Configuration is idempotent.
+bool[51] sfHas;
+bool sfReady;
+bool sfSweep;
+bool sfUsed;
+bool sfGlove;
+bool sfChalkGas;
+bool sfChalkArmy;
+int sfGearStarts;
+fixed sfTapeUntil;
+bool sfTrainActive;
+bool sfFervor;
+int[16] sfOre;
+int[16] sfGas;
+int[16] sfOrePart;
+int[16] sfGasPart;
+bool sfThermos;
+bool sfRoom;
+int sfSets;
+int sfLastMinerals;
+int sfTransformerGas;
+int sfTransformerPart;
+int sfMeters;
+int sfExpansions;
+int sfKills;
+int sfWorker;
+fixed sfBatteryNext;
+fixed sfDynamoNext;
+
+bool SFWorker(unit u) {
+    return UnitFilterMatch(u, UnitGetOwner(u), UnitFilter(1 << c_targetFilterWorker,0,0,0));
+}
+
+bool SFCombat(unit u) {
+    return !UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure) && !SFWorker(u) &&
+        (UnitWeaponCount(u)>0 || UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent)>0.0 ||
+         UnitTypeGetProperty(UnitGetType(u),c_unitPropSuppliesUsed)>0.0);
+}
+
+bool SFGasBuilding(string link) {
+    return StringContains(link,"Refinery",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(link,"Extractor",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(link,"Assimilator",c_stringAnywhere,c_stringNoCase);
+}
+
+bool SFProduction(unit u) {
+    int i;
+    int kind;
+    string a;
+    string link=UnitGetType(u);
+    // Zerg open with the Pool while larvae, rather than the tech structure, train the units.
+    if (StringContains(link,"SpawningPool",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(link,"InfestedColonistCompound",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(link,"InfestedCivilian",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(link,"Barracks",c_stringAnywhere,c_stringNoCase)) { return true; }
+    if (APRG_RelicIsMainBase(link)) {
+        return StringContains(link,"Hatchery",c_stringAnywhere,c_stringNoCase) ||
+            StringContains(link,"Hive",c_stringAnywhere,c_stringNoCase);
+    }
+    if (APRG_RelicDefense(link)) { return false; }
+    for (i=UnitAbilityCount(u);i>0;i-=1) {
+        a=UnitAbilityGet(u,i);
+        if (a=="" || !CatalogEntryIsValid(c_gameCatalogAbil,a)) { continue; }
+        kind=CatalogEntryClass(c_gameCatalogAbil,a);
+        if (kind==c_classIdCAbilTrain || kind==c_classIdCAbilWarpTrain) { return true; }
+    }
+    return false;
+}
+
+void SFHarvest(unit u) {
+    int i;
+    string a;
+    string key;
+    key="SFHarvestUnit."+UnitGetType(u);
+    if (DataTableGetBool(true,key)) { return; }
+    DataTableSetBool(true,key,true);
+    for (i=UnitAbilityCount(u); i>0; i-=1) {
+        a=UnitAbilityGet(u,i);
+        if (a!="" && CatalogEntryClass(c_gameCatalogAbil,a)==c_classIdCAbilHarvest && !DataTableGetBool(true,"SFHarvest."+a)) {
+            DataTableSetBool(true,"SFHarvest."+a,true);
+            CatalogFieldValueModify(c_gameCatalogAbil,a,"ResourceAmountBonus[Vespene]",UnitGetOwner(u),"1",c_upgradeOperationAdd);
+        }
+    }
+}
+
+void SFAutoGas(int p,string effect) {
+    if (CatalogEntryIsValid(c_gameCatalogEffect,effect)) {
+        CatalogFieldValueModify(c_gameCatalogEffect,effect,"Resources",p,"-1",c_upgradeOperationAdd);
+    }
+}
+
+void SFQueue(unit u, string link, bool structure) {
+    bool building;
+    bool training;
+    fixed now=GameGetMissionTime();
+    bool small=false;
+    bool worker;
+    bool egg;
+    string name;
+    egg=!structure && (StringContains(link,"Egg",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(link,"Cocoon",c_stringAnywhere,c_stringNoCase));
+    building=libNtve_gf_UnitIsUnderConstruction(u);
+    if (!structure && !egg && !building && !UnitHasBehavior(u,"SpireField17Work") && !UnitHasBehavior(u,"SpireField27") && !UnitHasBehavior(u,"SpireField45") && !UnitHasBehavior(u,"SpireField30Worker") &&
+        (!sfTrainActive || (!UnitHasBehavior(u,"SpireField18") && !UnitHasBehavior(u,"SFRequisition") &&
+         !UnitHasBehavior(u,"SFNomad") && !UnitHasBehavior(u,"SFAnt") && !UnitHasBehavior(u,"SFFervor")))) { return; }
+    training=egg || (!structure && building) || (structure && UnitQueueItemTypeCheck(u,1,c_unitProgressTypeTrain));
+    building=structure && building;
+    if (sfTrainActive) {
+        if (training && NMHas(47)) {
+            name=link;
+            if (egg || structure) { name=UnitQueueItemGet(u,1,1); }
+            small=name!="" && CatalogEntryIsValid(c_gameCatalogUnit,name) && UnitTypeGetProperty(name,c_unitPropSuppliesUsed)<=2.0;
+        }
+        if (sfHas[18]) { APRG_RelicSetBuffRatio(u,"SpireField18",training && now<sfTapeUntil,false); }
+        if (now<nsRequisitionUntil || UnitHasBehavior(u,"SFRequisition")) {
+            APRG_RelicSetBuffRatio(u,"SFRequisition",training && now<nsRequisitionUntil,false);
+        }
+        if (NMHas(37)) { APRG_RelicSetBuffRatio(u,"SFNomad",training,false); }
+        if (NMHas(47)) { APRG_RelicSetBuffRatio(u,"SFAnt",small,false); }
+        if (NMHas(59)) { APRG_RelicSetBuffRatio(u,"SFFervor",training && sfFervor,false); }
+    }
+    if (sfHas[25]) {
+        APRG_RelicSetBuffRatio(u,"SpireField25",building && (APRG_RelicIsSupplyBuilding(link) || APRG_RelicDefense(link) || UnitTypeGetProperty(link,c_unitPropSuppliesMade)>0.0 && !APRG_RelicIsMainBase(link)),false);
+    }
+    if (sfHas[17]) { APRG_RelicSetBuffRatio(u,"SpireField17Work",building || training,false); }
+    if (sfHas[27]) { APRG_RelicSetBuffRatio(u,"SpireField27",sfRoom && training,false); }
+    if (sfHas[45]) { APRG_RelicSetBuffRatio(u,"SpireField45",building || training,false); }
+    if (sfHas[30] && (egg || (structure && APRG_RelicIsMainBase(link)) || UnitHasBehavior(u,"SpireField30Worker"))) {
+        worker=false;
+        if (training && (egg || structure)) {
+            name=UnitQueueItemGet(u,1,1);
+            worker=StringContains(name,"SCV",c_stringAnywhere,c_stringNoCase) ||
+                StringContains(name,"Drone",c_stringAnywhere,c_stringNoCase) ||
+                StringContains(name,"Probe",c_stringAnywhere,c_stringNoCase) ||
+                StringContains(name,"Laborer",c_stringAnywhere,c_stringNoCase);
+        }
+        APRG_RelicSetBuffRatio(u,"SpireField30Worker",worker,false);
+    }
+}
+
+void SFApply(unit u,string link,bool structure,fixed now) {
+    bool worker;
+    fixed supply;
+    bool air;
+    bool beat;
+    fixed hp;
+    worker=!structure && SFWorker(u);
+    if (sfHas[31] && worker) { SFHarvest(u); }
+    if (sfTrainActive || sfHas[17] || sfHas[25] || sfHas[27] || sfHas[30] || sfHas[45]) { SFQueue(u,link,structure); }
+    if (structure) {
+        if (sfHas[30] && APRG_RelicIsMainBase(link)) { APRG_RelicSetBuffRatio(u,"SpireField30",true,true); }
+        if (sfHas[37]) { APRG_RelicSetBuffRatio(u,"SpireField37Detect",UnitFilterMatch(u,UnitGetOwner(u),UnitFilterStr("Detector;-")),false); }
+        return;
+    }
+    if (sfHas[23] && worker) { APRG_RelicSetBuffRatio(u,"SpireField23",now<120.0,false); }
+    if (sfHas[33]) { APRG_RelicSetBuffRatio(u,"SpireField33",now<240.0 && UnitFilterMatch(u,UnitGetOwner(u),UnitFilterStr("Light;-")),false); }
+    if (sfHas[42]) {
+        beat=(FixedToInt(now)/60)%2==0;
+        APRG_RelicSetBuffRatio(u,"SpireField42Attack",beat,false);
+        APRG_RelicSetBuffRatio(u,"SpireField42Guard",!beat,false);
+    }
+    if (sfHas[44]) { APRG_RelicSetBuffRatio(u,"SpireField44",now<360.0,false); }
+    if (sfHas[17]) { APRG_RelicBuff(u,"SpireField17"); }
+    if (sfSets>0) { APRG_RelicSetBuffRatio(u,"SpireField20Set"+IntToString(sfSets),true,true); }
+    if (sfHas[34]) {
+        air=UnitFilterMatch(u,UnitGetOwner(u),UnitFilterStr("Air;-"));
+        APRG_RelicSetBuffRatio(u,"SpireField34",!air,false);
+    }
+    if (sfHas[35]) { APRG_RelicBuff(u,"SpireField35"); }
+    if (sfHas[36]) { APRG_RelicBuff(u,"SpireField36"); }
+    if (sfHas[37]) { APRG_RelicBuff(u,"SpireField37"); APRG_RelicSetBuffRatio(u,"SpireField37Detect",UnitFilterMatch(u,UnitGetOwner(u),UnitFilterStr("Detector;-")),false); }
+    if (sfHas[39]) {
+        if (!DataTableGetBool(true,"SFRangedKnown."+link)) {
+            DataTableSetBool(true,"SFRanged."+link,UnitWeaponCount(u)>0 && !worker && !APRG_RelicIsMeleeUnit(u));
+            DataTableSetBool(true,"SFRangedKnown."+link,true);
+        }
+        APRG_RelicSetBuffRatio(u,"SpireField39",DataTableGetBool(true,"SFRanged."+link),false);
+    }
+    if (sfHas[46]) { APRG_RelicBuff(u,"SpireField46"); }
+    if (sfHas[48]) {
+        supply=UnitGetPropertyFixed(u,c_unitPropSuppliesUsed,c_unitPropCurrent);
+        APRG_RelicSetBuffRatio(u,"SpireField48Small",supply<=2.0,false);
+        APRG_RelicSetBuffRatio(u,"SpireField48Large",supply>=4.0,true);
+    }
+    if (sfHas[49] && !UnitHasBehavior(u,"SpireField49")) {
+        hp=UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent);
+        APRG_RelicSetBuffRatio(u,"SpireField49",true,true);
+        APRG_RelicShield(u,hp*0.3,false);
+    }
+    if (sfHas[50]) { APRG_RelicSetBuffRatio(u,"SpireField50",SFCombat(u),true); }
+}
+
+void SFTrainingPulse() {
+    unitgroup g=APRG_PlayerAllUnits(APRG_GetPrimaryPlayer());
+    int i;
+    unit u;
+    sfTrainActive=true;
+    sfSweep=true;
+    for (i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnitFromEnd(g,i);
+        if (APRG_RelicGameplayUnit(u) && UnitIsAlive(u)) {
+            SFQueue(u,UnitGetType(u),UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure));
+        }
+    }
+}
+
+void SFPulse(int effect) {
+    unitgroup g=APRG_PlayerAllUnits(APRG_GetPrimaryPlayer());
+    unit u;
+    int i;
+    fixed max;
+    for (i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnitFromEnd(g,i);
+        if (!APRG_RelicGameplayUnit(u) || !UnitIsAlive(u) || UnitFilterMatch(u,UnitGetOwner(u),UnitFilterStr("Missile;-"))) { continue; }
+        if (effect==28) {
+            max=UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent);
+            if (max>0.0) { UnitSetPropertyFixed(u,c_unitPropEnergy,MinF(max,13.0+UnitGetPropertyFixed(u,c_unitPropEnergy,c_unitPropCurrent))); }
+        }
+        if (effect==41 && !UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure)) {
+            max=UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent);
+            UnitSetPropertyFixed(u,c_unitPropLife,MinF(max,UnitGetPropertyFixed(u,c_unitPropLife,c_unitPropCurrent)+max*0.15));
+            max=UnitGetPropertyFixed(u,c_unitPropShieldsMax,c_unitPropCurrent);
+            if (max>0.0) { UnitSetPropertyFixed(u,c_unitPropShields,MinF(max,UnitGetPropertyFixed(u,c_unitPropShields,c_unitPropCurrent)+max*0.15)); }
+        }
+        if (effect>=1 && effect<=3 && SFCombat(u)) {
+            if (effect==1) { APRG_RelicBuff(u,"SpireField21Attack"); }
+            if (effect==2) { APRG_RelicBuff(u,"SpireField21Speed"); }
+            if (effect==3) { APRG_RelicBuff(u,"SpireField21Armor"); }
+        }
+    }
+}
+
+void SFSupport(int slot) {
+    int i;
+    bool last=true;
+    if (!sfReady) { return; }
+    if (sfHas[15] && !sfGlove) {
+        for (i=slot+1;i<6;i+=1) {
+            if (g_aprgPotionType[i]>0 && !g_aprgPotionUsed[i]) { last=false; break; }
+        }
+        if (last) { sfGlove=true; APRG_RelicResources(200,100); }
+    }
+    if (sfUsed) { return; }
+    sfUsed=true;
+    if (sfHas[18]) { sfTapeUntil=GameGetMissionTime()+25.0; SFTrainingPulse(); }
+    if (sfHas[21]) { SFPulse(RandomInt(1,3)); }
+}
+void SFBuildStart(unit b) {
+    if (b==null || UnitGetOwner(b)!=APRG_GetPrimaryPlayer()) { return; }
+    if (sfHas[26] || sfHas[28] || sfHas[32]) { APRG_RelicBuff(b,"SpireField32Building"); }
+    if (sfHas[45] && sfGearStarts<2 && !UnitHasBehavior(b,"SpireField45Fast")) {
+        sfGearStarts+=1;
+        APRG_RelicBuff(b,"SpireField45Fast");
+    }
+    SFQueue(b,UnitGetType(b),true);
+}
+
+void SFBuildDone(unit b) {
+    int p=APRG_GetPrimaryPlayer();
+    fixed now=GameGetMissionTime();
+    if (b==null || UnitGetOwner(b)!=p) { return; }
+    if (sfHas[45]) {
+        UnitBehaviorRemove(b,"SpireField45Fast",c_unitBehaviorCountAll);
+        UnitBehaviorRemove(b,"SpireField45",c_unitBehaviorCountAll);
+    }
+    if (!UnitHasBehavior(b,"SpireField32Building")) { return; }
+    UnitBehaviorRemove(b,"SpireField32Building",1);
+    if (sfHas[26]) {
+        if (SFGasBuilding(UnitGetType(b))) {
+            if (!sfChalkGas) { sfChalkGas=true; APRG_RelicResources(100,65); }
+        } else if (!sfChalkArmy && SFProduction(b)) {
+            sfChalkArmy=true;
+            APRG_RelicResources(100,65);
+        }
+    }
+    if (sfHas[28] && now>=sfDynamoNext) {
+        sfDynamoNext=now+10.0;
+        SFPulse(28);
+    }
+    if (sfHas[32] && sfExpansions<3 && APRG_RelicIsMainBase(UnitGetType(b))) {
+        sfExpansions+=1;
+        APRG_RelicPlaceWorkersAt(p,APRG_RelicWorkerType(p),0,5,UnitGetPosition(b));
+        APRG_RelicResources(200,0);
+    }
+}
+
+bool SFCast(bool testConds,bool runActions) {
+    unit u=EventUnit();
+    string a;
+    int cls;
+    if (!runActions || !g_aprgStarted || u==null || UnitGetOwner(u)!=APRG_GetPrimaryPlayer() ||
+        UnitHasBehavior(u,"SpireField38CD") || UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure)) { return true; }
+    a=AbilityCommandGetAbility(EventUnitAbility());
+    if (a=="") { return true; }
+    cls=CatalogEntryClass(c_gameCatalogAbil,a);
+    if (cls!=c_classIdCAbilEffectInstant && cls!=c_classIdCAbilEffectTarget && cls!=c_classIdCAbilBehavior) { return true; }
+    APRG_RelicBuff(u,"SpireField38CD");
+    APRG_RelicBuff(u,"SpireField38");
+    return true;
+}
+
+bool SFRival(int p) {
+    return p>0 && p<=15 && libNtve_gf_PlayerIsEnemy(p,APRG_GetPrimaryPlayer(),libNtve_ge_PlayerRelation_Enemy);
+}
+void SFHarvestPulse() {
+    int p;
+    int ore;
+    int gas;
+    if (!sfFervor) { return; }
+    for (p=1;p<=15;p+=1) {
+        if (p!=APRG_GetPrimaryPlayer() && !SFRival(p)) { continue; }
+        ore=PlayerGetPropertyInt(p,c_playerPropMineralsCollected);
+        gas=PlayerGetPropertyInt(p,c_playerPropVespeneCollected);
+        sfOrePart[p]+=2*MaxI(0,ore-sfOre[p]);
+        sfGasPart[p]+=2*MaxI(0,gas-sfGas[p]);
+        if (sfOrePart[p]>=5) { PlayerModifyPropertyInt(p,c_playerPropMinerals,c_playerPropOperAdd,sfOrePart[p]/5); }
+        if (sfGasPart[p]>=5) { PlayerModifyPropertyInt(p,c_playerPropVespene,c_playerPropOperAdd,sfGasPart[p]/5); }
+        sfOrePart[p]=sfOrePart[p]%5;
+        sfGasPart[p]=sfGasPart[p]%5;
+        sfOre[p]=PlayerGetPropertyInt(p,c_playerPropMineralsCollected);
+        sfGas[p]=PlayerGetPropertyInt(p,c_playerPropVespeneCollected);
+    }
+}
+void SFRivalQueue(unit u) {
+    string link;
+    bool on;
+    if (u==null || !UnitIsAlive(u) || !SFRival(UnitGetOwner(u))) { return; }
+    link=UnitGetType(u);
+    if (UnitTypeTestAttribute(link,c_unitAttributeStructure)) { on=UnitQueueItemTypeCheck(u,1,c_unitProgressTypeTrain); }
+    else { on=libNtve_gf_UnitIsUnderConstruction(u) || StringContains(link,"Egg",c_stringAnywhere,c_stringNoCase) || StringContains(link,"Cocoon",c_stringAnywhere,c_stringNoCase); }
+    APRG_RelicSetBuffRatio(u,"SFFervor",sfFervor && on,false);
+}
+bool SFRivalBirth(bool cond,bool run) {
+    if (run && sfFervor) { SFRivalQueue(EventUnitCreatedUnit()); }
+    return true;
+}
+// Only visit enemy queues at phase changes and when production actually changes.
+void SFCarousel(bool active) {
+    unitgroup g;
+    int p;
+    int i;
+    if (active==sfFervor) { return; }
+    SFHarvestPulse();
+    sfFervor=active;
+    SFTrainingPulse();
+    for (p=1;p<=15;p+=1) {
+        sfOre[p]=PlayerGetPropertyInt(p,c_playerPropMineralsCollected);
+        sfGas[p]=PlayerGetPropertyInt(p,c_playerPropVespeneCollected);
+        if (!SFRival(p)) { continue; }
+        g=UnitGroup(null,p,RegionEntireMap(),UnitFilterStr("-;Dead,Missile"),0);
+        for (i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1) { SFRivalQueue(UnitGroupUnitFromEnd(g,i)); }
+    }
+}
+
+void SFTick(fixed now) {
+    int p=APRG_GetPrimaryPlayer();
+    int n;
+    if (sfFervor) { SFHarvestPulse(); }
+    if (!sfTrainActive && (NMHas(37) || NMHas(47) || NMHas(59))) { sfTrainActive=true; sfSweep=true; }
+    if (sfHas[23] && sfWorker==0) {
+        sfWorker=APRG_RelicPlaceWorkers(p,APRG_RelicWorkerType(p),0,1);
+    }
+    if (sfHas[24] && now>=180.0 && !sfThermos) { sfThermos=true; APRG_RelicResources(325,130); }
+    if (sfHas[27]) {
+        sfRoom=MinF(PlayerGetPropertyFixed(p,c_playerPropSuppliesMade),PlayerGetPropertyFixed(p,c_playerPropSuppliesLimit))-PlayerGetPropertyFixed(p,c_playerPropSuppliesUsed)>=16.0;
+    }
+    if (sfHas[29] && sfMeters<8) {
+        n=MinI(8,(PlayerGetPropertyInt(p,c_playerPropMineralsCollected)-sfLastMinerals)/2000);
+        if (n>sfMeters) { APRG_RelicResources(0,(n-sfMeters)*160); sfMeters=n; }
+    }
+    if (sfHas[31]) {
+        // Harvest fields are integral. Carry fractions across ticks, excluding the payout itself.
+        n=PlayerGetPropertyInt(p,c_playerPropVespeneCollected);
+        sfTransformerPart+=MaxI(0,n-sfTransformerGas);
+        sfTransformerGas=n;
+        if (sfTransformerPart>=16) {
+            APRG_RelicResources(0,sfTransformerPart/16);
+            sfTransformerPart=sfTransformerPart%16;
+            sfTransformerGas=PlayerGetPropertyInt(p,c_playerPropVespeneCollected);
+        }
+    }
+    if (sfHas[41] && sfKills>=25 && now>=sfBatteryNext) {
+        sfKills-=25;
+        sfBatteryNext=now+20.0;
+        SFPulse(41);
+    }
+}
+
+bool SFProgress(bool testConds, bool runActions) {
+    unit u=EventUnit();
+    if (runActions && sfFervor && u!=null && SFRival(UnitGetOwner(u))) { SFRivalQueue(u); }
+    if (runActions && g_aprgStarted && u!=null && UnitGetOwner(u)==APRG_GetPrimaryPlayer()) {
+        SFQueue(u,UnitGetType(u),UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure));
+    }
+    return true;
+}
+
+bool SFConfig(bool testConds,bool runActions) {
+    string msg=EventChatMessage(false);
+    string flags=StringWord(msg,2);
+    int p=APRG_GetPrimaryPlayer();
+    int i;
+    if (!runActions || sfReady || StringWord(msg,1)!="?SpireField" || StringLength(flags)!=50) { return true; }
+    sfReady=true;
+    for (i=1;i<=50;i+=1) {
+        sfHas[i]=StringSub(flags,i,i)=="1";
+        if (sfHas[i] && (i==17 || i==20 || i==23 || i==25 || i==27 || i==30 || i==31 || i==33 || i==34 ||
+            i==35 || i==36 || i==37 || i==39 || i==42 || i==44 || i==45 || i==46 || i==48 || i==49 || i==50)) { sfSweep=true; }
+    }
+    sfSets=MinI(4,MaxI(0,StringToInt(StringWord(msg,5))));
+    APRG_RelicResources(StringToInt(StringWord(msg,3)),StringToInt(StringWord(msg,4)));
+    if (sfHas[43]) {
+        if (RandomInt(0,1)==1) { APRG_RelicResources(450,0); }
+        else { APRG_RelicResources(0,260); }
+    }
+    sfLastMinerals=PlayerGetPropertyInt(p,c_playerPropMineralsCollected);
+    if (sfHas[31]) {
+        sfTransformerGas=PlayerGetPropertyInt(p,c_playerPropVespeneCollected);
+        SFAutoGas(p,"AP_AutoHarvestVespeneTerran");
+        SFAutoGas(p,"AP_AutoHarvestVespeneTerranRich");
+        SFAutoGas(p,"AP_AutoHarvestVespene4");
+        SFAutoGas(p,"AP_AutoHarvestVespene8");
+        SFAutoGas(p,"AP_AutoHarvestVespene");
+        SFAutoGas(p,"AP_AutoHarvestVespeneRich");
+        SFAutoGas(p,"AP_SH_AutoHarvestVespene");
+        SFAutoGas(p,"AP_SH_AutoHarvestVespeneRich");
+        SFAutoGas(p,"SpireExperiment_SEAutoHarvestVespene");
+        SFAutoGas(p,"SpireExperiment_SEAutoHarvestVespeneRich");
+    }
+    sfTrainActive=sfHas[18] || NMHas(37) || NMHas(47) || NMHas(59) || nsRequisitionUntil>GameGetMissionTime();
+    if (sfTrainActive) { sfSweep=true; }
+    if (sfReady) {
+        TriggerAddEventUnitCreated(TriggerCreate("SFRivalBirth"),null,null,null);
+        TriggerAddEventUnitTrainProgress(TriggerCreate("SFProgress"),null,c_unitProgressStageStart);
+        TriggerAddEventUnitTrainProgress(TriggerCreate("SFProgress"),null,c_unitProgressStageComplete);
+        TriggerAddEventUnitTrainProgress(TriggerCreate("SFProgress"),null,c_unitProgressStageCancel);
+        TriggerAddEventUnitResearchProgress(TriggerCreate("SFProgress"),null,c_unitProgressStageStart);
+    }
+    if (sfHas[38]) { TriggerAddEventUnitAbility(TriggerCreate("SFCast"),null,null,c_unitAbilStageExecute,false); }
+    APRG_RelicTick_Func(false,true);
+    return true;
+}

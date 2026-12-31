@@ -57,7 +57,7 @@ def install(s):
     import slay_adventure_gear as ag
     def can(ctx,name,full=False):
         if not __import__('slay_battle_potions').commander_allows_potion(ctx,name):return False
-        if not full and not ag.gear_race_allowed(ctx,name):return False
+        if (not full or name.startswith("relic::nm_")) and not ag.gear_race_allowed(ctx,name):return False
         if not enabled(ctx):return old_can(ctx,name)
         from slay_mengsk import SUPPLY_BUNKER
         if (name==SUPPLY_BUNKER and not full) or not s.state_ready(ctx):return False
@@ -72,7 +72,7 @@ def install(s):
             kind,e=split(name)
             if kind=='relic::':
                 allowed=ag.developer_relic_allowed(e) if full else ag.shop_relic_allowed(e)
-                owned=e in gear(s,ctx)['relics'] if full else __import__('slay_gear_rules').owned_relic(s,ctx,e)
+                owned=__import__('slay_gear_rules').owned_relic(s,ctx,e,direct_only=full)
                 return allowed and (not owned or __import__('slay_relic_expansion').pickup_pending(s,ctx,e))
             if kind=='potion::':return consumable_room(s,ctx,e)
             if name.startswith('bundle:'):return bool(__import__('slay_features').missing_parts(s,ctx,name[7:]))

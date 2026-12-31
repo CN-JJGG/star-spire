@@ -67,6 +67,33 @@ describe("星图屏冒烟", () => {
     expect(mount()).toContain("正在连接本局群岛服务器");
   });
 
+  it("准备期间可取消，启动游戏后立即收回取消按钮，进入战斗后恢复原提示", () => {
+    mount();
+    const route = fixture as unknown as RouteFrame;
+    act(() => frames.push({ ...route, seq: 1, running: true }));
+    act(() => frames.push({ event: "launch_status", seq: 2, stage: "正在准备地图和模组", cancelToken: "job", elapsed: 25 }));
+    const panel = () => host.querySelector(".ck-battle")?.textContent;
+    expect(panel()).toContain("正在准备地图和模组 · 已等待 25 秒");
+    expect(panel()).toContain("取消启动");
+    expect(panel()).not.toContain("战斗进行中");
+    act(() => frames.push({ event: "launch_status", seq: 3, stage: "正在启动星际2并连接本地接口" }));
+    expect(panel()).not.toContain("取消启动");
+    act(() => frames.push({ event: "launch_status", seq: 4, stage: "" }));
+    expect(panel()).toContain("战斗进行中");
+    act(() => frames.push({ ...route, seq: 5, running: false }));
+    expect(panel()).toBeUndefined();
+  });
+
+  it("凯瑞甘在没有待处置星球时仍可进入利维坦", () => {
+    mount();
+    act(() => frames.push({ ...(fixture as unknown as RouteFrame), seq: 1, commander: "kerrigan", leviathanPending: 0 }));
+    const buttons = Array.from(host.querySelectorAll(".ss-dock__cell button"));
+    const fleet = buttons.find((node) => node.textContent?.includes("利维坦"));
+    expect(fleet).toBeDefined();
+    expect(fleet?.hasAttribute("disabled")).toBe(false);
+    expect(buttons.some((node) => node.textContent?.includes("凯瑞甘进化腔"))).toBe(true);
+  });
+
   it("有 route 帧时把顶栏、节点、连线、RaceDock 都挂出来", () => {
     // SessionProvider 挂载时会 frames.reset()（client.tsx:35），所以帧要在挂载之后再推
     mount();

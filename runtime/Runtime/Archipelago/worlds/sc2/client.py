@@ -1167,11 +1167,17 @@ class SC2Context(CommonContext):
             return False
         # Slay the StarCraft v0.2: branch commitment / completed-node lockout.
         if slay.enabled(self) and (self.missions_unlocked or route_access):
+            if slay.state(self).get("auto_victory_next"):
+                from slay_checkpoint_attempt import prepare_perfect, submit_perfect
+                floor = slay.state(self).get("endless", {}).get("floor", -1)
+                message = prepare_perfect(slay, self, mission_id, floor)
+                if message:
+                    self.gui_error("无法跳关", message)
+                else:
+                    async_start(submit_perfect(slay, self), name="Slay /victory settlement")
+                return False
             if not slay.commit_mission(self, mission_id):
                 sc2_logger.info("Slay the StarCraft: that mission is not on the current route.")
-                return False
-            if slay.consume_auto_victory_skip(self, mission_id):
-                sc2_logger.info("Slay the StarCraft: /victory completed the selected mission without launching SC2.")
                 return False
         if self.missions_unlocked or route_access:
             if self.sc2_run_task:
@@ -2113,6 +2119,7 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
                     if victory_reported and not self.mission_completed:
                         if attempt is not None:
                             attempt.spent_gas = self.state.score.spent_vespene
+                            attempt.victory_loop = getattr(self.state, "game_loop", 0)
                         await self._report_mission_victory()
                     elif not victory_reported:
                         await checkpoint_cards_tick(self, slay, choice_controller, mission_id=self.mission_id,
@@ -2167,6 +2174,8 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
                 return
             if bits & 1:
                 score = getattr(final_observation.observation, "score", None)
+                if hasattr(self.slay_checkpoint_attempt, "__dict__"):
+                    self.slay_checkpoint_attempt.victory_loop = getattr(final_observation.observation, "game_loop", 0)
                 if score is not None and score.HasField("score_details") and hasattr(self.slay_checkpoint_attempt, "__dict__"):
                     self.slay_checkpoint_attempt.spent_gas = score.score_details.spent_vespene
                 await self._observe_checkpoints(bits)
@@ -2230,7 +2239,8 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
             self.ctx.finished_game = True
         if self.mission_completed:
             from slay_adventure_shop import record_victory
-            record_victory(slay, self.ctx, self.mission_id, self.slay_floor_token)
+            record_victory(slay, self.ctx, self.mission_id, self.slay_floor_token,
+                           victory_loop=getattr(getattr(self, "state", None), "game_loop", 0))
 
     def get_uncollected_objectives(self) -> typing.List[int]:
         result = [

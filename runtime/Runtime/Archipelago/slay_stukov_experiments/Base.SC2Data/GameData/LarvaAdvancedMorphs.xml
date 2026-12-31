@@ -28,65 +28,34 @@
         </InfoArray>
     </CAbilTrain>
 
-    <!-- Show checks the unlocked strain and its source. Only the building belongs in the in-game requirement text. -->
-    <CRequirementAllowUnit id="SpireHatchHydraliskAllowed"><Link value="AP_Hydralisk"/></CRequirementAllowUnit>
-    <CRequirementAllowUnit id="SpireHatchMutaliskAllowed"><Link value="AP_Mutalisk"/></CRequirementAllowUnit>
-    <CRequirementAllowUnit id="SpireHatchCorruptorAllowed"><Link value="AP_Corruptor"/></CRequirementAllowUnit>
-    <CRequirementOr id="SpireHatchFlyerAllowed">
-        <OperandArray index="0" value="SpireHatchMutaliskAllowed"/>
-        <OperandArray index="1" value="SpireHatchCorruptorAllowed"/>
-    </CRequirementOr>
-    <CRequirementAnd id="SpireHatchLurkerShow">
-        <OperandArray index="0" value="SpireHatchHydraliskAllowed"/>
-        <OperandArray index="1" value="AP_CountUpgradeHotSLurkerCompleteOnly"/>
-    </CRequirementAnd>
+    <!-- Direct hatching needs the final strain and its building, even for a standalone unit reward. -->
     <CRequirement id="SpireHatchLurker">
-        <NodeArray index="Show" Link="SpireHatchLurkerShow"/>
+        <NodeArray index="Show" Link="AP_CountUpgradeHotSLurkerCompleteOnly"/>
         <NodeArray index="Use" Link="AP_CountUnitLurkerDenCompleteOnlyTechTreeCheat"/>
         <CanBeSuppressed index="Use" value="0"/>
     </CRequirement>
-    <CRequirementAnd id="SpireHatchImpalerShow">
-        <OperandArray index="0" value="SpireHatchHydraliskAllowed"/>
-        <OperandArray index="1" value="AP_CountUpgradeHotSImpalerCompleteOnly"/>
-    </CRequirementAnd>
     <CRequirement id="SpireHatchImpaler">
-        <NodeArray index="Show" Link="SpireHatchImpalerShow"/>
+        <NodeArray index="Show" Link="AP_CountUpgradeHotSImpalerCompleteOnly"/>
         <NodeArray index="Use" Link="AP_CountUnitLurkerDenCompleteOnlyTechTreeCheat"/>
         <CanBeSuppressed index="Use" value="0"/>
     </CRequirement>
-    <CRequirementAnd id="SpireHatchBroodLordShow">
-        <OperandArray index="0" value="SpireHatchFlyerAllowed"/>
-        <OperandArray index="1" value="AP_CountUpgradeHotSMutaliskBroodlordCompleteOnly"/>
-    </CRequirementAnd>
     <CRequirement id="SpireHatchBroodLord">
-        <NodeArray index="Show" Link="SpireHatchBroodLordShow"/>
+        <NodeArray index="Show" Link="AP_CountUpgradeHotSMutaliskBroodlordCompleteOnly"/>
         <NodeArray index="Use" Link="AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat"/>
         <CanBeSuppressed index="Use" value="0"/>
     </CRequirement>
-    <CRequirementAnd id="SpireHatchViperShow">
-        <OperandArray index="0" value="SpireHatchFlyerAllowed"/>
-        <OperandArray index="1" value="AP_CountUpgradeHotSMutaliskViperCompleteOnly"/>
-    </CRequirementAnd>
     <CRequirement id="SpireHatchViper">
-        <NodeArray index="Show" Link="SpireHatchViperShow"/>
+        <NodeArray index="Show" Link="AP_CountUpgradeHotSMutaliskViperCompleteOnly"/>
         <NodeArray index="Use" Link="AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat"/>
         <CanBeSuppressed index="Use" value="0"/>
     </CRequirement>
-    <CRequirementAnd id="SpireHatchGuardianSCBWShow">
-        <OperandArray index="0" value="SpireHatchFlyerAllowed"/>
-        <OperandArray index="1" value="AP_CountUpgradeGuardianAspectCompleteOnly"/>
-    </CRequirementAnd>
     <CRequirement id="SpireHatchGuardianSCBW">
-        <NodeArray index="Show" Link="SpireHatchGuardianSCBWShow"/>
+        <NodeArray index="Show" Link="AP_CountUpgradeGuardianAspectCompleteOnly"/>
         <NodeArray index="Use" Link="AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat"/>
         <CanBeSuppressed index="Use" value="0"/>
     </CRequirement>
-    <CRequirementAnd id="SpireHatchDevourerSCBWShow">
-        <OperandArray index="0" value="SpireHatchFlyerAllowed"/>
-        <OperandArray index="1" value="AP_CountUpgradeDevourerAspectCompleteOnly"/>
-    </CRequirementAnd>
     <CRequirement id="SpireHatchDevourerSCBW">
-        <NodeArray index="Show" Link="SpireHatchDevourerSCBWShow"/>
+        <NodeArray index="Show" Link="AP_CountUpgradeDevourerAspectCompleteOnly"/>
         <NodeArray index="Use" Link="AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat"/>
         <CanBeSuppressed index="Use" value="0"/>
     </CRequirement>

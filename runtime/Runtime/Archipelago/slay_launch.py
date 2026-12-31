@@ -263,7 +263,10 @@ def _configuration(base):
         if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(values)):
             memory=f'{values.available//(1024**2)}/{values.total//(1024**2)} MiB available/total; commit available/limit={values.page_available//(1024**2)}/{values.page_total//(1024**2)} MiB'
     free=shutil.disk_usage(base).free//(1024**2)
-    return f'OS={platform.platform()}; CPU={os.environ.get("PROCESSOR_IDENTIFIER",platform.machine())}; logical CPUs={os.cpu_count()}; RAM={memory}; free disk={free} MiB; Python={platform.python_version()}/{platform.architecture()[0]}; SC2={base}'
+    # Avoid a Windows WMI probe just to print diagnostics before startup.
+    system=f'Windows {sys.getwindowsversion().build}' if sys.platform=='win32' else platform.platform()
+    cpu=os.environ.get('PROCESSOR_IDENTIFIER') or os.environ.get('PROCESSOR_ARCHITECTURE','unknown')
+    return f'OS={system}; CPU={cpu}; logical CPUs={os.cpu_count()}; RAM={memory}; free disk={free} MiB; Python={platform.python_version()}/{64 if sys.maxsize>2**32 else 32}bit; SC2={base}'
 
 def prepare_files(s,physical,variant,budget=5,abathur_plan=None):
     from worlds._sc2common.bot.paths import Paths
@@ -283,13 +286,55 @@ def prepare_files(s,physical,variant,budget=5,abathur_plan=None):
     game_map._slay_installation=installation
     return game_map
 
-def stage(ctx,text):
+def _progress(ctx,text,elapsed=0):
+    notify=getattr(ctx,'slay_launch_progress',None)
+    if notify:
+        notify(text,getattr(ctx,'slay_launch_cancel_token',None),elapsed)
+
+def stage(ctx,text,*,preparing=False):
+    # A delayed click must never cancel a different attempt or a live game.
+    ctx.slay_launch_cancel_token=str(time.monotonic_ns()) if preparing else None
     ctx.slay_launch_stage=text
     LOG.info('Mission launch stage: %s',text)
+    _progress(ctx,text)
     manager=getattr(ctx,'ui',None)
     if manager is not None:
         from kivy.clock import Clock
         Clock.schedule_once(manager.build_mission_table,0)
+
+def cancel_preparation(ctx,token):
+    task=getattr(ctx,'sc2_run_task',None)
+    if not token or token!=getattr(ctx,'slay_launch_cancel_token',None) or not task or task.done():
+        return False
+    ctx.slay_launch_cancel_token=None
+    ctx.slay_cancelled_preparation=task
+    task.cancel()
+    return True
+
+def files_pending(ctx):
+    job=getattr(ctx,'slay_file_preparation',None)
+    return job is not None and not job.done()
+
+async def _prepare_map(ctx,*args):
+    """A file worker cannot be interrupted mid-write. Only the waiter may leave."""
+    if files_pending(ctx):
+        from slay_expedition import lang
+        raise RuntimeError(lang('Previous file preparation still pending. Retry shortly.',
+                                '上次启动的文件仍在写入，请稍后重试。'))
+    preparation=ctx.slay_file_preparation=asyncio.create_task(asyncio.to_thread(prepare_files,*args))
+    try:
+        return await asyncio.shield(preparation)
+    except asyncio.CancelledError:
+        if getattr(ctx,'slay_cancelled_preparation',None) is not asyncio.current_task():
+            await preparation
+        else:
+            # No hotkeys, battle receipts, or SC2 process exist yet. The worker
+            # only returns a map and has no continuation that could launch it.
+            def finished(job):
+                if not job.cancelled() and job.exception():
+                    LOG.warning('Cancelled mission file preparation failed: %s',job.exception())
+            preparation.add_done_callback(finished)
+        raise
 
 def refresh_native_feature_snapshot(s,ctx,mission_id):
     """New games read current purchases; consumed potion receipts remain frozen."""
@@ -351,17 +396,23 @@ async def _launch_once(ctx,mission_id):
                     from slay_game_init import check_barrier_deadline, barrier_watchdog_trace
                     check_barrier_deadline(ai)
                     barrier_watchdog_trace(ai)
-                    if ai.slay_barrier_running:return
+                    if ai.slay_barrier_running:
+                        _progress(ctx,'')
+                        return
                     if ai.slay_barrier_failed:continue  # Keep the watchdog for an explicit retry.
-                elif ai.setup_done:return  # Non-Dehaka launches retain their existing flow.
+                elif ai.setup_done:
+                    _progress(ctx,'')
+                    return
             elapsed=int(time.monotonic()-started)
-            if elapsed>=15 and time.monotonic()-last_log>=5.0:
+            if elapsed>=5 and time.monotonic()-last_log>=5.0:
                 last_log=time.monotonic()
+                if not getattr(ctx,'slay_cancelled_preparation',None):
+                    _progress(ctx,ctx.slay_launch_stage,elapsed)
                 LOG.info('Mission launch still pending after %s seconds: %s',elapsed,ctx.slay_launch_stage)
     watch=asyncio.create_task(monitor())
     try:
         install_process_runtime()
-        stage(ctx,lang('Preparing mission files','正在准备地图和模组'))
+        stage(ctx,lang('Preparing mission files','正在准备地图和模组'),preparing=True)
         refresh_native_feature_snapshot(s,ctx,mission_id)
         with read_scope(ctx):
             physical=launch_mission(ctx,mission_id)
@@ -375,11 +426,15 @@ async def _launch_once(ctx,mission_id):
                 plan = deployment(s, ctx)
         # Compression, filesystem traversal and file replacement can take minutes
         # on a first launch. Keep them away from UI and websocket heartbeats.
-        preparation=asyncio.create_task(asyncio.to_thread(prepare_files,s,physical,variant,budget,plan))
-        try:map_settings=await asyncio.shield(preparation)
-        except asyncio.CancelledError:
-            await preparation
-            raise
+        map_settings=await _prepare_map(ctx,s,physical,variant,budget,plan)
+        if s.enabled(ctx):
+            stage(ctx,lang('Preparing hotkey profile','正在准备快捷键配置'),preparing=True)
+            from slay_hotkey_profiles import prepare_for_launch
+            profile_job=asyncio.create_task(asyncio.to_thread(prepare_for_launch))
+            profile_session,interrupted=await _await_profile_task(profile_job)
+            if interrupted:raise asyncio.CancelledError()
+        # Cancellation ends here, before any battle receipt is allocated.
+        ctx.slay_launch_cancel_token=None
         # Give each attempt a distinct receipt, including retries of the same seed and map.
         ctx.slay_kh_attempt=time.time_ns()
         ai=c.ArchipelagoBot(ctx,mission_id)
@@ -387,12 +442,6 @@ async def _launch_once(ctx,mission_id):
         begin_attempt(s,ctx,mission_id,ai.slay_floor_token if s.endless_mode(ctx) else None)
         from slay_game_init import prime_barrier
         prime_barrier(ai,physical)
-        if s.enabled(ctx):
-            stage(ctx,lang('Preparing hotkey profile','正在准备快捷键配置'))
-            from slay_hotkey_profiles import prepare_for_launch
-            profile_job=asyncio.create_task(asyncio.to_thread(prepare_for_launch))
-            profile_session,interrupted=await _await_profile_task(profile_job)
-            if interrupted:raise asyncio.CancelledError()
         stage(ctx,lang('Starting SC2 and connecting to its local API','正在启动星际2并连接本地接口'))
         await launcher_window_state(ctx,True)
         with c.DllDirectory(None):
@@ -440,6 +489,13 @@ async def _launch_once(ctx,mission_id):
                 '\n可以从旅程页面重新进入同一关。原生战斗存档仍保存在磁盘上。')
         native_failure=startup.get('diagnostics') if startup else None
         ctx.slay_error_diagnostics=native_failure or {'error':repr(exc),'stage':failed}
+        native_error=(startup or {}).get('native_error')
+        if native_error:
+            ctx.slay_error_diagnostics['native_error']=native_error
+            if native_error.get('error_type')=='e_errorIdMemory':
+                message+=lang(
+                    '\nStarCraft II reported an out-of-memory error. Close unused apps and check available disk space for the Windows page file before retrying.',
+                    '\n星际 II 报告内存不足。请关闭不用的程序，确认 Windows 分页文件所在磁盘有足够空间，再重试本关。')
         import traceback
         ctx.slay_error_diagnostics['launcher_traceback']=traceback.format_exc()
         ctx.slay_show_launch_diagnostics=True
@@ -450,6 +506,8 @@ async def _launch_once(ctx,mission_id):
         await launcher_window_state(ctx,False)
         ctx.gui_error(title,message)
     finally:
+        ctx.slay_launch_cancel_token=None
+        ctx.slay_cancelled_preparation=None
         watch.cancel()
         _,cleanup_interrupted=await _await_profile_task(asyncio.gather(watch,return_exceptions=True))
         restore_interrupted=False

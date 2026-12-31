@@ -41,6 +41,7 @@ def confirm_draft(s, ctx, draft, baseline=None):
 
     def action():
         # Preserve rewards and inventory copies earned while the room was open.
+        __import__('slay_relic_expansion').punch_card(s, ctx, migrated, candidate['loadouts'])
         genetics.state(s, ctx)['loadouts'] = deepcopy(candidate['loadouts'])
         genetics.state(s, ctx)['gene_loadouts'] = deepcopy(candidate['gene_loadouts'])
         return True, L('改造已确认；下次启动关卡时应用。')

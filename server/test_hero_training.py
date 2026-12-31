@@ -45,7 +45,7 @@ class HeroAutocastTests(unittest.TestCase):
         cls.catalog = ET.parse(root / "GameData/ZZZHeroTraining.xml")
         cls.cards = ET.parse(root / "Scripts/HeroTrainingCards.xml")
 
-    def test_auto_pages_have_one_scheduler_and_correct_defaults(self):
+    def test_auto_pages_route_history_only_orders_and_preserve_defaults(self):
         gate = self.catalog.find("CValidatorUnitCompareBehaviorCount[@id='HTScheduled']")
         self.assertEqual(gate.find("WhichUnit").get("Value"), "Caster")
         self.assertEqual([gate.find(name).get("value") for name in ("Behavior", "Compare", "Value")],
@@ -67,8 +67,20 @@ class HeroAutocastTests(unittest.TestCase):
                     flags = {f.get("index"): f.get("value") for f in ability.findall("Flags")}
                     self.assertEqual(flags["AutoCast"], "1")
                     self.assertEqual(flags["AutoCastOn"], "0" if link in off else "1")
-                    self.assertEqual([v.get("value") for v in ability.findall("AutoCastValidatorArray")],
-                                     ["HTScheduled"])
+                    checks = [v.get("value") for v in ability.findall("AutoCastValidatorArray")]
+                    if prefix == "HTS" or link == "HTK22":
+                        self.assertEqual(checks, ["HTScheduled"])
+                    else:
+                        self.assertNotIn("HTScheduled", checks)
+                        slot = next(b.get("Requirements")[3:-5] for b in buttons
+                                    if b.get("AbilCmd").split(",")[0] == link)
+                        self.assertEqual(checks, ["HTKAutoCheck" + slot])
+                        combined = self.catalog.find(f"CValidatorCombine[@id='{checks[0]}']")
+                        self.assertIn("HTAutoLearned" + slot, [v.get("value") for v in combined.findall("CombineArray")])
+                        self.assertGreater(float(ability.find("AutoCastRange").get("value")), 0)
+                        for check in checks:
+                            self.assertTrue(any(n.tag.startswith("CValidator")
+                                                for n in self.catalog.findall(f"*[@id='{check}']")))
 
     def test_kerrigan_morphs_block_extra_casts(self):
         self.assertIsNotNone(self.cards.find("CUnit[@id='AP_K5KerriganPsiStrike']/BehaviorArray[@Link='HTKMoving']"))
@@ -372,6 +384,50 @@ class KerriganCardTests(unittest.TestCase):
             for flag, tab in [('HTK21Ready','HTAuto'), ('HTKBase36','HTPass'), ('APRogueRelicIceCount','HTAuto')]:
                 self.assertTrue(self.shown(main.find(f"LayoutButtons[@SubmenuCardId='{tab}']"), {'HTKMode',flag}))
 
+    def test_lotv_kerrigan_uses_one_player_catalog(self):
+        # LotV imports Player both directly and through TradeSystem. Triggers
+        # also imports it via Patches. Redirecting just the first path loads
+        # the same K5 AbilArray twice and invalidates an in-game comparison.
+        import re
+        import slay_mapcache as cache
+        root = self.ap.parents[3]
+        maps = root / 'Maps/ArchipelagoCampaign/LotV'
+        if not maps.is_dir() or not (root / 'Mods/ArchipelagoTriggers.SC2Mod').is_dir():
+            self.skipTest('Editable campaign dependencies not installed')
+        pattern = rb'Mods\\(?:[A-Za-z0-9_]+\\)*Archipelago[A-Za-z0-9_]+\.SC2Mod'
+        def links(doc, member):
+            data = cache._runtime_dependencies((doc/member).read_bytes()).replace(b'/',b'\\')
+            return {name.decode() for name in re.findall(pattern,data)}
+        for mission in ('ap_sky_shield','ap_temple_of_unification','ap_the_host'):
+            seen = set()
+            pending = [maps / (mission + '.SC2Map')]
+            while pending:
+                doc = pending.pop()
+                refs = links(doc,'DocumentInfo')
+                self.assertEqual(refs,links(doc,'DocumentHeader'),doc.name)
+                for ref in refs - seen:
+                    seen.add(ref)
+                    pending.append(root / 'Mods' / ref.split('\\')[-1])
+            self.assertEqual({p for p in seen if p.endswith('\\ArchipelagoPlayer.SC2Mod')},
+                             {r'Mods\SlayZhCNRuntime\ArchipelagoPlayer.SC2Mod'})
+
+    def test_epilogue_morph_is_not_loaded_into_the_k5_ability_chain(self):
+        from xml.etree import ElementTree as ET
+        import slay_mapcache as cache
+        obsolete = 'GameData/PlayerSummons/AmonKerriganOverride.xml'
+        index = self.ap.parents[3] / 'Mods/ArchipelagoTriggers.SC2Mod/Base.SC2Data/GameData.xml'
+        fixture = (f'<Includes><Catalog path="{obsolete}" />'
+                   '<Catalog path="GameData/PlayerSummons/UnitData.xml"/></Includes>').encode()
+        def paths(data):
+            return [e.get('path').replace('\\', '/') for e in ET.fromstring(data).findall('Catalog')]
+        windows = fixture.replace(obsolete.encode(), obsolete.replace('/', '\\').encode())
+        for raw in (fixture, windows, index.read_bytes() if index.exists() else fixture):
+            fixed = cache._isolate_kerrigan_morphs(raw)
+            self.assertEqual(paths(fixed), [p for p in paths(raw) if p != obsolete])
+            self.assertNotIn(obsolete, paths(fixed))
+            self.assertEqual(cache._isolate_kerrigan_morphs(fixed), fixed)
+        self.assertNotIn('AP_PS_AmonNormalKerrigan', (self.ap / 'APRogue.galaxy').read_text('utf8'))
+
     def test_merged_native_layouts(self):
         from xml.etree import ElementTree as ET
         from itertools import product
@@ -381,14 +437,21 @@ class KerriganCardTests(unittest.TestCase):
         triggers = mods / 'ArchipelagoTriggers.SC2Mod'
         if not (player / cache._PLAYER_UNITS).is_file() or not (triggers / cache._ROYAL_RELICS).is_file():
             self.skipTest('Editable SC2 player and trigger mods not installed')
-        merged = ET.fromstring(cache._training_kerrigan((player / cache._PLAYER_UNITS).read_bytes()))
+        source = (player / cache._PLAYER_UNITS).read_bytes()
+        merged = ET.fromstring(cache._training_kerrigan(source))
         blink = ET.fromstring(cache._stukov_nest_catalog((triggers / cache._ROGUE_CATALOG).read_bytes(), cache._ROGUE_CATALOG))
         stim = ET.fromstring(cache._stukov_lab_units((triggers / cache._ROYAL_RELICS).read_bytes(), cache._ROYAL_RELICS))
+        shared = set()
         for name in self.units:
             layers = [doc.find(f"CUnit[@id='{name}']") for doc in (merged, blink, stim)]
             abilities = [a.get('Link') for u in layers for a in u.findall('AbilArray')]
-            self.assertLessEqual(len(abilities), 32)
+            shared.update(abilities)
+            self.assertEqual(len(abilities), 31 if name.endswith('PsiStrike') else 30)
             self.assertEqual(len(abilities), len(set(abilities)))
+            self.assertEqual([a.get('index') for a in layers[0].findall('AbilArray')],
+                             [str(i) for i in range(len(abilities))])
+            self.assertTrue({'APRogueBlink', 'APRogueRelicIceStim', 'KtPower', 'move', 'stop',
+                             *(f'HTK{i}' for i in range(13, 23))} <= set(abilities))
             pages = {}
             for unit in layers:
                 for i, card in enumerate(unit.findall('CardLayouts')):
@@ -415,6 +478,14 @@ class KerriganCardTests(unittest.TestCase):
                     # Both relics must remain usable even before an ultimate is learned.
                     self.assertTrue(any(b.get('SubmenuCardId')=='ULT1' and self.shown(b,flags) for b in pages[0]))
                     self.assertTrue(any(b.get('Face')=='APRogueRelicIceStim' and self.shown(b,flags) for b in pages[1]))
+        # A 31st ability on the base form can be the 33rd across the shared
+        # morph chain, even when none of the three forms exceeds 31 alone.
+        self.assertEqual(len(shared), 32)
+        self.assertTrue({'AP_K5KerriganMorph', 'AP_K5KerriganUnburrow'} <= shared)
+        marker = b'<CUnit id="AP_K5Kerrigan">'
+        overflow = source.replace(marker, marker+b'<AbilArray Link="Overflow"/>', 1)
+        with self.assertRaisesRegex(ValueError, 'Invalid Kerrigan ability layout'):
+            cache._training_kerrigan(overflow)
 
     def test_training_shortcuts_are_unique_per_page(self):
         import slay_kerrigan_combat as combat

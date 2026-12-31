@@ -1,0 +1,483 @@
+// Seven Curses tactical supplies, injected with the existing six-slot HUD.
+int nmPlayer;
+void NMAdd(int n);
+bool NMHas(int n);
+bool NMBoss(unit u);
+bool NMHome(unit u);
+bool APRG_RelicDefense(string link);
+bool APRG_PotionStartSpawnQueue(int kind, int quantity, point p, fixed now);
+void SFTrainingPulse();
+fixed nsRequisitionUntil;
+fixed nsBeaconUntil;
+fixed nsBufferUntil;
+fixed nsWaveUntil;
+fixed nsWaveTick;
+int nsBufferGeneration;
+fixed nsReplayAt;
+bool nsCommitted;
+bool nsPlaying;
+int nsReplayKind;
+int nsReplayQuantity;
+point nsReplayPoint;
+point nsReplayEntry;
+unit nsReplayTarget;
+unitgroup nsWaveGroup;
+unitgroup nsSerumGroup;
+trigger nsLeech;
+fixed nsVisualNext;
+int[10] nsKind;
+point[10] nsSpot;
+unit[10] nsDecoy;
+fixed[10] nsNext;
+fixed[10] nsEnd;
+fixed[10] nsDamage;
+trigger nsFast;
+fixed nsFastUntil;
+
+// The general potion clock runs only once a second. Grounding lasts 0.4s
+// between pulses, and the lance must land exactly 1.5s after targeting.
+// Only run the short clock while one of these fields is actually active.
+void NSTick(int player,fixed now);
+bool NSFastTick(bool test,bool run){
+    fixed now=GameGetMissionTime();
+    if(!run){return true;}
+    NSTick(nmPlayer,now);
+    if(now>=nsFastUntil){TriggerEnable(nsFast,false);}
+    return true;
+}
+void NSArmClock(fixed until){
+    nsFastUntil=MaxF(nsFastUntil,until+0.5);
+    if(nsFast==null){
+        nsFast=TriggerCreate("NSFastTick");
+        TriggerAddEventTimePeriodic(nsFast,0.0625,c_timeGame);
+    }
+    TriggerEnable(nsFast,true);
+}
+
+int NSStock(){
+    int i;
+    int count=0;
+    for(i=0;i<6;i+=1){
+        if(!g_aprgPotionUsed[i] && NSFine(g_aprgPotionType[i])){count+=1;}
+    }
+    return count;
+}
+
+bool NSFree(unit u){
+    string k;
+    if(GameGetMissionTime()>=nsBufferUntil||u==null){return false;}
+    k="NSFree"+IntToString(UnitGetTag(u));
+    if(DataTableGetInt(true,k)==nsBufferGeneration){return false;}
+    DataTableSetInt(true,k,nsBufferGeneration);
+    return true;
+}
+
+fixed NSValue(unit u,int prop){return UnitGetPropertyFixed(u,prop,c_unitPropCurrent);}
+bool NSStructure(unit u){return UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure);}
+bool NSLeader(unit u){return UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeHeroic)||NMBoss(u);}
+bool NSEnemy(unit u){
+    return u!=null && UnitIsAlive(u) && !APRG_IsSlayDamageProtected(u) && !APRG_IsRakShirObjectiveUnit(u) &&
+        UnitFilterMatch(u,nmPlayer,UnitFilterStr("Enemy;Dead,Missile,Hidden,Invulnerable,Stasis"));
+}
+
+void NSBuff(unit u,string name,fixed seconds){
+    if(!UnitHasBehavior(u,name)){UnitBehaviorAdd(u,name,u,1);}
+    UnitBehaviorSetDuration(u,name,seconds);
+    UnitBehaviorSetDurationRemaining(u,name,seconds);
+}
+
+void NSHit(unit u,fixed amount){
+    unit caster=g_aprgPotionTargetCaster;
+    if(!NSEnemy(u)){return;}
+    if(caster==null || !UnitIsAlive(caster)){
+        if(APRG_PotionEnsureNativeCaster(nmPlayer)){caster=g_aprgPotionTargetCaster;}
+        else{caster=APRG_FindPlayerHomeStructure(nmPlayer);}
+    }
+    UnitDamage(caster,"NSHit",u,amount);
+}
+
+void NSBurst(unit u){
+    unitgroup g;
+    unit v;
+    int i;
+    point p;
+    fixed now=GameGetMissionTime();
+    if(now>=nsBeaconUntil || u==null || UnitGetOwner(u)!=nmPlayer){return;}
+    p=UnitGetPosition(u);
+    if(now>=nsVisualNext){
+        PlayerCreateEffectPoint(nmPlayer,"SpireTacticalBombImpact",p);
+        PlayerCreateEffectPoint(nmPlayer,"NSFlash5",p);
+        nsVisualNext=now+0.0625;
+    }
+    g=UnitGroup(null,c_playerAny,RegionCircle(p,5.0),UnitFilterStr("-;Dead,Missile,Hidden,Invulnerable"),0);
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+        v=UnitGroupUnit(g,i);
+        if(!NSEnemy(v)){continue;}
+        if(!NSStructure(v)&&!NSLeader(v)){NSBuff(v,"NSStun",1.5);}
+        NSHit(v,80.0);
+    }
+}
+
+void NSHeal(unit u,fixed fraction){
+    fixed max=NSValue(u,c_unitPropShieldsMax);
+    SpireTacticalHeal(u,fraction,0.0);
+    if(max>0.0){UnitSetPropertyFixed(u,c_unitPropShields,MinF(max,NSValue(u,c_unitPropShields)+fraction*max));}
+}
+
+void NSAim(int kind,point at,unit target){
+    if(nsCommitted||nsPlaying||!NMHas(63)){return;}
+    nsReplayKind=kind; nsReplayPoint=at; nsReplayTarget=target; nsReplayEntry=g_spireTacticalBombEntry;
+    if(at==null && target!=null){nsReplayPoint=UnitGetPosition(target);}
+}
+
+void NSCommit(int player,int slot){
+    int i;
+    if(!nsCommitted && player==nmPlayer && NMHas(63) && nsReplayKind==g_aprgPotionType[slot]){
+        nsCommitted=true;
+        nsReplayAt=GameGetMissionTime()+90.0;
+        // The two resource-conversion supplies have already paid their cost.
+        // Snapshot the original spawn queue, never charge the new bank on replay.
+        if(nsReplayKind==17 || nsReplayKind==18){
+            for(i=0;i<6;i+=1){
+                if(g_aprgPotionQueueKind[i]==nsReplayKind){
+                    nsReplayQuantity=g_aprgPotionQueueTotal[i];
+                    nsReplayPoint=g_aprgPotionQueuePoint[i];
+                    break;
+                }
+            }
+        }
+    }
+}
+
+void NSReplay(int player){
+    int k=nsReplayKind;
+    point before=g_spireTacticalBombEntry;
+    unitgroup g;
+    unit v;
+    int i;
+    nsReplayAt=0.0;
+    if(k==17 || k==18){
+        APRG_PotionStartSpawnQueue(k,nsReplayQuantity,nsReplayPoint,GameGetMissionTime());
+        return;
+    }
+    if(k==3 || k==4 || k==5 || k==13){
+        g=UnitGroup(null,player,RegionEntireMap(),UnitFilterStr("-;Dead,Structure,Missile,Hidden"),0);
+        for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){NSHeal(UnitGroupUnit(g,i),0.35);}
+        return;
+    }
+    nsPlaying=true;
+    g_spireTacticalBombEntry=nsReplayEntry;
+    if(nsReplayTarget!=null && (!UnitIsAlive(nsReplayTarget) || DistanceBetweenPoints(UnitGetPosition(nsReplayTarget),nsReplayPoint)>2.0)){
+        nsReplayTarget=null;
+        g=UnitGroup(null,c_playerAny,RegionCircle(nsReplayPoint,2.0),UnitFilterStr("-;Dead,Missile,Hidden"),0);
+        for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+            v=UnitGroupUnit(g,i);
+            if((k==16 && NSEnemy(v)) || (k!=16 && UnitGetOwner(v)==player)){nsReplayTarget=v;break;}
+        }
+    }
+    if((k!=15 && k!=16 && k!=2851 && k!=2853)||nsReplayTarget!=null){
+        APRG_PotionActivate(player,k,nsReplayPoint,nsReplayTarget);
+    }
+    g_spireTacticalBombEntry=before;
+    nsPlaying=false;
+}
+
+bool NSDrain(bool testConds,bool runActions){
+    unit h=EventUnitDamageSourceUnit();
+    string kind;
+    if(!runActions || h==null || !UnitIsAlive(h) || UnitGetOwner(h)!=nmPlayer || !UnitHasBehavior(h,"NSSerum") || EventUnitDamageAmount()<=0.0){return true;}
+    if(!UnitFilterMatch(EventUnit(),nmPlayer,UnitFilterStr("Enemy;-"))){return true;}
+    if(EventUnitDamageEffect()==""||!CatalogEntryIsValid(c_gameCatalogEffect,EventUnitDamageEffect())){return true;}
+    kind=CatalogFieldValueGet(c_gameCatalogEffect,EventUnitDamageEffect(),"Kind",nmPlayer);
+    if(kind=="Melee" || kind=="Ranged" || kind=="Splash"){SpireTacticalHeal(h,0.0,EventUnitDamageAmount()*0.15);}
+    return true;
+}
+
+void NSSerum(unit u){
+    fixed life=NSValue(u,c_unitPropLife);
+    fixed extra=NSValue(u,c_unitPropLifeMax)*0.5;
+    fixed total=NSValue(u,c_unitPropShieldsMax);
+    string key="NSExtra"+IntToString(UnitGetTag(u));
+    fixed base=MaxF(0.0,total-DataTableGetFixed(true,key));
+    if(nsSerumGroup==null){nsSerumGroup=UnitGroupEmpty();}
+    if(nsLeech==null){
+        nsLeech=TriggerCreate("NSDrain");
+        TriggerAddEventUnitDamaged(nsLeech,null,c_unitDamageTypeAny,c_unitDamageEither,null);
+    }
+    if(UnitGroupCount(nsSerumGroup,c_unitCountAll)==0){TriggerEnable(nsLeech,true);}
+    UnitGroupAdd(nsSerumGroup,u);
+    DataTableSetFixed(true,key,extra);
+    UnitSetPropertyFixed(u,c_unitPropLife,MaxF(1.0,life*0.75));
+    life=MinF(base,NSValue(u,c_unitPropShields));
+    UnitSetPropertyFixed(u,c_unitPropShieldsMax,base+extra);
+    UnitSetPropertyFixed(u,c_unitPropShields,life+extra);
+    NSBuff(u,"NSSerum",20.0);
+}
+
+void NSGlobal(int kind){
+    int i;
+    int kills=0;
+    int owner=nmPlayer;
+    unitgroup g;
+    unit u;
+    bool enemy=kind==3009 || kind==3014;
+    bool tower;
+    if(enemy){owner=c_playerAny;}
+    g=UnitGroup(null,owner,RegionEntireMap(),UnitFilterStr("-;Dead,Missile,Hidden"),0);
+    if(kind==3009){nsWaveUntil=GameGetMissionTime()+20.0;nsWaveGroup=UnitGroupEmpty();}
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(enemy && !NSEnemy(u)){continue;}
+        if(kind==3001 && NSStructure(u) && !libNtve_gf_UnitIsUnderConstruction(u)){
+            tower=APRG_RelicDefense(UnitGetType(u));
+            if(tower || NMHome(u)){NSBuff(u,"NSIron",20.0);}
+            if(tower){NSBuff(u,"NSFlurry",20.0);}
+        }
+        if(kind==3002){NSBuff(u,"NSArmor",8.0);}
+        if(kind==3003){NSHeal(u,0.35);NSBuff(u,"NSDampen",12.0);}
+        if(kind==3009){
+            NSBuff(u,"NSWave",20.0);
+            if(NSValue(u,c_unitPropShieldsMax)>0.0){
+                UnitSetPropertyFixed(u,c_unitPropShields,0.0);
+                UnitGroupAdd(nsWaveGroup,u);
+            }
+        }
+        if(kind==3014 && !NSLeader(u) && NSValue(u,c_unitPropLifeMax)<=160.0){
+            NSHit(u,130.0);if(!UnitIsAlive(u)){kills+=1;}
+        }
+        if(kind==3019 && UnitFilterMatch(u,nmPlayer,UnitFilterStr("-;Worker,Structure,UnderConstruction,Stasis,Invulnerable")) &&
+            (UnitTypeGetProperty(UnitGetType(u),c_unitPropSuppliesUsed)>0.0 || UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeHeroic) || UnitAbilityExists(u,"attack"))){NSSerum(u);}
+    }
+    if(kills>0){
+        PlayerModifyPropertyInt(nmPlayer,c_playerPropMinerals,c_playerPropOperAdd,MinI(50,kills)*15);
+        PlayerModifyPropertyInt(nmPlayer,c_playerPropVespene,c_playerPropOperAdd,MinI(50,kills)*5);
+    }
+}
+
+bool NSLocal(int kind,point at){
+    unitgroup g;
+    int i;
+    unit u;
+    unit best;
+    fixed hp=0.0;
+    fixed radius=8.0;
+    if(kind==3006){radius=7.0;}
+    if(kind==3013){radius=5.0;}
+    g=UnitGroup(null,c_playerAny,RegionCircle(at,radius),UnitFilterStr("-;Dead,Hidden,Missile,Invulnerable"),0);
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(!NSEnemy(u)){continue;}
+        if(kind==3006){NSBuff(u,"NSCorrode",30.0);}
+        if(kind==3007 && !NSStructure(u) && (NSLeader(u)||UnitFilterMatch(u,nmPlayer,UnitFilterStr("Massive;-"))||UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeArmored))){
+            if(NSValue(u,c_unitPropLifeMax)>hp){hp=NSValue(u,c_unitPropLifeMax);best=u;}
+        }
+        if(kind==3013 && !NSStructure(u)){
+            if(NSLeader(u)){NSBuff(u,"NSFreeze",5.0);}
+            else{NSBuff(u,"NSFreeze",12.0);}
+        }
+    }
+    if(kind==3007){
+        if(best==null){return false;}
+        NSBuff(best,"NSMark",30.0);at=UnitGetPosition(best);
+    }
+    if(kind==3006){
+        PlayerCreateEffectPoint(nmPlayer,"NSFlash7",at);
+        PlayerCreateEffectPoint(nmPlayer,"KtBurst",at);
+    }
+    else if(kind==3013){
+        PlayerCreateEffectPoint(nmPlayer,"NSFlash5",at);
+        PlayerCreateEffectPoint(nmPlayer,"SpireTacticalEMP",at);
+    }
+    else{PlayerCreateEffectPoint(nmPlayer,"SpireTacticalEMP",at);}
+    return true;
+}
+
+
+void NSReveal(unit u,fixed seconds){
+    int i;
+    string a;
+    NSBuff(u,"NSExpose",seconds);
+    // Use the unit's actual morph, so it keeps upgrades and the right model.
+    // Targets without a legal surface form remain detectable by the flare.
+    if(!UnitTestState(u,c_unitStateBuried) || NSStructure(u)){return;}
+    for(i=0;i<UnitAbilityCount(u);i+=1){
+        a=UnitAbilityGet(u,i);
+        if(!StringContains(a,"Burrow",c_stringAnywhere,c_stringNoCase)){continue;}
+        if(!StringContains(a,"Unburrow",c_stringAnywhere,c_stringNoCase) &&
+            StringSub(a,StringLength(a)-1,StringLength(a))!="Up"){continue;}
+        if(UnitOrderCount(u)>0 && AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u,0)))==a){return;}
+        UnitIssueOrder(u,Order(AbilityCommand(a,0)),c_orderQueueReplace);
+        return;
+    }
+}
+
+// Bounded jobs share one timer and their own interval gates.
+void NSField(int j,fixed now){
+    unitgroup g;
+    int i;
+    int k=nsKind[j];
+    point p=nsSpot[j];
+    point dest;
+    fixed dist;
+    fixed radius=8.0;
+    fixed left=nsEnd[j]-now;
+    unit u;
+    fixed hp;
+    bool stop=now>=nsEnd[j];
+    bool tick=now>=nsDamage[j];
+    nsNext[j]=now+0.25;
+    if(k==3008){
+        if(!UnitIsAlive(nsDecoy[j])){stop=true;}
+        if(stop){
+            radius=5.0;
+            PlayerCreateEffectPoint(nmPlayer,"NSFlash5",p);
+            PlayerCreateEffectPoint(nmPlayer,"SpireTacticalBombImpact",p);
+            if(UnitIsAlive(nsDecoy[j])){UnitKill(nsDecoy[j]);}
+            nsDecoy[j]=null;
+        }
+        else{radius=10.0;nsNext[j]=now+1.0;}
+    }
+    if(k==3010){radius=4.0;PlayerCreateEffectPoint(nmPlayer,"NSLance",p);}
+    if(k==3011){radius=12.0;nsNext[j]=now+0.5;}
+    if(k==3012){radius=6.0;}
+    if(k==3015 && stop){PlayerCreateEffectPoint(nmPlayer,"SpireTacticalEMP",p);}
+    if(stop){
+        nsKind[j]=0;
+        nsSpot[j]=null;
+        // The final pulse is an impact only. Never renew an expired area aura.
+        if(k==3011 || k==3012){return;}
+    }
+    else{nsNext[j]=MinF(nsNext[j],nsEnd[j]);}
+    if(tick){nsDamage[j]+=1.0;}
+    g=UnitGroup(null,c_playerAny,RegionCircle(p,radius),UnitFilterStr("-;Dead,Missile,Hidden"),0);
+    for(i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1){
+        u=UnitGroupUnit(g,i);
+        if(k==3011 && UnitGetOwner(u)==nmPlayer){NSBuff(u,"NSLight",MinF(0.65,left));}
+        if(!NSEnemy(u)){continue;}
+        if(k==3008){
+            if(stop){NSHit(u,300.0);}
+            else if(!NSStructure(u)&&UnitAbilityExists(u,"attack")){
+                UnitIssueOrder(u,OrderTargetingUnit(AbilityCommand("attack",0),nsDecoy[j]),c_orderQueueReplace);
+            }
+        }
+        if(k==3010){
+            hp=NSValue(u,c_unitPropLifeMax);
+            if(hp>1500.0 && (NSLeader(u)||UnitFilterMatch(u,nmPlayer,UnitFilterStr("Massive;-")))){
+                NSBuff(u,"NSStun",4.0);NSHit(u,600.0+MinF(2500.0,0.20*hp));
+            }
+            else{NSHit(u,600.0);}
+        }
+        if(k==3011){NSReveal(u,MinF(0.65,left));}
+        if(k==3012 && !NSStructure(u)){
+            NSBuff(u,"NSGravity",MinF(0.4,left));
+            if(UnitTestPlane(u,c_planeAir)){NSBuff(u,"NSGround",MinF(0.4,left));}
+        }
+        if(k==3015){
+            if(!stop && NSLeader(u)){NSBuff(u,"NSPull",MinF(0.4,left));}
+            else if(!stop && !NSStructure(u)){
+                dist=DistanceBetweenPoints(p,UnitGetPosition(u));
+                if(dist>0.4){
+                    dest=PointWithOffsetPolar(p,MaxF(0.35,dist-1.1),AngleBetweenPoints(p,UnitGetPosition(u)));
+                    if(UnitTestPlane(u,c_planeAir)||PointPathingPassable(dest)){UnitSetPosition(u,dest,false);}
+                }
+            }
+            if(tick){NSHit(u,45.0);}
+            if(stop){NSHit(u,250.0);}
+        }
+    }
+}
+
+bool NSStart(int k,point p){
+    int j;
+    fixed now=GameGetMissionTime();
+    unit tower;
+    for(j=0;j<10;j+=1){if(nsKind[j]==0){break;}}
+    if(j>=10){return false;}
+    nsNext[j]=now;nsDamage[j]=now+1.0;
+    if(k==3008){
+        if(!PointPathingPassable(p)){return false;}
+        tower=UnitGroupUnit(UnitCreate(1,"AP_AutoTurret",0,nmPlayer,p,270.0),1);
+        if(tower==null){return false;}
+        nsDecoy[j]=tower;p=UnitGetPosition(tower);
+        UnitSetPropertyFixed(tower,c_unitPropLifeMax,4000.0);
+        UnitSetPropertyFixed(tower,c_unitPropLife,4000.0);
+        NSBuff(tower,"NSDecoy",35.0);
+        SpireTacticalLife(tower,"AP_AutoTurretTimedLife",35.0);
+        PlayerCreateEffectPoint(nmPlayer,"SpireRyLanding",p);
+        nsEnd[j]=now+35.0;
+    }
+    if(k==3010){
+        nsNext[j]=now+1.5;nsEnd[j]=nsNext[j];
+        PlayerCreateEffectPoint(nmPlayer,"NSWarning",p);
+    }
+    if(k==3011){nsEnd[j]=now+45.0;PlayerCreateEffectPoint(nmPlayer,"NSFlare",p);}
+    if(k==3012){nsEnd[j]=now+12.0;PlayerCreateEffectPoint(nmPlayer,"NSAnchor",p);}
+    if(k==3015){nsEnd[j]=now+6.0;PlayerCreateEffectPoint(nmPlayer,"NSHole",p);}
+    nsKind[j]=k;nsSpot[j]=p;
+    NSArmClock(nsEnd[j]);
+    if(k!=3010){NSField(j,now);}
+    return true;
+}
+
+bool NSUse(int player,int kind,point at){
+    fixed now=GameGetMissionTime();
+    unit home;
+    if(player!=nmPlayer || player<=0){return false;}
+    if(APRG_PotionNeedsTarget(kind) && (at==null || !RegionContainsPoint(RegionPlayableMap(),at))){return false;}
+    if(kind==3006 || kind==3007 || kind==3013){return NSLocal(kind,at);}
+    if(kind==3008 || kind==3010 || kind==3011 || kind==3012 || kind==3015){return NSStart(kind,at);}
+    if(kind==3002 || kind==3005){NMAdd(3);}
+    if(kind==3004){nsBeaconUntil=now+20.0;}
+    else if(kind==3005){nsBufferUntil=now+25.0;nsBufferGeneration+=1;}
+    else if(kind==3016){
+        PlayerModifyPropertyInt(player,c_playerPropMinerals,c_playerPropOperAdd,600);
+        PlayerModifyPropertyInt(player,c_playerPropVespene,c_playerPropOperAdd,300);
+        nsRequisitionUntil=now+20.0;SFTrainingPulse();
+    }
+    else if(kind==3001 || kind==3002 || kind==3003 || kind==3009 || kind==3014 || kind==3019){
+        NSGlobal(kind);
+        if(kind==3009 || kind==3019){NSArmClock(now+20.0);}
+    }
+    else{return false;}
+    home=APRG_FindPlayerHomeStructure(player);
+    if(home!=null){
+        if(kind==3003 || kind==3019){PlayerCreateEffectPoint(player,"SpireTacticalMedFlash",UnitGetPosition(home));}
+        else if(kind==3009 || kind==3014){PlayerCreateEffectPoint(player,"SpireTacticalEMP",UnitGetPosition(home));}
+        else{PlayerCreateEffectPoint(player,"SpireTacticalRecallIn",UnitGetPosition(home));}
+    }
+    return true;
+}
+
+void NSTick(int player,fixed now){
+    int i;
+    unit u;
+    string key;
+    fixed base;
+    if(player!=nmPlayer || player<=0){return;}
+    if(nsReplayAt>0.0 && now>=nsReplayAt){NSReplay(player);}
+    for(i=0;i<10;i+=1){if(nsKind[i]!=0 && now>=nsNext[i]){NSField(i,now);}}
+    if(now<nsWaveTick){return;}
+    nsWaveTick=now+0.25;
+    if(now>=nsWaveUntil){nsWaveGroup=null;}
+    if(nsWaveGroup!=null){
+        for(i=UnitGroupCount(nsWaveGroup,c_unitCountAll);i>0;i-=1){
+            u=UnitGroupUnit(nsWaveGroup,i);
+            if(!UnitIsAlive(u)||!UnitHasBehavior(u,"NSWave")){UnitGroupRemove(nsWaveGroup,u);}
+            else if(NSValue(u,c_unitPropShields)>0.0){UnitSetPropertyFixed(u,c_unitPropShields,0.0);}
+        }
+    }
+    if(nsSerumGroup!=null){
+        for(i=UnitGroupCount(nsSerumGroup,c_unitCountAll);i>0;i-=1){
+            u=UnitGroupUnit(nsSerumGroup,i);
+            if(UnitIsAlive(u)&&UnitHasBehavior(u,"NSSerum")){continue;}
+            key="NSExtra"+IntToString(UnitGetTag(u));
+            if(UnitIsAlive(u)){
+                base=MaxF(0.0,NSValue(u,c_unitPropShieldsMax)-DataTableGetFixed(true,key));
+                UnitSetPropertyFixed(u,c_unitPropShieldsMax,base);
+                if(NSValue(u,c_unitPropShields)>base){UnitSetPropertyFixed(u,c_unitPropShields,base);}
+            }
+            DataTableValueRemove(true,key);UnitGroupRemove(nsSerumGroup,u);
+        }
+        if(UnitGroupCount(nsSerumGroup,c_unitCountAll)==0){nsSerumGroup=null;TriggerEnable(nsLeech,false);}
+    }
+}

@@ -3,13 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
 import { useNavigate, useParams } from "react-router-dom";
 import type { ChoicesFrame } from "../../protocol/frames";
-import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
-import { api } from "../../session/http";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
 import { useJourneyMenu } from "../../shell/useJourneyMenu";
 import { openConsole } from "../console";
-import { Hud, RaceDock } from "../route/Hud";
+import { Hud, journeyTitle, RaceDock } from "../route/Hud";
 import { RouteChart } from "../route/Chart";
 import { useAudio } from "../../audio/useAudio";
 import { AssetImage, BattleOverlay, NpcAction, NpcChoice, NpcDialog, overlay } from "../../ui";
@@ -209,25 +207,6 @@ export default function StoryScreen() {
   const noticeSeq = state.notice?.seq ?? -1;
   const commander = route?.commander ?? "raynor";
 
-  /** BridgeWindow.xaml.cs:83 RenderRoute(msg, save.Name, …) —— 顶栏 ChartTitle 是存档名，route 帧里没有，按 run id 反查。 */
-  const [journey, setJourney] = useState<{ title: string }>({ title: "当前旅程" });
-  useEffect(() => {
-    if (isFixturesEnabled()) {
-      const hit = FIXTURE_JOURNEYS.items.find((item) => item.id === run);
-      if (hit) setJourney({ title: hit.name });
-      return;
-    }
-    const controller = new AbortController();
-    api
-      .journeys(controller.signal)
-      .then((result) => {
-        const hit = result.items.find((item) => item.id === run);
-        if (hit) setJourney({ title: hit.name });
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [run]);
-
   const briefingSeq = briefing?.seq ?? -1;
   const choicesSeq = choices?.seq ?? -1;
   const storySeq = Math.max(briefingSeq, choicesSeq);
@@ -327,7 +306,7 @@ export default function StoryScreen() {
       {route && chrome ? (
         <Hud
           frame={route}
-          title={journey.title}
+          title={journeyTitle(route, run)}
           status={running ? "关卡启动中或进行中" : ""}
           effects={effects}
           onMenu={openMenu}

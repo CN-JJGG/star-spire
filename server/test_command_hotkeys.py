@@ -44,15 +44,12 @@ class CommandHotkeysTest(unittest.TestCase):
             face = button.get('Face')
             self.assertEqual(info.find('Button').get('DefaultButtonFace'),face)
             req = info.find('Button').get('Requirements')
-            show = xml.find(f"CRequirementAnd[@id='{req}Show']")
-            self.assertEqual(show.find("OperandArray[@index='1']").get('value'),
-                             f'AP_CountUpgrade{tech}CompleteOnly')
             ground = tech in ('HotSLurker','HotSImpaler')
-            self.assertEqual(show.find("OperandArray[@index='0']").get('value'),
-                             'SpireHatchHydraliskAllowed' if ground else 'SpireHatchFlyerAllowed')
-            # Only the unbuilt structure should appear under Tech Requirements.
+            # A reward can grant the final strain alone. The larva consumes no
+            # Hydra, Muta or Corruptor. Keep the building as a Use-only gate.
             gate = xml.find(f"CRequirement[@id='{req}']")
-            self.assertEqual(gate.find("NodeArray[@index='Show']").get('Link'), req+'Show')
+            self.assertEqual(gate.find("NodeArray[@index='Show']").get('Link'),
+                             f'AP_CountUpgrade{tech}CompleteOnly')
             building = ('AP_CountUnitLurkerDenCompleteOnlyTechTreeCheat' if ground else
                         'AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat')
             self.assertEqual(gate.find("NodeArray[@index='Use']").get('Link'), building)

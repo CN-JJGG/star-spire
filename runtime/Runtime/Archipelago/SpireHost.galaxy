@@ -103,7 +103,7 @@ void SpireHostWave(int playerId,point pos,bool airOnly,point attackPoint,unitgro
     int rank;
     int i;
     fixed now=GameGetMissionTime();
-    if(!hostEnabled || pos==null || libVCMI_gf_GameIsOver()){return;}
+    if(!hostEnabled || pos==null || !APRG_MutationSpawnsReady() || libVCMI_gf_GameIsOver()){return;}
     if(!APRG_ClearOfDefense(1,pos,26.0)){return;}
     if(tracked==null){
         if(UnitGroupCount(hostAlive,c_unitCountAlive)>=144){return;}

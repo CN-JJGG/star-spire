@@ -22,15 +22,16 @@ class HeroTraitTests(unittest.TestCase):
                     patch("slay_overmind.level_cap", return_value=150), \
                     patch("slay_hero_level_caps.owned_levels", return_value=149) as owned:
                 build = lambda: heroes.kerrigan_build(None, ctx, hero)
-                self.assertEqual(build(), (150, [10, 10, 4, 8, 10, 5], 103))
+                caps = [20 if hero=="kerrigan" else 10, 10, 4, 8, 10, 5]
+                self.assertEqual(build(), (150, caps, 150-sum(caps)))
                 for key, _, _ in heroes.TRAITS:
                     self.assertFalse(panel.allocate(key, 1))
                     self.assertTrue(panel.allocate(key, -1))
-                    self.assertEqual(build()[2], 104)
+                    self.assertEqual(build()[2], 151-sum(caps))
                     self.assertTrue(panel.allocate(key, 1))
                     self.assertFalse(panel.allocate(key, 1))
                 owned.return_value = 11
-                self.assertEqual(build(), (12, [10, 2, 0, 0, 0, 0], 0))
+                self.assertEqual(build(), (12, [12, 0, 0, 0, 0, 0] if hero=="kerrigan" else [10, 2, 0, 0, 0, 0], 0))
                 self.assertTrue(panel.allocate("reset", 0))
                 self.assertEqual(build(), (12, [0] * 6, 12))
 
@@ -42,9 +43,9 @@ class HeroTraitTests(unittest.TestCase):
         store=heroes.data(rules,ctx)
         store["traits"]={k:100 for k in heroes.TRAIT_CAPS}
         with patch("slay_hero_level_caps.owned_levels",return_value=199):
-            self.assertEqual(heroes.kerrigan_build(rules,ctx),(200,[20,20,8,16,20,10],106))
-            self.assertEqual(heroes.kerrigan_packet(rules,ctx),"?SlayKerriganBuild 200 20 20 8 16 20 10 2")
+            self.assertEqual(heroes.kerrigan_build(rules,ctx),(200,[40,20,8,16,20,10],86))
+            self.assertEqual(heroes.kerrigan_packet(rules,ctx),"?SlayKerriganBuild 200 40 20 8 16 20 10 2")
             self.assertEqual(heroes.trait_caps(rules,ctx,"stukov"),heroes.TRAIT_CAPS)
             state["rooms"]["disabled_items"]=["relic::overmind_sequence"]
-            self.assertEqual(heroes.kerrigan_build(rules,ctx),(100,[10,10,4,8,10,5],53))
-            self.assertEqual(heroes.kerrigan_packet(rules,ctx),"?SlayKerriganBuild 100 10 10 4 8 10 5")
+            self.assertEqual(heroes.kerrigan_build(rules,ctx),(100,[20,10,4,8,10,5],43))
+            self.assertEqual(heroes.kerrigan_packet(rules,ctx),"?SlayKerriganBuild 100 20 10 4 8 10 5")

@@ -89,10 +89,7 @@ export function TopBarPortrait({ commander }: { commander: string }) {
 
 export interface HudProps {
   frame: RouteFrame;
-  /**
-   * ChartTitle 文案。WPF 的 RenderRoute(msg, save.Name, running) 用的是**存档名**，
-   * 而 route 帧里没有这个字段（见交付说明的协议缺口），由屏幕传入。
-   */
+  /** ChartTitle，当前旅程名称。 */
   title: string;
   /** BridgeWindow.xaml.cs:92 —— running 时 Status 显示「关卡启动中或进行中」 */
   status?: string;

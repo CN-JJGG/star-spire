@@ -648,7 +648,7 @@ def modifier_total(s: Any, ctx: Any, key: str) -> int:
 
 def overdraft_limit(s: Any, ctx: Any, *, exclude_policy: str | None = None, gov_override: str | None = None) -> int:
     """Bounded positive overdraft limit (so wallet floor = -overdraft_limit)."""
-    iou = 300 if __import__("slay_relic_expansion").owned(s, ctx, "iou_note") else 0
+    iou = 400 if __import__("slay_relic_expansion").owned(s, ctx, "iou_note") else 0
     if not enabled(ctx):
         return iou
     d = state(s, ctx)

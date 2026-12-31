@@ -1,24 +1,36 @@
 <Catalog>
+  <CUpgrade id="KtPerception">
+    <MaxLevel value="1" />
+    <Name value="Upgrade/Name/KtPerception" />
+    <Tooltip value="Upgrade/Tooltip/KtPerception" />
+    <Icon value="Assets\Textures\SpireCards\btn-unit-zerg-overseer.dds" />
+  </CUpgrade>
+  <CBehaviorBuff id="KtPerception" parent="Detector11">
+    <MaxStackCount value="1" />
+    <Name value="Behavior/Name/KtPerception" />
+    <Tooltip value="Behavior/Tooltip/KtPerception" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-unit-zerg-overseer.dds" />
+  </CBehaviorBuff>
   <CUpgrade id="KtFury1">
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage1,Modification.AttackSpeedMultiplier" Value="1.19" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage2,Modification.AttackSpeedMultiplier" Value="1.38" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage3,Modification.AttackSpeedMultiplier" Value="1.57" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage4,Modification.AttackSpeedMultiplier" Value="1.76" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage5,Modification.AttackSpeedMultiplier" Value="1.76" Operation="Set" />
+  </CUpgrade>
+  <CUpgrade id="KtFury2">
     <EffectArray Reference="Behavior,AP_KerriganPrimalRage1,Modification.AttackSpeedMultiplier" Value="1.2" Operation="Set" />
     <EffectArray Reference="Behavior,AP_KerriganPrimalRage2,Modification.AttackSpeedMultiplier" Value="1.4" Operation="Set" />
     <EffectArray Reference="Behavior,AP_KerriganPrimalRage3,Modification.AttackSpeedMultiplier" Value="1.6" Operation="Set" />
     <EffectArray Reference="Behavior,AP_KerriganPrimalRage4,Modification.AttackSpeedMultiplier" Value="1.8" Operation="Set" />
     <EffectArray Reference="Behavior,AP_KerriganPrimalRage5,Modification.AttackSpeedMultiplier" Value="1.8" Operation="Set" />
   </CUpgrade>
-  <CUpgrade id="KtFury2">
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage1,Modification.AttackSpeedMultiplier" Value="1.225" Operation="Set" />
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage2,Modification.AttackSpeedMultiplier" Value="1.45" Operation="Set" />
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage3,Modification.AttackSpeedMultiplier" Value="1.675" Operation="Set" />
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage4,Modification.AttackSpeedMultiplier" Value="1.9" Operation="Set" />
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage5,Modification.AttackSpeedMultiplier" Value="1.9" Operation="Set" />
-  </CUpgrade>
   <CUpgrade id="KtFury3">
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage1,Modification.AttackSpeedMultiplier" Value="1.25" Operation="Set" />
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage2,Modification.AttackSpeedMultiplier" Value="1.5" Operation="Set" />
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage3,Modification.AttackSpeedMultiplier" Value="1.75" Operation="Set" />
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage4,Modification.AttackSpeedMultiplier" Value="2.0" Operation="Set" />
-    <EffectArray Reference="Behavior,AP_KerriganPrimalRage5,Modification.AttackSpeedMultiplier" Value="2.0" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage1,Modification.AttackSpeedMultiplier" Value="1.21" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage2,Modification.AttackSpeedMultiplier" Value="1.42" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage3,Modification.AttackSpeedMultiplier" Value="1.63" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage4,Modification.AttackSpeedMultiplier" Value="1.84" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage5,Modification.AttackSpeedMultiplier" Value="1.84" Operation="Set" />
   </CUpgrade>
   <CUpgrade id="KtLeap">
     <EffectArray Reference="Abil,AP_PrimalSlash,Range[0]" Value="9" Operation="Set" />
@@ -140,7 +152,7 @@
   </CUpgrade>
   <CBehaviorBuff id="KtFast1">
     <InfoFlags value="1" index="Hidden" />
-    <Modification MoveSpeedMultiplier="1.06" />
+    <Modification AdditiveMoveSpeedFactor="0.06" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtEnergy1">
     <InfoFlags value="1" index="Hidden" />
@@ -172,7 +184,7 @@
   </CBehaviorBuff>
   <CBehaviorBuff id="KtFast2">
     <InfoFlags value="1" index="Hidden" />
-    <Modification MoveSpeedMultiplier="1.12" />
+    <Modification AdditiveMoveSpeedFactor="0.12" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtEnergy2">
     <InfoFlags value="1" index="Hidden" />
@@ -204,7 +216,7 @@
   </CBehaviorBuff>
   <CBehaviorBuff id="KtFast3">
     <InfoFlags value="1" index="Hidden" />
-    <Modification MoveSpeedMultiplier="1.18" />
+    <Modification AdditiveMoveSpeedFactor="0.18" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtEnergy3">
     <InfoFlags value="1" index="Hidden" />
@@ -242,7 +254,7 @@
   <CBehaviorBuff id="KtResonate1">
     <Name value="Behavior/Name/KtResonate1" />
     <Tooltip value="Behavior/Tooltip/KtResonate1" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-wildmutation.dds" />
     <Duration value="1.25" />
     <Modification AttackSpeedMultiplier="1.08" />
   </CBehaviorBuff>
@@ -251,64 +263,12 @@
     <Duration value="4" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.90" />
   </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N1">
+  <CBehaviorBuff id="KtBiomass1">
     <InfoFlags value="1" index="Hidden" />
+    <MaxStackCount value="50" />
+    <MaxStackCountPerCaster value="50" />
     <Modification>
       <VitalMaxArray value="20" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N2">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="40" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N3">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="60" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N4">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="80" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N5">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="100" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N6">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="120" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N7">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="140" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N8">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="160" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N9">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="180" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass1N10">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="200" index="Life" />
     </Modification>
   </CBehaviorBuff>
   <CBehaviorBuff id="KtShred2">
@@ -319,7 +279,7 @@
   <CBehaviorBuff id="KtResonate2">
     <Name value="Behavior/Name/KtResonate2" />
     <Tooltip value="Behavior/Tooltip/KtResonate2" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-wildmutation.dds" />
     <Duration value="1.25" />
     <Modification AttackSpeedMultiplier="1.16" />
   </CBehaviorBuff>
@@ -328,64 +288,12 @@
     <Duration value="4" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.80" />
   </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N1">
+  <CBehaviorBuff id="KtBiomass2">
     <InfoFlags value="1" index="Hidden" />
+    <MaxStackCount value="50" />
+    <MaxStackCountPerCaster value="50" />
     <Modification>
       <VitalMaxArray value="40" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N2">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="80" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N3">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="120" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N4">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="160" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N5">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="200" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N6">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="240" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N7">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="280" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N8">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="320" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N9">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="360" index="Life" />
-    </Modification>
-  </CBehaviorBuff>
-  <CBehaviorBuff id="KtBiomass2N10">
-    <InfoFlags value="1" index="Hidden" />
-    <Modification>
-      <VitalMaxArray value="400" index="Life" />
     </Modification>
   </CBehaviorBuff>
   <CBehaviorBuff id="KtPerfect1">
@@ -475,7 +383,7 @@
   <CBehaviorBuff id="KtShell">
     <Name value="Behavior/Name/KtShell" />
     <Tooltip value="Behavior/Tooltip/KtShell" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-wildmutation.dds" />
     <Modification>
       <VitalMaxArray value="200" index="Shields" />
     </Modification>
@@ -483,26 +391,26 @@
   <CBehaviorBuff id="KtSpeed">
     <InfoFlags value="1" index="Hidden" />
     <Duration value="3" />
-    <Modification MoveSpeedMultiplier="1.5" />
+    <Modification AdditiveMoveSpeedFactor="0.25" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtBlade">
     <Name value="Behavior/Name/KtBlade" />
     <Tooltip value="Behavior/Tooltip/KtBlade" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-fury.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-fury.dds" />
     <Duration value="20" />
-    <Modification AttackSpeedMultiplier="1.5" />
+    <Modification AdditiveAttackSpeedFactor="0.35" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtRage">
     <Name value="Behavior/Name/KtRage" />
     <Tooltip value="Behavior/Tooltip/KtRage" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-fury.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-fury.dds" />
     <Duration value="8" />
-    <Modification AttackSpeedMultiplier="2" />
+    <Modification AdditiveAttackSpeedFactor="0.50" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtFlee">
     <Name value="Behavior/Name/KtFlee" />
     <Tooltip value="Behavior/Tooltip/KtFlee" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-leapingstrike.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-leapingstrike.dds" />
     <Duration value="3" />
     <Modification MoveSpeedMultiplier="0.8">
       <StateFlags value="1" index="SuppressAttack" />
@@ -511,7 +419,7 @@
   <CBehaviorBuff id="KtRoar">
     <Name value="Behavior/Name/KtRoar" />
     <Tooltip value="Behavior/Tooltip/KtRoar" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-leapingstrike.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-leapingstrike.dds" />
     <Duration value="8" />
     <Modification AttackSpeedMultiplier="1.4" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.65" />
@@ -519,7 +427,7 @@
   <CBehaviorBuff id="KtHiveborn">
     <Name value="Behavior/Name/KtHiveborn" />
     <Tooltip value="Behavior/Tooltip/KtHiveborn" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-wildmutation.dds" />
     <Modification>
       <VitalMaxFractionArray value="0.25" index="Life" />
       <DamageDealtFraction value="0.2" index="Melee" />
@@ -529,7 +437,7 @@
   <CBehaviorBuff id="KtVeil">
     <Name value="Behavior/Name/KtVeil" />
     <Tooltip value="Behavior/Tooltip/KtVeil" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-apocalypse.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-apocalypse.dds" />
     <Duration value="12" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="0" ModifyLimit="300" ModifyMinimumDamage="1" Exhausted="KtBreakVeil" />
   </CBehaviorBuff>
@@ -541,12 +449,12 @@
   <CBehaviorBuff id="KtFree">
     <Name value="Behavior/Name/KtFree" />
     <Tooltip value="Behavior/Tooltip/KtFree" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-leapingstrike.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-leapingstrike.dds" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtEcho">
     <Name value="Behavior/Name/KtEcho" />
     <Tooltip value="Behavior/Tooltip/KtEcho" />
-    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-kineticblast.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-kerrigan-kineticblast.dds" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtRaised">
     <InfoFlags value="1" index="Hidden" />
@@ -554,29 +462,35 @@
   <CBehaviorBuff id="KtMolt">
     <Name value="Behavior/Name/KtMolt" />
     <Tooltip value="Behavior/Tooltip/KtMolt" />
-    <InfoIcon value="Assets\Textures\btn-ability-zerg-transfusion-color.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-zerg-transfusion-color.dds" />
     <Duration value="6" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="0" ModifyLimit="300" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtRenew">
     <Name value="Behavior/Name/KtRenew" />
     <Tooltip value="Behavior/Tooltip/KtRenew" />
-    <InfoIcon value="Assets\Textures\btn-ability-zerg-transfusion-color.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-zerg-transfusion-color.dds" />
     <Duration value="4" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.75" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtCrushed">
-    <InfoFlags value="1" index="Hidden" />
+    <Name value="Behavior/Name/KtCrushed" />
+    <Tooltip value="Behavior/Tooltip/KtCrushed" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-swarm-kerrigan-crushinggrip.dds" />
     <Duration value="3" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="1.5" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtPinned">
-    <InfoFlags value="1" index="Hidden" />
+    <Name value="Behavior/Name/KtPinned" />
+    <Tooltip value="Behavior/Tooltip/KtPinned" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-swarm-kerrigan-crushinggrip.dds" />
     <Duration value="3" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="1.25" />
   </CBehaviorBuff>
   <CBehaviorBuff id="KtGuard">
-    <InfoFlags value="1" index="Hidden" />
+    <Name value="Behavior/Name/KtGuard" />
+    <Tooltip value="Behavior/Tooltip/KtGuard" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-zerg-carapace.dds" />
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="0" Fatal="1" Handled="KtProtect" ModifyMinimumDamage="0" />
   </CBehaviorBuff>
   <CEffectApplyBehavior id="KtProtect">
@@ -585,7 +499,7 @@
   <CBehaviorBuff id="KtStasis">
     <Name value="Behavior/Name/KtStasis" />
     <Tooltip value="Behavior/Tooltip/KtStasis" />
-    <InfoIcon value="Assets\Textures\btn-ability-zerg-transfusion-color.dds" />
+    <InfoIcon value="Assets\Textures\SpireCards\btn-ability-zerg-transfusion-color.dds" />
     <Duration value="8" />
     <Modification>
       <StateFlags value="1" index="Stun" />
@@ -912,7 +826,7 @@
     <NodeArray index="Show" Link="KtForm1" />
   </CRequirement>
   <CButton id="KtForm1">
-    <Icon value="Assets\Textures\btn-ability-kerrigan-leapingstrike.dds" />
+    <Icon value="Assets\Textures\SpireCards\btn-ability-kerrigan-leapingstrike.dds" />
     <Name value="Button/Name/KtForm1" />
     <Tooltip value="Button/Tooltip/KtForm1" />
     <Hotkey value="Button/Hotkey/KtForm1" />
@@ -926,7 +840,7 @@
     <NodeArray index="Show" Link="KtForm2" />
   </CRequirement>
   <CButton id="KtForm2">
-    <Icon value="Assets\Textures\btn-ability-kerrigan-kineticblast.dds" />
+    <Icon value="Assets\Textures\SpireCards\btn-ability-kerrigan-kineticblast.dds" />
     <Name value="Button/Name/KtForm2" />
     <Tooltip value="Button/Tooltip/KtForm2" />
     <Hotkey value="Button/Hotkey/KtForm2" />
@@ -940,7 +854,7 @@
     <NodeArray index="Show" Link="KtForm3" />
   </CRequirement>
   <CButton id="KtForm3">
-    <Icon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <Icon value="Assets\Textures\SpireCards\btn-ability-kerrigan-wildmutation.dds" />
     <Name value="Button/Name/KtForm3" />
     <Tooltip value="Button/Tooltip/KtForm3" />
     <Hotkey value="Button/Hotkey/KtForm3" />
@@ -956,7 +870,7 @@
     <NodeArray index="Show" Link="KtForm4" />
   </CRequirement>
   <CButton id="KtForm4">
-    <Icon value="Assets\Textures\btn-ability-kerrigan-apocalypse.dds" />
+    <Icon value="Assets\Textures\SpireCards\btn-ability-kerrigan-apocalypse.dds" />
     <Name value="Button/Name/KtForm4" />
     <Tooltip value="Button/Tooltip/KtForm4" />
     <Hotkey value="Button/Hotkey/KtForm4" />

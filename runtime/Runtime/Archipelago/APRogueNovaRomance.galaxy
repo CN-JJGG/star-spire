@@ -572,7 +572,7 @@ bool APRG_RomanceConfig_Func(bool testConds, bool runActions) {
         SpireConfigureTassadarGuide((StringToInt(StringWord(EventChatMessage(false),10)) & 16384) != 0);
     }
     if (StringWord(EventChatMessage(false),12) != "") {
-        libNtve_gf_SetUpgradeLevelForPlayer(player,"SpireFeedingRooms",MaxI(0,MinI(10,StringToInt(StringWord(EventChatMessage(false),12)))));
+        libNtve_gf_SetUpgradeLevelForPlayer(player,"SpireFeedingRooms",MaxI(0,MinI(3,StringToInt(StringWord(EventChatMessage(false),12)))));
     }
     if (StringWord(EventChatMessage(false),10) != "" && !spireEconomyStarted) {
         spireEconomyMask = MaxI(0, MinI(65535, StringToInt(StringWord(EventChatMessage(false),10))));
@@ -923,7 +923,7 @@ void SpireRefreshPlayerHatcheryDefense(int player) {
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_BurrowCreepTumorDown", 0), c_abilMorphStageUnitEnd, false);
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_CreepTumorUsed", 0), c_abilMorphStageUnitEnd, false);
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_UpgradeToLair", 0), c_unitAbilStageComplete, false);
-        TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_UpgradeHatchToHive", 0), c_unitAbilStageComplete, false);
+        if (CatalogEntryIsValid(c_gameCatalogAbil, "AP_UpgradeHatchToHive")) { TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_UpgradeHatchToHive", 0), c_unitAbilStageComplete, false); }
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_UpgradeToHive", 0), c_unitAbilStageComplete, false);
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("UpgradeToLair", 0), c_unitAbilStageComplete, false);
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("UpgradeToHive", 0), c_unitAbilStageComplete, false);
@@ -958,7 +958,7 @@ bool SpireZergResearch_Func(bool testConds, bool runActions) {
     lvBileSpew = MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 13)));
     lvDefenderHatch = MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 14)));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireRogueTrade", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 2))));
-    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireFeedingRooms", MaxI(0, MinI(10, SpireZergResearchLevel(message, payload, 3))));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireFeedingRooms", MaxI(0, MinI(3, SpireZergResearchLevel(message, payload, 3))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireAberrationSwarm", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 4))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireHotSZerglingVengeance", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 5))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireRogueCrawlerRange", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 6))));
@@ -985,8 +985,8 @@ bool SpireZergResearch_Func(bool testConds, bool runActions) {
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireHotSBanelingBanefulScourge", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 22))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireRoachAutoBurrow", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 23))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireOverseerAuraDOT", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 24))));
-    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireTalentCrawlerHP", MaxI(0, MinI(10, SpireZergResearchLevel(message, payload, 25))));
-    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireTalentCrawlerDamage", MaxI(0, MinI(10, SpireZergResearchLevel(message, payload, 26))));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireTalentCrawlerHP", MaxI(0, MinI(3, SpireZergResearchLevel(message, payload, 25))));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireTalentCrawlerDamage", MaxI(0, MinI(3, SpireZergResearchLevel(message, payload, 26))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireDroneStrike", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 27))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireInfestorNeuralAOE", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 28))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireRogueNuclearBanelings", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 29))));
@@ -997,6 +997,7 @@ bool SpireZergResearch_Func(bool testConds, bool runActions) {
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireKRD26DaggothDeepTunnelUnlock", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 34))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireNafCreep", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 35))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireCreepTumorToxic", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 36))));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "KtPerception", MaxI(0, MinI(1, SpireZergResearchLevel(message, payload, 38))));
     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireRogueInfestCC", MaxI(0, MinI(3, SpireZergResearchLevel(message, payload, 37))));
     TechTreeAbilityAllow(player, AbilityCommand("SpireSummonMagMine", 0),
         TechTreeUpgradeCount(player, "SpireRogueMagMines", c_techCountCompleteOnly) > 0);

@@ -62,8 +62,6 @@
         <MinimapRadius value="0.375" />
         <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
         <GlossaryPriority value="21" />
-        <GlossaryCategory value="Unit/Category/AP_TerranUnitsGround" />
-        <HotkeyCategory value="Unit/Category/AP_TerranUnitsGround" />
         <Fidget>
             <ChanceArray index="Anim" value="33" />
             <ChanceArray index="Idle" value="33" />
@@ -81,6 +79,8 @@
         <EffectArray index="Death" value="APRogueIM_SniperDrop" />
         <LifeArmorDisplayFlags index="ExpandUpgraded" value="1" />
         <LifeArmorDisplayFlags index="DisplayRounded" value="1" />
+        <GlossaryCategory value="Unit/Category/Slay_TerranUnits_04" />
+        <HotkeyCategory value="Unit/Category/Slay_TerranUnits_04" />
         <CardLayouts index="0">
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
@@ -147,11 +147,14 @@
         <Icon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
         <Name value="Button/Name/APRogueIM_EquipSniper" />
         <Tooltip value="Button/Tooltip/APRogueIM_EquipSniper" />
+        <Hotkey value="Button/Hotkey/APRogueIM_EquipSniper" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
     </CButton>
     <CButton id="APRogueIM_DominionSniperTrooper">
         <Icon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
         <Name value="Button/Name/APRogueIM_DominionSniperTrooper" />
         <Tooltip value="Button/Tooltip/APRogueIM_DominionSniperTrooper" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
     </CButton>
     <CWeaponLegacy id="APRogueIM_SniperRifle">
         <EditorCategories value="Race:Terran" />
@@ -185,7 +188,6 @@
     <CActorUnit id="APRogueIM_DominionSniperTrooper" parent="GenericUnitStandard" unitName="APRogueIM_DominionSniperTrooper">
         <Model value="APRogueIM_Trooper_Sniper" />
         <UnitIcon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
-        <On Terms="UnitBirth.APRogueIM_DominionSniperTrooper" Send="Create" />
         <On Terms="AbilMorph.*.Finish; MorphTo APRogueIM_DominionSniperTrooper" Send="Create" />
         <On Terms="AbilMorph.*.Finish; MorphFrom APRogueIM_DominionSniperTrooper; !MorphTo APRogueIM_DominionSniperTrooper" Send="Destroy" />
         <On Terms="WeaponStart.APRogueIM_SniperRifle.AttackStart" Send="AnimPlay Attack Attack NonLooping" />

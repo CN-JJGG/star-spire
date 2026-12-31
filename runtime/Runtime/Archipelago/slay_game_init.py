@@ -438,6 +438,11 @@ def mission_start_packet(slay, ctx, mission_id, race):
             slay.coop_extra_flags_for_mission(ctx, mission_id), race,
             slay.mutation_spawn_opening_region(ctx, mission_id), slay.mutation_spawn_stage_objective(ctx, mission_id),
         )
+        if slay.enabled(ctx) and slay.state_ready(ctx):
+            from slay_gear_rules import economy_relic_mask
+            economy=economy_relic_mask(slay,ctx,mission_id)
+            if economy:
+                values += (economy,)
         __import__('logging').getLogger('Starcraft2').info(slay.mission_launch_summary(ctx, mission_id))
         slay.announce_mission_effects(ctx, mission_id)
     return '?APRogue ' + ' '.join(map(str, values)), flags

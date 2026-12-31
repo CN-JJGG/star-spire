@@ -17,6 +17,27 @@ import slay_run_options
 
 
 class Policies(unittest.TestCase):
+    def test_one_transport_for_the_whole_volunteer_squad(self):
+        from xml.etree import ElementTree as ET
+        import slay_mapcache as cache
+        script = (runtime / 'APRogueMengskStatecraft.galaxy').read_text('utf-8-sig')
+        pod = script.split('void APRG_MS_SpawnVolunteerPod(')[-1].split('// Reserve a separate', 1)[0]
+        self.assertIn('APRG_MS_SpawnVolunteerPod(p, pt, 5, false, false, true)', script)
+        self.assertIn('APRG_CreatePlayerUnitsAtLanding(', pod)
+        self.assertNotIn('APRG_CreatePlayerUnitsSafe(', pod)
+        self.assertIn('if (!landed)', pod)
+        self.assertIn('if (!transport)', pod)
+        self.assertEqual(pod.count('PlayerCreateEffectPoint('), 1)
+        overlays = dict(cache._trigger_overlay_members(runtime.parents[1] / 'BattleUI'))
+        for variant in ('Sonic', 'Vanguard', 'Sniper'):
+            filename = 'SlayImperialSniper.xml' if variant == 'Sniper' else 'SlayImperial.xml'
+            tree = ET.parse(overlays['Base.SC2Data/GameData/' + filename])
+            unit = 'APRogueIM_Dominion' + variant + 'Trooper'
+            actor = tree.find(f"CActorUnit[@id='{unit}']")
+            self.assertEqual(actor.get('parent'), 'GenericUnitStandard')
+            self.assertEqual(actor.get('unitName'), unit)
+            self.assertIsNone(actor.find(f"On[@Terms='UnitBirth.{unit}'][@Send='Create']"))
+
     def test_shock_division_morph_ignores_price_differences(self):
         from xml.etree import ElementTree as ET
         data = ET.parse(runtime / 'SlayMengskStatecraft.xml')

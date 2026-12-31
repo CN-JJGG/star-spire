@@ -28,6 +28,7 @@ AP = "runtime/Runtime/Archipelago"
 ASSETS = f"{AP}/slay_assets"
 PYTHON = "runtime/Runtime/Python/python.exe"
 STUKOV_EXPERIMENTS = f"{AP}/slay_stukov_experiments"
+CAST_GUIDES = ("docs/2.2-自动施法清单.md", "docs/2.2-保留手动清单.md")
 FONT_SOURCE = "apps/web/src/fonts"
 WEB_FONTS = (
     "SourceHanSansCN-Regular.otf",
@@ -43,6 +44,7 @@ LOCAL_WEB_SOURCES = (
     "apps/web/src/screens/facility/StukovLab.tsx",
     "apps/web/src/screens/facility/StukovCultivation.tsx",
     "apps/web/src/ui/OrbitPlanet.tsx",
+    "apps/web/src/screens/setup/NightmareBriefing.tsx",
     "apps/web/src/ui/textHighlights.tsx",
     "apps/web/src/styles/fonts.css",
     *(f"{FONT_SOURCE}/{font}" for font in WEB_FONTS),
@@ -58,19 +60,27 @@ ABATHUR_FILES = (
 )
 EXPERIMENT_RUNTIME_MODULES = (*ABATHUR_FILES, f"{AP}/slay_stukov_lab.py", f"{AP}/slay_trigger_messages.py")
 TACTICAL_FILES = (
+    f"{AP}/slay_checkpoint_cards.py", f"{AP}/APRogue.galaxy",
+    f"{AP}/APAdaptedCoop.galaxy", f"{AP}/slay_coop_four.py", f"{AP}/APRogueStukov.galaxy",
+    f"{AP}/SpireBrood.xml", f"{AP}/SpireBrood.galaxy", "runtime/BattleUI/Imperial/APRogueMengsk.galaxy",
+    f"{AP}/APRogueRelicExpansion.galaxy", f"{AP}/SlayBugfixes.xml",
     f"{AP}/slay_hero_training.py", f"{AP}/hero_skills.json",
     *(f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/{name}.xml" for name in (
-        "ZZZHeroTraining", "ZZCommandHotkeys", "HeroButtonData", "LarvaAdvancedMorphs",
+        "ZZZHeroTraining", "ZZZZCombatAutocast", "ZZCommandHotkeys", "HeroButtonData", "LarvaAdvancedMorphs",
         "GraftMatrixButtonData", "AscensionThreeSupportButtonData")),
     *(f"{STUKOV_EXPERIMENTS}/Base.SC2Data/Scripts/{name}" for name in (
         "HeroTraining.galaxy", "HeroTrainingIds.galaxy", "HeroTrainingCards.xml", "LarvaAdvancedCards.xml")),
-    f"{AP}/slay_nova_campaign.py", f"{AP}/slay_nova_clocks.py",
+    f"{AP}/slay_nova_campaign.py", f"{AP}/slay_nova_clocks.py", f"{AP}/slay_capture_objectives.py",
     f"{AP}/slay_campaign_dialogue.py", f"{AP}/slay_campaign_zh.json",
     f"{AP}/slay_native/CascLib.dll", f"{AP}/slay_native/CascLib-LICENSE.txt",
     *(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "runtime/BattleUI/Imperial/Cards").glob("*.dds"))),
+    f"{AP}/SlayImperial.xml", f"{AP}/SlayImperialSniper.xml",
+    f"{AP}/slay_relic_catalog50.py", f"{AP}/slay_relic_shop50.py", f"{AP}/slay_relic_rewards50.py",
+    f"{AP}/slay_relic_expansion.py", f"{AP}/SpireFieldRelics.galaxy", f"{AP}/SpireEconomyBehaviorData.xml",
+    f"{AP}/slay_seven.py", f"{AP}/slay_seven_pickup.py", f"{AP}/SevenShell.xml", f"{AP}/SevenShell.galaxy",
     f"{AP}/SpireKerrigan.galaxy", f"{AP}/SpireKerriganTalents.galaxy", f"{AP}/SpireKerriganSwarm.galaxy",
-    f"{AP}/SpireKerriganTalents.xml", f"{AP}/SpireKerriganSwarm.xml",
-    f"{AP}/slay_kerrigan.py", f"{AP}/slay_kerrigan_catalog.py", f"{AP}/slay_kerrigan_combat.py", f"{AP}/slay_kerrigan_swarm.py",
+    f"{AP}/SpireKerriganTalents.xml", f"{AP}/SpireKerriganSwarm.xml", f"{AP}/SpireKerriganZones.xml",
+    f"{AP}/slay_kerrigan.py", f"{AP}/slay_kerrigan_catalog.py", f"{AP}/slay_kerrigan_combat.py", f"{AP}/slay_kerrigan_swarm.py", f"{AP}/slay_kerrigan_army.py", f"{AP}/slay_kerrigan_field.py", f"{AP}/slay_kerrigan_feedback.py",
     f"{AP}/SpireRaynor.galaxy", f"{AP}/slay_raynor_bar.py", f"{AP}/slay_raynor_bounty.py",
     *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in (*range(2901,2944), *range(2960,2995))),
     f"{AP}/SpireTacticalSupplies.galaxy", f"{AP}/SpireTacticalSupplies.xml", f"{AP}/SpireCommandAndOdin.xml",
@@ -78,6 +88,8 @@ TACTICAL_FILES = (
     f"{AP}/SpireZergSupplies.galaxy", f"{AP}/SpireZergSupplies.xml",
     f"{AP}/SpireProtossSupplies.galaxy", f"{AP}/SpireProtossSupplies.xml",
     f"{AP}/slay_tactical_supplies.py", f"{AP}/slay_tactical_supplies.json",
+    f"{AP}/slay_night_supplies.py", f"{AP}/SpireNightSupplies.galaxy",
+    *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in (*range(3001,3017),3019)),
     *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2801, 2821) if index != 2813),
     *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2821, 2837)),
     *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2851, 2863)),
@@ -95,6 +107,8 @@ LICENSES = {
     f"{FONT_SOURCE}/Outfit-OFL.txt": "licenses/Outfit-OFL.txt",
 }
 REQUIRED = (
+    *(f"{ASSETS}/wiki/{path}" for path in ("index.html", "styles.css", "app.js",
+        "data/wiki-bundle.js", "data/wiki-data.json", "data/build-report.json")),
     f"{AP}/slay_launch.py", f"{AP}/slay_launch_api.py", f"{AP}/slay_mapcache.py",
     f"{AP}/slay_hotkey_profiles.py", f"{AP}/APRogueNovaRomance.galaxy",
     f"{AP}/APRogueMengskStatecraft.galaxy",
@@ -107,7 +121,7 @@ REQUIRED = (
     "server/slay_web/fixtures/session.jsonl", PYTHON, "runtime/VERSION.txt",
     "runtime/session.py", "runtime/generate.py", "runtime/BattleUI/effects.py",
     f"{AP}/Generate.py", f"{AP}/SlayTheStarCraft.py", *TACTICAL_FILES,
-    *EXPERIMENT_RUNTIME_MODULES, *LOCAL_WEB_SOURCES,
+    *EXPERIMENT_RUNTIME_MODULES, *LOCAL_WEB_SOURCES, *CAST_GUIDES,
     f"{WEB}/commander-stage/v1/contacts/player.js",
     *(f"{WEB}/commander-stage/v1/contacts/{name}.{ext}" for name in
       "horner swann stetmann hill tosh hanson valerian mira zeratul artanis kerrigan tychus stukov".split()
@@ -122,7 +136,7 @@ REQUIRED = (
 )
 
 SMOKE = '''
-import asyncio, json, struct, sys
+import asyncio, json, struct, sys, win32api
 from pathlib import Path
 from urllib.parse import quote
 
@@ -135,10 +149,41 @@ from slay_web import layout, process
 import primal_chamber, slay_stukov_lab, slay_abathur_parts
 import slay_nova_campaign, slay_nova_clocks, slay_hero_training
 assert all(len(slay_hero_training.skills()[h]) == 18 for h in ("kerrigan", "stukov"))
+import slay_relic_catalog50, slay_relic_rewards50, slay_relic_shop50
+from xml.etree import ElementTree
+relics = slay_relic_catalog50.relic_entries()
+assert len(relics) == 52 and sum(not row.get('event_only') for row in relics.values()) == 50
+ap = Path(slay_relic_catalog50.__file__).parent
+import slay_mapcache, slay_checkpoint_cards
+from types import SimpleNamespace
+assert slay_checkpoint_cards._selection(SimpleNamespace(energy_max=4108, shield_max=19)) == (12, 3)
+assert hasattr(slay_mapcache, '_purification_circuits')
+assert 'void ST_Signal(' in (ap / 'APRogue.galaxy').read_text('utf8')
+cast_path = slay_mapcache._STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData' / slay_mapcache._AUTOCAST_FILE
+casts = ElementTree.parse(cast_path)
+links = {x.get('id') for x in casts.getroot() if x.tag.startswith('CAbil') and
+         x.find("Flags[@index='AutoCast'][@value='1']") is not None}
+assert len(links) >= 203 and {'AP_SpawnLarva', 'AP_Obliterate', 'AP_EMP', 'AP_Yamato'} <= links
+assert all(set(ids) <= links for ids in slay_mapcache._AUTOCAST_OWNERS.values())
+assert 'include "Scripts/SpireFieldRelics"' in (ap / 'APRogueRelicExpansion.galaxy').read_text('utf8')
+assert 'bool SFConfig(' in (ap / 'SpireFieldRelics.galaxy').read_text('utf8')
+buffs = ElementTree.parse(ap / 'SpireEconomyBehaviorData.xml')
+for locale in ('zhCN', 'enUS'):
+    strings = slay_relic_catalog50.native_strings(locale)
+    for buff in buffs.findall('CBehaviorBuff'):
+        if buff.get('id', '').startswith('SpireField') and buff.find("InfoFlags[@index='Hidden']") is None:
+            assert buff.find('InfoIcon').get('value')
+            assert all(strings[buff.find(k).get('value')] for k in ('Name', 'Tooltip'))
+import slay_capture_objectives
+assert "gt_NorthCC" in slay_capture_objectives._HANDLERS["ap_cutthroat"]
 assert len(slay_nova_campaign.HANDOFF) == 6
 assert slay_nova_campaign.ROSTER["Marine"][1] == "StalkerShakuras"
 
 assert layout.is_complete(layout.portable_root())
+release = (server.parent / 'runtime/VERSION.txt').read_text("utf-8-sig").strip()
+info = win32api.GetFileVersionInfo(str(server.parent / "星际尖塔.exe"), chr(92))
+assert info['FileVersionMS'] == sum(int(v) << shift for v, shift in zip(release.split("."), (16, 0))), '旧版 Windows 启动器'
+assert info['FileVersionLS'] == 0 and layout.__version__ == release + '.0', '启动器与服务端版本不一致'
 for script in ('session.py', 'generate.py'):
     assert process.resolve_script(script)[1] == layout.portable_root() / script
 assert "goliath_mutalisk" in slay_stukov_lab.graft_recipes()
@@ -172,6 +217,10 @@ async def main():
         for path in paths:
             async with client.get(path) as response:
                 assert response.status == 200, (path, response.status)
+                if path == '/VERSION.txt':
+                    assert (await response.text()).strip() == release
+                if path == '/api/health':
+                    assert (await response.json())["version"] == layout.__version__
         async with client.get('/api/experiments/stukov') as response:
             assert response.status == 200 and await response.json() == {"unlocked": False}
         async with client.get(preview + 'assets/glevig.glb') as response:
@@ -238,7 +287,7 @@ def copy_sources(stage: Path) -> None:
     paths.extend(p for p in tracked_files(ROOT, "apps/web/src", "server", include_local=True)
                  if p.endswith((".ts", ".tsx", ".css", ".py", ".json")) and runtime_file(p))
     font_licenses = (path for path in LICENSES if path.startswith(f"{FONT_SOURCE}/"))
-    for path in sorted({*paths, *LOCAL_WEB_SOURCES, *font_licenses}):
+    for path in sorted({*paths, *LOCAL_WEB_SOURCES, *font_licenses, *CAST_GUIDES}):
         if path.startswith(("apps/web/public/assets/", "apps/web/public/theme/")):
             continue
         if path.startswith(("apps/web/public/audio/", "apps/web/public/commander-stage/")):
@@ -246,7 +295,7 @@ def copy_sources(stage: Path) -> None:
             if Path(path).suffix.lower() not in {".js", ".mjs", ".html", ".css"}:
                 continue
         copy(ROOT / path, stage / path)
-    for name in ("package-release.py", "build_hero_training.py", "compress-release-models.mjs", "audit_nova_maps.py"):
+    for name in ("package-release.py", "build_wiki.py", "build_hero_training.py", "compress-release-models.mjs", "audit_nova_maps.py"):
         copy(ROOT / "scripts" / name, stage / "scripts" / name)
     copy(ROOT / "启动网页版.bat", stage / "启动网页版.bat")
     monohud = ROOT / "vendor/monohud"
@@ -372,7 +421,7 @@ def compress_art(root: Path, include) -> dict[str, str]:
                    and file.suffix.lower() in IMAGE_SUFFIXES and include(file.relative_to(root)))
     compressed = {}
     modes = defaultdict(int)
-    with ThreadPoolExecutor(max_workers=min(os.cpu_count() or 1, 8)) as pool:
+    with ThreadPoolExecutor(max_workers=min(os.cpu_count() or 1, 4)) as pool:
         for file, result in zip(files, pool.map(encode_art, files)):
             if result is not None:
                 mode, name = result
@@ -440,14 +489,34 @@ def compress_release(stage: Path, work: Path) -> None:
                            .encode("utf-8") + script.read_bytes())
 
 
+def wiki_files() -> list[str]:
+    """Only ship the current standalone pages, data exports and referenced artwork."""
+    base = f"{ASSETS}/wiki"
+    data = json.loads((ROOT / base / "data/wiki-data.json").read_text("utf8"))
+    files = {"index.html", "app.js", "styles.css", "打开Wiki.cmd", "README.txt",
+             "units.html", "tech.html", "blessings.html", "mutations.html", "mechanics.html",
+             "data/wiki-data.json", "data/wiki-bundle.js", "data/item-quality.json", "data/build-report.json",
+             "assets/FONT-LICENSE.txt", "assets/NotoSansCJKsc-Regular.otf", data["cover"], data["planet"]}
+    files.update(row["icon"] for row in data["rows"] if row.get("icon"))
+    files.update(f"data/{'consumables' if k == 'supports' else k}.csv" for k in data["sections"])
+    for name in files:
+        if not (ROOT / base / name).resolve().is_relative_to((ROOT / base).resolve()):
+            raise ValueError(f"无效 Wiki 路径 {name}")
+    return [f"{base}/{name}" for name in sorted(files)]
+
+
 def stage_release(stage: Path, launcher: Path) -> None:
+    # Generate from this checkout. The Wiki also needs the new, not-yet-tracked icons and CSV files.
+    subprocess.run([str(ROOT / PYTHON), "-B", "-X", "utf8", "scripts/build_wiki.py"], cwd=ROOT, check=True)
     print("复制运行时、HTTP 服务和前端产物", flush=True)
     experiment_files = tracked_files(ROOT, STUKOV_EXPERIMENTS, include_local=True)
     experiment_files.extend(p for p in tracked_files(ROOT, "runtime", include_local=True)
                             if p.endswith((".py", ".galaxy", ".xml", ".SC2Layout", ".SC2Style")))
     for path in sorted({*tracked_files(ROOT, "runtime"), *TACTICAL_FILES, *EXPERIMENT_RUNTIME_MODULES, *experiment_files}):
-        if runtime_file(path):
+        if runtime_file(path) and not path.startswith(f"{ASSETS}/wiki/"):
             copy(ROOT / path, stage / path)
+    for path in wiki_files():
+        copy(ROOT / path, stage / path)
     copy_sources(stage)
     for source, destination in LICENSES.items():
         copy(ROOT / source, stage / destination)
@@ -465,10 +534,17 @@ def stage_release(stage: Path, launcher: Path) -> None:
     deduplicate_dist(stage / WEB, theme, "commander-stage", "v1/Commanders", "Commanders")
     deduplicate_dist(stage / WEB, theme, "audio", "", "Music")
     deduplicate_wiki(stage / ASSETS)
-    if (stage / WEB / "VERSION.txt").read_text("utf-8-sig").strip() != (
-        stage / "runtime/VERSION.txt"
-    ).read_text("utf-8-sig").strip():
-        raise ValueError("前端和运行时版本不一致，请同步 VERSION.txt 后重新构建前端")
+    version = (stage / "runtime/VERSION.txt").read_text("utf-8-sig").strip()
+    if not re.fullmatch(r"[0-9]+[.][0-9]+", version):
+        raise ValueError(f"无效的发行版本号 {version!r}")
+    for path in (f"{WEB}/VERSION.txt", "apps/web/public/VERSION.txt"):
+        if (stage / path).read_text("utf-8-sig").strip() != version:
+            raise ValueError(f"{path} 与运行时版本不一致，请重新构建前端")
+    if json.loads((stage / "apps/web/package.json").read_bytes())["version"] != version + ".0":
+        raise ValueError("前端项目版本与运行时不一致")
+    for path in ("SlayTheStarCraft.py", "worlds/sc2/slay_launcher.py", "worlds/sc2/slay_the_starcraft.py"):
+        if f'PACKAGE_VERSION = "{version}"' not in (stage / AP / path).read_text("utf-8-sig").splitlines():
+            raise ValueError(f"旅程版本不一致 {path}")
 
 
 def built_fonts(dist: Path) -> list[Path]:
@@ -484,6 +560,26 @@ def built_fonts(dist: Path) -> list[Path]:
             raise ValueError(f"前端产物缺少字体 {source.name}，请重新构建前端")
         fonts.extend(matches)
     return fonts
+
+
+def web_entry(dist: Path) -> Path:
+    # Vite can emit several index-*.js files. Verify the module the browser opens.
+    html = (dist / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'<script\b[^>]*\bsrc="(/static/[\w.-]+\.js)"', html)
+    if not match:
+        raise ValueError("发行版缺少前端入口脚本")
+    entry = dist / match[1].lstrip("/")
+    bundle = entry.read_text(encoding="utf-8")
+    if not all(key in bundle for key in ("facility/leviathan", "launch_status", "journeyName")):
+        raise ValueError("发行版前端缺少利维坦导航、旅程名称或启动状态，请重新构建前端")
+    # Vite can split the shared map and story chart into a separate module.
+    chunks = re.findall(r'"(?:/?static/|\./)([\w.-]+\.js)"', bundle)
+    if "cancel_launch" not in bundle and not any(
+        "cancel_launch" in (entry.parent / chunk).read_text(encoding="utf-8")
+        for chunk in dict.fromkeys(chunks)
+    ):
+        raise ValueError("发行版前端缺少取消启动操作，请重新构建前端")
+    return entry
 
 
 def verify(stage: Path) -> None:
@@ -503,7 +599,7 @@ def verify(stage: Path) -> None:
         if (stage / relative).read_bytes().replace(b"\r\n", b"\n") != source.read_bytes().replace(b"\r\n", b"\n"):
             raise ValueError(f"发行物游戏数据版本不一致 {relative}")
     dist = stage / WEB
-    files = [next((dist / "static").glob("index-*.js")), next((dist / "audio").glob("*.wav")),
+    files = [web_entry(dist), next((dist / "audio").glob("*.wav")),
              dist / "commander-stage/v1/Commanders/stage.js", *built_fonts(dist)]
     env = {key: value for key, value in os.environ.items() if key.upper() not in {
         "SLAY_PORTABLE_ROOT", "SLAY_DIST", "SLAY_PYTHON", "PYTHONPATH", "PYTHONHOME",
@@ -544,7 +640,20 @@ def main() -> int:
             pending.replace(target)
             with target.open("rb") as stream:
                 digest = file_digest(stream, "sha256").hexdigest()
-            target.with_suffix(".zip.sha256").write_text(f"{digest}  {target.name}\n", encoding="utf-8")
+            # These two established download names must never point at different builds.
+            version = (stage / "runtime/VERSION.txt").read_text("utf-8-sig").strip()
+            for filename in (target.name, f"星际尖塔{version}-最新版整包.zip", f"星际尖塔{version}-最新版启动器.zip"):
+                archive_path = OUTPUT / filename
+                if archive_path != target:
+                    copy_path = work / filename
+                    shutil.copyfile(target, copy_path)
+                    with copy_path.open("rb") as stream:
+                        if file_digest(stream, "sha256").hexdigest() != digest:
+                            raise ValueError(f"发行包复制校验失败 {filename}")
+                    copy_path.replace(archive_path)
+                checksum = work / (filename + ".sha256")
+                checksum.write_text(f"{digest}  {filename}\n", encoding="utf-8")
+                checksum.replace(OUTPUT / checksum.name)
         print(f"{target} ({target.stat().st_size / 2**20:.1f} MiB)")
     except (OSError, ValueError, StopIteration, subprocess.SubprocessError) as error:
         print(f"打包失败：{error}", file=sys.stderr)

@@ -11,6 +11,25 @@ sys.stdout = sys.stderr
 def emit(event, **fields):
     print(json.dumps({"event": event, **fields}, ensure_ascii=True), file=protocol, flush=True)
 
+def finish_launch(ctx, task, report, last_route):
+    """Release only this attempt's UI lock. Never infer an outcome from task exit."""
+    import logging
+    if task is not ctx.sc2_run_task or ctx.exit_event.is_set():
+        return
+    if not task.cancelled() and (error := task.exception()) is not None:
+        # Import errors and failures before _launch_once's own try block.
+        logging.getLogger("Starcraft2").error("Unhandled launch error", exc_info=error)
+        emit("notice", message=f"关卡启动异常，已返回星图。\n{error}")
+    try:
+        report()
+    except Exception:
+        logging.getLogger("Starcraft2").exception("Unable to rebuild route after launch")
+        # A failed refresh must not leave the last successful route locked.
+        # Do not emit a reward, change the chosen path or alter a save here.
+        if last_route.get("running"):
+            emit("route", **dict(last_route, running=False))
+        emit("notice", message="暂时无法刷新星图，请重新载入旅程。详情见启动日志。")
+
 def session_notice(title, message):
     # SC2 can give the same response after a menu exit and a lost game session.
     exit_responses = {"['A game has not been started yet']", "Game has already ended", "Connection already closed."}
@@ -98,28 +117,11 @@ def create_mission_context():
     return MissionContext(None, None)
 
 async def skip_battle(rules, ctx, mid, floor_token):
-    from slay_checkpoint_attempt import is_goal, prepare
-    from worlds.sc2.client import get_location_id, VICTORY_CACHE_OFFSET, VICTORY_MODULO
-
-    floor = rules.state(ctx).get("endless", {}).get("floor", -1)
-    if (ctx.slay_config.get("developer_skip_battles") is not True
-            or type(mid) is not int or type(floor_token) is not int or floor_token != floor
-            or (ctx.sc2_run_task is not None and not ctx.sc2_run_task.done())
-            or mid not in ctx.mission_id_to_location_ids or mid not in rules.current_frontier(ctx)
-            or ((rules.node(ctx, mid) or {}).get("room_type") or "battle") != "battle"
-            or not rules.can_launch(ctx, mid)):
-        return "当前无法跳过这场战斗。"
-    if ctx.slot is None or not ctx.server or not ctx.server.socket.open:
-        return "旅程尚未连接，请在连接恢复后重试。"
-
-    victory = get_location_id(mid, 0)
-    locations = [victory] + sorted(get_location_id(mid, obj) for obj in ctx.mission_id_to_location_ids[mid]
-                                   if obj % VICTORY_MODULO >= VICTORY_CACHE_OFFSET)
-    if not rules.commit_mission(ctx, mid):
-        return "路线已变化，请重新选择关卡。"
-    prepare(rules, ctx, mid, floor, locations, is_goal(rules, ctx, mid, locations),
-            played=False, developer_victory=True)
-    if not await ctx.slay_settle_victory():
+    from slay_checkpoint_attempt import prepare_perfect, submit_perfect
+    message = prepare_perfect(rules, ctx, mid, floor_token)
+    if message:
+        return message
+    if not await submit_perfect(rules, ctx):
         return "胜利结算尚未完成，连接恢复后会自动重试。"
     return ""
 
@@ -148,6 +150,7 @@ async def session(run, practice=False):
     chamber_visit=None
     ctx = create_mission_context()
     ctx.gui_error = lambda title, message: emit("notice", message=session_notice(title, message))
+    ctx.slay_launch_progress = lambda stage, token, elapsed: emit("launch_status", stage=stage, cancelToken=token, elapsed=elapsed)
     import logging
     watcher = supervisor = None
     closing = False
@@ -270,6 +273,12 @@ async def session(run, practice=False):
 
         def running():
             return ctx.sc2_run_task is not None and not ctx.sc2_run_task.done()
+
+        from slay_launch import cancel_preparation, files_pending
+        last_route = {}
+        def watch_launch(task):
+            emit("launch_status", stage="正在准备关卡")
+            task.add_done_callback(lambda done: finish_launch(ctx, done, report, last_route) if not closing else None)
 
         practice_task = None
         def start_practice(mid, windowed, physical_id=None):
@@ -533,7 +542,7 @@ async def session(run, practice=False):
                 )
                 if not gift_pending and shop.prepare_initial_stock():
                     initial_stock_pending = False
-            signature, pending_rewards = rewards.pending()
+            signature, pending_rewards = rewards.pending(settle_empty=not running() and not pending(rules, ctx))
             with read_scope(ctx):
                 report_snapshot(pending_rewards)
             if running() or pending(rules, ctx):
@@ -615,7 +624,8 @@ async def session(run, practice=False):
             ms_snap = ms_mod.ui_snapshot(rules, ctx) if ms_mod.enabled(ctx) else None
             last_wallet = read_wallet()
             last_support = read_support(gear_data, gear_enabled)
-            emit("route", commander=facility.commander, running=running(), **last_wallet, **last_support,
+            snapshot = dict(commander=facility.commander, running=running(), **last_wallet, **last_support,
+                 journeyName=str(manifest.get("save_name") or "").strip(),
                  leviathanPending=len(__import__('slay_kerrigan').ledger(rules,ctx).get('pending',())) if facility.commander=='kerrigan' else 0,
                  mengskPending=ms_snap["pendingCount"] if ms_snap else 0,
                  stukovLab=slay_stukov_lab.enabled(ctx),
@@ -631,6 +641,9 @@ async def session(run, practice=False):
                  floor=current.get("act_floor",current.get("layer",0))+1,
                  supplies=gear_slots(gear_data, "potions", gear.POTION), relics=gear_slots(gear_data, "relics", gear.RELIC),
                  capacity=gear_data.get("capacity",0), prepared=len(gear_data.get("pending",[])))
+            emit("route", **snapshot)
+            last_route.clear()
+            last_route.update(snapshot)
 
         report()
         while True:
@@ -640,6 +653,15 @@ async def session(run, practice=False):
                 break
             command = json.loads(line)
             action = command.get("action")
+            if action == "cancel_launch":
+                if cancel_preparation(ctx, command.get("token")):
+                    emit("launch_status", stage="正在取消启动并恢复设置")
+                continue
+            if action in ("launch", "developer_play") and files_pending(ctx) and not running():
+                emit("launch", accepted=False)
+                emit("notice", message="上次启动已取消，地图和模组仍在写入。请稍后重试。")
+                report()
+                continue
             if action == "set_free_select":
                 value=command.get("enabled")
                 if running() or type(value) is not bool:
@@ -865,6 +887,8 @@ async def session(run, practice=False):
                         emit("choices", **offer)
                         continue
                 initial_stock_pending = False
+                if action == "shop" and not running() and not battle_committed(rules, ctx):
+                    __import__("slay_relic_shop50").enter(rules, ctx)
                 if action != "shop":
                     operation = {"buy":shop.buy,"lock_tech":shop.lock,"reroll_shop":shop.refresh,"shop_service":shop.service}[action]
                     ok,message = (False,"关卡进行中。") if running() else operation(command.get("token"))
@@ -883,8 +907,9 @@ async def session(run, practice=False):
                     emit("notice",message="当前无法试玩该关卡。")
                     continue
                 start_practice(mid,bool(command.get("windowed")),mid)
-                ctx.sc2_run_task.add_done_callback(lambda task: report() if not closing and not ctx.exit_event.is_set() else None)
+                watch_launch(ctx.sc2_run_task)
                 emit("launch",accepted=True)
+                report()
                 continue
             developer_room = developer_enabled and active_developer_mid is not None and mid == active_developer_mid and action == "choose"
             if action == "start_developer_event":
@@ -931,9 +956,12 @@ async def session(run, practice=False):
                 kind = "event" if developer_room else node.get("room_type") or "battle"
             if not preview and action in ("select","launch","skip_battle"):
                 focused_mid=mid
-            if action == "skip_battle":
+            armed_launch = (action == "launch" and kind == "battle" and "windowed" in command
+                            and not replay and rules.state(ctx).get("auto_victory_next"))
+            if action == "skip_battle" or armed_launch:
                 try:
-                    message = await skip_battle(rules, ctx, mid, command.get("floorToken"))
+                    floor = rules.state(ctx).get("endless", {}).get("floor", -1) if armed_launch else command.get("floorToken")
+                    message = await skip_battle(rules, ctx, mid, floor)
                 except Exception:
                     import logging
                     logging.exception("Developer battle skip")
@@ -971,7 +999,7 @@ async def session(run, practice=False):
                     accepted = ctx.play_mission(mid)
                 emit("launch", accepted=accepted)
                 if accepted and ctx.sc2_run_task:
-                    ctx.sc2_run_task.add_done_callback(lambda task: report() if not closing and not ctx.exit_event.is_set() else None)
+                    watch_launch(ctx.sc2_run_task)
             elif action == "launch" and kind == "gift":
                 if gear.gift_choice_items(rules,ctx,mid):gift_catalog(mid)
                 else:gift_scene(mid,expedition.gift_options(rules,ctx,mid))

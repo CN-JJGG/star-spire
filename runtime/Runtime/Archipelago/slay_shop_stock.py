@@ -102,11 +102,12 @@ def owned_technology_pool(s, ctx, pool, table, owned):
     races.add((definition(ctx) or {}).get('race'))
     parents = associated(s, units)
     result = set()
-    from slay_meta_tech import ZERG_TECH, TECH, EXTRA_OPTION
+    from slay_meta_tech import ZERG_TECH, TECH, EXTRA_OPTION, SHOP_CODE
     for name in pool:
         if name in TECH:
-            if name==EXTRA_OPTION and ctx.slay_config.get("nightmare"):continue
-            from slay_zerg_research import ROWS as zerg_rows
+            if name in (EXTRA_OPTION, SHOP_CODE) and ctx.slay_config.get("nightmare"):continue
+            from slay_zerg_research import ROWS as zerg_rows, PERCEPTION
+            if name == PERCEPTION and not __import__("slay_kerrigan").enabled(ctx): continue
             if name in zerg_rows and zerg_rows[name]["parents"] and not parents.intersection(zerg_rows[name]["parents"]): continue
             if name in ZERG_TECH and "zerg" not in races: continue
             from slay_legendary_research import ROWS,parents as legendary_parents
@@ -229,7 +230,7 @@ def reconcile_technology_stock(s,ctx,current):
     from slay_adventure_shop import expansion
     state=s.state(ctx);rooms=state.setdefault('rooms',{})
     from slay_meta_tech import SHOP_CODE, active_level
-    token=[active_level(s,ctx,SHOP_CODE),TECHNOLOGY_QUOTA_VERSION,s.victory_count(ctx),state.get('shop_reroll_nonce',0),selected_shop_races(ctx),expansion(s,ctx)]
+    token=[-1 if ctx.slay_config.get("nightmare") else active_level(s,ctx,SHOP_CODE),TECHNOLOGY_QUOTA_VERSION,s.victory_count(ctx),state.get('shop_reroll_nonce',0),selected_shop_races(ctx),expansion(s,ctx)]
     if rooms.get('technology_quota_version')==token:return current
     before=list(state.get('shop_stock',[]))
     ctx._slay_reconciling_technology_stock=True

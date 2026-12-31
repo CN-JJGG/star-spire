@@ -5,6 +5,10 @@ LEGACY_CONVERSIONS={'rich_minerals':'combat_1','odin':'combat_3'}
 MENGSK_SUPPORT_ITEMS=tuple('potion::combat_'+str(index) for index in (22,23,24))
 
 def commander_allows_potion(ctx, name):
+    if str(name).startswith(('tactical_30','potion::tactical_30','slay_potion::30')) and str(name)[-4:].isdigit():
+        from slay_night_supplies import IDS
+        if int(str(name)[-4:]) in IDS:
+            return bool(ctx.slay_config.get('nightmare'))
     if str(name).startswith(('tactical_29','potion::tactical_29','slay_potion::29')) and str(name)[-4:].isdigit() and int(str(name)[-4:]) in __import__('slay_raynor_bar').DROPS:
         from slay_raynor_bounty import enabled
         return enabled(ctx)
@@ -73,8 +77,11 @@ def settle_attempt(s, ctx, mid, floor):
     pending = s.state(ctx).get('rooms',{}).get('pending_battle_victory',{})
     if pending.get('mid')==mid and (floor is None or pending.get('floor')==floor):
         used.update(pending.get('potion_uses',()))
+    # A saved charge still counts as a use. Ignore serials from older runs.
+    used_support = any(slot['serial'] in used for slot in data.get('combat_slots', ()))
     del data['combat_attempt']
     native_slots(s, ctx, used)
+    return used_support
 
 
 def native_slots(s,ctx,consumed=()):

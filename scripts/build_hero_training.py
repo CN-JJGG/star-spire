@@ -58,17 +58,90 @@ condition('And','HTLegacyUlt','HTKLegacyOff','HTNotBoth')
 button('HTAuto','自动施法','右键切换自动施法，左键手动释放。','btn-ability-kerrigan-abilityefficiency','C')
 button('HTPassive','被动技能','查看当前生效的英雄专精和部队强化。','btn-ability-zerg-genemutation-carapace','V')
 button('HTBack','返回','返回上一页。','btn-ability-zerg-burrow','Escape')
-# Permit UI toggling, but the scoped scheduler owns target choice, energy floor and priority.
+# History-dependent casts keep the native toggle with a scripted order.
 check=obj('ValidatorUnitCompareBehaviorCount','HTScheduled')
 elem(check,'WhichUnit',Value='Caster')
 val(check,'Behavior','HTGate')
 val(check,'Compare','GT')
 val(check,'Value',0)
 obj('BehaviorBuff','HTGate')
-def auto(ab,on):
+# Match the native sentry and queen: SC2 picks a target and checks the
+# condition on the autocast path only. Manual orders keep their own rules.
+def k_auto_data():
+    enemy='Visible,Enemy;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable'
+    friendly='Visible;Self,Enemy,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable'
+    air='Air,'+enemy
+    friends='Biological,'+friendly+',Heroic'
+    def check(kind,name,who,**fields):
+        rule=obj('ValidatorUnitCompare'+kind,'HTAuto'+name)
+        elem(rule,'WhichUnit',Value=who)
+        for k,v in fields.items():val(rule,k,v)
+    def area(name,n,r,filters,validator='',at='CasterUnit'):
+        rule=obj('ValidatorLocationEnumArea','HTAuto'+name)
+        elem(rule,'WhichLocation',Value=at)
+        val(rule,'Compare','GE')
+        val(rule,'Count',n)
+        val(rule,'SearchFilters',filters)
+        elem(rule,'AreaArray',Compare='GE',Radius=r,**({'Validator':'HTAuto'+validator} if validator else {}))
+    check('BehaviorCount','Recent','Target',Behavior='HTRecent',Compare='GT',Value=0)
+    check('BehaviorCount','UnderFire','Caster',Behavior='HTRecent',Compare='GT',Value=0)
+    check('BehaviorCount','Unmarked','Target',Behavior='HTMark',Compare='EQ',Value=0)
+    check('Vital','Low','Caster',Vital='Life',Type='Fraction',Compare='LT',Value='0.45')
+    check('Vital','Barrier','Caster',Vital='Life',Type='Fraction',Compare='LT',Value='0.55')
+    check('Vital','Drain','Target',Vital='Energy',Compare='GE',Value=50)
+    check('Field','Caster','Target',Field='EnergyMax',Compare='GT',Value=0)
+    area('Hurt',3,6,friendly,'Recent')
+    area('Pair',2,7,enemy)
+    area('Crowd',3,7,enemy)
+    area('Fight',1,9,enemy)
+    area('Wave',4,9,enemy)
+    area('Army',4,6,friends)
+    area('Air',2,2.5,air,at='TargetUnitOrPoint')
+    area('Mages',2,8,enemy,'Caster')
+    heal=obj('ValidatorCombine','HTAutoMend')
+    val(heal,'Type','Or')
+    for key in ('Low','Hurt'):val(heal,'CombineArray','HTAuto'+key)
+    val(obj('TargetSortVital','HTLifeFirst'),'Descending',1)
+    return {
+        7:(9,enemy,''), 8:(7,enemy,'Crowd'), 9:(1,'','Mend'),
+        10:(6,friends,'Fight Army'), 11:(6,'Ground,'+enemy,'Pair'), 12:(1,'','Wave'),
+        15:(7,enemy,'Pair'), 16:(8,'Armored,'+enemy,'Unmarked'), 17:(1,'','Barrier UnderFire'),
+        18:(8,enemy+',Heroic','Drain'), 19:(9,air,'Air'), 20:(1,'','Hurt'),
+        21:(8,enemy,'Caster Mages'),
+    }
+k_rules=k_auto_data()
+def auto(ab,on,k_index):
     val(ab,'Flags',1,index='AutoCast')
     val(ab,'Flags',int(on),index='AutoCastOn')
-    val(ab,'AutoCastValidatorArray','HTScheduled')
+    if k_index not in k_rules:
+        # Stukov and the exact impact point of Kerrigan's aftershock use
+        # battle history which is not a native target predicate.
+        val(ab,'AutoCastValidatorArray','HTScheduled')
+        return
+    radius,filters,checks=k_rules[k_index]
+    req='HTAutoLearned'+str(k_index)
+    elem(obj('Requirement',req),'NodeArray',index='Use',Link=f'HTK{k_index}Ready')
+    v=obj('ValidatorPlayerRequirement',req)
+    elem(v,'WhichPlayer',Value='Caster')
+    val(v,'Find',1)
+    val(v,'Value',req)
+    # The focused-attack fallback invokes the same validators by name.
+    rule_id=f'HTKAutoCheck{k_index}'
+    rule=obj('ValidatorCombine',rule_id)
+    val(rule,'Type','And')
+    val(rule,'CombineArray',req)
+    for test in checks.split():val(rule,'CombineArray','HTAuto'+test)
+    if filters:
+        target=obj('ValidatorUnitFilters',rule_id+'Target')
+        elem(target,'WhichUnit',Value='Target')
+        val(target,'Filters',filters)
+        val(rule,'CombineArray',rule_id+'Target')
+    val(ab,'AutoCastValidatorArray',rule_id)
+    val(ab,'AutoCastRange',radius)
+    if filters:val(ab,'AutoCastFilters',filters)
+    else:val(ab,'Flags',0,index='RequireTargetVision')
+    if k_index in (7,16):
+        val(elem(ab,'TargetSorts',RequestCount=1),'SortArray','HTLifeFirst')
 def buff(key,secs,body=''):
     b=obj('BehaviorBuff','HT'+key)
     if secs:val(b,'Duration',secs)
@@ -188,7 +261,7 @@ for h,ab,faces,units in [
     for i in range(first,13):
         instant=isK and i in (9,12)
         a=obj('AbilEffectInstant' if instant else 'AbilEffectTarget',ab[i])
-        auto(a,isK or i not in (10,11))
+        auto(a,isK or i not in (10,11),i if isK else None)
     for i,r in enumerate(rows,13):
         id='HT'+h+str(i)
         faces.append(id)
@@ -221,14 +294,14 @@ for h,ab,faces,units in [
         val(cost,'Vital',r['energy'],index='Energy')
         elem(cost,'Cooldown',TimeUse=r['cooldown'],Link=id)
         elem(a,'CmdButtonArray',index='Execute',DefaultButtonFace=id,Requirements=gate(id+'Ready'))
-        if i>=15:auto(a,True)
+        if i>=15:auto(a,True,i if isK else None)
     script.append('if (htHero == '+('1' if isK else '2')+') {')
     for i in range(1,23):
         script.append(f'    htCmd[{i}] = "{ab[i]}"; htCost[{i}] = {energies[i]};')
     script.append('}')
     passive=(['连锁反应','感染巢虫','英勇刚毅','技能专精','狂怒','狂放之力','狂放之速'] if isK else
         ['瘟疫催化','嫁接护甲','腺体病原体','再生光环','能量虹吸','志愿征召','愤怒菌毯','生物质回收','瓦斯效率'])
-    desc=(['普攻弹射至附近敌人。','攻击感染敌人，阵亡时孵出巢虫。','强化凯瑞甘的生存能力。','降低技能消耗与冷却时间。','持续攻击提高攻击速度。','提高伤害和能量上限，延长复活时间。','提高移速和攻速，延长复活时间。'] if isK else
+    desc=(['普攻弹射至附近敌人。','攻击感染敌人，阵亡时孵出巢虫。','强化凯瑞甘的生存能力。','降低技能消耗与冷却时间。','持续攻击提高攻击速度。','每级伤害和最大能量提高18%，复活时间增加基础值的30%。最多3级。','每级移速提高6%、攻速提高12%，复活时间增加基础值的30%。最多3级。'] if isK else
           ['传播瘟疫的冷却时间缩短5秒。','嫁接的陆战队员、攻城坦克和卡拉兽护甲提高1点。','击杀时强化友军，强化中的友军击杀时继续传播。','持续恢复附近友军生命。','能量不足时可用生命施法。','提高被感染的移民营上限，并降低人口消耗。','菌毯降低敌方移速与受治疗效果。','感染机械每30秒获得1点生物质。','提高被感染的SCV瓦斯采集量。'])
     for j,name in enumerate(passive):
         button('HT'+h+str(j+31),name,desc[j],rows[j+8]['icon'])

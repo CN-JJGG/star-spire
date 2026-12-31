@@ -1,16 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Caption } from "../../ui";
 import { useSession } from "../../session/client";
 import { useJourneyMenu } from "../../shell/useJourneyMenu";
 import { useLatest } from "../../session/store";
-import { api } from "../../session/http";
-import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import type { Action } from "../../protocol/actions";
 import type { RouteFrame } from "../../protocol/frames";
 import { usePreviewRouteFrame } from "../../dev/commanderPreview";
 import { RouteChart } from "./Chart";
-import { Hud, RaceDock } from "./Hud";
+import { Hud, journeyTitle, RaceDock } from "./Hud";
 import { openWiki } from "../console/wiki";
 import { openConsole } from "../console";
 import { useAudio } from "../../audio/useAudio";
@@ -32,7 +30,6 @@ export default function RouteScreen() {
   usePreviewRouteFrame();   // 出图用：?route=1 时推一份星图样本帧（后端没有对局时也能看星图）
   const route = useLatest("route");
   const frame = route as RouteFrame | null;
-  const [title, setTitle] = useState("当前旅程");
   const giftOpened = useRef(false);
   const onConsole = openConsole;
   const onSettings = () => navigate("/settings");
@@ -43,27 +40,6 @@ export default function RouteScreen() {
     onReturnHome: () => navigate("/home"),
     shortcut: !!frame,
   });
-
-  /**
-   * ChartTitle 要的是存档名：BridgeWindow.xaml.cs:83 的 RenderRoute(msg, save.Name, running)。
-   * route 帧里没有这个字段（session.py:394-407），只能按 run id 到旅程列表反查。
-   */
-  useEffect(() => {
-    if (isFixturesEnabled()) {
-      const hit = FIXTURE_JOURNEYS.items.find((item) => item.id === run);
-      if (hit) setTitle(hit.name);
-      return;
-    }
-    const controller = new AbortController();
-    api
-      .journeys(controller.signal)
-      .then((result) => {
-        const hit = result.items.find((item) => item.id === run);
-        if (hit) setTitle(hit.name);
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [run]);
 
   /** BridgeWindow.xaml.cs:85-90 —— 开局自动打开「初始馈赠」 */
   useEffect(() => {
@@ -87,7 +63,7 @@ export default function RouteScreen() {
     <div data-screen="route" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", background: "#06101a" }}>
       <Hud
         frame={frame}
-        title={title}
+        title={journeyTitle(frame, run)}
         /** BridgeWindow.xaml.cs:92 —— running 时顶栏右侧的状态字；已通关的旅程常驻「一周目已通关」 */
         status={frame.running ? "关卡启动中或进行中" : frame.cleared ? "一周目已通关" : ""}
         onMenu={openMenu}

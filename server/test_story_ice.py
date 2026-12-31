@@ -13,6 +13,76 @@ SCRIPT = (ROOT / "APRogueRelicExpansion.galaxy").read_text("utf8")
 
 
 class StoryIceTests(unittest.TestCase):
+    def test_commander_forms_and_cocoons_do_not_rebuild_live_cards(self):
+        script = (ROOT / "APRogue.galaxy").read_text("utf8")
+        ice = SCRIPT.split("bool APRG_RelicIce(unit u) {", 1)[1].split("\n}", 1)[0]
+        fixed = ice.split("if (APRG_IsNativeKerriganType(link)) {", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("return true;", fixed)
+        self.assertIn("SpireIceFullCard", fixed)
+        for mutation in ("SpireVoidEnsureAbility", "CatalogFieldValueSet"):
+            self.assertLess(ice.index(fixed), ice.index(mutation))
+        self.assertNotIn("UnitAbilityRemove(", ice)
+        self.assertNotIn("UnitAbilityAdd(", ice)
+        for form in ("AP_K5Kerrigan", "AP_K5KerriganBurrowed", "AP_K5KerriganPsiStrike"):
+            self.assertIn(f'unitType == "{form}"', script.split("bool APRG_IsNativeKerriganType(")[1].split("\n}")[0])
+        for unit in ("AP_KerriganReviveCocoon", "KerriganReviveCocoon", "KerriganXelNagaReviveCocoon"):
+            self.assertIn('link=="'+unit+'"', ice.split(fixed)[0])
+        for path in ("APRG_FindKerriganCocoonPoint", "APRG_RemoveKerriganReviveCocoons"):
+            block = script.split(path+"(int player) {")[1].split("\n}")[0]
+            self.assertIn('"AP_KerriganReviveCocoon"', block)
+            self.assertNotIn("StringContains",block)
+            self.assertNotIn("KerriganXelNagaReviveCocoon",block)
+        guard = script.split("bool APRG_IsShopKerriganHandle(")[1].split("\n}")[0]
+        for term in ("UnitIsValid(u)", "UnitGetOwner(u) == player", "!APRG_IsEpilogueStoryUnit", "APRG_KerriganSupport_"):
+            self.assertIn(term, guard)
+        self.assertIn("!APRG_IsShopKerriganHandle(player, hero)",script)
+        revive = script.split("void APRG_ConfirmShopKerriganRespawn(int player) {")[1].split("\n}")[0]
+        self.assertLess(revive.index("DataTableValueRemove(true, iceKey)"),revive.index("APRG_RelicIce(g_aprgShopKerrigan)"))
+        died = script.split("bool APRG_ShopKerriganDied(")[1].split("\n}")[0]
+        self.assertIn("g_aprgShopKerriganDeathTime = GameGetMissionTime()",died)
+        self.assertIn("!APRG_GameplayDeathAllowed(dead)",died)
+        self.assertNotIn("APRG_PlayerMacroBaseReady",died)
+        self.assertIn('TriggerAddEventUnitDied(TriggerCreate("APRG_ShopKerriganDied"), null)',script)
+
+    def test_kerrigan_revive_skips_an_unwalkable_story_anchor(self):
+        script = (ROOT / "APRogue.galaxy").read_text("utf8")
+        allowed = script.split("bool APRG_KerriganLandingAllowed(point site) {")[1].split("\n}")[0]
+        for term in ("RegionContainsPoint", "PointPathingPassable(site)", "!APRG_PointNearRakShirDuel"):
+            self.assertIn(term,allowed)
+        home = script.split("point APRG_KerriganSafeHomePoint(int player) {")[1].split("\n}")[0]
+        self.assertIn("if (APRG_KerriganLandingAllowed(candidate)) { return candidate; }",home)
+        self.assertIn("g_aprgShopKerriganDeathTime < 0.0 && creationAnchor == null",home)
+        tick = script.split("void APRG_TickShopKerrigan(int player, fixed now) {")[1].split("\n}")[0]
+        rescue = "if (!APRG_KerriganLandingAllowed(site)) { site = APRG_GroundApproach(g_aprgShopKerriganDeathPoint); }"
+        self.assertLess(tick.index("APRG_FindKerriganCocoonPoint"),tick.index(rescue))
+        self.assertLess(tick.index(rescue),tick.index("if (!APRG_KerriganLandingAllowed(site)) { return; }"))
+        self.assertLess(tick.index(rescue),tick.index("UnitRevive(hero);"))
+
+    def test_kerrigan_training_tracks_only_nearby_victims_needed_by_native_autocasts(self):
+        training = (ROOT / "slay_stukov_experiments/Base.SC2Data/Scripts/HeroTraining.galaxy").read_text("utf8")
+        damage = training.split("bool HTDamage(")[1].split("\n}")[0]
+        self.assertIn("if (htHero==2 && UnitGetOwner(u)==htPlayer",damage)
+        self.assertIn('if (htHero==1 && u==h && htHas[25]',damage)
+        self.assertNotIn('HTRecent', damage.split('if (htHero==1 && u==h && htHas[25]')[1].split("if (htHero==2)")[0])
+        recent = damage.split('if (htHero==1 && u!=h && a!=h')[0]
+        self.assertIn('u==h && htHas[17]', recent)
+        self.assertIn('u!=h && (htHas[9] || htHas[20]) && UnitGetOwner(u)==htPlayer', recent)
+        self.assertIn('HTClose(u,UnitGetPosition(h),6.0)', recent)
+        self.assertIn('UnitBehaviorSetDurationRemaining(u,"HTRecent",2.0)', recent)
+        self.assertIn('else {HTGive(u,"HTRecent");}', recent)
+        self.assertNotIn('UnitGroup(', recent)
+        self.assertIn('htHero==2 || htHas[9] || htHas[16] || htHas[17] || htHas[20]', training)
+        self.assertIn("if (!initial && (i==9 || i==16 || i==17 || i==20)) {HTWatchDamage();}",training)
+        catalog = ET.parse(ROOT / "slay_stukov_experiments/Base.SC2Data/GameData/ZZZHeroTraining.xml")
+        self.assertEqual(catalog.find("CBehaviorBuff[@id='HTRecent']/Duration").get("value"), "2")
+        hurt = catalog.find("CValidatorLocationEnumArea[@id='HTAutoHurt']")
+        self.assertEqual(hurt.find("AreaArray").get("Radius"), "6")
+        self.assertEqual(hurt.find('Count').get("value"), "3")
+        for skill, check in [(9, "HTAutoMend"), (17, "HTAutoUnderFire"), (20, "HTAutoHurt")]:
+            self.assertIsNotNone(catalog.find(f"CValidatorCombine[@id='HTKAutoCheck{skill}']/CombineArray[@value='{check}']"))
+        self.assertIn("if (htDamageWatching) {return;}",training)
+        self.assertEqual(training.count('TriggerCreate("HTDamage")'),1)
+
     def test_amon_compiled_card_with_legacy_tombstones(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "UnitData.xml"
@@ -66,9 +136,13 @@ class StoryIceTests(unittest.TestCase):
 
     def test_no_runtime_story_mutation_or_33rd_ability(self):
         ice = SCRIPT.split("bool APRG_RelicIce(unit u) {", 1)[1].split("\n}", 1)[0]
-        for guard in ("KerriganEpilogue03", "KerriganXelNagaReviveCocoon", "UnitAbilityCount(u)>=32"):
-            self.assertLess(ice.index(guard), ice.index("UnitAbilityRemove("))
-            self.assertLess(ice.index(guard), ice.index("UnitAbilityAdd("))
+        for guard in ("KerriganEpilogue03", "KerriganXelNagaReviveCocoon", "AP_InfestedStukov"):
+            self.assertLess(ice.index(guard), ice.index("SpireVoidEnsureAbility("))
+        self.assertIn('!SpireVoidEnsureAbility(u,"APRogueRelicIceStim")', ice)
+        self.assertIn('APRG_RelicBuff(u,"SpireIceFullCard")', ice.split("SpireVoidEnsureAbility(")[1])
+        main = (ROOT / "APRogue.galaxy").read_text("utf8")
+        self.assertNotIn("UnitAbilityAdd(", main)
+        self.assertIn('SpireVoidEnsureAbility(home, "AP_DH_DehakaHatcheryTrainEgg")', main)
         data = ET.parse(ROOT / "SlayBugfixes.xml")
         gate = data.find("CBehaviorBuff[@id='SpireIceFullCard']/PeriodicEffect").get("value")
         ability = data.find(f"CEffectSet[@id='{gate}']")

@@ -11,6 +11,8 @@ def entries():
     rows = json.loads(Path(__file__).with_suffix('.json').read_text('utf-8'))
     from slay_raynor_bar import catalog
     rows.extend(list(catalog(rows)))
+    from slay_night_supplies import entries as cursed
+    rows.extend(cursed())
     return tuple((row['id'], {key: value for key, value in row.items() if key != 'id'}) for row in rows)
 
 
@@ -82,6 +84,7 @@ def game_strings(locale):
         'NoEligibleUnits': ('当前没有符合条件的单位，消耗品未使用。', 'No eligible units. The consumable was not used.'),
     }
     from slay_raynor_bar import PLEDGES, requires_vision
+    from slay_night_supplies import VISION
     for i,(zh,en,help_zh,help_en) in enumerate(PLEDGES):
         status[f'Pledge{i}']=(zh,en)
         status[f'PledgeHelp{i}']=(help_zh,help_en)
@@ -97,7 +100,7 @@ def game_strings(locale):
             'unit': ('选择己方单位', 'Select a friendly target'),
         }
         prompt = prompts.get(target, ('立即使用', 'Use immediately'))[language]
-        if requires_vision(index):
+        if requires_vision(index) or index in VISION:
             prompt = ('选择视野内的目标位置', 'Select a location in vision')[language]
         lines.extend((
             f"Slay/PotionName/{index}={row['name'][locale]}",

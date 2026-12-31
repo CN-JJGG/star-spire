@@ -51,11 +51,15 @@ bool SpireLarvaCapture_Func(bool testConds, bool runActions) {
         libNtve_gf_UnitIsUnderConstruction(target)) { return true; }
     result = SpireLarvaCaptureResult(UnitGetType(target));
     if (result == "") { return true; }
+    // Notify the campaign while UnitFromId and the original unit type are intact.
+    UnitSetOwner(target, player, true);
+    Wait(0.0625, c_timeGame);
+    if (!UnitIsAlive(target) || UnitGetOwner(target) != player) { return true; }
     libNtve_gf_ReplaceUnit(target, result, libNtve_ge_ReplaceUnitOptions_NewUnitsDefault);
     infected = libNtve_gf_LastReplacedUnit();
     if (infected != null) {
         UnitBehaviorRemove(infected, "TerranBuildingBurnDown", c_unitBehaviorCountAll);
-        UnitSetOwner(infected, player, true);
+        if (UnitGetOwner(infected) != player) { UnitSetOwner(infected, player, true); }
     }
     return true;
 }

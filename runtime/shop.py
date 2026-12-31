@@ -1,5 +1,6 @@
 from inventory import item_visuals
 import slay_abathur_parts as assembly
+import slay_relic_shop50 as market
 from slay_battle_potions import is_combat
 from secrets import token_hex
 from slay_expedition import transaction, records
@@ -59,7 +60,23 @@ class Shop:
             wallet = s.credits(ctx)
             offers = {}
             from slay_dehaka_genetics import enabled as primal, MODULE_PREFIX, UNIT_PREFIX, module_rows
-            if primal(ctx):sections=[("原始进化",s.shop_stock(ctx))]
+            if primal(ctx):
+                if ctx.slay_config.get("nightmare"):
+                    from slay_adventure_gear import stock
+                    shelf = stock(s,ctx)
+                    for name in shelf["relics"]:
+                        offers[name] = ("relic", "遗物")
+                    for name in shelf["potions"]:
+                        if is_combat(name[len("potion::"):]):
+                            offers[name] = ("consumable", "消耗品 · 支援")
+                elif market.owned(s,ctx,"spire_11"):
+                    from slay_adventure_gear import stock, shop_relic_allowed
+                    shelf = stock(s,ctx)
+                    if shelf.get("pass_slot") and shelf.get("relics"):
+                        name = shelf["relics"][-1]
+                        if shop_relic_allowed(name[7:]):
+                            offers[name] = ("relic", "遗物")
+                sections=[("原始进化",s.shop_stock(ctx))]
             lab = assembly.enabled(ctx)
             for group, items in sections:
                 for name in items:
@@ -148,6 +165,7 @@ class Shop:
                                  eligible=bool(allowed), bought=bought,
                                  description=tr(s.shop_entry_description(name)), token=token,
                                  **item_visuals(s,name)))
+            market.apply_promotions(s,ctx,rows,self.quotes)
             self.services = {}
             remove_options, discard_options = [], []
             remove_price = removal.price(s, ctx)
@@ -198,7 +216,10 @@ class Shop:
             self.developer_index = sorted(index, key=lambda row: (row[1],row[0]))
         from slay_battle_potions import commander_allows_potion
         term = query.strip().casefold()
-        matches = [r for r in self.developer_index if commander_allows_potion(ctx,r[0]) and term in r[3] and group in ("全部",r[2])]
+        from slay_adventure_gear import gear_race_allowed
+        matches = [r for r in self.developer_index if term in r[3] and group in ("全部",r[2])
+                   and commander_allows_potion(ctx,r[0]) and
+                   (not r[0].startswith('relic::nm_') or gear_race_allowed(ctx,r[0]))]
         pages = max(1,(len(matches)+11)//12)
         page = min(max(0,page),pages-1)
         self.developer_quotes.clear()
@@ -244,7 +265,7 @@ class Shop:
         if ok and has_eraser:
             def refund_eraser():
                 rooms = s.state(ctx).setdefault('rooms', {})
-                rooms['credit_bonus'] = int(rooms.get('credit_bonus', 0)) + 50
+                rooms['credit_bonus'] = int(rooms.get('credit_bonus', 0)) + 70
             transaction(s, ctx, refund_eraser)
         return ok,'当前物品无法丢弃。'
 
@@ -318,6 +339,7 @@ class Shop:
                       shop_cycle_purchase_victory_count=cycle,shop_stock_logic_version=s.SHOP_STOCK_LOGIC_VERSION)
             st["shop_stock"] = s._roll_shop_stock(ctx,cycle,reroll_nonce=nonce,previous_stock=previous)
             st["shop_sale_items"] = []
+            market.refresh(s,ctx,refresh_price)
             __import__("slay_performance").invalidate(ctx)
             s.shop_sale_items(ctx,preserve=False)
             return True
@@ -335,7 +357,8 @@ class Shop:
             return False, "商品报价已失效。"
         if category in ("component","catalyst"):
             self.quotes.clear()
-            return transaction(s,ctx,lambda:assembly.purchase(s,ctx,name,expected,self.hold()))
+            return transaction(s,ctx,lambda:market.checkout(s,ctx,name,expected,
+                               lambda:assembly.purchase(s,ctx,name,expected,self.hold())))
         if category=="technology" and assembly.enabled(ctx):
             return False,"阿巴瑟的商店不出售科技。"
         _, allowed, price = s.shop_render_states(ctx,[name])[name]
@@ -346,7 +369,7 @@ class Shop:
             return False,"价格、余额或购买资格已变化。"
         self.quotes.clear()
         def purchase():
-            ok, message = s.purchase(ctx,name)
+            ok, message = market.checkout(s,ctx,name,price,lambda:s.purchase(ctx,name))
             if ok:
                 receipts = records(s, ctx).setdefault("desktop_shop_purchases", {})
                 receipt = receipts.get(category, {})

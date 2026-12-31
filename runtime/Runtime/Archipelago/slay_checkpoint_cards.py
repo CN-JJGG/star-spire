@@ -1,5 +1,6 @@
 """Persistent technology draws keyed by the checkpoint that earned each offer."""
 import random
+import time
 from functools import lru_cache
 from pathlib import Path, PureWindowsPath
 from urllib.parse import unquote, urlsplit
@@ -235,6 +236,7 @@ def resolve(s,ctx,offered,choice):
             if not names or charges(s,ctx)<1:return False
             # Keep rarity rolls, favoring different candidates wherever the tier permits.
             ledger(s,ctx)["spent"]+=1
+            __import__('slay_relic_expansion').rerolled(s,ctx)
             reroll_pool = names
             if __import__("slay_relic_expansion").owned(s, ctx, "bookmark"):
                 from slay_item_quality import grade
@@ -254,7 +256,7 @@ def resolve(s,ctx,offered,choice):
                     if not ok:return False
                     if __import__("slay_relic_expansion").owned(s,ctx,"encyclopedia"):
                         rooms=s.state(ctx).setdefault("rooms",{})
-                        rooms["credit_bonus"]=int(rooms.get("credit_bonus",0))+80
+                        rooms["credit_bonus"]=int(rooms.get("credit_bonus",0))+100
                 else:
                     award(s,ctx,[name])
                     __import__("slay_overmind").free_tech(s,ctx,loc,name)
@@ -270,7 +272,7 @@ def resolve(s,ctx,offered,choice):
                                 award(s,ctx,[name])
                             else:
                                 rooms=s.state(ctx).setdefault("rooms",{})
-                                rooms["credit_bonus"]=int(rooms.get("credit_bonus",0))+80
+                                rooms["credit_bonus"]=int(rooms.get("credit_bonus",0))+100
                 live_row(s,ctx,loc)["picked"]=name
                 if row.get("victory") and not row.get("postbattle"):
                     from slay_battle_supplies import finish_victory_draw
@@ -292,6 +294,18 @@ def resolve(s,ctx,offered,choice):
     return transaction(s,ctx,act)
 
 
+def _selection(controller):
+    if controller is None:
+        return 0, 0
+    # ST_Signal mirrors a transaction in the maxima. Ignore mutable vitals
+    # even for an idle card (a shield refill must never buy a reroll).
+    energy_max = int(getattr(controller, "energy_max", 0))
+    shield_max = int(getattr(controller, "shield_max", 0))
+    if energy_max >= 4096 and 16 <= shield_max <= 22:
+        return energy_max - 4096, shield_max - 16
+    return int(controller.energy), int(controller.shield)  # older cached maps
+
+
 def _tick_commands(bot,s,controller,victory_mid=None,mission_id=None):
     ctx=bot.ctx
     commands=[]
@@ -299,14 +313,35 @@ def _tick_commands(bot,s,controller,victory_mid=None,mission_id=None):
     reconcile(s,ctx)
     row=active(s,ctx,in_battle=True,victory_mid=victory_mid,mission_id=mission_id)
     sent=getattr(bot,"slay_card_sent",0)
-    if row and controller and int(controller.energy)==row["token"] and 1<=int(controller.shield)<=5:
-        if not resolve(s,ctx,row,int(controller.shield)):
+    request, choice = _selection(controller)
+    if row and request == row["token"] and choice == 6:
+        # Real-time timeout on the map. The unclaimed offer stays available
+        # to the post-battle screen, without keeping the fast poll alive.
+        def defer():
+            current = live_row(s, ctx, row["loc"])
+            if current and not current.get("picked") and current.get("token") == request:
+                current["postbattle"] = True
+        transaction(s, ctx, defer)
+        row = active(s, ctx, in_battle=True, victory_mid=victory_mid, mission_id=mission_id)
+    elif row and request == row["token"] and 1 <= choice <= 5:
+        if not resolve(s,ctx,row,choice):
             # The map disables its buttons after sending the choice. Redisplay
             # any still-valid offer so a rejected click can be retried.
             sent=-1
         row=active(s,ctx,in_battle=True,victory_mid=victory_mid,mission_id=mission_id)
     token=row["token"] if row else 0
-    if sent==token:return token, commands
+    if sent==token:
+        # The previous reply may have been lost at a map transition. Do not
+        # resolve a stale token against a later offer or repeat its charge.
+        # On reconnect a deferred screen may already be closed locally.
+        # Acknowledge its timeout to clear the controller, never redisplay
+        # or defer a different offer on the strength of a stale timeout.
+        needs_close = token == 0 and choice == 6
+        if not request or request == token or not (1 <= choice <= 5 or needs_close):
+            return token, commands
+        now = time.monotonic()
+        if now < getattr(bot, "slay_card_retry_after", 0):
+            return token, commands
     if not row:
         commands.append("?STclose")
     else:
@@ -333,7 +368,7 @@ def _tick_commands(bot,s,controller,victory_mid=None,mission_id=None):
 async def tick(bot,s,controller,victory_mid=None,mission_id=None,attempt=None):
     # An empty queue needs no preview copy or scout/item merge. Always recheck
     # on this tick if a checkpoint was observed or a card must be dismissed.
-    if attempt is not None and not getattr(bot, "slay_card_sent", 0) and not attempt.locations:
+    if attempt is not None and not getattr(bot, "slay_card_sent", 0) and not attempt.locations and not _selection(controller)[0]:
         cards = s.state(bot.ctx).get("rooms", {}).get("checkpoint_cards", {})
         if not cards.get("unscouted") and not any(
             not row.get("picked") and (mission_id is None or row.get("mid") == mission_id)
@@ -347,5 +382,7 @@ async def tick(bot,s,controller,victory_mid=None,mission_id=None,attempt=None):
             token, commands = _tick_commands(bot,s,controller,victory_mid,mission_id)
     for command in commands:
         await bot.chat_send(command)
+    if commands:
+        bot.slay_card_retry_after = time.monotonic() + 1.0
     bot.slay_card_sent=token
     return bool(token)

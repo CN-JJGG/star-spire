@@ -11,8 +11,8 @@ def rule_text(effect,rule=None):
     from slay_expedition import lang
     rule=mechanics(effect) if rule is None else rule;lines=[]
     if rule.get('initial_relic')=='roaring_conch':
-        lines.append(lang('High-risk battle: +500 starting minerals and +500 starting vespene gas; your first three buildings complete instantly.',
-                          '高危战斗开局额外获得500晶体矿和500高能瓦斯，前三座建筑瞬间建造。'))
+        lines.append(lang('High-risk battle: +650 starting minerals and +650 starting vespene gas. Your first three buildings complete instantly.',
+                          '高危战斗开局额外获得650晶体矿和650高能瓦斯，前三座建筑瞬间建造。'))
     if rule.get('combat_consumable'):lines.append(lang('Use this consumable inside the battle.','在战斗中点击消耗品按钮使用。'))
     if rule.get('shop_refreshes'):lines.append(lang('Immediately gain merchant refresh charges: +','立即获得当前星区商店刷新次数：+')+str(rule['shop_refreshes']))
     if rule.get('race_override'):lines.append(lang('Next battle race: ','下一关我方种族：')+{'terran':lang('Terran','人类'),'zerg':lang('Zerg','异虫'),'protoss':lang('Protoss','星灵')}[rule['race_override']])
@@ -21,16 +21,31 @@ def rule_text(effect,rule=None):
     if rule.get('credit_multiplier'):lines.append(lang('Battle victory credits ×','本关胜利军费 ×')+str(rule['credit_multiplier']))
     if rule.get('victory_credits'):lines.append(lang('Battle victory credits +','本关胜利军费 +')+str(rule['victory_credits']))
     if rule.get('race_override'):lines.append(lang('Cannot be used in the finale.', '终章不可使用。'))
-    if rule.get('dragoon_battle_glory') or rule.get('death_whirlwind') or rule.get('expansion_relic') or rule.get('snake_bite') or rule.get('event_doll') or rule.get('spoils_map') or rule.get('stone_sword') or rule.get('jade_sword') or rule.get('war_historian_book'):
-        text=metadata(effect).get('description',{})
-        lines.append(lang(text.get('enUS',''),text.get('zhCN','')))
+    if not lines or rule.get('expansion_relic'):
+        text=metadata(effect).get('description') or {}
+        description=lang(text.get('enUS',''),text.get('zhCN',''))
+        if description and description not in lines:lines.append(description)
     return '\n'.join(lines)
 
-def owned_relic(s,ctx,effect):
+def equipment_help_style(s,name):
+    """Launcher's art aliases are not necessarily texture names in SC2."""
+    from pathlib import PurePosixPath
+    from slay_adventure_gear import catalog_entry
+    from slay_item_quality import grade, QUALITIES
+    quality=grade(s,name)
+    icon=PurePosixPath(catalog_entry(name).get("icon") or "")
+    native=icon.stem if icon.parent.name=="icons" and icon.stem.startswith(("btn-","icon-","talent-")) else "btn-ability-terran-scannersweep-color"
+    return dict(color=QUALITIES[quality][2], quality=quality, native_icon="Assets\\Textures\\"+native+".dds")
+
+def owned_relic(s,ctx,effect,*,direct_only=False):
     from slay_adventure_gear import effect_parts
     from slay_expedition import records
+    from slay_relic_catalog50 import EVOLUTIONS
+    relics=records(s,ctx).get('gear',{}).get('relics',[])
+    if effect in relics or (effect in EVOLUTIONS and EVOLUTIONS[effect] in relics):return True
+    if direct_only:return False  # Developer purchases may overlap existing blessing effects.
     parts=effect_parts(effect)
-    return effect in records(s,ctx).get('gear',{}).get('relics',[]) or bool(parts) and all(e in set(s.state(ctx).get('permanent_blessings',[]))|set(s.state(ctx).get('permanent_boons',[])) for e in parts)
+    return bool(parts) and all(e in set(s.state(ctx).get('permanent_blessings',[]))|set(s.state(ctx).get('permanent_boons',[])) for e in parts)
 
 def _source_candidates(s, ctx, include_pending):
     from slay_expedition import records
@@ -214,24 +229,24 @@ def install(s):
             if 'old_compass' in keys:
                 exp_data=records(s,ctx).get('relic_expansion',{})
                 if (snapshot is not None and snapshot.get('old_compass')) or (snapshot is None and exp_data.get('old_compass_pending')):
-                    mult*=1.2
+                    mult*=1.25
             if 'lightning_rod' in keys and not getattr(ctx,'_slay_nodes_sev_guard',False):
                 ctx._slay_nodes_sev_guard=True
                 try:
-                    bonus+=15*__import__('slay_relic_expansion').mutation_severity(s,ctx,mid)
+                    bonus+=20*__import__('slay_relic_expansion').mutation_severity(s,ctx,mid)
                 finally:
                     ctx._slay_nodes_sev_guard=False
             if 'old_ledger' in keys:
                 from slay_adventure_gear import gear as _g_data, gear_catalog as _g_cat
                 _cat_r=_g_cat()['relic']
                 _common_cnt=sum(1 for _rk in _g_data(s,ctx).get('relics',[]) if int(_cat_r.get(_rk,{}).get('quality',0))==1)
-                bonus+=15*min(10,_common_cnt)
+                bonus+=20*min(10,_common_cnt)
             if 'copper_weight' in keys:
                 if snapshot is not None and 'copper_weight_full' in snapshot:
-                    if not snapshot.get('copper_weight_full'):bonus+=120
+                    if not snapshot.get('copper_weight_full'):bonus+=150
                 else:
                     from slay_adventure_gear import gear as _g_data
-                    if len(_g_data(s,ctx).get('support',[]))<6:bonus+=120
+                    if len(_g_data(s,ctx).get('support',[]))<6:bonus+=150
             row['credit_reward']=round(int(raw.get('credit_reward',0))*mult+bonus)
         return result
     s.nodes=nodes
@@ -322,10 +337,25 @@ def install(s):
     s._effective_blessings=blessings
 
 
+def economy_relic_mask(s,ctx,mid,entries=None):
+    """Enhance only eligible relic sources. Composite and single entries share the same bit."""
+    from slay_adventure_gear import RELIC, ECONOMY_RELICS, ECONOMY_RELIC_BITS
+    if entries is None:
+        frozen=mission_snapshot(s,ctx,mid)
+        entries=frozen.get('sources',[]) if frozen is not None else sources(s,ctx,mid,include_pending=False)
+    mask=0
+    for entry in entries:
+        key=entry['name']
+        if key.startswith(RELIC) and key[len(RELIC):] in ECONOMY_RELICS:
+            for effect in entry.get('effects',()):
+                mask |= ECONOMY_RELIC_BITS.get(effect,0)
+    return mask
+
+
 def mission_help_entries(s,ctx,mid):
     """Read the exact applied effect lists and frozen equipment; never consume items."""
     from slay_expedition import records,lang
-    from slay_adventure_gear import POTION,RELIC,title
+    from slay_adventure_gear import POTION,RELIC,title,effect_description
     from slay_zhcn import tr
     if not s.enabled(ctx) or not s.state_ready(ctx):return []
     state=s.state(ctx);rec=records(s,ctx);node=s.node(ctx,mid) or {}
@@ -333,6 +363,8 @@ def mission_help_entries(s,ctx,mid):
     blessings=list(dict.fromkeys(s._effective_blessings(ctx,mid)+s._permanent_boon_effects(ctx)))
     frozen=mission_snapshot(s,ctx,mid)
     equipment=frozen.get('sources',[]) if frozen is not None else sources(s,ctx,mid)
+    from slay_adventure_gear import ECONOMY_RELIC_BITS, ECONOMY_DESCRIPTIONS, ECONOMY_RELICS, economy_text
+    economy=economy_relic_mask(s,ctx,mid,equipment)
     origins={};direct=set()
     def origin(effect,text):
         bucket=origins.setdefault(effect,[])
@@ -396,6 +428,8 @@ def mission_help_entries(s,ctx,mid):
         for effect in effects:
             name=tr(s._mission_effect_name(ctx,mid,effect))
             description=s._mission_effect_description(ctx,mid,effect)
+            if economy & ECONOMY_RELIC_BITS.get(effect,0):
+                description=lang(*ECONOMY_DESCRIPTIONS[effect])
             if not description and effect.startswith('boon_'):
                 description=s.shop_entry_description(s._boon_id(effect[5:]))
             color='FF7474' if effect in mutations else {1:'72E09D',2:'65B6FF',3:'BC7BEE'}.get(s.BLESSING_SEVERITY.get(effect,1),'FFD166')
@@ -403,6 +437,12 @@ def mission_help_entries(s,ctx,mid):
                                 body=lang('Source: ','来源：')+' / '.join(origins[effect])+'\n\n'+tr(description)))
     for entry in equipment:
         rule=rule_text(entry['name'].split('::',1)[1],entry['mechanics'])
+        if not rule and entry['name'].startswith(RELIC):
+            if entry['name'][len(RELIC):] in ECONOMY_RELICS:
+                text=economy_text(entry['effects'])
+                rule=lang(text['enUS'],text['zhCN'])
+            else:
+                rule=effect_description(s,entry['name'])
         if entry['name']=='relic::gravel_drill':
             from slay_relic_expansion import temporary
             picks=temporary(s,ctx,mid)
@@ -412,7 +452,8 @@ def mission_help_entries(s,ctx,mid):
             rule+='\n\n'+lang('This mission: ','本关提供：')+(' / '.join(tr(s.shop_entry_display_name(n)) for n in picks) if picks else lang('No eligible technologies.','无符合条件的单位科技，不生效。'))
         if rule:
             entries.append(dict(title=lang('Equipment rules','装备附加效果')+' · '+title(s,entry['name']),
-                                body=lang('Source: ','来源：')+equipment_source(entry)+'\n\n'+rule))
+                                body=lang('Source: ','来源：')+equipment_source(entry)+'\n\n'+rule,
+                                **equipment_help_style(s,entry['name'])))
     return entries
 
 
@@ -463,6 +504,6 @@ def mission_help_commands(s,ctx,mid,*,include_native=True):
         commands.extend(packets('title',title))
         commands.extend(packets('body',native_text(entry['body'])))
         icon='btn-ability-zerg-basicmutation.dds' if entry.get('effect') in mutations else 'btn-ability-protoss-psistorm-color.dds' if entry.get('effect') else 'btn-ability-terran-scannersweep-color.dds'
-        commands.append('?SlayHelp icon Assets\\Textures\\'+icon)
+        commands.append('?SlayHelp icon '+(entry.get('native_icon') or 'Assets\\Textures\\'+icon))
         commands.append('?SlayHelp add')
     return commands+native

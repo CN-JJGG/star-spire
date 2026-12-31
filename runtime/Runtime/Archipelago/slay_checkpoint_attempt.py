@@ -109,6 +109,39 @@ def pending(rules, ctx):
     return rules.state(ctx).get("rooms", {}).get(KEY)
 
 
+def prepare_perfect(rules, ctx, mid, floor_token):
+    """Commit the actual route and freeze the full registered mission, never another floor."""
+    floor = rules.state(ctx).get("endless", {}).get("floor", -1)
+    if (not (ctx.slay_config.get("developer_skip_battles") is True or rules.state(ctx).get("auto_victory_next"))
+            or type(mid) is not int or type(floor_token) is not int or floor_token != floor
+            or pending(rules, ctx) is not None
+            or (ctx.sc2_run_task is not None and not ctx.sc2_run_task.done())
+            or mid not in ctx.mission_id_to_location_ids or mid not in rules.current_frontier(ctx)
+            or ((rules.node(ctx, mid) or {}).get("room_type") or "battle") != "battle"
+            or not rules.can_launch(ctx, mid)):
+        return "当前无法跳过这场战斗。"
+    if ctx.slot is None or not ctx.server or not ctx.server.socket.open:
+        return "旅程尚未连接，请在连接恢复后重试。"
+    from worlds.sc2.client import get_location_id
+    locations = set(ctx.locations_for_mission_id(mid)) & set(ctx.server_locations)
+    if get_location_id(mid, 0) not in locations:
+        return "本关的检查点尚未同步，请在连接恢复后重试。"
+    if not rules.commit_mission(ctx, mid):
+        return "路线已变化，请重新选择关卡。"
+    prepare(rules, ctx, mid, floor, locations, is_goal(rules, ctx, mid, locations),
+            played=False, developer_victory=True)
+    return ""
+
+
+async def submit_perfect(rules, ctx):
+    if getattr(ctx, "slay_settle_victory", None):
+        return await ctx.slay_settle_victory()
+    # Standalone AP clients have no desktop save callback. Still wait for AP checks.
+    async def acknowledged(**kwargs):
+        pass
+    return await settle(rules, ctx, acknowledged)
+
+
 def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=True, developer_victory=False):
     from slay_expedition import transaction
     row = dict(mid=mid, floor=floor, locations=sorted(set(locations) & set(ctx.server_locations)),
@@ -127,13 +160,18 @@ def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=Tru
         row["potion_uses"] = sorted(serials.intersection(rules._potion_bank_uses(ctx)))
 
     attempt = attempt or Attempt()
+    # Keep the winning simulation frame across AP retries and launcher restarts.
+    if played and getattr(attempt, "victory_loop", 0):
+        row["victory_loop"] = int(attempt.victory_loop)
     import slay_raynor_bounty as bounty
     if played and __import__('slay_kerrigan').enabled(ctx):
         row['kh_stats']=__import__('slay_kerrigan').freeze(ctx,mid)
-    elif (not played and developer_victory and ctx.slay_config.get("developer_skip_battles") is True
-          and __import__('slay_kerrigan').enabled(ctx)):
-        # Persist the explicit briefing action across retries. A legacy unplayed win is not one.
+    elif not played and developer_victory:
+        # Never consult a previous SC2 Bank on a skip. Snapshot contracts before AP advances the route.
         row["developer_victory"] = True
+        row["perfect"] = True
+        if bounty.enabled(ctx):
+            row["bounty_checks"] = {b["id"]: True for b in bounty.state(rules, ctx).get("active", ())}
     if played and bounty.enabled(ctx):
         row["bounty_checks"] = bounty.freeze_bounties(rules, ctx, row, attempt)
     with attempt.scope(rules, ctx):
@@ -142,6 +180,9 @@ def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=Tru
     row["after"] = {k: v for k, v in attempt.local.items() if v != attempt.base.get(k, ABSENT)}
 
     def change():
+        if row.get("perfect"):
+            # Consume the one-shot command in the same durable write as its receipt.
+            rules.state(ctx)["auto_victory_next"] = False
         rules.state(ctx).setdefault("rooms", {})[KEY] = row
 
     transaction(rules, ctx, change)
@@ -196,6 +237,11 @@ async def settle(rules, ctx, confirm):
             if not rules.complete_endless_mission(ctx, row['mid'], row['floor']):
                 raise ValueError("Pending victory does not match the current floor")
         rules.state(ctx)["rooms"].pop(KEY)
+        # Credits and the new act become visible only when the pending row is gone.
+        invalidate(ctx)
+        if row.get("perfect") and row.get("bounty_checks"):
+            bounty.sync_victory(rules, ctx)
+        __import__("slay_relic_rewards50").sync(rules, ctx)
 
     try:
         transaction(rules, ctx, finish)

@@ -1,4 +1,5 @@
 """Adapt persisted AP reward queues to one-use desktop choices."""
+from copy import deepcopy
 from secrets import token_hex
 from slay_performance import ui_read
 import slay_battle_supplies as supplies
@@ -58,9 +59,34 @@ class RewardQueue:
         self.ctx = ctx
         self.actions = {}
         self._shown = None
+        self._presented = None
+        self._tokens = ()
 
-    def pending(self):
-        return pending_summary(self.rules, self.ctx)
+    def _next_supply(self, queue):
+        # A capped draw or an exhausted recruitment pool can leave a victory with
+        # no selectable item. Retire only empty records, in order. Normal claim
+        # still persists the receipt and queues Raynor's independent draft.
+        s, ctx = self.rules, self.ctx
+        for mid in queue:
+            reward = supplies.offers(s, ctx, mid)
+            if reward is None:
+                continue
+            drops = supplies.unclaimed_drops(s, ctx, mid, reward)
+            if reward["items"] or drops:
+                return mid, reward, drops
+            if not supplies.claim(s, ctx, mid, None) or cantina_drafts(s, ctx):
+                break
+        return None, None, {}
+
+    def pending(self, *, settle_empty=False):
+        summary = pending_summary(self.rules, self.ctx)
+        if settle_empty and summary[0]:
+            queue, cards, _, drafts, relics = summary[0]
+            if queue and not (cards or drafts or relics):
+                mid, _, _ = self._next_supply(queue)
+                if mid != queue[0]:
+                    summary = pending_summary(self.rules, self.ctx)
+        return summary
 
     def offer(self, replay=False, signature=None):
         """Choices to surface: once per new queue, or again when replay is asked.
@@ -81,9 +107,35 @@ class RewardQueue:
 
     @ui_read
     def snapshot(self):
+        # The route, shop and manual replay can request the same frame before
+        # the click on its first copy arrives. Rebind callbacks to live rows,
+        # but keep the visible tokens only for an identical unclaimed offer.
+        frame = self._snapshot()
+        if not frame:
+            self._presented, self._tokens = None, ()
+            return None
+        buttons = [*frame["options"], *frame.get("drops", ())]
+        if frame.get("refresh"):
+            buttons.append(frame["refresh"])
+        def identity(button):
+            callback, args = self.actions.get(button["id"], (None, ()))
+            return callback, deepcopy(args[2:]), {k:v for k,v in button.items() if k != "id"}
+        presented = (frame["title"], frame.get("claimAll"), [identity(b) for b in buttons])
+        if presented == self._presented and self.actions:
+            for button, token in zip(buttons, self._tokens):
+                action = self.actions.pop(button["id"], None)
+                if action:
+                    self.actions[token] = action
+                button["id"] = token
+        self._presented = presented
+        self._tokens = tuple(b["id"] for b in buttons)
+        return frame
+
+    def _snapshot(self):
         s, ctx = self.rules, self.ctx
         self.actions.clear()
         choices = []
+        drops = []
 
         def add(title, description, callback, *args):
             key = token_hex(12)
@@ -98,21 +150,36 @@ class RewardQueue:
         def decorate(name):
             choices[-1].update(card_fields(s,ctx,name))
 
+        def drop_cards(mid, loot, discard):
+            from inventory import item_visuals
+            from slay_item_quality import QUALITIES
+            drops=[]
+            for kind,prefix,label in (("potion",gear.POTION,"消耗品"),("relic",gear.RELIC,"遗物")):
+                effect=loot.get(kind)
+                if not effect:continue
+                key=token_hex(12)
+                self.actions[key]=(supplies.discard_drop,(s,ctx,mid,kind,effect)) if discard else (supplies.claim,(s,ctx,mid,None))
+                item_id=prefix+effect
+                card=dict(id=key,title=gear.title(s,item_id),description=gear.effect_description(s,item_id),
+                          **item_visuals(s,item_id))
+                if discard:
+                    card["kind"]=label
+                else:
+                    q=card["quality"]
+                    if kind=="potion" and not gear.consumable_room(s,ctx,effect):
+                        label+=" · "+("支援栏已满，将消耗" if ctx.slay_config.get("nightmare") else "支援栏已满，将暂存")
+                    card.update(group=label,rarity=QUALITIES[q][1],color=QUALITIES[q][2])
+                drops.append(card)
+            return drops
+
         reconcile(s,ctx)
         row=active(s,ctx)
         if row:
             drops=[]
             mid=row.get("mid")
             if row.get("victory") and mid in supplies.pending(s,ctx):
-                loot=supplies.offers(s,ctx,mid)
-                from inventory import item_visuals
-                for kind,prefix,label in (("potion",gear.POTION,"消耗品"),("relic",gear.RELIC,"遗物")):
-                    effect=loot.get(kind)
-                    if not effect:continue
-                    key=token_hex(12);self.actions[key]=(supplies.discard_drop,(s,ctx,mid,kind,effect))
-                    item_id=prefix+effect
-                    drops.append(dict(id=key,title=gear.title(s,item_id),kind=label,description=gear.effect_description(s,item_id),
-                                      **item_visuals(s,item_id)))
+                reward=supplies.offers(s,ctx,mid)
+                drops=drop_cards(mid,supplies.unclaimed_drops(s,ctx,mid,reward),True)
             for i,name in enumerate(row["cards"]):
                 add(tr(s.shop_entry_display_name(name)),tr(s.shop_entry_description(name)),resolve,s,ctx,row,i+1)
                 decorate(name)
@@ -142,6 +209,9 @@ class RewardQueue:
                 choices[-1]["unit"] = unit_picker
         else:
             drafts=cantina_drafts(s,ctx)
+            if not drafts:
+                mid,reward,loot=self._next_supply(supplies.pending(s,ctx))
+                drafts=cantina_drafts(s,ctx)
             if drafts:
                 from slay_raynor_bar import claim_draft,DROPS,CONTACTS
                 from slay_item_quality import QUALITIES
@@ -155,15 +225,15 @@ class RewardQueue:
                     choices[-1].update(group=CONTACTS[contact],quality=q,rarity=QUALITIES[q][1],color=QUALITIES[q][2])
                 title="朋友的支援" + (" · 支援栏已满，领取后暂存" if len(gear.gear(s,ctx)['support'])>=6 else "")
                 return dict(mission=0,title=title,options=choices,command="reward",layout="cards",unit=False,refresh=None)
-            remaining = supplies.pending(s,ctx)
-            if not remaining:
+            if reward is None:
                 ms_offer = __import__("slay_mengsk_statecraft").pending_reward_offer(s, ctx, self.actions)
                 if ms_offer:
                     return ms_offer
                 return None
-            mid = remaining[0]
-            reward = supplies.offers(s,ctx,mid)
             title = "战后军需补给"
+            if not reward["items"]:
+                return dict(mission=0,title=title,options=drop_cards(mid,loot,False),command="reward",
+                            layout="cards",unit=False,refresh=None,claimAll=True)
             if reward.get("recruiter") and reward["items"]:
                 title = "部队招募" if reward["recruit_kind"]=="unit" else "单位科技"
             card_picker=bool(reward["items"])
@@ -177,19 +247,26 @@ class RewardQueue:
                     add(RECRUIT_LABELS.get(name,tr(s.shop_entry_display_name(name))),tr(s.shop_entry_description(name)),supplies.claim,s,ctx,mid,name)
                 else:item(name,supplies.claim,s,ctx,mid,name)
                 decorate(name)
-            if not choices:
-                add("完成结算","领取本场战斗的结算奖励。",supplies.claim,s,ctx,mid,None)
+            if loot:
+                # Drops accompany any recruit, even when there was no victory draw.
+                drops=drop_cards(mid,loot,True)
             if reward["items"] and not reward.get("dehaka") and (remaining_refresh:=supplies.remaining_rerolls(s,ctx,reward)):
                 key=token_hex(12)
                 self.actions[key]=supplies.reroll,(s,ctx,mid)
                 refresh=dict(id=key,count=remaining_refresh)
-        return dict(mission=0,title=title,options=choices,command="reward",layout="cards" if card_picker else "list",unit=unit_picker,refresh=refresh)
+        frame=dict(mission=0,title=title,options=choices,command="reward",layout="cards" if card_picker else "list",unit=unit_picker,refresh=refresh)
+        if drops:frame["drops"]=drops
+        return frame
 
     def submit(self, token):
+        if token not in self.actions:
+            return False
+        self.snapshot()  # Never apply a position from an obsolete card/draft.
         action = self.actions.get(token)
         if action is None:
             return False
         self.actions.clear()
+        self._presented, self._tokens = None, ()
         callback, args = action
         accepted = callback(*args)
         if accepted:

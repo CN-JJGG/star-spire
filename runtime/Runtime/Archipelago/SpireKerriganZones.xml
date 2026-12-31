@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <!-- One neutral scope per live field. No cursor host or one-shot destruction. -->
+    <CActorSplat id="KaZoneFootprint">
+        <Model value="TerranAOECursorSplat"/>
+        <HoldTime value="-1"/>
+        <FadeIn value="0"/>
+        <FadeOut value="0"/>
+        <Layer value="AOELayer"/>
+        <Flags index="SuppressSaveLoad" value="1"/>
+    </CActorSplat>
+    <CActorModel id="KaZoneAcid">
+        <Model value="AP_NoxiousCloud"/>
+        <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever"/>
+        <Flags index="SuppressSaveLoad" value="1"/>
+    </CActorModel>
+    <CActorModel id="KaZoneHeal">
+        <Model value="AP_QueenBurstHealModel"/>
+        <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever"/>
+        <Flags index="SuppressSaveLoad" value="1"/>
+    </CActorModel>
+    <!-- Match the AP Leviathan's native Bio-Stasis loop to its actual buff. -->
+    <CActorModel id="KhStasisLoop" parent="ModelAddition">
+        <Model value="AP_HotSBioStasisBlob"/>
+        <On Terms="Behavior.KhStasis.On" Send="Create"/>
+        <On Terms="Behavior.KhStasis.Off" Send="AnimBracketStop BSD"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <AutoScaleFactor value="0.750000"/>
+    </CActorModel>
+</Catalog>

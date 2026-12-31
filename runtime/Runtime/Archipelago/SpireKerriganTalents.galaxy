@@ -62,8 +62,18 @@ void KtTech(string tech) {
 void KtNode(unit hero,int n,string prefix) {
     if (KhRank[n]>0) { KtGive(hero,"Kt"+prefix+IntToString(KhRank[n])); }
 }
+// Keep stacks on the hero itself. Rebinding after revival or morph only fills the deficit.
+const int KT_BIOMASS_KILLS=20;
+const int KT_BIOMASS_CAP=50;
+void KtSyncBiomass(unit h) {
+    string buff;
+    int missing;
+    if (KhRank[45]<=0 || KtKills<KT_BIOMASS_KILLS) { return; }
+    buff="KtBiomass"+IntToString(KhRank[45]);
+    missing=MinI(KT_BIOMASS_CAP,KtKills/KT_BIOMASS_KILLS)-UnitBehaviorCount(h,buff);
+    if (missing>0) { UnitBehaviorAdd(h,buff,h,missing); }
+}
 void KtApply(unit h) {
-    int stacks=MinI(10,KtKills/20);
     bool fresh=KtCurrent!=h;
     KtCurrent=h;
     KtNode(h,2,"Fast");
@@ -73,7 +83,7 @@ void KtApply(unit h) {
     KtNode(h,38,"Heal");
     if (KhRank[39]>0) { KtGive(h,"KtTough"); }
     if (KhRank[40]>0) { KtGive(h,"KtShell"); }
-    if (KhRank[45]>0 && stacks>0) { KtGive(h,"KtBiomass"+IntToString(KhRank[45])+"N"+IntToString(stacks)); }
+    KtSyncBiomass(h);
     if (KhRank[47]>0 && !KtProtected) { KtGive(h,"KtGuard"); }
     if (KhForm==1) { KtGive(h,"KtPrimal"); }
     if (KhForm==2) { KtGive(h,"KtMindForm"); }
@@ -287,6 +297,9 @@ bool KtTick(bool testConds,bool runActions) {
     }
     if (!KtAlive(h)) { return true; }
     if (KtCurrent!=h || KtSeconds%5==0) { KtApply(h); }
+    // Checkpoint research may arrive after spawn. Keep other detection sources intact.
+    if (TechTreeUpgradeCount(KtOwner,"KtPerception",c_techCountCompleteOnly)>0) { KtGive(h,"KtPerception"); }
+    else { KtDrop(h,"KtPerception"); }
     if (UnitHasBehavior(h,"KtStasis")) {
         KtDrop(h,"KtGuard");
         KtProtected=true;
@@ -409,8 +422,6 @@ bool KtDied(bool testConds,bool runActions) {
     unit h=KhHero;
     string k;
     string damage;
-    int n;
-    string stem;
     if (!runActions || SpireNightPaused || u==null) { return true; }
     if ((KhRank[35]==0 || UnitGetOwner(u)!=KtOwner) && (h==null || EventUnitDamageSourceUnit()!=h)) { return true; }
     if (!APRG_GameplayDeathAllowed(u)) { return true; }
@@ -428,11 +439,8 @@ bool KtDied(bool testConds,bool runActions) {
     if (KhRank[10]>0) { KtAdd(h,c_unitPropLife,15.0*IntToFixed(KhRank[10])); }
     if (KhRank[43]>0 && (UnitTypeTestAttribute(k,c_unitAttributeArmored) || UnitFilterMatch(u,KtOwner,UnitFilterStr("Massive;-")))) { KtAdd(h,c_unitPropLife,50.0); }
     if (KhRank[11]>0 && (UnitTypeTestAttribute(k,c_unitAttributeHeroic) || UnitFilterMatch(u,KtOwner,UnitFilterStr("Massive;-")))) { KtGive(h,"KtFree"); }
-    if (KhRank[45]>0 && KtKills%20==0 && KtKills<=200) {
-        n=KtKills/20;
-        stem="KtBiomass"+IntToString(KhRank[45])+"N";
-        if (n>1) { KtDrop(h,stem+IntToString(n-1)); }
-        KtGive(h,stem+IntToString(n));
+    if (KhRank[45]>0 && KtKills%KT_BIOMASS_KILLS==0 && KtKills<=KT_BIOMASS_CAP*KT_BIOMASS_KILLS) {
+        KtSyncBiomass(h);
     }
     damage=EventUnitDamageEffect();
     if (KhRank[8]>0 && damage=="AP_PrimalSlash" && !UnitTypeTestAttribute(k,c_unitAttributeHeroic)) { KtAdd(h,c_unitPropEnergy,25.0); }
