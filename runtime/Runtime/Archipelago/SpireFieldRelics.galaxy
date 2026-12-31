@@ -407,6 +407,7 @@ bool SFConfig(bool testConds,bool runActions) {
         if (sfHas[i] && (i==17 || i==20 || i==23 || i==25 || i==27 || i==30 || i==31 || i==33 || i==34 ||
             i==35 || i==36 || i==37 || i==39 || i==42 || i==44 || i==45 || i==46 || i==48 || i==49 || i==50)) { sfSweep=true; }
     }
+    APRG_RefreshRelicDamageListener();
     sfSets=MinI(4,MaxI(0,StringToInt(StringWord(msg,5))));
     APRG_RelicResources(StringToInt(StringWord(msg,3)),StringToInt(StringWord(msg,4)));
     if (sfHas[43]) {

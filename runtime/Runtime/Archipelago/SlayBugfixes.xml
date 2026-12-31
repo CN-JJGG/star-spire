@@ -1,5 +1,20 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Catalog>
+  <!-- Follow the selectable actor, including when a strain replaces the model.
+       Leave visibility and unburrow cleanup to the native BurrowedSplat parent. -->
+  <CActorSplat id="AP_ZerglingBurrowedSplat">
+    <HostSiteOps Ops="SOpAttachOrigin" />
+    <AutoScaleFactor value="1.75" />
+  </CActorSplat>
+  <CActorSplat id="AP_MercZerglingBurrowedSplat">
+    <AutoScaleFactor value="1.5" />
+  </CActorSplat>
+  <CActorSplat id="AP_PrimalZerglingBurrowedSplat">
+    <AutoScaleFactor value="1.25" />
+  </CActorSplat>
+  <CActorSplat id="APRogueMercZZ14BurrowedSplat" parent="BurrowedSplat" unitName="APRogueMercZZ14">
+    <AutoScaleFactor value="1.5" />
+  </CActorSplat>
   <CBehaviorBuff id="APRogueJetpacks">
     <InfoFlags index="Hidden" value="1" />
     <MaxStackCount value="1" />
@@ -1169,6 +1184,13 @@
       <DamageDealtFraction index="Spell" value="0.25" />
       <DamageDealtFraction index="Splash" value="0.25" />
       <VitalMaxFractionArray index="Life" value="0.25" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireEnergyOverload">
+    <InfoFlags index="Hidden" value="1" />
+    <MaxStackCount value="1" />
+    <Modification>
+      <VitalRegenMultiplier index="Energy" value="2" />
     </Modification>
   </CBehaviorBuff>
   <CBehaviorBuff id="APRogueRelicIceStimBuff">

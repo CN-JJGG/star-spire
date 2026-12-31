@@ -80,6 +80,56 @@ class CampaignDeployment(unittest.TestCase):
         self.assertIn('UnitBehaviorAdd(gv_virophageRecord[auto91E56966_var].lv_virophage, "SpireInfestedDrillObjective"', patched)
         self.assertEqual(patched.count('SpireInfestedDrillObjective'), 28)
 
+    @unittest.skipUnless(MAPS.is_dir(), 'Requires campaign sources')
+    def test_waking_ancient_preserves_victory_through_both_cinematics(self):
+        source = MAPS / 'HotS/ap_waking_the_ancient.SC2Map'
+        raw = (source / 'MapScript.galaxy').read_bytes()
+        patched = cache._waking_ancient_victory(raw)
+        self.assertEqual(cache._waking_ancient_victory(patched), patched)
+        self.assertIn('waking-ancient-victory-1', cache._source_signature(source)[1]['MapScript.galaxy'])
+        # Undo only the exclusions and draft close. All original conditions,
+        # including feeding first vs killing Brakk first, must be byte-identical.
+        additions = (rb'(?m)^    (?:ST_Close\(\)|UnitGroupRemove\(gv_(?:cinematicHiddenUnits|victoryHiddenUnitGroup), '
+                     rb'lib5BD4895D_gv_aP_Core_controller2?\));\r*\n')
+        self.assertEqual(re.subn(additions, b'', patched), (raw, 7))
+        script = cache._campaign_commander_kerrigan(patched, source.name.lower()).decode('utf-8-sig')
+        self.assertIn('ST_Close();\n    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective('
+                      'lib5BD4895D_gv_aP_Core_locationVictory);', script)
+        for group, count in (('gv_cinematicHiddenUnits', 1), ('gv_victoryHiddenUnitGroup', 2)):
+            exclusions = ''.join(
+                f'    UnitGroupRemove({group}, lib5BD4895D_gv_aP_Core_controller{suffix});\n'
+                for suffix in ('', '2'))
+            self.assertEqual(len(re.findall(re.escape(exclusions) + rf'    auto\w+_g = {group};', script)), count)
+
+    @unittest.skipUnless(MAPS.is_dir(), 'Requires campaign sources')
+    def test_crucible_preserves_commander_without_replacing_chrysalis(self):
+        source = MAPS / 'HotS/ap_the_crucible.SC2Map'
+        raw = (source / 'MapScript.galaxy').read_bytes()
+        script = cache._crucible_holdout(raw).decode('utf-8-sig')
+        self.assertIn('crucible-holdout-1', cache._source_signature(source)[1]['MapScript.galaxy'])
+
+        def trigger(text, name):
+            return text.split('bool gt_' + name + '_Func (', 1)[1].split('\n}', 1)[0]
+
+        setup = trigger(script, 'MidSetup')
+        self.assertIn('APRG_HasProgression(APRG_PROGRESSION_KERRIGAN) && gv_kerrigan == g_aprgShopKerrigan', setup)
+        self.assertIn('libNtve_gf_ShowHideUnit(gv_kerrigan, false);\n    } else {\n        UnitRemove(gv_kerrigan);', setup)
+        cleanup = trigger(script, 'MidCleanup')
+        self.assertIn('UnitIsAlive(gv_kerrigan) && UnitGetOwner(gv_kerrigan) == gv_pLAYER_01_USER', cleanup)
+        self.assertIn('libSwaC_gf_SetHeroPanelUnit(1, gv_chrysalis);', cleanup)
+        self.assertIn('libNtve_gf_MakeUnitInvulnerable(gv_kerrigan, false);', cleanup)
+        self.assertLess(cleanup.index('lib15EF4C78_gf_SetHeroPanelUnit(2, gv_kerrigan,'),
+                        cleanup.index('TriggerExecute(gt_StartGameMainHoldoutQ'))
+        original = raw.decode('utf-8-sig').replace('\r\n', '\n')
+        for name in ('DefeatChrysalisDestroyed', 'KerriganReachesPool', 'VictorySequence', 'Victory'):
+            self.assertEqual(trigger(script, name), trigger(original, name))
+        ending = trigger(script, 'VictoryHoldoutCompleted')
+        self.assertEqual(ending.replace('    ST_Close();\n', ''), trigger(original, 'VictoryHoldoutCompleted'))
+        self.assertLess(ending.index('ST_Close();'), ending.index('lib5BD4895D_gv_aP_Core_locationVictory'))
+        movie = trigger(script, 'VictoryQ')
+        self.assertLess(movie.index('if (!libABFE498B_gv_aP_Triggers_skipCutscenes)'), movie.index('CinematicFade(false,'))
+        self.assertIn('libSwaC_gf_PlayCinematic("Zerg08 - Wings", true);\n    }\n    TriggerExecute(gt_Victory,', movie)
+
     def test_unrelated_dispatches_are_untouched(self):
         for name in ('StartGameStage2', 'StartGameEscape', 'StartGameStage1Timer', 'StartAI'):
             raw = 'void InitMap () {\n    TriggerExecute(gt_' + name + ', true, false);\n}'

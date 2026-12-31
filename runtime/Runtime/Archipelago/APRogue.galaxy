@@ -4371,11 +4371,10 @@ void APRG_TickTrueGoldenArmada(int player, fixed now) {
 }
 
 
-unitgroup APRG_PlayerMobileUnits(int player) {
-    unitgroup result;
-    int i;
-    unit u;
-    result = UnitGroup(
+// A type-specific pass can discard irrelevant units before evaluating the
+// same live campaign / ownership exclusions as the general group builder.
+unitgroup APRG_MobileCandidates(int player) {
+    return UnitGroup(
         null,
         player,
         RegionPlayableMap(),
@@ -4387,24 +4386,43 @@ unitgroup APRG_PlayerMobileUnits(int player) {
         ),
         0
     );
+}
+
+bool APRG_ExcludeMobileCandidate(unit u) {
+    return u == g_aprgPotionTargetCaster || APRG_IsRakShirObjectiveUnit(u) || APRG_BorrowedUnit(u);
+}
+
+unitgroup APRG_PlayerMobileUnits(int player) {
+    unitgroup result;
+    int i;
+    unit u;
+    result = APRG_MobileCandidates(player);
     for (i = UnitGroupCount(result, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(result, i);
-        if (u != null && (u == g_aprgPotionTargetCaster || APRG_IsRakShirObjectiveUnit(u) || APRG_BorrowedUnit(u))) { UnitGroupRemove(result, u); }
+        if (u != null && APRG_ExcludeMobileCandidate(u)) { UnitGroupRemove(result, u); }
     }
     return result;
+}
+
+unitgroup APRG_OwnedCandidates(int player) {
+    return UnitGroup(
+        null, player, RegionPlayableMap(),
+        UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0
+    );
+}
+
+bool APRG_ExcludeOwnedCandidate(unit u) {
+    return u == g_aprgPotionTargetCaster || APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_BorrowedUnit(u);
 }
 
 unitgroup APRG_PlayerAllUnits(int player) {
     unitgroup result;
     int i;
     unit u;
-    result = UnitGroup(
-        null, player, RegionPlayableMap(),
-        UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0
-    );
+    result = APRG_OwnedCandidates(player);
     for (i = UnitGroupCount(result, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(result, i);
-        if (u != null && (u == g_aprgPotionTargetCaster || APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_BorrowedUnit(u))) { UnitGroupRemove(result, u); }
+        if (u != null && APRG_ExcludeOwnedCandidate(u)) { UnitGroupRemove(result, u); }
     }
     return result;
 }
@@ -4451,17 +4469,25 @@ void APRG_CreateObjectiveSafeSlayEffect(int owner, string effectType, point p, f
     PlayerCreateEffectPoint(owner, effectType, p);
 }
 
+unitgroup APRG_HostileCandidates(int player) {
+    return UnitGroupAlliance(
+        player, c_unitAllianceEnemy, RegionPlayableMap(),
+        UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0
+    );
+}
+
+bool APRG_ExcludeHostileCandidate(unit u) {
+    return APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_IsCampaignNullCircuit(u) || APRG_BorrowedUnit(u);
+}
+
 unitgroup APRG_EnemyAllUnits(int player) {
     unitgroup result;
     int i;
     unit u;
-    result = UnitGroupAlliance(
-        player, c_unitAllianceEnemy, RegionPlayableMap(),
-        UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0
-    );
+    result = APRG_HostileCandidates(player);
     for (i = UnitGroupCount(result, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(result, i);
-        if (u != null && (APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_IsCampaignNullCircuit(u) || APRG_BorrowedUnit(u))) { UnitGroupRemove(result, u); }
+        if (u != null && APRG_ExcludeHostileCandidate(u)) { UnitGroupRemove(result, u); }
     }
     return result;
 }
@@ -5905,26 +5931,30 @@ unit APRG_NearestPathablePlayerStructureFromGroup(unit mover, int player, unitgr
     int i;
     unit candidate;
     unit best = null;
+    unit nearest = null;
     fixed bestDistance = 999999.0;
+    fixed nearestDistance = 999999.0;
     fixed distance;
+    point origin;
+    point destination;
     if (mover == null) { return null; }
+    origin = UnitGetPosition(mover);
+    // Keep the same tie order and unreachable fallback. A farther building
+    // cannot displace an already reachable one, so it needs no path query.
     i = UnitGroupCount(structures, c_unitCountAlive);
-    for (; i > 0; i -= 1) {
+    while (i > 0) {
         candidate = UnitGroupUnitFromEnd(structures, i);
-        if (candidate == null) { break; }
-        if (UnitTestState(candidate, c_unitStateInvulnerable)) { continue; }
-        if (!UnitPathableToPoint(mover, UnitGetPosition(candidate), 3.0, 100000.0)) { continue; }
-        distance = DistanceBetweenPoints(UnitGetPosition(mover), UnitGetPosition(candidate));
-        if (distance < bestDistance) { bestDistance = distance; best = candidate; }
-    }
-    if (best == null) {
-        for (i = UnitGroupCount(structures, c_unitCountAlive); i > 0; i -= 1) {
-            candidate = UnitGroupUnitFromEnd(structures, i);
-            if (candidate == null || UnitTestState(candidate, c_unitStateInvulnerable)) { continue; }
-            distance = DistanceBetweenPoints(UnitGetPosition(mover), UnitGetPosition(candidate));
-            if (distance < bestDistance) { bestDistance = distance; best = candidate; }
+        i = i - 1;
+        if (candidate == null || UnitTestState(candidate, c_unitStateInvulnerable)) { continue; }
+        destination = UnitGetPosition(candidate);
+        distance = DistanceBetweenPoints(origin, destination);
+        if (distance < nearestDistance) { nearestDistance = distance; nearest = candidate; }
+        if (distance < bestDistance && UnitPathableToPoint(mover, destination, 3.0, 100000.0)) {
+            bestDistance = distance;
+            best = candidate;
         }
     }
+    if (best == null) { return nearest; }
     return best;
 }
 
@@ -5938,18 +5968,25 @@ unit APRG_NearestPathableEnemyStructureFromGroup(unit mover, int player, unitgro
     unit best = null;
     fixed bestDistance = 0.0;
     fixed distance;
+    point origin;
+    point destination;
     bool armed;
     bool flying;
     if (mover == null) { return null; }
+    origin = UnitGetPosition(mover);
     armed=UnitWeaponCount(mover)>0;
     flying=UnitTestPlane(mover,c_planeAir);
     for (i = UnitGroupCount(structures, c_unitCountAlive); i > 0; i -= 1) {
         candidate = UnitGroupUnitFromEnd(structures, i);
+        if (candidate == null || !UnitIsAlive(candidate)) { continue; }
+        destination = UnitGetPosition(candidate);
+        distance = DistanceBetweenPoints(origin, destination);
+        if (best != null && distance >= bestDistance) { continue; }
         if (!APRG_ReinforcementTargetAllowed(candidate,player)) { continue; }
         if (!APRG_ReinforcementCanApproach(mover,candidate,player,armed)) { continue; }
-        if (!flying && !UnitInRangeAndAbleToAttackTarget(mover,candidate) && !UnitPathableToPoint(mover, UnitGetPosition(candidate), 3.0, 100000.0)) { continue; }
-        distance = DistanceBetweenPoints(UnitGetPosition(mover), UnitGetPosition(candidate));
-        if (best==null || distance < bestDistance) { bestDistance = distance; best = candidate; }
+        if (!flying && !UnitInRangeAndAbleToAttackTarget(mover,candidate) && !UnitPathableToPoint(mover, destination, 3.0, 100000.0)) { continue; }
+        bestDistance = distance;
+        best = candidate;
     }
     return best;
 }
@@ -6407,6 +6444,43 @@ int APRG_FindDecaySlot(unit u, fixed now) {
     return freeSlot;
 }
 
+// Scripted HP loss has no native DamageResponse. Dispatch the same fatal
+// effect only while the strain's own validated behavior is active. Reuse the
+// existing unit, morph chain and cooldown. No second hit or recursive procs.
+void APRG_ResolveFatalLifeLoss(unit u) {
+    if (u == null || !UnitIsAlive(u)) { return; }
+    if (UnitHasBehavior(u, "AP_TorrasqueDontDie") && UnitAbilityExists(u, "AP_TorrasqueCorpse")) {
+        UnitCreateEffectUnit(u, "AP_TorrasqueCorpse", u);
+    }
+    else if (UnitHasBehavior(u, "AP_MercTorrasqueDontDie") && UnitAbilityExists(u, "AP_MercTorrasqueCorpse")) {
+        UnitCreateEffectUnit(u, "AP_MercTorrasqueCorpse", u);
+    }
+    else { UnitKill(u); }
+}
+
+void APRG_SubtractLife(unit u, fixed damage) {
+    fixed life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+    if (life <= damage) { APRG_ResolveFatalLifeLoss(u); }
+    else { UnitSetPropertyFixed(u, c_unitPropLife, life - damage); }
+}
+
+void APRG_DealDirectDamage(unit target, fixed damage) {
+    fixed shields;
+    fixed remaining;
+    if (target == null || !UnitIsAlive(target) || damage <= 0.0 || APRG_IsSlayDamageProtected(target)) { return; }
+    remaining = damage;
+    shields = UnitGetPropertyFixed(target, c_unitPropShields, c_unitPropCurrent);
+    if (shields > 0.0) {
+        if (shields >= remaining) {
+            UnitSetPropertyFixed(target, c_unitPropShields, shields - remaining);
+            return;
+        }
+        UnitSetPropertyFixed(target, c_unitPropShields, 0.0);
+        remaining -= shields;
+    }
+    APRG_SubtractLife(target, remaining);
+}
+
 void APRG_TickDecay(int player, fixed now) {
     unitgroup units;
     int i;
@@ -6432,7 +6506,7 @@ void APRG_TickDecay(int player, fixed now) {
             damage = IntToFixed(g_aprgDecayStacks[slot]);
             life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
             if (damage > 0.0) {
-                if (life <= damage) { UnitKill(u); }
+                if (life <= damage) { APRG_ResolveFatalLifeLoss(u); }
                 else { UnitSetPropertyFixed(u, c_unitPropLife, life - damage); }
             }
             g_aprgDecayNextDamageTime[slot] += 10.0;
@@ -6729,6 +6803,7 @@ void APRG_TickGeneratedHeroAbilities(int player, fixed now) {
     unit hero;
     if (now < g_aprgNextGeneratedHeroAbilityTime) { return; }
     g_aprgNextGeneratedHeroAbilityTime = now + 2.5;
+    if (g_aprgGeneratedHeroCount == 0 && (g_aprgDehakaPackHero == null || !UnitIsAlive(g_aprgDehakaPackHero))) { return; }
     enemies = APRG_EnemyAllUnits(player);
     for (i = 0; i < g_aprgGeneratedHeroCount; i += 1) {
         hero = g_aprgGeneratedHeroes[i];
@@ -7790,6 +7865,19 @@ void APRG_TickEnemyCombatAbilities(int player, fixed now) {
     unit enemy;
     if (now < g_aprgNextEnemyAbilityTime) { return; }
     g_aprgNextEnemyAbilityTime = now + 1.0;
+    if (!g_aprgDestructionStarted && !APRG_HasExtension2(APRG_EXT2_MUT_ACTIVE_ENEMIES) &&
+        (g_aprgDehakaPackHero == null || !UnitIsAlive(g_aprgDehakaPackHero)) &&
+        UnitGroupCount(g_aprgHostileRaiders, c_unitCountAlive) == 0 &&
+        UnitGroupCount(g_aprgHostilePatrollers, c_unitCountAlive) == 0 &&
+        (g_aprgDarkTemplarRaiders == null || UnitGroupCount(g_aprgDarkTemplarRaiders, c_unitCountAlive) == 0) &&
+        UnitGroupCount(g_aprgMarauderKillTeamUnits, c_unitCountAlive) == 0 &&
+        UnitGroupCount(g_aprgGoldenFleet, c_unitCountAlive) == 0 &&
+        UnitGroupCount(g_aprgTrueGoldenFleet, c_unitCountAlive) == 0 &&
+        UnitGroupCount(g_aprgTrueGoldenPhoenixes, c_unitCountAlive) == 0 &&
+        UnitGroupCount(g_aprgTaldarimRaiders, c_unitCountAlive) == 0) {
+        g_aprgEnemyAbilityCursor = 0;
+        return;
+    }
     enemies = APRG_EnemyMobileUnits(player);
     count = UnitGroupCount(enemies, c_unitCountAlive);
     if (count <= 0) { g_aprgEnemyAbilityCursor = 0; return; }
@@ -7875,6 +7963,21 @@ bool APRG_TryQueenTransfusion(unit queen) {
     return false;
 }
 
+// Native campaign units do not take this support AI. Only build the
+// owner/alliance-filtered snapshots if a tracked queen could actually cast.
+bool APRG_TracksQueen(unitgroup tracked) {
+    int i;
+    unit u;
+    if (tracked == null) { return false; }
+    i = UnitGroupCount(tracked, c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnit(tracked, i);
+        if (u != null && UnitIsAlive(u) && StringContains(UnitGetType(u), "Queen", c_stringAnywhere, c_stringNoCase)) { return true; }
+        i = i - 1;
+    }
+    return false;
+}
+
 void APRG_TickQueenTransfusions(int player, fixed now) {
     unitgroup playerUnits;
     unitgroup enemies;
@@ -7882,14 +7985,17 @@ void APRG_TickQueenTransfusions(int player, fixed now) {
     unit u;
     if (now < g_aprgNextQueenAbilityTime) { return; }
     g_aprgNextQueenAbilityTime = now + 1.0;
-    playerUnits = APRG_PlayerMobileUnits(player);
-    for (i = UnitGroupCount(playerUnits, c_unitCountAlive); i > 0; i -= 1) {
-        u = UnitGroupUnitFromEnd(playerUnits, i);
-        if (
-            u != null && UnitGroupHasUnit(g_aprgAlliedSupport, u) &&
-            StringContains(UnitGetType(u), "Queen", c_stringAnywhere, c_stringNoCase)
-        ) { APRG_TryQueenTransfusion(u); }
+    if (APRG_TracksQueen(g_aprgAlliedSupport)) {
+        playerUnits = APRG_PlayerMobileUnits(player);
+        for (i = UnitGroupCount(playerUnits, c_unitCountAlive); i > 0; i -= 1) {
+            u = UnitGroupUnitFromEnd(playerUnits, i);
+            if (
+                u != null && UnitGroupHasUnit(g_aprgAlliedSupport, u) &&
+                StringContains(UnitGetType(u), "Queen", c_stringAnywhere, c_stringNoCase)
+            ) { APRG_TryQueenTransfusion(u); }
+        }
     }
+    if (!APRG_TracksQueen(g_aprgHostileRaiders) && !APRG_TracksQueen(g_aprgHostilePatrollers)) { return; }
     enemies = APRG_EnemyMobileUnits(player);
     for (i = UnitGroupCount(enemies, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(enemies, i);
@@ -7947,13 +8053,15 @@ void APRG_TickEnemyZagaraFatalHp(int player, fixed now) {
     if (now < g_aprgNextEnemyZagaraFatalCheckTime) { return; }
     g_aprgNextEnemyZagaraFatalCheckTime = now + 0.5;
     for (pass = 0; pass < 2; pass += 1) {
-        if (pass == 0) { candidates = APRG_EnemyAllUnits(player); }
-        else { candidates = APRG_PlayerAllUnits(player); }
+        if (pass == 0) { candidates = APRG_HostileCandidates(player); }
+        else { candidates = APRG_OwnedCandidates(player); }
         for (i = UnitGroupCount(candidates, c_unitCountAlive); i > 0; i -= 1) {
             zagara = UnitGroupUnitFromEnd(candidates, i);
             if (zagara == null || !UnitIsAlive(zagara)) { continue; }
             if (!StringContains(UnitGetType(zagara), "Zagara", c_stringAnywhere, c_stringNoCase)) { continue; }
             if (UnitGetPropertyFixed(zagara, c_unitPropLife, c_unitPropCurrent) > 6.0) { continue; }
+            if (pass == 0 && APRG_ExcludeHostileCandidate(zagara)) { continue; }
+            if (pass == 1 && APRG_ExcludeOwnedCandidate(zagara)) { continue; }
             // Do not strip the player's normal commander-revival logic.
             if (pass == 0) { APRG_DisableGeneratedHeroRevive(zagara); }
             UnitKill(zagara);
@@ -8220,10 +8328,10 @@ bool APRG_IsPlayerHeroUnit(unit u, int player) {
     string unitType;
     if (u == null || !UnitIsAlive(u) || UnitGetOwner(u) != player) { return false; }
     unitType = UnitGetType(u);
-    if (DataTableGetBool(true, "APRG_NoHeroRegen_" + IntToString(UnitGetTag(u)))) { return false; }
-    return UnitTypeTestAttribute(unitType, c_unitAttributeHeroic) ||
-        StringContains(unitType, "Tychus", c_stringAnywhere, c_stringNoCase) ||
-        StringContains(unitType, "Odin", c_stringAnywhere, c_stringNoCase);
+    if (!UnitTypeTestAttribute(unitType, c_unitAttributeHeroic) &&
+        !StringContains(unitType, "Tychus", c_stringAnywhere, c_stringNoCase) &&
+        !StringContains(unitType, "Odin", c_stringAnywhere, c_stringNoCase)) { return false; }
+    return !DataTableGetBool(true, "APRG_NoHeroRegen_" + IntToString(UnitGetTag(u)));
 }
 
 void APRG_TickHeroRegeneration(int player, fixed now) {
@@ -8237,10 +8345,10 @@ void APRG_TickHeroRegeneration(int player, fixed now) {
     string key;
     if (now < g_aprgNextHeroRegenerationTime) { return; }
     g_aprgNextHeroRegenerationTime = now + 1.0;
-    units = APRG_PlayerMobileUnits(player);
+    units = APRG_MobileCandidates(player);
     for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(units, i);
-        if (!APRG_IsPlayerHeroUnit(u, player)) { continue; }
+        if (!APRG_IsPlayerHeroUnit(u, player) || APRG_ExcludeMobileCandidate(u)) { continue; }
         key = "APRG_HeroRegen_" + IntToString(UnitGetTag(u));
         lastHeal = DataTableGetFixed(true, key);
         if (lastHeal > 0.0 && now - lastHeal < 1.0) { continue; }
@@ -9163,21 +9271,12 @@ void APRG_DealExplosiveArmorDamage(point p, int player, fixed damage, fixed radi
     unitgroup enemies;
     int i;
     unit target;
-    fixed shields;
-    fixed life;
-    fixed remaining;
     if (p == null || damage <= 0.0 || radius <= 0.0) { return; }
     enemies = UnitGroupAlliance(player, c_unitAllianceEnemy, RegionCircle(p, radius),
         UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);
     for (i = UnitGroupCount(enemies, c_unitCountAlive); i > 0; i -= 1) {
         target = UnitGroupUnitFromEnd(enemies, i); if (target == null) { break; }
-        // Campaign objective death must be registered by the native mission.
-        // Slay's explosive armor is a scripted property subtraction/UnitKill.
-        if (APRG_IsSlayDamageProtected(target)) { continue; }
-        remaining = damage;
-        shields = UnitGetPropertyFixed(target, c_unitPropShields, c_unitPropCurrent);
-        if (shields > 0.0) { if (shields >= remaining) { UnitSetPropertyFixed(target, c_unitPropShields, shields - remaining); remaining = 0.0; } else { UnitSetPropertyFixed(target, c_unitPropShields, 0.0); remaining -= shields; } }
-        if (remaining > 0.0) { life = UnitGetPropertyFixed(target, c_unitPropLife, c_unitPropCurrent); if (life <= remaining) { UnitKill(target); } else { UnitSetPropertyFixed(target, c_unitPropLife, life - remaining); } }
+        APRG_DealDirectDamage(target, damage);
     }
 }
 
@@ -11786,25 +11885,22 @@ void APRG_ApplyEnergyOverload(int player) {
     unitgroup units = APRG_PlayerMobileUnits(player);
     int i = UnitGroupCount(units, c_unitCountAlive);
     unit u;
-    fixed regen;
-    fixed maxEnergy;
     for (; i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(units, i);
         if (u == null) {
             break;
         }
-        if (UnitGroupHasUnit(g_aprgEnergyOverloadProcessed, u)) {
+        // A revived Kerrigan can keep the same handle but lose her buffs.
+        if (UnitGroupHasUnit(g_aprgEnergyOverloadProcessed, u) && !APRG_IsNativeKerriganType(UnitGetType(u))) {
             continue;
         }
-        maxEnergy = UnitGetPropertyFixed(u, c_unitPropEnergyMax, c_unitPropCurrent);
-        regen = UnitGetPropertyFixed(u, c_unitPropEnergyRegen, c_unitPropNormal);
-        if (maxEnergy > 0.0 && regen > 0.0) {
-            UnitSetPropertyFixed(u, c_unitPropEnergyRegen, regen * 3.0);
-            UnitGroupAdd(g_aprgEnergyOverloadProcessed, u);
+        // Normal regen omits upgrades (K5 is 1.5 before Zerus, 10 after).
+        // Let the engine scale the upgraded rate, including later upgrades.
+        if (UnitGetPropertyFixed(u, c_unitPropEnergyMax, c_unitPropCurrent) > 0.0) {
+            if (UnitHasBehavior(u, "SpireEnergyOverload")) { continue; }
+            UnitBehaviorAdd(u, "SpireEnergyOverload", u, 1);
         }
-        else if (maxEnergy <= 0.0) {
-            UnitGroupAdd(g_aprgEnergyOverloadProcessed, u);
-        }
+        UnitGroupAdd(g_aprgEnergyOverloadProcessed, u);
     }
 }
 
@@ -11899,6 +11995,8 @@ void APRG_TickBurrowedZerglings(int player) {
     unit nearest;
     unit target;
     int owner;
+    string emerge;
+    order wake;
 
     if (!APRG_MutationSpawnsReady()) { return; }
     if (!CatalogEntryIsValid(c_gameCatalogUnit, "ZerglingBurrowed")) { return; }
@@ -11922,7 +12020,11 @@ void APRG_TickBurrowedZerglings(int player) {
         created = UnitCreate(1, "ZerglingBurrowed", c_unitCreateIgnorePlacement, owner, p, libNtve_gf_RandomAngle());
         u = UnitGroupUnitFromEnd(created, 1);
         if (u != null) {
-            UnitIssueOrder(u, OrderSetAutoCast(AbilityCommand("BurrowZerglingUp", 0), true), c_orderQueueReplace);
+            emerge = "BurrowZerglingUp";
+            if (UnitGetType(u) == "AP_ZerglingBurrowed") { emerge = "AP_BurrowZerglingUp"; }
+            if (UnitAbilityExists(u, emerge)) {
+                UnitIssueOrder(u, OrderSetAutoCast(AbilityCommand(emerge, 0), true), c_orderQueueReplace);
+            }
             UnitGroupAdd(g_aprgBurrowedZerglings, u);
             g_aprgBurrowedZerglingsSpawned += 1;
         }
@@ -11936,7 +12038,15 @@ void APRG_TickBurrowedZerglings(int player) {
         nearest = UnitGroupClosestToPoint(playerUnits, UnitGetPosition(u));
         if (nearest == null || DistanceBetweenPoints(UnitGetPosition(u), UnitGetPosition(nearest)) > 8.0) { continue; }
 
-        UnitIssueOrder(u, Order(AbilityCommand("BurrowZerglingUp", 0)), c_orderQueueReplace);
+        // Deployment can change the chassis between birth and the ambush.
+        // Retry next tick if the AP exit morph is still being attached.
+        if (UnitTestState(u, c_unitStateBuried)) {
+            emerge = "BurrowZerglingUp";
+            if (UnitGetType(u) == "AP_ZerglingBurrowed") { emerge = "AP_BurrowZerglingUp"; }
+            if (!UnitAbilityExists(u, emerge)) { continue; }
+            wake = Order(AbilityCommand(emerge, 0));
+            if (!UnitOrderIsValid(u, wake) || !UnitIssueOrder(u, wake, c_orderQueueReplace)) { continue; }
+        }
         target = APRG_NearestPlayerStructure(UnitGetPosition(u), player);
         if (target != null) {
             UnitIssueOrder(
@@ -13250,26 +13360,6 @@ void APRG_TickMercenaryUpgrades(int player) {
         APRG_ApplyMercenaryUnitUpgrades(u, player);
     }
     APRG_TickSupportCrew(player, units);
-}
-
-void APRG_DealDirectDamage(unit target, fixed damage) {
-    fixed shields;
-    fixed life;
-    fixed remaining;
-    if (target == null || !UnitIsAlive(target) || damage <= 0.0 || APRG_IsSlayDamageProtected(target)) { return; }
-    remaining = damage;
-    shields = UnitGetPropertyFixed(target, c_unitPropShields, c_unitPropCurrent);
-    if (shields > 0.0) {
-        if (shields >= remaining) {
-            UnitSetPropertyFixed(target, c_unitPropShields, shields - remaining);
-            return;
-        }
-        UnitSetPropertyFixed(target, c_unitPropShields, 0.0);
-        remaining -= shields;
-    }
-    life = UnitGetPropertyFixed(target, c_unitPropLife, c_unitPropCurrent);
-    if (life <= remaining) { UnitKill(target); }
-    else { UnitSetPropertyFixed(target, c_unitPropLife, life - remaining); }
 }
 
 bool APRG_MercenaryDamage_Func(bool testConds, bool runActions) {
@@ -14643,11 +14733,12 @@ void APRG_TickPlayerOdinNoNukes(int player, fixed now) {
     int i;
     if (now < g_aprgNextPlayerOdinNukeCheckTime) { return; }
     g_aprgNextPlayerOdinNukeCheckTime = now + 3.0;
-    owned = APRG_PlayerAllUnits(player);
+    owned = APRG_OwnedCandidates(player);
     for (i = UnitGroupCount(owned, c_unitCountAlive); i > 0; i -= 1) {
         candidate = UnitGroupUnitFromEnd(owned, i);
         if (candidate == null || !UnitIsAlive(candidate)) { continue; }
         if (!StringContains(UnitGetType(candidate), "Odin", c_stringAnywhere, c_stringNoCase)) { continue; }
+        if (APRG_ExcludeOwnedCandidate(candidate)) { continue; }
         APRG_RemovePlayerOdinNuclearStrike(candidate, player);
     }
 }
@@ -17897,7 +17988,16 @@ void APRG_TrackWarpBirth(unit u, string abilityType) {
     if (kind != c_classIdCAbilWarpTrain && !libNtve_gf_UnitIsUnderConstruction(u)) { return; }
     if (kind == c_classIdCAbilWarpTrain) { APRG_QueueVarietyWarp(u); }
     UnitGroupAdd(g_aprgWarpBirthUnits, u);
+    if (g_aprgWarpBirthDamageTrigger != null) { TriggerEnable(g_aprgWarpBirthDamageTrigger, true); }
     DataTableSetFixed(true, "APRG_WarpBirthDamage_" + IntToString(UnitGetTag(u)), 0.0);
+}
+
+// Only listen for global damage and deaths while at least one warp is pending.
+void APRG_StopTrackingWarpBirth(unit u) {
+    UnitGroupRemove(g_aprgWarpBirthUnits, u);
+    if (g_aprgWarpBirthDamageTrigger != null && UnitGroupCount(g_aprgWarpBirthUnits, c_unitCountAll) == 0) {
+        TriggerEnable(g_aprgWarpBirthDamageTrigger, false);
+    }
 }
 
 bool APRG_WarpBirthDamage_Func(bool testConds, bool runActions) {
@@ -17908,7 +18008,7 @@ bool APRG_WarpBirthDamage_Func(bool testConds, bool runActions) {
     if (!UnitGroupHasUnit(g_aprgWarpBirthUnits, u)) { return true; }
     key = "APRG_WarpBirthDamage_" + IntToString(UnitGetTag(u));
     if (!UnitIsAlive(u)) {
-        UnitGroupRemove(g_aprgWarpBirthUnits, u);
+        APRG_StopTrackingWarpBirth(u);
         DataTableValueRemove(true, key);
         return true;
     }
@@ -17921,7 +18021,7 @@ void APRG_FinishWarpBirth(unit u) {
     string key;
     if (u == null || g_aprgWarpBirthUnits == null || !UnitGroupHasUnit(g_aprgWarpBirthUnits, u) ||
         !UnitIsAlive(u) || libNtve_gf_UnitIsUnderConstruction(u)) { return; }
-    UnitGroupRemove(g_aprgWarpBirthUnits, u);
+    APRG_StopTrackingWarpBirth(u);
     key = "APRG_WarpBirthDamage_" + IntToString(UnitGetTag(u));
     damage = DataTableGetFixed(true, key);
     UnitSetPropertyFixed(u, c_unitPropShields,
@@ -20428,18 +20528,20 @@ bool APRG_NewBoonDamage_Func(bool testConds, bool runActions) {
     if (!runActions || !g_aprgStarted) { return true; }
     victim = EventUnit();
     source = EventUnitDamageSourceUnit();
-    if (victim != null && UnitIsAlive(victim) && UnitGetOwner(victim)==APRG_GetPrimaryPlayer() && APRG_HasExtension3(APRG_EXT3_BOON_UNSTABLE_COLOSSI) && APRG_IsColossusFamilyType(UnitGetType(victim)) && EventUnitDamageAmount()>0.0 && RandomInt(1,100)<=20) {
+    if (victim == null) { return true; }
+    owner = UnitGetOwner(victim);
+    player = APRG_GetPrimaryPlayer();
+    if (owner == player && APRG_HasExtension3(APRG_EXT3_BOON_UNSTABLE_COLOSSI) && UnitIsAlive(victim) && APRG_IsColossusFamilyType(UnitGetType(victim)) && EventUnitDamageAmount()>0.0 && RandomInt(1,100)<=20) {
         UnitBehaviorAdd(victim,"SlayUnstableColossusFrenzy",victim,1);
     }
-    if (victim == null || source == null || victim == source) { return true; }
-    player = APRG_GetPrimaryPlayer();
-    owner = UnitGetOwner(victim);
+    if (source == null || victim == source) { return true; }
+    if (owner != player && UnitGetOwner(source) != player) { return true; }
     sourceType = UnitGetType(source);
-    victimType = UnitGetType(victim);
+    if (owner == player) { victimType = UnitGetType(victim); }
     damage = EventUnitDamageAmount();
 
     if (
-        APRG_HasExtension4(APRG_EXT4_BOON_REFLECTIVE_CARAPACE) && UnitGetOwner(victim) == player &&
+        owner == player && APRG_HasExtension4(APRG_EXT4_BOON_REFLECTIVE_CARAPACE) &&
         (StringContains(victimType, "Roach", c_stringAnywhere, c_stringNoCase) ||
         StringContains(victimType, "Ultralisk", c_stringAnywhere, c_stringNoCase) ||
         StringContains(victimType, "Torrasque", c_stringAnywhere, c_stringNoCase)) &&
@@ -20733,12 +20835,12 @@ void APRG_TickEnergizedQueens(int player, fixed now) {
     fixed energy;
     fixed maximum;
     if (!APRG_HasExtension4(APRG_EXT4_BOON_ENERGIZED_QUEENS)) { return; }
-    units = APRG_PlayerMobileUnits(player);
+    units = APRG_MobileCandidates(player);
     for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(units, i);
         if (u == null || !UnitIsAlive(u)) { continue; }
         unitType = UnitGetType(u);
-        if (!APRG_IsEnergizedQueenType(unitType)) { continue; }
+        if (!APRG_IsEnergizedQueenType(unitType) || APRG_ExcludeMobileCandidate(u)) { continue; }
         key = "APRG_EnergizedQueenLast_" + IntToString(UnitGetTag(u));
         lastTime = DataTableGetFixed(true, key);
         if (lastTime <= 0.0) { DataTableSetFixed(true, key, now); continue; }
@@ -21059,6 +21161,9 @@ void APRG_ApplyNewBoonStats(int player) {
     fixed sight;
     fixed regen;
     APRG_ApplyTrueCarriersToFriendlyOwners(player);
+    // The other mask-F effects are event driven or handled by separate ticks.
+    if (!APRG_HasExtension4(APRG_EXT4_BOON_PERMANENT_STIMPACK | APRG_EXT4_BOON_SPINE_RIFLING |
+        APRG_EXT4_BOON_GUIDED_SHELLS | APRG_EXT4_BOON_TRUE_SCOUTS | APRG_EXT4_BOON_IMMORTAL_IMMORTALS)) { return; }
     units = APRG_PlayerMobileUnits(player);
     for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(units, i);
@@ -21166,7 +21271,7 @@ void APRG_TickPermanentStimpack(int player) {
         unitType = UnitGetType(u);
         if (!APRG_IsInfantryBoonType(unitType, player) || APRG_IsSlayDamageProtected(u)) { continue; }
         life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
-        if (life <= 1.0) { UnitKill(u); }
+        if (life <= 1.0) { APRG_ResolveFatalLifeLoss(u); }
         else { UnitSetPropertyFixed(u, c_unitPropLife, life - 1.0); }
     }
 }
@@ -21503,6 +21608,7 @@ void APRG_ActivateEffects(int player) {
     g_aprgWarpBirthDamageTrigger = TriggerCreate("APRG_WarpBirthDamage_Func");
     TriggerAddEventUnitDamaged(g_aprgWarpBirthDamageTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);
     TriggerAddEventUnitDied(g_aprgWarpBirthDamageTrigger, null);
+    TriggerEnable(g_aprgWarpBirthDamageTrigger, UnitGroupCount(g_aprgWarpBirthUnits, c_unitCountAll) > 0);
     g_aprgWarpBirthCompleteTrigger = TriggerCreate("APRG_WarpBirthComplete_Func");
     TriggerAddEventUnitConstructProgress(g_aprgWarpBirthCompleteTrigger, null, c_unitProgressStageComplete);
     TriggerAddEventUnitTrainProgress(g_aprgWarpBirthCompleteTrigger, null, c_unitProgressStageComplete);
@@ -24266,7 +24372,7 @@ void APRG_TickPotionEffects(int player, fixed now) {
                 UnitBehaviorSetDuration(u, "APRoguePotionStim", g_aprgPotionStimUntil - now);
             }
             if (g_aprgPotionStimUntil > now && now >= g_aprgPotionStimDrainAt && !UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeStructure) && !APRG_IsSlayDamageProtected(u)) {
-                if (UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) <= 1.0) { UnitKill(u); }
+                if (UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) <= 1.0) { APRG_ResolveFatalLifeLoss(u); }
                 else { UnitSetPropertyFixed(u, c_unitPropLife,
                     UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) - 1.0); }
             }

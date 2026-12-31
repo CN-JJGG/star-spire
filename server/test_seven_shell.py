@@ -32,7 +32,7 @@ class SevenCatalog(unittest.TestCase):
         self.assertEqual(init.count("APRG_RelicResources(1000,500)"), 1)
 
     def test_epic_relics_in_nightmare_only_and_ground_roster_packet(self):
-        keys = {"nm_31", "nm_32"}
+        keys = {"nm_31", "nm_32", "nm_52"}
         for nightmare in (False, True):
             s, ctx, _ = test_relic_shop50.RelicShopTest().start(nightmare=nightmare)
             for key in keys:
@@ -42,16 +42,16 @@ class SevenCatalog(unittest.TestCase):
             packets = seven.commands(s, ctx, 1, keys)
             if nightmare:
                 self.assertIn("AP_Marine", packets[0].split())
-                self.assertEqual(packets[-1].split()[:2], ["?NMShell", "0" * 30 + "11" + "0" * 34])
+                self.assertEqual(packets[-1].split()[:2], ["?NMShell", "0" * 30 + "11" + "0" * 19 + "1" + "0" * 14])
             else:
                 self.assertEqual(packets, [])
 
-    def test_black_powder_and_leaky_bucket_are_epic_in_shop_and_wiki(self):
+    def test_nightmare_epic_relic_qualities_in_shop_and_wiki(self):
         root = Path(seven.__file__).parent
         items = dict(seven.entries())
         wiki = root / "slay_assets/wiki/data/wiki-data.json"
         index = {r["id"]: r for r in json.loads(wiki.read_text("utf8"))["rows"]}
-        for i, name in ((31, "黑火药"), (32, "漏底桶")):
+        for i, name in ((31, "黑火药"), (32, "漏底桶"), (52, "断指环")):
             with self.subTest(name=name):
                 item = items[f"nm_{i}"]
                 self.assertEqual((item["name"]["zhCN"], item["quality"], item["price"]), (name, 4, 1500))

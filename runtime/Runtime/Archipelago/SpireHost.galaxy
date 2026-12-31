@@ -71,7 +71,7 @@ void SpireHostAdd(unitgroup team,int playerId,point pos,string kind,int count,in
             UnitXPSetCurrentLevel(u,vet,rank+1);
             UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
         }
-        if(kind=="AP_MercUltralisk"){UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1);}
+        if (kind=="AP_MercUltralisk" && TechTreeUpgradeCount(UnitGetOwner(u),"AP_HotSTorrasque",c_techCountCompleteOnly)==0) { UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1); }
         AISetUnitScriptControlled(u,false);
         UnitGroupAdd(team,u);
         UnitGroupAdd(hostAlive,u);

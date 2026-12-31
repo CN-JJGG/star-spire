@@ -110,7 +110,9 @@ REQUIRED = (
     *(f"{ASSETS}/wiki/{path}" for path in ("index.html", "styles.css", "app.js",
         "data/wiki-bundle.js", "data/wiki-data.json", "data/build-report.json")),
     f"{AP}/slay_launch.py", f"{AP}/slay_launch_api.py", f"{AP}/slay_launch_txn.py",
-    f"{AP}/slay_mapcache.py",
+    f"{AP}/slay_mapcache.py", f"{AP}/slay_acquisitions.py", f"{AP}/slay_console_security.py",
+    f"{AP}/SpireVoidCurse.galaxy", f"{AP}/SpireVoidCurse.xml", f"{AP}/SlayBugfixes.xml",
+    f"{AP}/SpireHost.galaxy", f"{AP}/SpireBrood.galaxy",
     f"{AP}/slay_hotkey_profiles.py", f"{AP}/APRogueNovaRomance.galaxy",
     f"{AP}/APRogueMengskStatecraft.galaxy",
     f"{AP}/slay_stukov_heart/runtime/Base.SC2Data/Scripts/SlayStukovHeart.galaxy",
@@ -156,6 +158,11 @@ relics = slay_relic_catalog50.relic_entries()
 assert len(relics) == 52 and sum(not row.get('event_only') for row in relics.values()) == 50
 ap = Path(slay_relic_catalog50.__file__).parent
 import slay_mapcache, slay_checkpoint_cards
+import slay_acquisitions, slay_console_security, slay_launch_txn
+for module in (slay_acquisitions, slay_console_security, slay_launch_txn):
+    assert Path(module.__file__).resolve().parent == ap.resolve()
+for hook in ("_dark_skies_fleet", "_crucible_holdout", "_waking_ancient_victory"):
+    assert callable(getattr(slay_mapcache, hook))
 from types import SimpleNamespace
 assert slay_checkpoint_cards._selection(SimpleNamespace(energy_max=4108, shield_max=19)) == (12, 3)
 assert hasattr(slay_mapcache, '_purification_circuits')

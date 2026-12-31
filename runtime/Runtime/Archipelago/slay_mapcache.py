@@ -1188,6 +1188,103 @@ def _combat_phase(text, map_id):
     return text.replace(entry, entry + '\n    g_aprgRequiresCombatPhase = true;')
 
 
+def _dark_skies_gui(data):
+    """Rewire the existing Death Fleet GUI nodes in the cached map only."""
+    from copy import deepcopy
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data)
+    nodes = {(e.get('Type'), e.get('Id')): e for e in root.findall('Element')}
+    calls = {k: v for (kind, k), v in nodes.items() if kind == 'FunctionCall'}
+
+    def clone(node):
+        # GUI actions, expressions and their parameters must have one parent.
+        new = deepcopy(node)
+        uid = hashlib.sha256(f'dark-skies:{len(nodes)}'.encode()).hexdigest()[:8].upper()
+        key = new.get('Type'), uid
+        if key in nodes:
+            raise ValueError('Dark Skies GUI identifier collision')
+        nodes[key] = new
+        new.set('Id', uid)
+        root.append(new)
+        for edge in new:
+            if edge.get('Type') in ('FunctionCall', 'Param') and not edge.get('Library'):
+                edge.set('Id', clone(nodes[edge.get('Type'), edge.get('Id')]).get('Id'))
+        return new
+
+    # Copy the map's Count Alive expression for EnemyGroups[0]. Leave the
+    # three native counter writes alone; it no longer controls spawning.
+    guards = set()
+    for uid, call in calls.items():
+        if call.find("FunctionDef[@Id='C439C375']") is None:
+            continue
+        args = [nodes['Param', e.get('Id')] for e in call.findall('Parameter')]
+        counter = args[0].find("Variable[@Id='E608C4F2']")
+        if counter is None or args[2].find("Variable[@Id='A3E2760B']") is None:
+            continue
+        guards.add(uid)
+        counter.tag = 'FunctionCall'
+        counter.set('Type', 'FunctionCall')
+        counter.set('Id', clone(calls['B400F85C']).get('Id'))
+    exits = {uid: call for uid, call in calls.items()
+             if call.find("SubFunctionType[@Id='DAF49931']") is not None and
+             any(e.get('Id') in guards for e in call.findall('FunctionCall'))}
+    if len(guards) != 69 or len(exits) != 8:
+        raise ValueError('Dark Skies GUI fleet guards changed')
+    for loop in calls.values():
+        for edge in loop.findall('FunctionCall'):
+            branch = exits.get(edge.get('Id'))
+            if branch is None:
+                continue
+            # Terminate on zero, otherwise just stop the current lane pass.
+            check = deepcopy(branch)
+            check.findall('FunctionCall')[1].set('Id', '8DDBC506')
+            check_id = clone(check).get('Id')
+            check_edge = deepcopy(edge)
+            check_edge.set('Id', check_id)
+            loop.insert(list(loop).index(edge), check_edge)
+            action = calls[branch.find('FunctionCall').get('Id')]
+            action.find('FunctionDef').set('Id', '7B4A4D9D')
+    target = calls['769E6EAF'].find('FunctionDef')
+    for ref in nodes['Trigger', '0222B0C5'].findall('Action')[:4]:
+        arg = calls[ref.get('Id')].find('Parameter')
+        event = nodes['Param', arg.get('Id')].find('FunctionCall')
+        calls[event.get('Id')].find('FunctionDef').attrib.update(target.attrib)
+    finish = clone(calls['9FF60454'])
+    finish.remove(finish.find('SubFunctionType'))
+    ET.SubElement(nodes['Trigger', '0C61D10B'], 'Action', Type='FunctionCall', Id=finish.get('Id'))
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
+def _dark_skies_fleet(text):
+    """Project Dark Skies' editable fleet checks into the private mission copy."""
+    # Tracking is by unit handle. Removal (including replacements) does not emit
+    # UnitDied, so CurrentEnemyUnits can exceed both the live group and the
+    # outstanding quota. Use the map's own counted group, never all of player 4.
+    # At quota, break the lane loop and wait the normal wave interval. Only
+    # finishing the fleet should terminate the entire ambient trigger chain.
+    left = 'gv_enemyUnitsRemaining'
+    current = 'gv_currentEnemyUnits'
+    live = 'UnitGroupCount(gv_enemyGroups[0], c_unitCountAlive)'
+    gate = f'            if (({current} >= {left})) {{\n                return true;\n            }}'
+    if text.count(gate) != 8 or text.count(current + ' >= ' + left) != 59 or text.count(current + ' < ' + left) != 10:
+        raise ValueError('Dark Skies fleet guards changed')
+    text = text.replace(gate, gate.replace(current + ' >= ' + left, left + ' <= 0') +
+                        '\n' + gate.replace('return true;', 'break;'))
+    for op in (' >= ', ' < '):
+        text = text.replace(current + op + left, live + op + left)
+    # Generic control events have their own event target. Use the same unit
+    # that the map tested for membership, including in the per-lane groups.
+    for lane in range(4):
+        old = f'UnitGroupRemove(gv_enemyGroups[{lane}], EventUnitTargetUnit());'
+        text = slay_nova_campaign._patch_trigger(text, 'ProtossUnitMindControlled', old,
+            old.replace('EventUnitTargetUnit()', 'lib15EF4C78_gf_AP_Player_UnitMindControlledEventTarget()'))
+    # The second Ji'nara sets remaining to zero. If her escort already died,
+    # no further kill will fire the original one-shot completion trigger.
+    finish = '    TriggerExecute(gt_VictoryDefeattheDeathFleetCompleted, true, false);'
+    tail = '        UnitKill(auto892ED817_var);\n    }'
+    return slay_nova_campaign._patch_trigger(text, 'JinaraDies2', tail, tail + '\n' + finish)
+
+
 def _void_assault_policy(text, map_id):
     if map_id in _VOID_PHASE_ASSAULT_MAPS:
         return _void_phase_assault(text, map_id)
@@ -1237,6 +1334,8 @@ def _void_wave_production(text, map_id, *, companion=False):
         if map_id == 'ap_trouble_in_paradise':
             # Intro Banshee Target 3/4. 4612 and 4613 are ash doodads.
             text = text.replace('PointFromId(4612)', 'PointFromId(268)').replace('PointFromId(4613)', 'PointFromId(269)')
+        elif map_id == 'ap_dark_skies':
+            text = _dark_skies_fleet(text.replace('\r\n', '\n'))
         elif map_id == 'ap_ghost_of_a_chance':
             # The actual silo marker (17) is already cleaned up before dialogue.
             text = text.replace('UnitKill(UnitFromId(802));', '// 802 is a scenery hose, not a unit.')
@@ -1798,6 +1897,72 @@ def _campaign_commander_kerrigan(data, map_name):
     }
     libSwaC_gf_CreateHero2(PointFromId(250),''')
     return data
+
+def _crucible_holdout(data):
+    # The mission consumes the story Kerrigan at the pool. Only keep the
+    # existing hero if the commander service actually adopted that same unit.
+    data = data.replace(b'\r\n', b'\n')
+    removal = b'    UnitRemove(gv_kerrigan);'
+    header = b'bool gt_MidCleanup_Func (bool testConds, bool runActions) {'
+    cleanup = b'    gv_inCinematic = false;\n    Wait(lv_fadeDuration, c_timeGame);\n    TriggerExecute(gt_StartGameMainHoldoutQ, true, false);'
+    signal = b'    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory);'
+    film = b'''    CinematicFade(false, 1.0, c_fadeStyleNormal, Color(0.00, 0.00, 0.00), 0.0, true);
+    UnitPauseAll(true);
+    UISetWorldVisible(PlayerGroupAll(), false);
+    libSwaC_gf_PlayCinematic("Zerg08 - Wings", true);'''
+    for marker in (removal, header, cleanup, signal, film):
+        if data.count(marker) != 1:
+            raise ValueError('Unexpected The Crucible holdout sequence')
+    data = data.replace(removal, b'''    if (APRG_HasProgression(APRG_PROGRESSION_KERRIGAN) && gv_kerrigan == g_aprgShopKerrigan) {
+        libNtve_gf_ShowHideUnit(gv_kerrigan, false);
+    } else {
+        UnitRemove(gv_kerrigan);
+    }''')
+    # At this point the defender's base has been restored. The chrysalis
+    # remains the mission objective and keeps its own hero panel in slot 1.
+    data = data.replace(header, header + b'\n    point lv_phaseHome;')
+    data = data.replace(cleanup, b'''    if (APRG_HasProgression(APRG_PROGRESSION_KERRIGAN) && gv_kerrigan == g_aprgShopKerrigan
+        && UnitIsValid(gv_kerrigan) && UnitIsAlive(gv_kerrigan) && UnitGetOwner(gv_kerrigan) == gv_pLAYER_01_USER) {
+        lv_phaseHome = APRG_KerriganSafeHomePoint(gv_pLAYER_01_USER);
+        if (lv_phaseHome != null) { UnitSetPosition(gv_kerrigan, lv_phaseHome, false); }
+        UnitBehaviorRemove(gv_kerrigan, "AP_ImmortalShakurasAntiAirMissileDisableAttack", c_unitBehaviorCountAll);
+        libNtve_gf_ShowHideUnit(gv_kerrigan, true);
+        libNtve_gf_PauseUnit(gv_kerrigan, false);
+        libNtve_gf_MakeUnitUncommandable(gv_kerrigan, false);
+        libNtve_gf_MakeUnitInvulnerable(gv_kerrigan, false);
+        UnitSetState(gv_kerrigan, c_unitStateSelectable, true);
+        lib15EF4C78_gf_SetHeroPanelUnit(2, gv_kerrigan, gv_pLAYER_01_USER);
+    }
+''' + cleanup)
+    # The stock finale hides the entire world even when cutscenes are off.
+    # Keep both the real timer's victory signal and the native victory trigger.
+    return (data.replace(signal, b'    ST_Close();\n' + signal)
+            .replace(film, b'    if (!libABFE498B_gv_aP_Triggers_skipCutscenes) {\n' +
+                     b'\n'.join(b'    ' + line for line in film.splitlines()) + b'\n    }'))
+
+def _waking_ancient_victory(data):
+    # The AP controllers carry both the victory bit and the collected locations.
+    # Keep them observable through the Brakk cutscene and both victory sweeps.
+    eol = b'\r\n' if b'\r\n' in data else b'\n'
+    signal = b'    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory);'
+    if data.count(signal) != 1:
+        raise ValueError('Unexpected Waking the Ancient victory signal')
+    # A checkpoint draft can still own the camera and time scale at the last kill.
+    if b'    ST_Close();' + eol + signal not in data:
+        data = data.replace(signal, b'    ST_Close();' + eol + signal)
+    for loop, group in ((b'FF04E733', b'gv_cinematicHiddenUnits'),
+                        (b'B206B562', b'gv_victoryHiddenUnitGroup'),
+                        (b'1C90CE50', b'gv_victoryHiddenUnitGroup')):
+        marker = b'    auto' + loop + b'_g = ' + group + b';'
+        if data.count(marker) != 1:
+            raise ValueError('Unexpected Waking the Ancient cinematic group')
+        preserve = b''.join(
+            b'    UnitGroupRemove(' + group + b', lib5BD4895D_gv_aP_Core_controller' + suffix + b');' + eol
+            for suffix in (b'', b'2'))
+        if preserve + marker not in data:
+            data = data.replace(marker, preserve + marker)
+    return data
+
 
 def _infested_victory(data):
     # Mark registered mission objects only. The garrison changes owners twice
@@ -2862,6 +3027,10 @@ def _source_signature(source):
         signature['MapScript.galaxy'].append('campaign-kerrigan-phase-removals-1')
     if source.name.lower() == 'ap_infested.sc2map':
         signature['MapScript.galaxy'].append('infested-beacon-8-drill-targets')
+    if source.name.lower() == 'ap_waking_the_ancient.sc2map':
+        signature['MapScript.galaxy'].append('waking-ancient-victory-1')
+    if source.name.lower() == 'ap_the_crucible.sc2map':
+        signature['MapScript.galaxy'].append('crucible-holdout-1')
     if source.name.lower() == 'ap_safe_haven.sc2map':
         signature['MapScript.galaxy'].append('purifier-objective-shield-2')
     if source.name.lower() in {'ap_salvation.sc2map', 'ap_into_the_void.sc2map'}:
@@ -3028,7 +3197,9 @@ def _source_signature(source):
         if source.stem.lower() in ('ap_trouble_in_paradise', 'ap_ghost_of_a_chance'):
             signature['MapScript.galaxy'].append('placed-object-1')
         if source.stem.lower() == 'ap_dark_skies':
-            signature['MapScript.galaxy'].append('nova-lane-1')
+            signature['MapScript.galaxy'].append('nova-lane-2')
+            if 'Triggers' in signature:
+                signature['Triggers'].append('nova-lane-2')
     signature['__runtime_format'] = 3
     if ui:
         for member, stamp in signature.items():
@@ -4375,6 +4546,10 @@ def _compiled_document(source, target, *, clean=False):
                 if name in prepared:
                     continue
                 local_source = dialogue.get(name, members[name])
+                if source.stem.lower() == 'ap_dark_skies' and name == 'Triggers':
+                    adapted = work / 'DeathFleetTriggers'
+                    adapted.write_bytes(_dark_skies_gui(local_source.read_bytes()))
+                    local_source = adapted
                 if ui and local_source.parent.name == 'slay_tactical_icons' and name.endswith('/' + local_source.name):
                     data = local_source.read_bytes()
                     if len(data) != 128 + 64 * 64 * 4 or data[:4] != b'DDS ' or struct.unpack_from('<II', data, 12) != (64, 64):
@@ -4404,6 +4579,14 @@ def _compiled_document(source, target, *, clean=False):
                 if source.name.lower() == 'ap_infested.sc2map' and name == 'MapScript.galaxy':
                     script = _infested_victory(local_source.read_bytes())
                     local_source = work / 'Infested.galaxy'
+                    local_source.write_bytes(script)
+                if source.name.lower() == 'ap_waking_the_ancient.sc2map' and name == 'MapScript.galaxy':
+                    script = _waking_ancient_victory(local_source.read_bytes())
+                    local_source = work / 'WakingTheAncient.galaxy'
+                    local_source.write_bytes(script)
+                if source.name.lower() == 'ap_the_crucible.sc2map' and name == 'MapScript.galaxy':
+                    script = _crucible_holdout(local_source.read_bytes())
+                    local_source = work / 'TheCrucible.galaxy'
                     local_source.write_bytes(script)
                 if source.name.lower() in _KERRIGAN_PHASE_MAPS and name == 'MapScript.galaxy':
                     script = _campaign_commander_kerrigan(local_source.read_bytes(), source.name.lower())

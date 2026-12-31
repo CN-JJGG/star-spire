@@ -664,6 +664,7 @@ void APRG_SnakeApply(unit u) {
     }
 }
 
+void APRG_RefreshRelicDamageListener();
 include "Scripts/SpireFieldRelics"
 include "Scripts/SevenShell"
 
@@ -878,6 +879,18 @@ bool APRG_RelicBuild_Func(bool testConds, bool runActions) {
     return true;
 }
 
+// Recompute on each configuration packet, including a late mask after an
+// empty packet. Avoid starting a Galaxy thread for every hit on unrelated runs.
+bool g_aprgRelic4UsesDamage = false;
+void APRG_RefreshRelicDamageListener() {
+    bool enabled;
+    g_aprgRelic4UsesDamage = APRG_Relic4Has(3) || APRG_Relic4Has(6) || APRG_Relic4Has(7) || APRG_Relic4Has(18);
+    enabled = sfHas[40] || g_aprgRelic4UsesDamage || APRG_RelicHas(0) || APRG_RelicHas(1) || APRG_RelicHas(13) ||
+        APRG_Relic2Has(3) || APRG_Relic3Has(0) || APRG_Relic3Has(1) || APRG_Relic3Has(5) ||
+        APRG_Relic3Has(16) || APRG_Relic3Has(23);
+    if (g_aprgRelicDamageTrigger != null) { TriggerEnable(g_aprgRelicDamageTrigger, enabled); }
+}
+
 bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
     unit u;
     unit attacker;
@@ -891,9 +904,7 @@ bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
     fixed lifeMax;
     int hits;
     int roll;
-    if (!runActions || !g_aprgStarted || !g_aprgRelicConfigured || EventUnitDamageAmount() <= 0.0) { return true; }
-    if (!APRG_RelicHas(0) && !APRG_RelicHas(1) && !APRG_RelicHas(13) && !APRG_Relic2Has(3) &&
-        !APRG_Relic3Has(0) && !APRG_Relic3Has(1) && !APRG_Relic3Has(5) && !APRG_Relic3Has(16) && !APRG_Relic3Has(23) && !sfHas[40] && g_aprgRelicMask4 == 0) { return true; }
+    if (!runActions || !g_aprgStarted || EventUnitDamageAmount() <= 0.0) { return true; }
     u = EventUnit();
     if (u == null || APRG_BorrowedUnit(u)) { return true; }
     if (sfHas[40] && UnitGetOwner(u)==APRG_GetPrimaryPlayer() && EventUnitDamageSourceUnit()!=null &&
@@ -902,7 +913,7 @@ bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
         APRG_RelicBuff(u,"SpireField40CD");
         APRG_RelicBuff(u,"SpireField40");
     }
-    if (g_aprgRelicMask4 != 0) { APRG_Relic4Damage(u, EventUnitDamageSourceUnit(), EventUnitDamageAmount()); }
+    if (g_aprgRelic4UsesDamage) { APRG_Relic4Damage(u, EventUnitDamageSourceUnit(), EventUnitDamageAmount()); }
     // Lucky Clover & The Boot: outgoing player damage adjustments (with re-entrancy guard)
     if (!g_aprgRelicCombatDmgGuard && (APRG_Relic3Has(16) || APRG_Relic3Has(23)) && UnitGetOwner(u) != APRG_GetPrimaryPlayer()) {
         attacker = EventUnitDamageSourceUnit();
@@ -913,8 +924,7 @@ bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
             if (APRG_Relic3Has(23) && UnitIsAlive(u)) {
                 roll = RandomInt(1, 100);
                 if (roll <= 5) {
-                    lifeCur = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
-                    UnitSetPropertyFixed(u, c_unitPropLife, MaxF(0.0, lifeCur - dmgAmt * 2.0));
+                    APRG_SubtractLife(u, dmgAmt * 2.0);
                     effDmg = dmgAmt * 3.0;
                 } else if (roll <= 10 && dmgAmt > 1.0) {
                     lifeCur = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
@@ -923,8 +933,7 @@ bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
                 }
             }
             if (APRG_Relic3Has(16) && UnitIsAlive(u) && effDmg > 0.0 && effDmg < 5.0) {
-                lifeCur = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
-                UnitSetPropertyFixed(u, c_unitPropLife, MaxF(0.0, lifeCur - (5.0 - effDmg)));
+                APRG_SubtractLife(u, (5.0 - effDmg));
             }
             g_aprgRelicCombatDmgGuard = false;
         }
@@ -1262,6 +1271,7 @@ void APRG_ConfigureRelicMask(int mask) {
     // An early empty packet cannot permanently lock out the real configuration.
     g_aprgRelicMask = g_aprgRelicMask | mask;
     g_aprgRelicConfigured = true;
+    APRG_RefreshRelicDamageListener();
     if (APRG_RelicHas(11)) {
         TechTreeUpgradeAllow(APRG_GetPrimaryPlayer(),"APRogueRelicIceEnabled",true);
         if (TechTreeUpgradeCount(APRG_GetPrimaryPlayer(),"APRogueRelicIceEnabled",c_techCountCompleteOnly) < 1) {
@@ -1319,6 +1329,7 @@ bool APRG_RelicConfig2_Func(bool testConds, bool runActions) {
     preBottles = StringToInt(StringWord(msg, 8));
     g_aprgRelicMask2 = g_aprgRelicMask2 | mask2;
     g_aprgRelicConfigured = true;
+    APRG_RefreshRelicDamageListener();
     player = APRG_GetPrimaryPlayer();
     if (emptySlots > 0) {
         g_aprgRelicEmptySlots = emptySlots;
@@ -1371,6 +1382,7 @@ bool APRG_RelicConfig3_Func(bool testConds, bool runActions) {
     mask3 = StringToInt(StringWord(msg, 2));
     g_aprgRelicMask3 = g_aprgRelicMask3 | mask3;
     g_aprgRelicConfigured = true;
+    APRG_RefreshRelicDamageListener();
     if (APRG_Relic3Has(12) && !g_aprgRelicHourglassPaid) {
         g_aprgRelicHourglassPaid = true;
         APRG_RelicResources(800, 400);
@@ -1901,6 +1913,7 @@ bool APRG_RelicConfig4_Func(bool testConds, bool runActions) {
     if (rgCnt > g_aprgRelic4RGCount) { g_aprgRelic4RGCount = rgCnt; }
     if (dhOrg > g_aprgRelic4DehakaOrgans) { g_aprgRelic4DehakaOrgans = dhOrg; }
     g_aprgRelicConfigured = true;
+    APRG_RefreshRelicDamageListener();
     if (!g_aprgRelic4BonusPaid && (bonusMin > 0 || bonusGas > 0)) {
         g_aprgRelic4BonusPaid = true;
         APRG_RelicResources(bonusMin, bonusGas);
@@ -2642,6 +2655,7 @@ void APRG_RelicExpansionInit() {
     TriggerAddEventUnitTrainProgress(g_aprgRelicTrainedTrigger,null,c_unitProgressStageComplete);
     g_aprgRelicDamageTrigger = TriggerCreate("APRG_RelicDamage_Func");
     TriggerAddEventUnitDamaged(g_aprgRelicDamageTrigger,null,c_unitDamageTypeAny,c_unitDamageEither,null);
+    APRG_RefreshRelicDamageListener();
     g_aprgRelicDeathTrigger = TriggerCreate("APRG_RelicDeath_Func");
     TriggerAddEventUnitDied(g_aprgRelicDeathTrigger,null);
     g_aprgRelicBuildTrigger = TriggerCreate("APRG_RelicBuild_Func");

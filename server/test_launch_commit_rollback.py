@@ -61,6 +61,10 @@ class LaunchRollbackCase(JourneyCase):
         self.bot = SimpleNamespace(mission_completed=False, setup_done=True, slay_floor_token=None)
         self.enterContext(patch.object(sc2_client, "ArchipelagoBot", Mock(return_value=self.bot)))
         self.enterContext(patch.object(sc2_client, "Bot", Mock(return_value=object())))
+        # The lazy SC2World.settings lookup would register host.yaml autosave
+        # even though both the lobby bot and the game host are mocked here.
+        self.enterContext(patch.object(sc2_client, "SC2World", SimpleNamespace(
+            settings=SimpleNamespace(game_windowed_mode=True))))
         self.enterContext(patch.object(slay_launch, "configure_launch_logging", Mock()))
         self.enterContext(patch.object(slay_launch, "install_process_runtime", Mock()))
         self.enterContext(patch.object(slay_launch, "launcher_window_state", AsyncMock()))

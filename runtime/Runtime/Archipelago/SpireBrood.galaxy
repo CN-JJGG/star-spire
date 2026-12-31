@@ -19,7 +19,7 @@ void SpireColumnAdd(unitgroup team,int player,point origin,string kind,int amoun
     for(i=0;i<amount;i+=1){
         u=UnitGroupUnit(UnitCreate(1,kind,0,player,origin,270.0),1);
         if(u==null){return;}
-        if(kind=="AP_MercUltralisk"){UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1);}
+        if (kind=="AP_MercUltralisk" && TechTreeUpgradeCount(UnitGetOwner(u),"AP_HotSTorrasque",c_techCountCompleteOnly)==0) { UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1); }
         AISetUnitScriptControlled(u,true);
         UnitGroupAdd(team,u);
         UnitGroupAdd(broodColumns,u);
@@ -168,7 +168,7 @@ void SpireBroodReinforce(int player) {
     for (i=0;i<count && UnitGroupCount(broodEscort,c_unitCountAlive)<24;i+=1) {
         u=UnitGroupUnit(UnitCreate(1,kind,0,player,broodSite,270.0),1);
         if (u==null) { return; }
-        if (kind=="AP_MercUltralisk") { UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1); }
+        if (kind=="AP_MercUltralisk" && TechTreeUpgradeCount(UnitGetOwner(u),"AP_HotSTorrasque",c_techCountCompleteOnly)==0) { UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1); }
         UnitGroupAdd(broodEscort,u);
         AISetUnitScriptControlled(u,false);
         AIAttackWaveUseUnit(player,u);

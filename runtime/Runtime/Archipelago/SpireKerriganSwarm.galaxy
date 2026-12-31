@@ -133,17 +133,6 @@ void KhBenefit(unit u, string buff, int stacks) {
     else if (count>stacks) { UnitBehaviorRemove(u,buff,count-stacks); }
 }
 
-bool KhZerg(string link) {
-    string key="KhRace:"+link;
-    int race=DataTableGetInt(true,key);
-    if(race==0){
-        race=-1;
-        if(CatalogFieldValueGet(c_gameCatalogUnit,link,"Race",KhOwner)=="Zerg"){race=1;}
-        DataTableSetInt(true,key,race);
-    }
-    return race==1;
-}
-
 unit KhBuilding(string link) {
     return UnitGroupUnit(UnitGroup(link,KhOwner,RegionPlayableMap(),UnitFilterStr("Structure;Dead,Hidden,UnderConstruction"),1),1);
 }
@@ -161,30 +150,30 @@ bool KhNeedsArmyRefresh() {
         KhGene[9] || KhGene[10] || KhGene[11] || KhGene[12];
 }
 
+void KhToggle(unit u,string buff,bool active) {
+    if (UnitHasBehavior(u,buff)==active) { return; }
+    if (active) { UnitBehaviorAdd(u,buff,u,1); }
+    else { UnitBehaviorRemove(u,buff,c_unitBehaviorCountAll); }
+}
+
 void KhEmpower(unit u) {
     string k=UnitGetType(u);
     bool air=UnitTestPlane(u,c_planeAir);
     bool structure=UnitTypeTestAttribute(k,c_unitAttributeStructure);
     bool egg=StringContains(k,"Egg",c_stringAnywhere,c_stringNoCase) || StringContains(k,"Cocoon",c_stringAnywhere,c_stringNoCase);
-    bool energy=UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent)>0.0;
-    bool tower=StringContains(k,"Crawler",c_stringAnywhere,c_stringNoCase) || StringContains(k,"Colony",c_stringAnywhere,c_stringNoCase);
-    bool on;
-    int i;
+    bool energy=(KhWillB==6 || KhWorld[7]>0 || KhGene[7]) && UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent)>0.0;
     int protection=MinI(4,KhWorld[9]);
     if (APRG_IsEpilogueStoryUnit(u)) { return; }
     KhArmy(u);
     KaEquip(u);
     if (KhQueen[5]) {
-        for (i=1;i<=6;i+=1) {
-            on=i==KhWillA || i==KhWillB;
-            if (i==1 || i==2) { on=on && !structure; }
-            if (i==3) { on=on && air; }
-            if (i==4) { on=on && structure && tower; }
-            if (i==5) { on=on && (structure || egg); }
-            if (i==6) { on=on && energy; }
-            if (on) { KhBenefit(u,"KhWill"+IntToString(i),1); }
-            else { KhBenefit(u,"KhWill"+IntToString(i),0); }
-        }
+        // A rotates between 1 and 2, B between 3 and 6. Clear inactive slots on morph, too.
+        KhToggle(u,"KhWill1",KhWillA==1 && !structure);
+        KhToggle(u,"KhWill2",KhWillA==2 && !structure);
+        KhToggle(u,"KhWill3",KhWillB==3 && air);
+        KhToggle(u,"KhWill4",KhWillB==4 && structure && (StringContains(k,"Crawler",c_stringAnywhere,c_stringNoCase) || StringContains(k,"Colony",c_stringAnywhere,c_stringNoCase)));
+        KhToggle(u,"KhWill5",KhWillB==5 && (structure || egg));
+        KhToggle(u,"KhWill6",KhWillB==6 && energy);
     }
     if (KhPower>=20 && (structure || egg)) { KhBenefit(u,"KhOverlord",1); }
     if (structure || egg || k=="AP_Larva" || k=="Larva") { return; }
@@ -1795,6 +1784,8 @@ void KaPierce(unit h,unit v,fixed length,fixed amount,int limit,bool along){
     fixed angle=AngleBetweenPoints(origin,p);
     fixed dist;
     fixed delta;
+    point pos;
+    bool air=UnitTestPlane(v,c_planeAir);
     unitgroup g;
     int i;
     unit u;
@@ -1803,10 +1794,12 @@ void KaPierce(unit h,unit v,fixed length,fixed amount,int limit,bool along){
     i=MinI(32,UnitGroupCount(g,c_unitCountAll));
     while(i>0&&limit>0){
         u=UnitGroupUnit(g,i);i-=1;
-        if(u==v||UnitTestPlane(u,c_planeAir)!=UnitTestPlane(v,c_planeAir)||APRG_IsSlayDamageProtected(u)){continue;}
-        dist=DistanceBetweenPoints(p,UnitGetPosition(u));
-        delta=AbsF(AngleBetweenPoints(p,UnitGetPosition(u))-angle);
-        if(dist<=length&&(delta<=30.0||delta>=330.0)&&DistanceBetweenPoints(PointWithOffsetPolar(p,dist,angle),UnitGetPosition(u))<=1.0){
+        if(u==v||UnitTestPlane(u,c_planeAir)!=air){continue;}
+        pos=UnitGetPosition(u);
+        dist=DistanceBetweenPoints(p,pos);
+        if(dist>length){continue;}
+        delta=AbsF(AngleBetweenPoints(p,pos)-angle);
+        if((delta<=30.0||delta>=330.0)&&DistanceBetweenPoints(PointWithOffsetPolar(p,dist,angle),pos)<=1.0&&!APRG_IsSlayDamageProtected(u)){
             KtHit(h,u,amount,0);limit-=1;
         }
     }
@@ -2099,7 +2092,7 @@ bool KaFatalHit(bool cond,bool run){
         UnitSetPropertyFixed(u,c_unitPropLife,1.0);Wait(2.0,c_timeGame);
         if(KaAlly(u)){KaClean(u);KaHeal(u,0.25);KaTransfer(u,u);KaFXAt(u,"KtHealFX",UnitGetPosition(u));}
     }
-    else{UnitKill(u);}
+    else{APRG_ResolveFatalLifeLoss(u);}
     return true;
 }
 // A Zergling shares its own carapace cooldown across all Zagara triggers.
@@ -2149,10 +2142,10 @@ void KaArmyShot(unit h,unit v,int t,fixed d){
             if(UnitTypeTestAttribute(UnitGetType(v),c_unitAttributeStructure)&&!UnitTypeTestAttribute(UnitGetType(v),c_unitAttributeHeroic)&&!APRG_IsSlayDamageProtected(v)){KaTime(v,"KaDisarm",1.0);}}
         if(UnitHasBehavior(v,"KaMark4")&&UnitHasBehavior(v,"KaCount1")){extra+=4.0;UnitBehaviorRemove(v,"KaCount1",1);if(!UnitHasBehavior(v,"KaCount1")){KtDrop(v,"KaMark4");}}
     }
-    if(UnitHasBehavior(h,"KaMark5")){KtDrop(h,"KaMark5");extra+=d*0.20;}
+    if(KhQueen[4]&&UnitHasBehavior(h,"KaMark5")){KtDrop(h,"KaMark5");extra+=d*0.20;}
     if(KhQueen[6]&&CreepIsPresent(UnitGetPosition(h))&&KaOnce(h,7,14.0)){KhBenefit(h,"KaCount2",3);KaTime(h,"KaMark6",5.0);}
-    if(UnitHasBehavior(h,"KaMark6")&&UnitHasBehavior(h,"KaCount2")){extra+=d*0.18;UnitBehaviorRemove(h,"KaCount2",1);if(!UnitHasBehavior(h,"KaCount2")){KtDrop(h,"KaMark6");}}
-    if(UnitHasBehavior(h,"KaBelt")&&UnitHasBehavior(h,"KaCount3")){extra+=30.0;UnitBehaviorRemove(h,"KaCount3",1);if(!UnitHasBehavior(h,"KaCount3")){KtDrop(h,"KaBelt");}}
+    if(KhQueen[6]&&UnitHasBehavior(h,"KaMark6")&&UnitHasBehavior(h,"KaCount2")){extra+=d*0.18;UnitBehaviorRemove(h,"KaCount2",1);if(!UnitHasBehavior(h,"KaCount2")){KtDrop(h,"KaMark6");}}
+    if(KaHas[4][5]&&UnitHasBehavior(h,"KaBelt")&&UnitHasBehavior(h,"KaCount3")){extra+=30.0;UnitBehaviorRemove(h,"KaCount3",1);if(!UnitHasBehavior(h,"KaCount3")){KtDrop(h,"KaBelt");}}
     if(KhQueen[1]){
         if(t==1){
             KaTime(v,"KaMark1",5.0);
@@ -2180,7 +2173,7 @@ void KaArmyShot(unit h,unit v,int t,fixed d){
     }
     if(t==10&&KhQueen[4]){KaArea(h,p,3.0,v,d*0.55,2,0,"",0.0);}
     if(t==1&&UnitHasBehavior(h,"KaHaste35")){KtAdd(h,c_unitPropLife,d*0.2);}
-    if(UnitHasBehavior(h,"KaMark13")){KtDrop(h,"KaMark13");extra+=40.0;}
+    if(KhQueen[6]&&UnitHasBehavior(h,"KaMark13")){KtDrop(h,"KaMark13");extra+=40.0;}
     if(t==14&&KhQueen[5]&&KaOnce(h,12,7.0)){
         extra+=70.0;
         if(l==1){KaCC(v,"KaStun",0.5,12.0);}
@@ -2333,13 +2326,19 @@ void KaQuake(unit h,point p){
     if(n==1&&KaUltimate(19)){KaArea(h,p,3.0,null,180.0,16,1,"KaStun",0.75);}
 }
 bool KaDamage(bool test,bool run){
-    unit v=EventUnit();
-    unit h=EventUnitDamageSourceUnit();
-    fixed d=EventUnitDamageAmount();
+    unit v;
+    unit h;
+    fixed d;
     int t;
     int n;
-    if(!run||KtDealing||SpireNightPaused||d<=0.0||v==null||h==null||
-        (UnitGetOwner(h)!=KhOwner&&UnitGetOwner(v)!=KhOwner)||EventUnitDamageEffect()=="KtStrike"){return true;}
+    fixed now;
+    string hitKey;
+    if(!run||KtDealing||SpireNightPaused||EventUnitDamageEffect()=="KtStrike"){return true;}
+    d=EventUnitDamageAmount();
+    if(d<=0.0){return true;}
+    v=EventUnit();
+    h=EventUnitDamageSourceUnit();
+    if(v==null||h==null||(UnitGetOwner(h)!=KhOwner&&UnitGetOwner(v)!=KhOwner)){return true;}
     if(KaAdvanced(18)&&KhServing(v)&&UnitFilterMatch(v,KhOwner,UnitFilterStr("Worker;-"))&&UnitFilterMatch(h,KhOwner,UnitFilterStr("Enemy;-"))){KaProtectWorkers(h,v);}
     if(UnitGetOwner(v)==KhOwner&&KaAlly(v)&&UnitFilterMatch(h,KhOwner,UnitFilterStr("Enemy;-"))){
         t=UnitBehaviorCount(v,"KaCount16");
@@ -2372,8 +2371,10 @@ bool KaDamage(bool test,bool run){
     t=UnitBehaviorCount(h,"KaCount16");
     if(t==17&&KhQueen[6]&&UnitGetType(h)=="APRogueQuakeBeastBurrowed"&&KaOnce(h,27,0.45)&&KaEvery(h,8,2)){KaQuake(h,UnitGetPosition(v));}
     // Debounce splash hits without adding/removing a behavior per weapon hit.
-    if(DataTableGetFixed(true,"KaHit"+IntToString(UnitGetTag(h)))>GameGetMissionTime()){return true;}
-    DataTableSetFixed(true,"KaHit"+IntToString(UnitGetTag(h)),GameGetMissionTime()+0.125);
+    hitKey="KaHit"+IntToString(UnitGetTag(h));
+    now=GameGetMissionTime();
+    if(DataTableGetFixed(true,hitKey)>now){return true;}
+    DataTableSetFixed(true,hitKey,now+0.125);
     if(t==6&&KhQueen[6]&&UnitGetType(h)=="AP_LurkerBurrowed"){
         if(UnitHasBehavior(h,"KaCount6")){UnitBehaviorRemove(h,"KaCount6",1);KaTime(h,"KaMark14",3.0);KaTime(h,"KaWait29",8.0);KtHit(h,v,45.0,0);}
         else if(!UnitHasBehavior(h,"KaMark14")){
@@ -2409,10 +2410,14 @@ unit KaHurt(point p,fixed r,fixed pct,int gate,unit skip){
     unitgroup g=KaNear(p,r);
     int i;
     unit best=null;
+    fixed hp;
+    string cooldown="KaWait"+IntToString(gate);
     unit u;
     for(i=MinI(48,UnitGroupCount(g,c_unitCountAll));i>0;i-=1){
         u=UnitGroupUnit(g,i);
-        if(u!=skip&&KaSoldier(u)&&KaHP(u)<pct&&!UnitHasBehavior(u,"KaWait"+IntToString(gate))){best=u;pct=KaHP(u);}
+        if(u==skip||u==null){continue;}
+        hp=KaHP(u);
+        if(hp<pct&&KaSoldier(u)&&!UnitHasBehavior(u,cooldown)){best=u;pct=hp;}
     }
     return best;
 }
@@ -2493,9 +2498,9 @@ void KaStep(unit h){
     point old;
     if(UnitTransport(h)!=null||UnitHasBehavior(h,"KaSilk")){return;}
     if(t==13||t==23){KtDrop(h,"KaCount12");}
-    if(UnitHasBehavior(h,"KaReturn")&&!UnitHasBehavior(h,"KaGuard20")){KtDrop(h,"KaReturn");KaHeal(h,0.08);}
-    if(UnitHasBehavior(h,"KaHatch")&&KaHP(h)>=50.0){KtDrop(h,"KaHatch");}
-    if(UnitHasBehavior(h,"KaSource")&&!UnitHasBehavior(h,"KaShield65")){KtDrop(h,"KaSource");KtAdd(h,c_unitPropLife,40.0);KaSpawn(KaBabies,"AP_Zergling",1,8,p,10.0,0,null);}
+    if(KhQueen[5]&&UnitHasBehavior(h,"KaReturn")&&!UnitHasBehavior(h,"KaGuard20")){KtDrop(h,"KaReturn");KaHeal(h,0.08);}
+    if(KhQueen[5]&&UnitHasBehavior(h,"KaHatch")&&KaHP(h)>=50.0){KtDrop(h,"KaHatch");}
+    if(KaAdvanced(3)&&UnitHasBehavior(h,"KaSource")&&!UnitHasBehavior(h,"KaShield65")){KtDrop(h,"KaSource");KtAdd(h,c_unitPropLife,40.0);KaSpawn(KaBabies,"AP_Zergling",1,8,p,10.0,0,null);}
     if(t==1&&KaAdvanced(1)&&UnitHasBehavior(h,"KaReady")&&!UnitHasBehavior(h,"KaShield15")){
         KtDrop(h,"KaReady");if(UnitHasBehavior(h,"KaMark16")){KaFront(h,2.0,24.0,6);}else{KtAdd(h,c_unitPropLife,15.0);}
     }

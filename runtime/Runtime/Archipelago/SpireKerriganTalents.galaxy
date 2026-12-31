@@ -98,6 +98,17 @@ void KtApply(unit h) {
 }
 
 // The swarm director already walks the army in bounded batches.
+bool KhZerg(string link) {
+    string key="KhRace:"+link;
+    int race=DataTableGetInt(true,key);
+    if(race==0){
+        race=-1;
+        if(CatalogFieldValueGet(c_gameCatalogUnit,link,"Race",KtOwner)=="Zerg"){race=1;}
+        DataTableSetInt(true,key,race);
+    }
+    return race==1;
+}
+
 void KhArmy(unit u) {
     string k;
     if (!KtAlive(u) || UnitGetOwner(u)!=KtOwner) { return; }
@@ -107,7 +118,7 @@ void KhArmy(unit u) {
         KtNode(u,26,"Grow");
         return;
     }
-    if (CatalogFieldValueGet(c_gameCatalogUnit,k,"Race",KtOwner)!="Zerg") { return; }
+    if (!KhZerg(k)) { return; }
     KtNode(u,25,"Brood");
     if (KhForm==3) { KtGive(u,"KtEmpress"); }
 }

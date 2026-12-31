@@ -280,7 +280,7 @@ bool NMFatal(bool test,bool run){
             NMTime(u,"NM24",5.0);UnitSetPropertyFixed(u,c_unitPropLife,1.0);NMFX(u,"KtStorm",p);
             Wait(5.0,c_timeGame);if(NMLive(u)){UnitKill(u);}return true;
         }
-        UnitKill(u);return true;
+        APRG_ResolveFatalLifeLoss(u);return true;
     }
     helmet=nmOwn[5]&&NMHeavy(u);if(helmet){t+=2.0;}
     NMTime(u,"NMShell",t);

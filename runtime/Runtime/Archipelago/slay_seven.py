@@ -52,7 +52,7 @@ _ROWS = """1碎壳片|Shell Fragment|开局获得2次守护之壳。|Start with 
 1生铁胃|Iron Stomach|单位停止自然恢复生命和护盾，每次参与击杀时恢复12%生命与护盾。|Lose natural regeneration but recover 12% life and shields on kills and assists.
 2铁刺圈|Spike Ring|遭到攻击时将减免前伤害的35%以无视护甲伤害反弹给攻击者。|Reflect 35% pre-mitigation damage, ignoring armor.
 2烙铁头|Branding Iron|减速、定身、中毒、燃烧或生命低于35%时进入狂怒，解除并免疫减速与眩晕，移速提高25%、伤害提高30%。|While slowed, rooted, poisoned, burning or under 35% life, resist slows and stuns and gain 25% movement and 30% damage.
-3断指环|Severed Ring|战斗单位出场时失去30%当前生命，生命最多恢复至70%，攻速提高45%，获得15%攻击吸血。|Lose 30% life on deployment and cap healing at 70%. Gain 45% attack speed and 15% lifesteal.
+4断指环|Severed Ring|战斗单位出场时失去30%当前生命，生命最多恢复至70%，攻速提高45%，获得15%攻击吸血。|Lose 30% life on deployment and cap healing at 70%. Gain 45% attack speed and 15% lifesteal.
 3倒流壶|Reflux Jar|每战一次，最后一座主基地遭受致命伤时回满生命，冻结全图敌军10秒，复活最近阵亡的至多20人口部队。|Once per battle save your last base, freeze enemies for 10s and revive up to 20 supply of recently lost troops.
 3黑苹果|Black Apple|拾取时获得2件随机稀有或史诗遗物。第5、10、15分钟出现追击主基地的梦魇猎手，击杀奖励260矿130气。|Gain 2 rare or epic relics. Hunters assault your base at 5, 10 and 15 minutes. Each kill grants 260 minerals and 130 gas.
 4血契书|Blood Pact|从边缘星区起，己方额外承伤改为50%。敌军承伤提高60%。|From the Frontier take 50% extra damage instead. Enemies take 60% more damage.

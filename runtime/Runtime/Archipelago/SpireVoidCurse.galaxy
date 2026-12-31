@@ -436,6 +436,14 @@ string SpireVoidForm(string k, int p) {
     return "";
 }
 string SpireVoidActor(string form) {
+    // Burrowed unit links have no standalone main actor. Reuse the surface actor
+    // so the native strain switch and the later unburrow reach the same model.
+    if (form == "AP_ZerglingBurrowed") { return "AP_Zergling"; }
+    if (form == "AP_BanelingBurrowed") { return "AP_Baneling"; }
+    if (form == "AP_RoachBurrowed") { return "AP_Roach"; }
+    if (form == "AP_HydraliskBurrowed") { return "AP_Hydralisk"; }
+    if (form == "AP_UltraliskBurrowed") { return "AP_Ultralisk"; }
+    if (form == "AP_SwarmHostBurrowed") { return "AP_SwarmHost"; }
     if (form == "AP_LurkerBurrowed") { return "AP_Lurker"; }
     if (form == "AP_ImpalerBurrowed") { return "AP_Impaler"; }
     if (form == "AP_DuskWing") { return "AP_DuskWingBanshee"; }
@@ -858,7 +866,25 @@ void SpireVoidRestoreKit(unit u,string previous,string form,bool protoss) {
         }
         if (link!="" && !present && CatalogEntryIsValid(c_gameCatalogWeapon,link) && UnitIsAlive(u) && UnitGetType(u)==form) { UnitWeaponAdd(u,link,CatalogFieldValueGet(c_gameCatalogUnit,form,path+".Turret",owner)); }
     }
-    if (!protoss) { return; }
+    // EffectMorph retains the source abilities. The AP burrowed chassis
+    // needs its own exit morph so it surfaces as the matching variant.
+    if (!protoss) {
+        if ((form=="AP_Zergling" && UnitAbilityExists(u,"BurrowZerglingDown")) || form=="AP_ZerglingBurrowed") {
+            // A dynamically attached morph is not a catalog ability pair.
+            // Keep both directions through subsequent AP burrow cycles.
+            if (SpireVoidEnsureAbility(u,"AP_BurrowZerglingUp")) {
+                UnitAbilityEnable(u,"AP_BurrowZerglingUp",true);
+                SpireVoidEnsureAbility(u,"AP_BurrowZerglingDown");
+            }
+        }
+        else if (StringContains(form,"Burrowed",c_stringAnywhere,c_stringNoCase) && form==SpireVoidActor(form)+"Burrowed") {
+            link="AP_Burrow"+StringSub(form,4,StringLength(form)-8)+"Up";
+            if (form=="AP_ImpalerBurrowed") { link="AP_UnburrowImpaler"; }
+            if (form=="AP_SwarmHostBurrowed") { link="AP_MorphToSwarmHost"; }
+            if (SpireVoidEnsureAbility(u,link)) { UnitAbilityEnable(u,link,true); }
+        }
+        return;
+    }
     i=CatalogFieldValueCount(c_gameCatalogUnit,form,"AbilArray",owner);
     while (i>0) {
         i-=1;
@@ -882,6 +908,16 @@ void SpireVoidAppearance(unit u) {
     actor main=ActorFromScope(ActorScopeFromUnit(u),"::Main");
     UnitBehaviorRemove(u,"SpireVoidTurretRebind",1);
     if (main==null) { return; }
+    // EffectMorph skips UnitBirth and AbilMorph.Start. Restore the native
+    // mark once on the final actor, retaining fog and detection visibility.
+    if (StringContains(k,"Burrowed",c_stringAnywhere,c_stringNoCase) && k==SpireVoidActor(k)+"Burrowed") {
+        if (k=="AP_HydraliskBurrowed" || k=="AP_ImpalerBurrowed") {
+            ActorSend(main,"AnimBracketStart Burrow Burrow IGNORE Unburrow ClosingFull,OpeningPlayForever,Instant,DontResetOnUnhide");
+        }
+        if (ActorFromScope(ActorScopeFromUnit(u),k+"Splat")==null) {
+            ActorSend(main,"Create "+k+"Splat");
+        }
+    }
     if (UnitHasBehavior(u,"SpireVoidConstructPermanent")) {
         SpireVoidRebindGlaze(u,"SpireVoidConstructPermanentGlaze");
     }
@@ -998,7 +1034,29 @@ bool SpireVoidOwnsMagazine(unit u) {
     return false;
 }
 
+// Stock-to-AP morphs retain the old command list. Attach the automatic
+// chrysalis command only to the corpse: adding it to a live unit triggers
+// immediate cocooning. The native delayed order starts the ten-second morph.
+trigger spireVoidTorrasqueRelay;
+bool SpireVoidTorrasqueCorpse(bool testConds, bool runActions) {
+    unit u = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (runActions && u != null && UnitIsAlive(u) && UnitGetType(u) == "AP_TorrasqueCorpse" &&
+        !UnitAbilityExists(u, "AP_TorrasqueChrysalis")) {
+        SpireVoidEnsureAbility(u, "AP_TorrasqueChrysalis");
+    }
+    return true;
+}
+
 void SpireVoidFinalize(unit u, string form, bool onMarch, bool wasDefending) {
+    if ((form == "AP_Ultralisk" || form == "AP_UltraliskBurrowed") &&
+        TechTreeUpgradeCount(UnitGetOwner(u), "AP_HotSTorrasque", c_techCountCompleteOnly) > 0 &&
+        !UnitHasBehavior(u, "AP_TorrasqueTimerBehavior") && SpireVoidEnsureAbility(u, "AP_TorrasqueCorpse")) {
+        if (spireVoidTorrasqueRelay == null) {
+            spireVoidTorrasqueRelay = TriggerCreate("SpireVoidTorrasqueCorpse");
+            TriggerAddEventPlayerEffectUsed(spireVoidTorrasqueRelay, c_playerAny, "AP_TorrasqueCorpseSet");
+        }
+        if (UnitBehaviorCount(u, "AP_TorrasqueDontDie") == 0) { UnitBehaviorAdd(u, "AP_TorrasqueDontDie", u, 1); }
+    }
     if (form == "AP_BroodLord") { SpirePrepareBroodLord(u,"AP_"); }
     UnitBehaviorAdd(u,"SpireVoidVeteran",u,1);
     if (SpireVoidSpellcaster(form)) { SpireVoidPrepareCaster(u,form); UnitGroupAdd(spireVoidCasters,u); }
@@ -2243,17 +2301,30 @@ void SpireVoidRiftPulse(int player) {
     if (spireVoidOpeningRiftsRemaining > 0) { spireVoidNextRift = spireVoidTick + 16; }
 }
 
+// Only the current synchronous watch pass shares target membership. Do not
+// share destinations or paths: mobility and accessible ramps differ per unit.
+int spireVoidWatchPlayer;
+unitgroup spireVoidWatchBuildings;
+unitgroup spireVoidWatchMobiles;
+
 point SpireVoidAssaultDestination(unit u, string key) {
     int player = DataTableGetInt(true,key + "Player");
     unit objective = DataTableGetUnit(true,key + "Objective");
     point destination = DataTableGetPoint(true,key + "Point");
     if (objective != null && UnitIsAlive(objective)) { destination = UnitGetPosition(objective); }
     if (destination != null && UnitPathableToPoint(u,destination,4.0,100000.0)) { return destination; }
-    objective = APRG_NearestPathablePlayerStructure(u,player);
+    if (player != spireVoidWatchPlayer) {
+        spireVoidWatchPlayer = player;
+        spireVoidWatchBuildings = null;
+        spireVoidWatchMobiles = null;
+    }
+    if (spireVoidWatchBuildings == null) { spireVoidWatchBuildings = APRG_PlayerStructures(player); }
+    objective = APRG_NearestPathablePlayerStructureFromGroup(u,player,spireVoidWatchBuildings);
     if (objective != null && UnitPathableToPoint(u,UnitGetPosition(objective),4.0,100000.0)) {
         return UnitGetPosition(objective);
     }
-    objective = UnitGroupClosestToPoint(APRG_PlayerMobileUnits(player),UnitGetPosition(u));
+    if (spireVoidWatchMobiles == null) { spireVoidWatchMobiles = APRG_PlayerMobileUnits(player); }
+    objective = UnitGroupClosestToPoint(spireVoidWatchMobiles,UnitGetPosition(u));
     if (objective != null && UnitPathableToPoint(u,UnitGetPosition(objective),4.0,100000.0)) {
         return UnitGetPosition(objective);
     }
@@ -2322,13 +2393,17 @@ void SpireVoidRepairAssaultOrder(unit u) {
 void SpireVoidPulseAssaultWatch() {
     int count = UnitGroupCount(spireVoidAssaultWatch,c_unitCountAll);
     int remaining = MinI(count,12);
-    if (libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer())) { return; }
+    if (count == 0 || libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer())) { return; }
+    spireVoidWatchBuildings = null;
+    spireVoidWatchMobiles = null;
     while (remaining > 0 && count > 0) {
         spireVoidAssaultCursor = spireVoidAssaultCursor % count + 1;
         SpireVoidRepairAssaultOrder(UnitGroupUnit(spireVoidAssaultWatch,spireVoidAssaultCursor));
         remaining -= 1;
         count = UnitGroupCount(spireVoidAssaultWatch,c_unitCountAll);
     }
+    spireVoidWatchBuildings = null;
+    spireVoidWatchMobiles = null;
 }
 
 // Spread the two-second pass across eight field ticks. Keep only fractional

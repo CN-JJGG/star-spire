@@ -1,4 +1,4 @@
-"""Keep relic Ice out of SC2's dynamic story command-card construction."""
+"""Guard Kerrigan's fixed command cards and native energy regeneration."""
 from pathlib import Path
 import tempfile
 import unittest
@@ -13,17 +13,39 @@ SCRIPT = (ROOT / "APRogueRelicExpansion.galaxy").read_text("utf8")
 
 
 class StoryIceTests(unittest.TestCase):
+    def test_overload_scales_upgraded_regen_without_overwriting_the_hero(self):
+        script = (ROOT / "APRogue.galaxy").read_text("utf8")
+        tick = script.split("void APRG_ApplyEnergyOverload(int player) {", 1)[1].split("\n}", 1)[0]
+        self.assertNotIn("UnitSetPropertyFixed", tick)
+        self.assertNotIn("c_unitPropNormal", tick)
+        self.assertIn("UnitGetPropertyFixed(u, c_unitPropEnergyMax, c_unitPropCurrent) > 0.0", tick)
+        self.assertNotIn("c_unitPropEnergyRegen", tick)
+        self.assertIn("APRG_IsNativeKerriganType(UnitGetType(u))", tick)
+        self.assertLess(tick.index('UnitHasBehavior(u, "SpireEnergyOverload")'),
+                        tick.index('UnitBehaviorAdd(u, "SpireEnergyOverload", u, 1)'))
+        catalog = ET.parse(ROOT / "SlayBugfixes.xml")
+        buff = catalog.find("CBehaviorBuff[@id='SpireEnergyOverload']")
+        self.assertEqual(buff.find("MaxStackCount").get("value"), "1")
+        self.assertIsNone(buff.find("Duration"))
+        bonus = float(buff.find("Modification/VitalRegenMultiplier[@index='Energy']").get("value"))
+        # The engine adds this fraction to the upgraded rate. Do not round
+        # small rates (e.g. 0.5625), or replace K5's post-Zerus rate with 1.5.
+        self.assertEqual(bonus, 2)
+
     def test_commander_forms_and_cocoons_do_not_rebuild_live_cards(self):
         script = (ROOT / "APRogue.galaxy").read_text("utf8")
         ice = SCRIPT.split("bool APRG_RelicIce(unit u) {", 1)[1].split("\n}", 1)[0]
         fixed = ice.split("if (APRG_IsNativeKerriganType(link)) {", 1)[1].split("\n    }", 1)[0]
         self.assertIn("return true;", fixed)
         self.assertIn("SpireIceFullCard", fixed)
-        for mutation in ("SpireVoidEnsureAbility", "CatalogFieldValueSet"):
+        for mutation in ("APRG_RelicNativeStim(", "SpireVoidEnsureAbility", "CatalogFieldValueSet",
+                         "UnitAbilityShow(", "UnitAbilityEnable(", "APRG_ArmIceStim("):
             self.assertLess(ice.index(fixed), ice.index(mutation))
+            self.assertNotIn(mutation, fixed)
         self.assertNotIn("UnitAbilityRemove(", ice)
         self.assertNotIn("UnitAbilityAdd(", ice)
-        for form in ("AP_K5Kerrigan", "AP_K5KerriganBurrowed", "AP_K5KerriganPsiStrike"):
+        for form in ("AP_K5Kerrigan", "AP_K5KerriganBurrowed", "AP_K5KerriganPsiStrike",
+                     "K5Kerrigan", "K5KerriganBurrowed", "K5KerriganPsiStrike"):
             self.assertIn(f'unitType == "{form}"', script.split("bool APRG_IsNativeKerriganType(")[1].split("\n}")[0])
         for unit in ("AP_KerriganReviveCocoon", "KerriganReviveCocoon", "KerriganXelNagaReviveCocoon"):
             self.assertIn('link=="'+unit+'"', ice.split(fixed)[0])
