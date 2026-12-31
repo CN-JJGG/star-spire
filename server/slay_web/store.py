@@ -2,10 +2,24 @@
 from __future__ import annotations
 
 import json
+import sys
 import tempfile
 from pathlib import Path
 
 from . import difficulties, layout, save_archive
+
+
+def console_security():
+    """口令授权模块（runtime/Runtime/Archipelago/slay_console_security.py），server 与运行时共用一份。"""
+    module = sys.modules.get("slay_console_security")
+    if module is not None:
+        return module
+    for folder in (layout.ap_dir(), layout.REPO_RUNTIME / "Runtime" / "Archipelago"):
+        entry = str(folder)
+        if entry not in sys.path:
+            sys.path.append(entry)
+    import slay_console_security
+    return slay_console_security
 
 
 def _text(data: dict[str, object], key: str) -> str:
@@ -167,18 +181,15 @@ def _abathur_plan(data: dict) -> dict:
 
 
 def abathur_lab() -> dict:
-    data = _read_metadata(layout.config_dir() / "abathur_lab.json") or {}
-    unlocked = data.get("version") == 1
+    config = layout.config_dir()
+    # 解锁只看签名授权；abathur_lab.json 只承载装配方案（旧版只存 version 的文件不再算解锁）。
+    unlocked = console_security().has_valid_grant(config, "experiment:abathur")
+    data = _read_metadata(config / "abathur_lab.json") or {}
     try:
-        plan = _abathur_plan(data) if unlocked else None
+        plan = _abathur_plan(data) if data else None
     except ValueError:
         plan = None
     return {"unlocked": unlocked, "plan": plan}
-
-
-def unlock_abathur() -> None:
-    if not abathur_lab()["unlocked"]:
-        _write_json(layout.config_dir() / "abathur_lab.json", {"version": 1})
 
 
 def save_abathur(data: dict) -> None:
@@ -186,19 +197,11 @@ def save_abathur(data: dict) -> None:
 
 
 def dehaka_lab_unlocked() -> bool:
-    return (layout.config_dir() / "dehaka_lab_unlock.json").is_file()
-
-
-def unlock_dehaka_lab() -> None:
-    _write_json(layout.config_dir() / "dehaka_lab_unlock.json", {"version": 1})
+    return console_security().has_valid_grant(layout.config_dir(), "experiment:dehaka")
 
 
 def stukov_lab_unlocked() -> bool:
-    return (layout.config_dir() / "stukov_lab_unlock.json").is_file()
-
-
-def unlock_stukov_lab() -> None:
-    _write_json(layout.config_dir() / "stukov_lab_unlock.json", {"version": 1})
+    return console_security().has_valid_grant(layout.config_dir(), "experiment:stukov")
 
 
 # 主线指挥官的解锁链：前一位通关一周目（完成一次完整旅程）后解锁下一位。
@@ -220,27 +223,36 @@ def _progression_clears() -> dict[str, int]:
             if key in CHAIN_ORDER and isinstance(value, int) and not isinstance(value, bool) and value > 0}
 
 
-def unlock_main(code):
-    for commander in CHAIN_ORDER:
-        if code == "/unlock-" + commander:
-            _write_json(layout.config_dir() / f"{commander}_code_unlock.json", {"version": 1})
-            return commander
-    return None
+def write_console_grant(scope: str, grant: dict) -> None:
+    """原子写入签名授权文件；凭证无效时抛 ValueError（不会落盘）。"""
+    console_security().write_grant(layout.config_dir(), scope, grant)
+
+
+def has_console_grant(scope: str) -> bool:
+    return console_security().has_valid_grant(layout.config_dir(), scope)
 
 
 def progression() -> dict:
-    """主线指挥官的解锁状态：clears 是各指挥官通关一周目的次数，unlocked 是由此解锁的指挥官。"""
+    """主线指挥官的解锁状态：clears 是各指挥官通关一周目的次数，unlocked 是由此解锁的指挥官。
+
+    解锁来源只有两条：上一位指挥官通关一周目，或持有该指挥官的签名授权。
+    旧版明文解锁留下的 <commander>_code_unlock.json 没有签名，一律不算数。
+    """
     clears = _progression_clears()
     unlocked = ["raynor"]
     for commander in CHAIN_ORDER[1:]:
-        if clears.get(UNLOCK_CHAIN[commander], 0) > 0 or (
-                layout.config_dir() / f"{commander}_code_unlock.json").is_file():
+        if clears.get(UNLOCK_CHAIN[commander], 0) > 0 or has_console_grant("commander:" + commander):
             unlocked.append(commander)
     return {"clears": clears, "cleared": [c for c in CHAIN_ORDER if clears.get(c, 0) > 0], "unlocked": unlocked}
 
 
 def commander_unlocked(commander: str) -> bool:
     return commander in progression()["unlocked"]
+
+
+def commander_available(commander: str) -> bool:
+    """该指挥官能否新建旅程：主线看解锁链/授权，实验版看实验授权，未知指挥官一律拒绝。"""
+    return console_security().commander_available(layout.config_dir(), commander)
 
 
 def record_clear(commander: str) -> bool:

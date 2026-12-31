@@ -40,6 +40,30 @@ MIME = {
 NO_STORE = {"Cache-Control": "no-store"}
 CACHEABLE = {".png", ".jpg", ".jpeg", ".webp", ".wav", ".mp3", ".ogg", ".glb", ".woff2", ".ttf", ".otf"}
 
+# 受口令保护的开发者命令 → 授权 scope。只有这些需要口令；作弊类命令（/credits、/victory、
+# /godmode、/boon、/addtest…）不走这里，照旧直发会话。
+CONSOLE_COMMANDS = {
+    "/unlock-kerrigan": "commander:kerrigan",
+    "/unlock-artanis": "commander:artanis",
+    "/unlock-mengsk": "commander:mengsk",
+    "/abathur-lab": "experiment:abathur",
+    "/unlock-abathur": "experiment:abathur",
+    "/dehaka-primal": "experiment:dehaka",
+    "/unlock-dehaka": "experiment:dehaka",
+    "/stukov-experiments": "experiment:stukov",
+    "/unlock-stukov": "experiment:stukov",
+}
+CONSOLE_MESSAGES = {
+    "commander:kerrigan": "已解锁指挥官：凯瑞甘。",
+    "commander:artanis": "已解锁指挥官：阿塔尼斯。",
+    "commander:mengsk": "已解锁指挥官：蒙斯克。",
+    "experiment:abathur": "已解锁实验版：阿巴瑟。",
+    "experiment:dehaka": "已解锁实验版：德哈卡。",
+    "experiment:stukov": "已解锁实验版：斯托科夫。",
+}
+# 口令错与命令无授权共用同一句话：不告诉对方到底哪一项不对。
+CONSOLE_AUTH_FAILED = "口令无效或无权执行该命令。"
+
 
 def json_response(payload, status: int = 200) -> web.Response:
     return web.json_response(payload, status=status, dumps=lambda o: json.dumps(o, ensure_ascii=False), headers=NO_STORE)
@@ -295,11 +319,32 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"items": store.saves()})
 
     @api
-    async def unlock_main(request: web.Request) -> web.Response:
-        data = await request.json()
-        if not isinstance(data, dict) or not store.unlock_main(data.get("code")):
-            return error(400, "指挥官解锁代码无效。")
-        return json_response(store.progression())
+    async def console_command(request: web.Request) -> web.Response:
+        """开发者命令的唯一入口：校验口令后签发并写入该 scope 的授权凭证。"""
+        body = await request.json()
+        if not isinstance(body, dict) or set(body) - {"command", "password"}:
+            raise ValueError("控制台命令只接受 command 与 password 字段。")
+        command = body.get("command")
+        scope = CONSOLE_COMMANDS.get(command) if isinstance(command, str) else None
+        if scope is None:
+            raise ValueError("该指令无需解锁：雷诺始终可用。" if command == "/unlock-raynor" else "控制台指令无效。")
+        password = body.get("password")
+        if not isinstance(password, str):
+            raise ValueError("请以字符串提交口令。")
+        security = store.console_security()
+        try:
+            # scrypt + 验签是 CPU 活，丢到线程里跑，别卡住事件循环。
+            grant = await asyncio.to_thread(security.issue_grant, password, scope)
+        except security.AuthorizationError:
+            return json_response({"error": CONSOLE_AUTH_FAILED, "code": "CONSOLE_AUTH_FAILED"}, status=403)
+        await asyncio.to_thread(store.write_console_grant, scope, grant)
+        return json_response({"ok": True, "command": command, "scope": scope,
+                              "message": CONSOLE_MESSAGES[scope]})
+
+    @api
+    async def console_locked(_: web.Request) -> web.Response:
+        """旧版明文解锁接口已停用：永远不解锁。"""
+        return error(403, "明文解锁接口已停用：请在控制台使用开发者口令。", "CONSOLE_AUTH_REQUIRED")
 
     @api
     async def progression(_: web.Request) -> web.Response:
@@ -315,10 +360,15 @@ def make_app(fixtures: bool = False) -> web.Application:
             body["custom"] = difficulties.validate_selection(body.get("mode"), body.get("preset"), body["custom"])
         pool.require_open()
         commander = body.get("commander")
-        if not pool.fixtures and isinstance(commander, str) and commander in store.UNLOCK_CHAIN \
-                and not store.commander_unlocked(commander):
-            return error(403, "该指挥官尚未解锁：请先以解锁链中的上一位指挥官通关一周目。",
-                         "COMMANDER_LOCKED", "完成一次完整旅程后即可解锁下一位指挥官。")
+        if not pool.fixtures and commander is not None:
+            if not isinstance(commander, str):
+                raise ValueError("commander 必须是字符串。")
+            if commander and not store.commander_available(commander):
+                if commander in store.CHAIN_ORDER:
+                    return error(403, "该指挥官尚未解锁：请先以解锁链中的上一位指挥官通关一周目。",
+                                 "COMMANDER_LOCKED", "完成一次完整旅程后即可解锁下一位指挥官。")
+                return error(403, "该指挥官尚未解锁：请在控制台输入开发者口令解锁。",
+                             "COMMANDER_LOCKED", "在控制台输入开发者口令后即可解锁。")
         if pool.fixtures:
             # 真生成器（Desktop/generate.py）要完整 Archipelago 运行时；开发机上没有，
             # 但 /setup 的「开始游戏」必须走得通，所以 fixtures 模式下本地合成一个旅程目录。
@@ -392,24 +442,8 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"unlocked": store.dehaka_lab_unlocked()})
 
     @api
-    async def dehaka_lab_unlock(request: web.Request) -> web.Response:
-        data = await request.json()
-        if not isinstance(data, dict) or data.get("code") != "/dehaka-primal":
-            return error(400, "控制台指令无效。")
-        store.unlock_dehaka_lab()
-        return json_response({"unlocked": True})
-
-    @api
     async def stukov_lab_status(_: web.Request) -> web.Response:
         return json_response({"unlocked": store.stukov_lab_unlocked()})
-
-    @api
-    async def stukov_lab_unlock(request: web.Request) -> web.Response:
-        data = await request.json()
-        if not isinstance(data, dict) or data.get("code") != "/stukov-experiments":
-            return error(400, "控制台指令无效。")
-        store.unlock_stukov_lab()
-        return json_response({"unlocked": True})
 
     @api
     async def abathur_lab(request: web.Request) -> web.Response:
@@ -419,16 +453,14 @@ def make_app(fixtures: bool = False) -> web.Application:
         if not isinstance(data, dict):
             return error(400, "无效的装配数据。")
         if "code" in data:
-            if data["code"] != "/abathur-lab":
-                return error(400, "控制台指令无效。")
-            store.unlock_abathur()
-        else:
-            if not store.abathur_lab()["unlocked"]:
-                return error(403, "阿巴瑟尚未解锁。")
-            try:
-                store.save_abathur(data)
-            except ValueError as exc:
-                return error(400, str(exc))
+            # 明文 code 解锁分支已移除：解锁只走 POST /api/console/command。
+            return error(400, "明文解锁已停用：请在控制台使用开发者口令。")
+        if not store.abathur_lab()["unlocked"]:
+            return error(403, "阿巴瑟尚未解锁。")
+        try:
+            store.save_abathur(data)
+        except ValueError as exc:
+            return error(400, str(exc))
         return json_response(store.abathur_lab())
 
     @api
@@ -501,8 +533,10 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/sessions", create_session)
     app.router.add_get("/api/sessions/active", active_session)
     app.router.add_post("/api/sessions", create_session)
-    app.router.add_post("/api/progression/unlock", unlock_main)
+    # 旧版明文解锁接口全部停用（留着路由只为给出明确的中文错误，绝不解锁）。
+    app.router.add_post("/api/progression/unlock", console_locked)
     app.router.add_get("/api/progression", progression)
+    app.router.add_post("/api/console/command", console_command)
     app.router.add_get("/api/journeys", journeys)
     app.router.add_get("/api/journeys/{id}/slots", slots)
     app.router.add_post("/api/journeys", create_journey)
@@ -515,8 +549,8 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_put("/api/config/{file}", put_config)
     app.router.add_get("/api/experiments/dehaka", dehaka_lab_status)
     app.router.add_get("/api/experiments/stukov", stukov_lab_status)
-    app.router.add_post("/api/experiments/dehaka", dehaka_lab_unlock)
-    app.router.add_post("/api/experiments/stukov", stukov_lab_unlock)
+    app.router.add_post("/api/experiments/dehaka", console_locked)
+    app.router.add_post("/api/experiments/stukov", console_locked)
     app.router.add_get("/api/experiments/abathur", abathur_lab)
     app.router.add_post("/api/experiments/abathur", abathur_lab)
     app.router.add_put("/api/difficulties/preset", save_difficulty)

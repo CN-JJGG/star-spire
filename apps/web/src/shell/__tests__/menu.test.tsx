@@ -95,13 +95,15 @@ it("旅程快捷键只执行一次，浮窗、输入框和正在进行的关卡�
   const input = host.appendChild(document.createElement("input"));
   press("F3", {}, input);
   press("F3", { repeat: true });
-  press("F10");
+  // 默认控制台热键是 ~ 键（Backquote）：即使输入法组合中（key=Process）也要能打开/关闭
+  const backquote = { code: "Backquote", isComposing: true };
+  press("Process", backquote);
   expect(overlay.size).toBe(1);
-  press("F10", { repeat: true });
+  press("Process", { ...backquote, repeat: true });
   press("F3");
   expect(overlay.size).toBe(1);
   expect(host.querySelector('[data-screen="inventory"]')).not.toBeNull();
-  press("F10");
+  press("Process", backquote);
   expect(overlay.size).toBe(0);
   press("F3");
   expect(host.querySelector('[data-screen="shop"]')).not.toBeNull();

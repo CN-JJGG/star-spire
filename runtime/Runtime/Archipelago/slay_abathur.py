@@ -35,12 +35,13 @@ KEY = "SpireAbathurSpecimen"
 
 
 def check_unlock(root):
-    try:
-        record = json.loads((root/"Config/abathur_lab.json").read_text("utf-8-sig"))
-        if isinstance(record, dict) and record.get("version") == 1:
-            return
-    except (OSError, ValueError):
-        pass
+    """阿巴瑟实验版是否已解锁：只认 Config 下带签名的 experiment:abathur 授权。
+
+    abathur_lab.json 只存装配方案，不再是解锁凭据（旧版只写 version 的文件一律无效）。
+    """
+    from slay_console_security import has_valid_grant
+    if has_valid_grant(Path(root)/"Config", "experiment:abathur"):
+        return
     raise ValueError("请先通过控制台解锁阿巴瑟。")
 
 

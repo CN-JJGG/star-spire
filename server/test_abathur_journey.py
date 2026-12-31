@@ -11,7 +11,12 @@ from xml.etree import ElementTree as ET
 import test_save_durability
 import slay_abathur as ab
 import slay_commanders as commanders
+import slay_console_security as security
 from slay_run_options import validate_new_commander
+
+# 测试自带的口令与公钥（patch 进去）；仓库里没有真实口令。
+TEST_PASSWORD = "spire-test-passphrase"
+TEST_PUBLIC_KEY = security.derive_public_key(TEST_PASSWORD)
 
 
 class AbathurJourney(unittest.TestCase):
@@ -45,11 +50,19 @@ class AbathurJourney(unittest.TestCase):
 
     def test_unlock_is_separate_from_build(self):
         with TemporaryDirectory() as tmp, patch.dict("os.environ", SLAY_PORTABLE_ROOT=tmp):
+            self.enterContext(patch.object(security, "PUBLIC_KEY_HEX", TEST_PUBLIC_KEY))
+            security.reset_throttle()
+            self.addCleanup(security.reset_throttle)
             with self.assertRaises(ValueError):
                 validate_new_commander("abathur")
             folder = Path(tmp)/"Config"
             folder.mkdir()
             (folder/"abathur_lab.json").write_text(json.dumps(dict(version=1, name="old", parts={"back":"brood"})))
+            # 旧版只写 version 的 abathur_lab.json 不再是解锁凭据，必须有签名授权
+            with self.assertRaises(ValueError):
+                validate_new_commander("abathur")
+            security.write_grant(folder, "experiment:abathur",
+                                 security.issue_grant(TEST_PASSWORD, "experiment:abathur"))
             validate_new_commander("abathur")
             rules = SimpleNamespace(state=lambda ctx: ctx.slay_state)
             def session(cid="abathur"):
@@ -66,6 +79,44 @@ class AbathurJourney(unittest.TestCase):
                     ab.save_plan(rules,a,dict(name="invalid",parts={"arms":"wings"}))
                 self.assertEqual(ab.deployment(rules,a)["2"],plan)
             self.assertIn("Roach",commanders.starting_units(commanders.COMMANDERS["abathur"]))
+
+    def test_commander_access_needs_chain_or_signed_grant(self):
+        with TemporaryDirectory() as tmp, patch.dict("os.environ", SLAY_PORTABLE_ROOT=tmp):
+            self.enterContext(patch.object(security, "PUBLIC_KEY_HEX", TEST_PUBLIC_KEY))
+            security.reset_throttle()
+            self.addCleanup(security.reset_throttle)
+            config = Path(tmp)/"Config"
+            config.mkdir()
+            validate_new_commander("raynor")          # 雷诺始终可用
+            validate_new_commander(None)              # 标准模式没有指挥官
+            for commander in ("kerrigan", "artanis", "mengsk", "abathur", "dehaka", "stukov"):
+                with self.subTest(commander=commander), self.assertRaises(ValueError):
+                    validate_new_commander(commander)
+            # 旧版无签名的解锁文件一律无效
+            for name in ("abathur_lab.json", "dehaka_lab_unlock.json", "stukov_lab_unlock.json",
+                         "kerrigan_code_unlock.json"):
+                (config/name).write_text(json.dumps({"version": 1}), encoding="utf-8")
+            for commander in ("kerrigan", "abathur", "dehaka", "stukov"):
+                with self.subTest(commander=commander), self.assertRaises(ValueError):
+                    validate_new_commander(commander)
+            # 主线：上一位通关一周目才解锁下一位
+            (config/"commander_progression.json").write_text(
+                json.dumps({"version": 1, "clears": {"raynor": 1}}), encoding="utf-8")
+            validate_new_commander("kerrigan")
+            with self.assertRaises(ValueError):
+                validate_new_commander("artanis")
+            # 损坏的通关记录不算数
+            (config/"commander_progression.json").write_text("{oops", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                validate_new_commander("kerrigan")
+            # 签名授权放行主线与实验版
+            for scope, commander in (("commander:artanis", "artanis"), ("experiment:abathur", "abathur"),
+                                     ("experiment:dehaka", "dehaka"), ("experiment:stukov", "stukov")):
+                with self.subTest(scope=scope):
+                    security.write_grant(config, scope, security.issue_grant(TEST_PASSWORD, scope))
+                    validate_new_commander(commander)
+            with self.assertRaises(ValueError):
+                validate_new_commander("mengsk")      # 没授权也没通关，仍然拦
 
     def test_all_deployable_models(self):
         models = set()

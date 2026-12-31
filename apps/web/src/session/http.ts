@@ -142,9 +142,15 @@ export const api = {
   createJourney: (request: unknown) => post<{ id: string }>("/api/journeys", request),
 
   /** 指挥官解锁进度：clears = 各主线指挥官通关一周目的次数，unlocked = 已解锁的主线指挥官。 */
-  unlockMain: (code: string) => post<{ unlocked: string[] }>("/api/progression/unlock", { code }),
   progression: (signal?: AbortSignal) =>
     get<{ clears: Record<string, number>; cleared: string[]; unlocked: string[] }>("/api/progression", signal),
+
+  /**
+   * 控制台的开发者命令（/unlock-* 与实验版解锁）走这里：口令由后端校验，前端只负责收结果。
+   * 口令错误或无权执行时后端回 403 CONSOLE_AUTH_FAILED，post 会抛带 code 的 ApiError。
+   */
+  consoleCommand: (command: string, password: string) =>
+    post<{ ok: boolean; command: string; scope: string; message: string }>("/api/console/command", { command, password }),
 
   /** 重命名：后端要求 body 只有 name 一个键（app.py 的 rename_journey），回的是该旅程的一行。 */
   renameJourney: (id: string, name: string) =>
@@ -211,13 +217,11 @@ export const api = {
   config: (file: string, signal?: AbortSignal) => get<Record<string, unknown>>(`/api/config/${file}`, signal),
 
   abathurLab: (signal?: AbortSignal) => get<import("../ui/assembly").LabState>("/api/experiments/abathur", signal),
-  saveAbathur: (data: import("../ui/assembly").Plan | { code: string }) =>
+  saveAbathur: (data: import("../ui/assembly").Plan) =>
     post<import("../ui/assembly").LabState>("/api/experiments/abathur", data),
 
   dehakaLab: (signal?: AbortSignal) => get<{ unlocked: boolean }>("/api/experiments/dehaka", signal),
   stukovLab: (signal?: AbortSignal) => get<{ unlocked: boolean }>("/api/experiments/stukov", signal),
-  unlockDehakaLab: (code: string) => post<{ unlocked: boolean }>("/api/experiments/dehaka", { code }),
-  unlockStukovLab: (code: string) => post<{ unlocked: boolean }>("/api/experiments/stukov", { code }),
 
   saveConfig: (file: string, value: Record<string, unknown>) =>
     fetch(`/api/config/${file}`, {

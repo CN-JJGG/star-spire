@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { gesture, useDisplay } from "../screens/settings/display";
+import { gesture, isEditableTarget, useDisplay } from "../screens/settings/display";
 import { useSession } from "../session/client";
 import { HudMenu, type HudMenuItem } from "../ui";
 import { overlay } from "../ui/overlay";
@@ -74,13 +74,13 @@ export function useJourneyMenu({ journey, onSettings, onConsole, onReturnHome, s
   useEffect(() => {
     if (!shortcut) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat || event.isComposing || event.metaKey || overlay.size) return;
+      if (event.defaultPrevented || event.repeat || event.metaKey || overlay.size) return;
       const key = gesture(event);
       if (!key) return;
       const actions = current.current;
-      if (key !== "escape" && event.target instanceof Element &&
-          event.target.closest('input,textarea,select,[contenteditable="true"],[role="textbox"]')) return;
-      if (key === "escape" || key === bindings.menu_hotkey) {
+      if (key !== "escape" && isEditableTarget(event.target)) return;
+      // 菜单/返回键在输入法组合状态下不抢占输入；控制台热键（默认 `~` 物理键）不受输入法影响。
+      if (!event.isComposing && (key === "escape" || key === bindings.menu_hotkey)) {
         event.preventDefault();
         (actions.dismissFirst ?? actions.menu)();
         return;
@@ -91,6 +91,7 @@ export function useJourneyMenu({ journey, onSettings, onConsole, onReturnHome, s
         actions.onConsole();
         return;
       }
+      if (event.isComposing) return;
       // Keep the same navigation gates as the dock. Do not skip an encounter
       // or enter the shop again while it is already showing an offer.
       const session = /^(\/session\/[^/]+)\/(route|inventory|shop|facility|mengsk)(?:\/|$)/.exec(pathname);

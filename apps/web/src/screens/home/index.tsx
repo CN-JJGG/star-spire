@@ -11,7 +11,7 @@ import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
 import { reportGap } from "../../diag";
 import { CREDITS } from "./credits";
 import { homeMetrics } from "./layout";
-import { gesture, useDisplay } from "../settings/display";
+import { gesture, isEditableTarget, useDisplay } from "../settings/display";
 import { openConsole } from "../console";
 import { overlay } from "../../ui/overlay";
 import { motion } from "../../ui/anim";
@@ -154,13 +154,16 @@ export default function HomeScreen() {
   // HomeMenu.cs:39-41 —— Esc 只把子页退回主菜单
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat || event.metaKey || event.isComposing || overlay.size) return;
+      if (event.defaultPrevented || event.repeat || event.metaKey || overlay.size) return;
       const key = gesture(event);
-      if (key === display.keys.console_hotkey) {
+      if (!key) return;
+      // 控制台热键（默认 `~` 物理键）不受输入法组合状态影响；输入框内不抢占。
+      if (key === display.keys.console_hotkey && !isEditableTarget(event.target)) {
         event.preventDefault();
         openConsole();
         return;
       }
+      if (event.isComposing) return;
       if ((key !== "escape" && key !== display.keys.menu_hotkey) || page === "home") return;
       event.preventDefault();
       setPage("home");

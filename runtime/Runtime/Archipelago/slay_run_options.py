@@ -6,12 +6,26 @@ from slay_expedition import DIFFICULTY_ACT_TITLES as ACT_TITLES
 
 
 def validate_new_commander(commander):
+    """新建旅程的指挥官准入：主线看解锁链或签名授权，实验版看实验授权。
+
+    与 server 的 store.commander_available 共用 slay_console_security 的同一套判据，
+    免得绕过服务端直接生成/启动旅程。旧版无签名的解锁文件（abathur_lab.json、
+    dehaka_lab_unlock.json、stukov_lab_unlock.json、<commander>_code_unlock.json）一律无效。
+    """
     root = Path(os.environ.get("SLAY_DATA_DIR") or os.environ.get("SLAY_PORTABLE_ROOT") or Path(__file__).resolve().parents[2])
+    config = root / "Config"
     if commander == "abathur":
         from slay_abathur import check_unlock
         check_unlock(root)
-    if (commander == "dehaka" and not (root / "Config/dehaka_lab_unlock.json").is_file()) or (commander == "stukov" and not (root / "Config/stukov_lab_unlock.json").is_file()):
-        raise ValueError("该指挥官仅供预览，暂未开放新建旅程。")
+        return
+    if commander not in ("kerrigan", "artanis", "mengsk", "dehaka", "stukov"):
+        return                      # 雷诺始终可用；未指定/未知指挥官不在这里拦
+    from slay_console_security import commander_available
+    if commander_available(config, commander):
+        return
+    if commander in ("dehaka", "stukov"):
+        raise ValueError("该实验版指挥官尚未解锁：请在控制台输入开发者口令解锁。")
+    raise ValueError("该指挥官尚未解锁：请先以解锁链中的上一位指挥官通关一周目。")
 
 
 PRESETS=(

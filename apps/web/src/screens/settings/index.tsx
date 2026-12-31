@@ -26,11 +26,13 @@ import { showNotice } from "../../ui/notify";
 import { openConsole } from "../console";
 import { openCommandHelp } from "../console/help";
 import {
+  acceptedKey,
   applyDisplay,
   applyWindowGeometry,
   BINDINGS,
   DEFAULT_DISPLAY,
   gesture,
+  keyLabel,
   RATES,
   readDisplay,
   RESOLUTIONS,
@@ -171,6 +173,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
         setConflict(null);
         return;
       }
+      if (!acceptedKey(field, key)) return;
       if (BINDINGS.some((other) => other !== field && draft.keys[other] === key)) {
         setConflict(field); // :101 keyButton.Content="已被占用，请重新输入"
         return;
@@ -371,7 +374,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
                         ? conflict === field
                           ? "已被占用，请重新输入"
                           : "请按快捷键…"
-                        : draft.keys[field].toUpperCase()}
+                        : keyLabel(draft.keys[field])}
                     </HudButton>
                   </HudField>
                 ))}

@@ -50,7 +50,7 @@ export const DEFAULT_KEYS: Record<Binding, string> = {
   menu_hotkey: "escape",
   inventory_hotkey: "f2",
   shop_hotkey: "f3",
-  console_hotkey: "f10",
+  console_hotkey: "backquote",
 };
 
 /** DisplayOptions.cs:14-16 —— 其余字段的初始值 */
@@ -73,7 +73,21 @@ const KEY_PATTERN =
 
 /** DisplayOptions.cs:35 */
 export function acceptedKey(field: Binding, key: string): boolean {
-  return (field === "menu_hotkey" && key === "escape") || KEY_PATTERN.test(key);
+  // `~` 键（Backquote）允许作为控制台快捷键的单独按键；其余单字母/数字仍需组合键。
+  return (field === "menu_hotkey" && key === "escape")
+    || (field === "console_hotkey" && key === "backquote")
+    || KEY_PATTERN.test(key);
+}
+
+/** 设置页展示用的人类可读键名。 */
+export function keyLabel(key: string): string {
+  return key.replace(/backquote/g, "~").toUpperCase();
+}
+
+/** 事件目标是否是可编辑控件（输入框内的按键不触发全局功能键）。 */
+export function isEditableTarget(target: EventTarget | null): boolean {
+  return target instanceof Element
+    && target.closest('input,textarea,select,[contenteditable="true"],[role="textbox"]') !== null;
 }
 
 /** DisplayOptions.cs:19-38 —— 读 slay_display.json；认不出的值一律回落到默认。 */
@@ -162,6 +176,14 @@ export function gesture(event: {
   const parts: string[] = [];
   if (event.ctrlKey) parts.push("ctrl"); // :51
   if (event.altKey) parts.push("alt");
+  // `~` 键按物理键位识别：任意输入法/键盘布局下 event.key 可能变成 Process、·、～ 等，
+  // 只要 code 是 Backquote 就认作 backquote；Shift+Backquote 也归一到同一个键。
+  const backquote = event.code === "Backquote"
+    || event.key === "`" || event.key === "~" || event.key === "·" || event.key === "～";
+  if (backquote) {
+    parts.push("backquote");
+    return parts.join("+");
+  }
   const fn = /^F([1-9]|1[0-2])$/.test(event.key); // :53
   if (!fn && parts.length === 0) return null; // :54
   if (event.shiftKey) parts.push("shift"); // :55
@@ -173,9 +195,7 @@ export function gesture(event: {
         ? event.code!.slice(-1)
       : /^[0-9]$/.test(event.key)
         ? event.key
-        : event.code === "Backquote" || event.key === "`"
-          ? "backquote"
-          : null; // :56
+        : null; // :56
   if (!key) return null;
   parts.push(key);
   return parts.join("+");
