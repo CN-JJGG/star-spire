@@ -1,14 +1,42 @@
 """Headless SC2 session. JSON lines over stdio, independently of the desktop UI."""
 import asyncio
 import json
+import logging
 import os
 from pathlib import Path
 import sys
+import time
 
 protocol = sys.stdout
 sys.stdout = sys.stderr
 
+_acquisition_flush = None
+_acquisition_batches = 0
+
+def bind_acquisition_flush(callback):
+    """Bind (or clear) the drain that feeds the `acquired` frame."""
+    global _acquisition_flush
+    _acquisition_flush = callback
+
+def flush_acquisitions():
+    """Send queued acquisition notices before the next ordinary frame."""
+    global _acquisition_batches
+    if _acquisition_flush is None:
+        return
+    try:
+        items = _acquisition_flush()
+    except Exception:
+        # A notice is cosmetic: never lose the frame that follows it.
+        logging.getLogger("Starcraft2").exception("Unable to drain acquisition notices")
+        return
+    if not items:
+        return
+    _acquisition_batches += 1
+    emit("acquired", batch=f"acq-{time.monotonic_ns()}-{_acquisition_batches}", items=items)
+
 def emit(event, **fields):
+    if event != "acquired":
+        flush_acquisitions()
     print(json.dumps({"event": event, **fields}, ensure_ascii=True), file=protocol, flush=True)
 
 def finish_launch(ctx, task, report, last_route):
@@ -645,6 +673,11 @@ async def session(run, practice=False):
             last_route.clear()
             last_route.update(snapshot)
 
+        # Acquisition notices: everything the opening loadout granted is dropped
+        # here, so the first modal only reports what the player just earned.
+        import slay_acquisitions
+        slay_acquisitions.drain(rules, ctx)
+        bind_acquisition_flush(lambda: slay_acquisitions.drain(rules, ctx))
         report()
         while True:
             publish_hud()
@@ -1108,6 +1141,7 @@ async def session(run, practice=False):
     finally:
         failure = sys.exc_info()[1]
         closing = True
+        bind_acquisition_flush(None)
         try:
             # Stop snapshot producers before saving, while AP is still connected.
             tasks = [task for task in (watcher, supervisor, ctx.sc2_run_task) if task is not None]

@@ -24,7 +24,7 @@ _CLOSE = '{"action":"close"}\n'
 # 瞬时帧仅在生成时对在线客户端有效；新接入的客户端回放状态快照时不含这些帧，避免重复弹出提示或浮窗。
 SNAPSHOT_SKIP = frozenset({
     "notice", "error", "event_detail", "settlement", "save_prompt",
-    "primal_error", "launch", "closed",
+    "primal_error", "launch", "closed", "acquired",
 })
 
 

@@ -12046,3 +12046,6 @@ __import__('slay_local_item_ids').install(__import__('sys').modules[__name__])
 
 # Unified zhCN playable unit descriptions (intro + witty quip + role).
 __import__('slay_unit_descriptions').install(__import__('sys').modules[__name__])
+
+# Acquisition notices wrap the final award/add_gear chain, so every installer above is covered.
+__import__('slay_acquisitions').install(__import__('sys').modules[__name__])
