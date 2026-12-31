@@ -610,13 +610,6 @@ async def _launch_once(ctx,mission_id,transaction=None):
         message=lang('Stage: ','失败阶段：')+failed+'\n'+str(exc)
         portable=os.environ.get('SLAY_DATA_DIR','').strip() or os.environ.get('SLAY_PORTABLE_ROOT','')
         if portable:message+='\n'+lang('Log: ','日志：')+str(Path(portable)/'Runtime/Logs/SlayLauncher.log')
-        # A fast abort already knows its evidence; keep the conclusion in the
-        # main log even if the JSON report could not be written.
-        aborted=getattr(exc,'reason',None)
-        if isinstance(aborted,dict) and aborted.get('diagnosis'):
-            message+='\n'+lang('Evidence: ','证据文件：')+str(aborted.get('path',''))
-            LOG.error('Mission launch aborted early: diagnosis=%s; evidence=%s; markers=%s',
-                      aborted['diagnosis'],aborted.get('path'),aborted.get('markers'))
         ctx.slay_launch_error={'mission':mission_id,'stage':failed,'elapsed':round(time.monotonic()-started,2),'exception':repr(exc)}
         if isinstance(exc, NativeProcessExited) and ai is not None:
             try:
@@ -643,20 +636,12 @@ async def _launch_once(ctx,mission_id,transaction=None):
                 message+=lang(
                     '\nStarCraft II reported an out-of-memory error. Close unused apps and check available disk space for the Windows page file before retrying.',
                     '\n星际 II 报告内存不足。请关闭不用的程序，确认 Windows 分页文件所在磁盘有足够空间，再重试本关。')
-        if aborted and aborted.get('diagnosis'):
-            ctx.slay_error_diagnostics.setdefault('diagnosis',aborted['diagnosis'])
-            if not ctx.slay_error_diagnostics.get('evidence'):
-                ctx.slay_error_diagnostics['evidence']=[{'path':aborted.get('path',''),
-                                                         'markers':aborted.get('markers',[])}]
         import traceback
         ctx.slay_error_diagnostics['launcher_traceback']=traceback.format_exc()
         ctx.slay_show_launch_diagnostics=True
         if native_failure:
             from slay_launch_api import startup_failure_hint
             message+='\n'+startup_failure_hint(native_failure)
-        elif aborted and aborted.get('diagnosis'):
-            from slay_launch_api import startup_failure_hint
-            message+='\n'+startup_failure_hint(ctx.slay_error_diagnostics)
         flush_launch_logging()
         await launcher_window_state(ctx,False)
         ctx.gui_error(title,message)

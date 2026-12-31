@@ -1,6 +1,6 @@
 """Validate a portable mission and keep failed API joins out of gameplay."""
 import asyncio
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path, PurePosixPath
 import json
@@ -386,68 +386,6 @@ def capture_startup_failure(process, error):
     return target
 
 
-async def wait_for_join(client, request, timeout=None, poll=None, interval=1.0):
-    """Await a join_game response, failing fast on D3D9 device loss.
-
-    Only the wait is intercepted; the request itself still runs through the
-    protocol read with its own configured timeout. This watcher is what turns a
-    dead game into an immediate answer instead of a full timeout.
-    """
-    from worlds._sc2common.bot.protocol import StartupWaitAborted, startup_timeout
-    if poll is None:
-        # The owned SC2 process carries this attempt's start time, which bounds
-        # which Graphics.txt files count as evidence for it.
-        process = (getattr(client, 'slay_process_owner', None)
-                   or getattr(client, '_slay_process', None))
-        poll = (lambda: detect_graphics_device_loss(process)) if process is not None else (lambda: None)
-    if timeout is None:
-        timeout = startup_timeout()
-    read = asyncio.ensure_future(request)
-    evidence = None
-    try:
-        loop = asyncio.get_running_loop()
-        deadline = loop.time() + timeout
-        while True:
-            left = deadline - loop.time()
-            if left <= 0:
-                # The protocol read owns the timeout and its own cleanup.
-                return await asyncio.shield(read)
-            done, _ = await asyncio.wait({read}, timeout=min(interval, left))
-            if done:
-                return read.result()
-            try:
-                evidence = await asyncio.to_thread(poll)
-            except Exception:
-                LOG.exception('Graphics log watch failed; continuing to wait for the join')
-                evidence = None
-            if evidence:
-                break
-        await client._ws.close()
-        LOG.error('SC2 join_game aborted: DirectX device lost while loading the map; evidence=%s',
-                  evidence.get('path'))
-        raise StartupWaitAborted(_device_lost_message(evidence), evidence)
-    except asyncio.CancelledError:
-        # A real cancel still owns the pending read, exactly as before this
-        # watcher existed: the response must arrive before the cancel is
-        # re-raised, otherwise Protocol.__request would be cancelled twice.
-        try:
-            await asyncio.shield(read)
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            LOG.info('join_game read failed while cancelling', exc_info=True)
-        raise
-    finally:
-        if evidence:
-            # The websocket is already closed, so the abandoned protocol read
-            # may fail instead of cancelling cleanly. Never let that secondary
-            # error replace the device-loss diagnosis.
-            if not read.done():
-                read.cancel()
-            with suppress(asyncio.CancelledError, Exception):
-                await read
-
-
 def classify_startup_logs(logs):
     """Label evidence in a failed launch, without claiming its unique cause."""
     evidence = []
@@ -563,16 +501,6 @@ def _error_description(payload):
     return code + (': ' + details if details else '')
 
 
-def _device_lost_message(evidence):
-    """A written-Chinese explanation naming the map load, not a guess at cause."""
-    path = (evidence or {}).get('path', '')
-    return _lang(
-        'DirectX lost the graphics device while SC2 was loading the map, so the mission never started. '
-        'This is often transient: retry the mission first, and use windowed mode if it repeats. Evidence: ' + path,
-        '星际2在加载地图时 DirectX 设备丢失（Lost D3D9 device），地图未能加载完成，关卡没有开始。'
-        '这类情况通常是偶发异常：请先直接重试本关；若反复出现，可改用窗口模式。证据文件：' + path)
-
-
 def install():
     from worlds._sc2common.bot.protocol import Protocol, ProtocolError
     from worlds._sc2common.bot.data import Status
@@ -596,10 +524,7 @@ def install():
                                           '星际2尚未成功加入关卡，已停止读取游戏数据。'))
             _phase(record, kind, 'Reading mission data', '正在读取关卡数据')
         try:
-            if kind == 'join_game':
-                response = await wait_for_join(client, original(client, **request))
-            else:
-                response = await original(client, **request)
+            response = await original(client, **request)
         except ProtocolError as error:
             if kind in ('create_game', 'join_game', 'data'):
                 raise LaunchAPIError(_lang('SC2 API failed during ', '星际2接口失败于 ')

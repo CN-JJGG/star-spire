@@ -51,19 +51,6 @@ class ConnectionAlreadyClosed(ProtocolError):
     pass
 
 
-class StartupWaitAborted(ProtocolError):
-    """The host ended a startup wait early because the game had already failed.
-
-    Raised in place of the normal timeout so the launcher can report the real
-    cause (for example a lost DirectX device) instead of waiting for the read
-    timeout to expire.
-    """
-
-    def __init__(self, message, reason=None):
-        super().__init__(message)
-        self.reason = reason
-
-
 class Protocol:
 
     def __init__(self, ws):

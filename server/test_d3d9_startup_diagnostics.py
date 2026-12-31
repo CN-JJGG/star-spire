@@ -1,4 +1,4 @@
-"""D3D9 device loss: diagnostics visibility, fast join failure, opt-in retry.
+"""D3D9 device loss: passive diagnostics visibility and opt-in retry.
 
 The graphics log evidence is only a label for a failure that already happened.
 Nothing here switches display mode on its own: the windowed retry is an
@@ -13,7 +13,7 @@ import tempfile
 import time
 from types import ModuleType, SimpleNamespace
 import unittest
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import Mock, patch
 
 AP = Path(__file__).resolve().parents[1] / "runtime" / "Runtime" / "Archipelago"
 sys.path.insert(0, str(AP))
@@ -116,90 +116,42 @@ class GraphicsLogWatchTest(unittest.TestCase):
                 SimpleNamespace(_tmp_dir=str(self.root), _slay_startup_started=None)))
 
 
-class JoinFastFailTest(unittest.IsolatedAsyncioTestCase):
-    async def test_device_loss_aborts_the_join_wait_before_the_timeout(self):
-        from worlds._sc2common.bot.protocol import StartupWaitAborted
-        closed = []
-        client = SimpleNamespace(_ws=SimpleNamespace(close=AsyncMock(side_effect=lambda: closed.append(1))))
+class JoinWaitTest(unittest.IsolatedAsyncioTestCase):
+    async def test_device_loss_evidence_never_aborts_the_join_wait(self):
+        """Graphics.txt is passive evidence; join_game must finish its own read."""
+        from worlds._sc2common.bot import protocol
+        from worlds._sc2common.bot.data import Status
+        from worlds._sc2common.bot.proto import sc2api_pb2 as sc_pb
 
-        async def slow_request():
-            await asyncio.sleep(600)
-            raise AssertionError("the join read must be abandoned, not awaited")
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        logs = Path(temp.name) / "GameLogs"
+        logs.mkdir()
+        started = time.time()
+        path = logs / "Graphics.txt"
+        path.write_text(DEVICE_LOST_TAIL, encoding="utf-8")
+        os.utime(path, (started + 3, started + 3))
+        process = SimpleNamespace(_tmp_dir=temp.name, _slay_startup_started=started)
 
-        started = time.monotonic()
-        evidence = {"diagnosis": "d3d9_device_lost", "path": "sanitized/Graphics.txt",
-                    "markers": ["lost d3d9 device"]}
-        with self.assertRaises(StartupWaitAborted) as raised:
-            await api.wait_for_join(client, slow_request(), timeout=180,
-                                    poll=lambda: evidence, interval=0.01)
-        self.assertLess(time.monotonic() - started, 10)
-        self.assertEqual(raised.exception.reason, evidence)
-        self.assertEqual(closed, [1], "the websocket must be closed to release the read")
-        message = str(raised.exception)
-        self.assertIn("DirectX", message)
-        self.assertIn("sanitized/Graphics.txt", message)
+        class FakeProtocol:
+            @staticmethod
+            async def _execute(client, **request):
+                await asyncio.sleep(0.02)
+                response = sc_pb.Response(status=Status.in_game.value)
+                response.join_game.player_id = 1
+                return response
 
-    async def test_a_healthy_join_still_returns_its_response(self):
-        client = SimpleNamespace(_ws=SimpleNamespace(close=AsyncMock()))
-
-        async def prompt_request():
-            await asyncio.sleep(0.01)
-            return "response"
-
-        answer = await api.wait_for_join(client, prompt_request(), timeout=180,
-                                         poll=lambda: None, interval=0.01)
-        self.assertEqual(answer, "response")
-        client._ws.close.assert_not_awaited()
-
-    async def test_a_real_cancel_is_not_turned_into_an_early_abort(self):
-        from worlds._sc2common.bot.protocol import StartupWaitAborted
-        client = SimpleNamespace(_ws=SimpleNamespace(close=AsyncMock()))
-        pending = asyncio.get_running_loop().create_future()
-
-        async def never_answers():
-            return await pending
-
-        task = asyncio.create_task(api.wait_for_join(client, never_answers(), timeout=180,
-                                                     poll=lambda: None, interval=0.01))
-        await asyncio.sleep(0.05)
-        task.cancel()
-        pending.set_result("late response")
-        result = await asyncio.gather(task, return_exceptions=True)
-        self.assertFalse(any(isinstance(item, StartupWaitAborted) for item in result))
-        client._ws.close.assert_not_awaited()
-
-    async def test_only_our_own_early_abort_cancels_the_read_task(self):
-        from worlds._sc2common.bot.protocol import StartupWaitAborted
-        client = SimpleNamespace(_ws=SimpleNamespace(close=AsyncMock()))
-        cancelled = []
-
-        async def never_answers():
-            try:
-                await asyncio.sleep(600)
-            except asyncio.CancelledError:
-                cancelled.append(1)
-                raise
-
-        evidence = {"diagnosis": "d3d9_device_lost", "path": "sanitized/Graphics.txt", "markers": []}
-        with self.assertRaises(StartupWaitAborted):
-            await api.wait_for_join(client, never_answers(), timeout=180,
-                                    poll=lambda: evidence, interval=0.01)
-        self.assertEqual(cancelled, [1], "the abandoned read must be released exactly once")
-
-    async def test_cleanup_error_never_masks_the_device_loss(self):
-        from worlds._sc2common.bot.protocol import StartupWaitAborted
-        client = SimpleNamespace(_ws=SimpleNamespace(close=AsyncMock()))
-
-        async def failing_on_cancel():
-            try:
-                await asyncio.sleep(600)
-            except asyncio.CancelledError:
-                raise RuntimeError("receive after closed websocket")
-
-        evidence = {"diagnosis": "d3d9_device_lost", "path": "sanitized/Graphics.txt", "markers": []}
-        with self.assertRaises(StartupWaitAborted):
-            await api.wait_for_join(client, failing_on_cancel(), timeout=180,
-                                    poll=lambda: evidence, interval=0.01)
+        client = SimpleNamespace(_status=Status.in_game)
+        with (
+            patch.object(protocol, "Protocol", FakeProtocol),
+            patch.object(api, "startup_log_directories", lambda _process: [logs]),
+            patch.object(api, "wait_for_join",
+                         side_effect=AssertionError("join must not be fast-failed"), create=True),
+        ):
+            with api.launch_scope(lambda _text: None, process=process) as record:
+                response = await FakeProtocol._execute(client, join_game=sc_pb.RequestJoinGame())
+        self.assertEqual(response.join_game.player_id, 1)
+        self.assertTrue(record["joined"])
 
 
 class StartupTimeoutTest(unittest.TestCase):
