@@ -23,6 +23,24 @@ import { Cantina, type Market } from "./Cantina";
 
 const MINERAL = "theme/Blizzard/Factions/icon_minerals.png";
 
+/**
+ * facility.py:104-114 的 running 同时覆盖「关卡正在启动」与「本关已开战」（session.py:546/566），
+ * 这两种情况下悬赏的接取 / 取消 / 刷新都会被后端拒绝：按钮一律禁用，这里把原因与解锁条件说清楚。
+ */
+const LOCKED_NOTE = "本关已开始或正在启动，悬赏操作暂停；完成本关并进入下一层后可继续接取、取消与刷新悬赏。";
+/** 禁用按钮的悬停说明：同一句原因 + 解锁条件，末尾带上被暂停的那个动作 */
+const lockedTitle = (what: string) => "本关已开始或正在启动，无法" + what + "；完成本关并进入下一层后恢复";
+
+/** running 时的锁定说明条（只在 running 时渲染，非 running 不留空位） */
+function LockNotice() {
+  return (
+    <div className="ry-lock" role="status" aria-live="polite">
+      <Chip tone="gold">悬赏操作暂停</Chip>
+      <span className="ry-lock-text">{LOCKED_NOTE}</span>
+    </div>
+  );
+}
+
 /** Facility.cs:298 —— ★ 的个数就是难度星级（1~5）；空位用弱色补齐，星级一眼可数 */
 function Stars({ tier }: { tier: number }) {
   return (
@@ -87,7 +105,7 @@ function ActiveContract({ row, running, onCancel }: { row: BountyRow; running: b
         </Term>
       </div>
       <div className="ck-card-foot">
-        <Button variant="danger" block disabled={running} onClick={() => onCancel(row.id)}>
+        <Button variant="danger" block disabled={running} title={running ? lockedTitle("取消悬赏") : undefined} onClick={() => onCancel(row.id)}>
           {"支付退约金 (" + row.cancel_fee + " 军费)"}
         </Button>
       </div>
@@ -129,7 +147,13 @@ function Contract({
         </Term>
       </div>
       <div className="ck-card-foot">
-        <Button variant="primary" block disabled={running || full} onClick={() => onAccept(row.id)}>
+        <Button
+          variant="primary"
+          block
+          disabled={running || full}
+          title={running ? lockedTitle("接取悬赏") : full ? "悬赏栏已满" : undefined}
+          onClick={() => onAccept(row.id)}
+        >
           {full ? "悬赏栏已满" : "接取悬赏"}
         </Button>
       </div>
@@ -187,6 +211,7 @@ function BoardView({ bounty, running, send }: { bounty: BountyBoard; running: bo
     <>
       <Reveal index={0}>
         <Stack>
+          {running ? <LockNotice /> : null}
           <SectionHeader
             title={"执行中的悬赏 (" + active.length + "/" + bounty.maxActive + ")"}
             sub="需在下一场战斗内完成，未完成将扣除违约金并延续至下一关"
@@ -209,7 +234,7 @@ function BoardView({ bounty, running, send }: { bounty: BountyBoard; running: bo
             right={
               <Button
                 disabled={running || !bounty.canRefresh}
-                title={bounty.canRefresh ? undefined : "军费不足，无法刷新榜单"}
+                title={running ? lockedTitle("刷新榜单") : bounty.canRefresh ? undefined : "军费不足，无法刷新榜单"}
                 onClick={() => send({ action: "bounty_refresh" })}
               >
                 {"刷新榜单 (" + bounty.refreshCost + " 军费)"}

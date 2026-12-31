@@ -194,6 +194,24 @@
   color: var(--ck-fg-mute);
 }
 
+/* ───── running 锁定说明 ───── */
+/* 本关已开始或正在启动时的悬赏暂停条：金边 + 左侧警示条，颜色只取令牌 */
+.ry-lock {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-gap);
+  padding: calc(var(--ck-pad) * 0.6) var(--ck-pad);
+  border: 1px solid var(--ck-line-strong);
+  border-left: 3px solid var(--ck-gold);
+  background: linear-gradient(100deg, rgba(var(--ck-accent-rgb), 0.1), transparent 62%);
+}
+.ry-lock-text {
+  min-width: 0;
+  font-size: var(--ss-type-body);
+  line-height: 1.5;
+  color: var(--ck-fg-dim);
+}
+
 /* ───── 空位与记录 ───── */
 /* 空位：直角 + 1px 实线 + 四角定位角标（不用虚线、不用圆角） */
 .ry-slot {

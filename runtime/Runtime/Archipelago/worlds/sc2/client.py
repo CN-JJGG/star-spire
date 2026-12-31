@@ -1166,6 +1166,7 @@ class SC2Context(CommonContext):
             sc2_logger.warning("当前关卡尚未与服务端任务注册表匹配，请等待连接同步完成。")
             return False
         # Slay the StarCraft v0.2: branch commitment / completed-node lockout.
+        transaction = None
         if slay.enabled(self) and (self.missions_unlocked or route_access):
             if slay.state(self).get("auto_victory_next"):
                 from slay_checkpoint_attempt import prepare_perfect, submit_perfect
@@ -1176,6 +1177,10 @@ class SC2Context(CommonContext):
                 else:
                     async_start(submit_perfect(slay, self), name="Slay /victory settlement")
                 return False
+            # A branch committed here can still be withdrawn: preparation may be
+            # cancelled or fail long before any battle receipt is allocated.
+            from slay_launch_txn import capture as capture_launch_commit
+            transaction = capture_launch_commit(slay, self, mission_id)
             if not slay.commit_mission(self, mission_id):
                 sc2_logger.info("Slay the StarCraft: that mission is not on the current route.")
                 return False
@@ -1187,7 +1192,7 @@ class SC2Context(CommonContext):
             if self.slot is None:
                 sc2_logger.warning("Launching Mission without Archipelago authentication, "
                                    "checks will not be registered to server.")
-            self.sc2_run_task = asyncio.create_task(starcraft_launch(self, mission_id),
+            self.sc2_run_task = asyncio.create_task(starcraft_launch(self, mission_id, transaction),
                                                     name="Starcraft 2 Launch")
             return True
         else:
@@ -1839,10 +1844,10 @@ def get_item_flag_word(item_name: str) -> int:
     return get_full_item_list()[item_name].type.flag_word
 
 
-async def starcraft_launch(ctx: SC2Context, mission_id: int):
+async def starcraft_launch(ctx: SC2Context, mission_id: int, transaction=None):
     # SLAY_ASYNC_LAUNCH
     from slay_launch import launch
-    await launch(ctx,mission_id)
+    await launch(ctx,mission_id,transaction)
 
 
 

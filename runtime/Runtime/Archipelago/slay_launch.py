@@ -160,11 +160,11 @@ def patch_route_access(text):
 
 def patch_client(text):
     if '# SLAY_ASYNC_LAUNCH' in text:return patch_route_access(text)
-    pattern=r'async def starcraft_launch\(ctx: SC2Context, mission_id: int\):\n.*?(?=\nclass ArchipelagoBot\()'
-    body='''async def starcraft_launch(ctx: SC2Context, mission_id: int):
+    pattern=r'async def starcraft_launch\(ctx: SC2Context, mission_id: int(?:, transaction=None)?\):\n.*?(?=\nclass ArchipelagoBot\()'
+    body='''async def starcraft_launch(ctx: SC2Context, mission_id: int, transaction=None):
     # SLAY_ASYNC_LAUNCH
     from slay_launch import launch
-    await launch(ctx,mission_id)
+    await launch(ctx,mission_id,transaction)
 
 
 '''
@@ -346,13 +346,20 @@ def refresh_native_feature_snapshot(s,ctx,mission_id):
             snapshot.pop(key,None)
         __import__('slay_performance').invalidate(ctx)
 
-async def launch(ctx,mission_id):
+async def launch(ctx,mission_id,transaction=None):
     ctx.slay_native_restart_recovered=False
-    while not ctx.exit_event.is_set():
-        ctx.slay_restart_battle=False
-        await _launch_once(ctx,mission_id)
-        if not ctx.slay_restart_battle or ctx.slay_launch_error:
-            return
+    try:
+        while not ctx.exit_event.is_set():
+            ctx.slay_restart_battle=False
+            await _launch_once(ctx,mission_id,transaction)
+            if not ctx.slay_restart_battle or ctx.slay_launch_error:
+                return
+    finally:
+        # A failure before the attempt's own teardown must not leave the branch
+        # committed either. A sealed transaction ignores this call.
+        if transaction is not None:
+            from slay_launch_txn import rollback_launch_commit
+            rollback_launch_commit(transaction,ctx)
 
 
 def _exit_snapshot(bot, ctx, physical):
@@ -368,7 +375,7 @@ def _exit_snapshot(bot, ctx, physical):
     }
 
 
-async def _launch_once(ctx,mission_id):
+async def _launch_once(ctx,mission_id,transaction=None):
     from aiohttp import ClientConnectionError
     from slay_native_transition import NativeProcessExited, should_reopen_restart
     from worlds.sc2 import client as c
@@ -435,6 +442,8 @@ async def _launch_once(ctx,mission_id):
             if interrupted:raise asyncio.CancelledError()
         # Cancellation ends here, before any battle receipt is allocated.
         ctx.slay_launch_cancel_token=None
+        # The battle owns the committed branch from this line on.
+        if transaction is not None:transaction.seal()
         # Give each attempt a distinct receipt, including retries of the same seed and map.
         ctx.slay_kh_attempt=time.time_ns()
         ai=c.ArchipelagoBot(ctx,mission_id)
@@ -506,6 +515,12 @@ async def _launch_once(ctx,mission_id):
         await launcher_window_state(ctx,False)
         ctx.gui_error(title,message)
     finally:
+        # Undo a commit that never reached the battle boundary (user cancel or a
+        # preparation error) before anything reports the route. Sealed once the
+        # battle started, so a cancel or crash afterwards keeps the lock.
+        if transaction is not None:
+            from slay_launch_txn import rollback_launch_commit
+            rollback_launch_commit(transaction,ctx)
         ctx.slay_launch_cancel_token=None
         ctx.slay_cancelled_preparation=None
         watch.cancel()

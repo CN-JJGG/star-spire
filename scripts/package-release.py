@@ -109,7 +109,8 @@ LICENSES = {
 REQUIRED = (
     *(f"{ASSETS}/wiki/{path}" for path in ("index.html", "styles.css", "app.js",
         "data/wiki-bundle.js", "data/wiki-data.json", "data/build-report.json")),
-    f"{AP}/slay_launch.py", f"{AP}/slay_launch_api.py", f"{AP}/slay_mapcache.py",
+    f"{AP}/slay_launch.py", f"{AP}/slay_launch_api.py", f"{AP}/slay_launch_txn.py",
+    f"{AP}/slay_mapcache.py",
     f"{AP}/slay_hotkey_profiles.py", f"{AP}/APRogueNovaRomance.galaxy",
     f"{AP}/APRogueMengskStatecraft.galaxy",
     f"{AP}/slay_stukov_heart/runtime/Base.SC2Data/Scripts/SlayStukovHeart.galaxy",
