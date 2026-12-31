@@ -10,6 +10,7 @@ import { GapOverlay } from "./shell/GapOverlay";
 import { ManualSaveBridge } from "./shell/ManualSave";
 import { DetailBridge } from "./shell/DetailBridge";
 import { SettlementBridge } from "./shell/SettlementBridge";
+import { AcquisitionBridge } from "./shell/AcquisitionBridge";
 import { ErrorBoundary } from "./shell/ErrorBoundary";
 import { AudioHost } from "./audio";
 import { NoticeBridge, showNotice } from "./ui/notify";
@@ -204,6 +205,8 @@ export default function App() {
           <ManualSaveBridge />
           {/* 单关结算：settlement 帧到了就盖一层结算页，任意关卡胜利都走这里 */}
           <SettlementBridge />
+          {/* 获取物品提示：acquired 帧排进独立队列，一帧一窗（不进浮窗栈，战斗中只排队） */}
+          <AcquisitionBridge />
         </div>
       </SessionProvider>
     </FluentProvider>

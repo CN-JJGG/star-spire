@@ -55,6 +55,14 @@ export {
   type HudTileProps,
   type HudTone,
 } from "./hud";
+export {
+  AcquiredItemCard,
+  AcquisitionModal,
+  type AcquiredItem,
+  type AcquiredItemCardProps,
+  type AcquiredItemKind,
+  type AcquisitionModalProps,
+} from "./acquisition";
 export { LobbyListItem } from "./lobby";
 export { OverlayHost, overlay, type OverlayEntry, type OverlayHandle } from "./overlay";
 export {

@@ -187,6 +187,48 @@ export interface SettlementFrame extends FrameBase {
   played: boolean;
 }
 
+/** acquired 帧里一条获取的类别；与 ui/acquisition.tsx 的 AcquiredItemKind 是同一组字面量。 */
+export type AcquiredKind =
+  | "unit"
+  | "tech"
+  | "relic"
+  | "potion"
+  | "support"
+  | "blessing"
+  | "unlock"
+  | "item";
+
+/** 批内一条获取。id 只保证在**同一批**里唯一（同名的多张卡可能同 id）。 */
+export interface AcquiredEntry {
+  id: string;
+  kind: AcquiredKind;
+  name: string;
+  description?: string;
+  /** 图标名或 public/ 相对路径；后端取不到时是 null。 */
+  icon?: string | null;
+  /** 品质色（0/2/3/4/5/6/7/8/9，沿用 Market.cs 的品质映射）。 */
+  quality?: number;
+  /** 一次获得多份时显示 ×N。 */
+  count?: number;
+  /** 条目自己的来源，例如「银炉」「巨型胶囊」。 */
+  source?: string;
+}
+
+/**
+ * 获取物品提示帧 —— 一次获取（商店购买、设施解锁、奖励结算…）汇总成一帧发给前端。
+ *
+ * 前端用独立于浮窗栈的居中弹窗展示（ui/acquisition.tsx + shell/AcquisitionBridge.tsx）：
+ * batch 是这一批的唯一键，同一批只提示一次；一次获取的全部条目都在 items 里，一窗列完。
+ */
+export interface AcquiredFrame extends FrameBase {
+  event: "acquired";
+  /** 批次唯一键（前端按它去重，重连/重发同一批不重弹）。 */
+  batch: string;
+  /** 这一批的总体来源（条目自己的 source 优先）。 */
+  source?: string;
+  items: AcquiredEntry[];
+}
+
 /** 传输层追加：会话进程退出（server/slay_web/session.py:84），之后 /frames 返回 410。 */
 export interface ClosedFrame extends FrameBase {
   event: "closed";
@@ -884,6 +926,7 @@ export type Frame =
   | ErrorFrame
   | VictoryFrame
   | SettlementFrame
+  | AcquiredFrame
   | LaunchFrame
   | LaunchStatusFrame
   | SavePromptFrame

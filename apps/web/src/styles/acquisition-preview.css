@@ -1,0 +1,161 @@
+/* 独立预览页（acquisition-preview.html）的伪游戏背景，不属于正式界面。 */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+.acq-preview {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ss-window-fg);
+  background: var(--ss-main-bg);
+  font-family: var(--ss-font);
+}
+
+.acq-preview__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 12, 22, 0.6), rgba(4, 12, 22, 0.86)),
+    url("/assets/commanders/background_nebula.png") center / cover no-repeat;
+  filter: saturate(0.85);
+}
+
+.acq-preview__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 60% at 18% 40%, color-mix(in srgb, var(--ss-home-accent) 14%, transparent), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.018) 3px 4px);
+}
+
+.acq-preview__bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ss-hud-height);
+  padding: 0 22px;
+  background: color-mix(in srgb, var(--ss-hud-bg) 88%, transparent);
+  border-bottom: 1px solid var(--ss-hud-border);
+  backdrop-filter: blur(8px);
+}
+
+.acq-preview__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.acq-preview__sigil {
+  color: var(--ss-home-accent);
+  font-size: 1.4rem;
+}
+
+.acq-preview__brand-title {
+  font-size: var(--ss-type-emphasis);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.acq-preview__brand-sub,
+.acq-preview__card-kicker {
+  color: var(--ss-home-accent);
+  font-family: var(--ss-font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+}
+
+.acq-preview__resources {
+  display: flex;
+  gap: 18px;
+  color: var(--ss-caption-fg);
+  font-family: var(--ss-font-code);
+  font-size: var(--ss-type-compact);
+}
+
+.acq-preview__main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100% - var(--ss-hud-height));
+  padding: 32px;
+}
+
+.acq-preview__map {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+}
+
+.acq-preview__map::before {
+  content: "";
+  position: absolute;
+  inset: 48px;
+  border: 1px solid color-mix(in srgb, var(--ss-hud-border) 46%, transparent);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 82% 100%, 0 100%);
+}
+
+.acq-preview__node {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  rotate: 45deg;
+  border: 1px solid var(--ss-home-accent);
+  background: color-mix(in srgb, var(--ss-home-accent) 22%, transparent);
+}
+
+.acq-preview__node--a { left: 18%; top: 28%; }
+.acq-preview__node--b { left: 74%; top: 22%; }
+.acq-preview__node--c { left: 80%; top: 68%; }
+
+.acq-preview__path {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ss-home-accent), transparent);
+  transform-origin: left center;
+}
+
+.acq-preview__path--a { left: calc(18% + 17px); top: calc(28% + 17px); width: 56%; rotate: -4deg; }
+.acq-preview__path--b { left: calc(74% + 17px); top: calc(22% + 17px); width: 14%; rotate: 62deg; }
+
+.acq-preview__card {
+  position: relative;
+  width: min(520px, 100%);
+  padding: 26px 30px;
+  background: var(--ss-acq-surface);
+  border: 1px solid var(--ss-acq-line);
+  text-align: center;
+}
+
+.acq-preview__card h1 {
+  margin: 8px 0 10px;
+  font-size: var(--ss-type-panel);
+  letter-spacing: 0.08em;
+}
+
+.acq-preview__card p {
+  margin: 0 0 18px;
+  color: var(--ss-secondary-fg);
+  line-height: 1.6;
+}
+
+.acq-preview .acq-preview__reopen {
+  padding: 9px 22px;
+  border: 1px solid var(--ss-acq-line-strong);
+  background: var(--ss-acq-surface);
+  color: var(--ss-acq-fg);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.acq-preview .acq-preview__reopen:hover {
+  border-color: var(--ss-home-accent);
+}
