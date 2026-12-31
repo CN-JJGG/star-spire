@@ -11,6 +11,7 @@ import slay_nova_clocks
 import logging
 import shutil
 import tempfile
+import time
 from functools import lru_cache
 
 _EQUIPMENT_FILE = 'Base.SC2Data/GameData/AbilData.xml'
@@ -37,20 +38,28 @@ def _equipment_prices(data, percent):
         minerals.set('value', str((base * percent + 50) // 100))
     return ET.tostring(root, encoding='utf-8', xml_declaration=True)
 
-def priced_mission_map(game_map, budget):
-    """Keep the exact budget variant available for native save and restart."""
+def priced_mission_map(game_map, budget, progress=None):
+    """Keep the exact budget variant available for native save and restart.
+
+    ``progress`` is an optional callable receiving one human readable message; it
+    is only called when the map is actually priced or the variant is reused.
+    """
     from worlds._sc2common.bot.maps import Map
     percent = _BUDGET_PERCENT.get(budget)
     if percent is None:
         return game_map
 
+    started = time.monotonic()
     source = Path(game_map.path)
     with source.open("rb") as original_map:
         digest = hashlib.file_digest(original_map, "sha256").hexdigest()[:20]
         # A distinct filename keeps normal mission lookup from finding this variant.
         target = source.with_name(f"{source.stem}_budget_v1_{percent}_{digest}.SC2Map")
         if target.is_file():
+            _notify(progress, f'命中装备定价缓存 {target.name}')
+            _LOG.info('Mission budget variant reused: %s; elapsed=%.2fs', target, time.monotonic() - started)
             return Map(target)
+        _notify(progress, f'生成装备定价地图 {target.name}')
         with tempfile.TemporaryDirectory(prefix=".mengsk-", dir=source.parent) as work:
             staged_map = Path(work) / source.name
             original_map.seek(0)
@@ -62,6 +71,8 @@ def priced_mission_map(game_map, budget):
                 os.link(staged_map, target)
             except FileExistsError:
                 pass
+        _LOG.info('Mission budget variant created: %s; percent=%s; elapsed=%.2fs', target, percent,
+                  time.monotonic() - started)
     return Map(target)
 
 
@@ -1325,17 +1336,149 @@ def _void_wave_production(text, map_id, *, companion=False):
                   text)
     return text
 
-def compiled_map(source, maps_root):
+_DEPENDENCY_TAG = re.compile(rb'file:[^\x00"\'<>]+', re.IGNORECASE)
+
+_LOG = logging.getLogger('Starcraft2')
+
+
+def _notify(progress, message):
+    """进度回调只用于提示，任何异常都不能中断编译。"""
+    if progress is None:
+        return
+    try:
+        progress(message)
+    except Exception:
+        _LOG.exception('Runtime package progress callback failed: %s', message)
+
+
+def _step_progress(progress, label):
+    if progress is None:
+        return None
+    return lambda message: _notify(progress, f'{label} {message}')
+
+
+def _dependency_path(value):
+    """Return the safe parts of one installed `file:` dependency relative to Mods.
+
+    The closure only ever resolves inside `Mods`, so a leading `Mods` segment is
+    dropped and anything still escaping that folder is rejected.
+    """
+    parts = [part for part in value.replace('\\', '/').split('/') if part not in ('', '.')]
+    if parts and parts[0].casefold() == 'mods':
+        parts = parts[1:]
+    if not parts or any(part == '..' or ':' in part for part in parts):
+        return None
+    return tuple(parts)
+
+
+def _document_dependencies(source):
+    """Yield the safe relative dependency paths stored in a document's DocumentInfo.
+
+    Packed maps and mods keep the document metadata inside the archive; an
+    unpacked source tree keeps it as a loose `DocumentInfo` member. Both
+    carriers are accepted, the archive one first so a stale loose copy cannot
+    hide the dependencies the client will actually load.
+    """
+    source = Path(source)
+    blobs = []
+    if source.is_file():
+        try:
+            import mpyq
+            with source.open('rb') as stream:
+                blob = mpyq.MPQArchive(stream, listfile=False).read_file('DocumentInfo')
+        except Exception:
+            blob = None
+        if blob:
+            blobs.append(blob)
+    else:
+        loose = source / 'DocumentInfo'
+        if loose.is_file():
+            blobs.append(loose.read_bytes())
+    for blob in blobs:
+        seen = set()
+        for tag in _DEPENDENCY_TAG.findall(blob):
+            # CASC dependencies append the local fallback after a comma.
+            parts = _dependency_path(tag[5:].decode('utf-8', 'replace').split(',')[0])
+            if parts and parts not in seen:
+                seen.add(parts)
+                yield parts
+
+
+def _installed_dependency(mods_root, parts):
+    """Resolve one Mods-relative dependency without assuming the on-disk case."""
+    root = Path(mods_root).resolve()
+    current = root
+    for part in parts:
+        if not current.is_dir():
+            return None
+        match = None
+        try:
+            for child in current.iterdir():
+                if child.name.casefold() == part.casefold():
+                    match = child
+                    break
+        except OSError:
+            return None
+        if match is None:
+            return None
+        current = match
+    candidate = current.resolve()
+    if not candidate.is_relative_to(root) or not (candidate.is_file() or candidate.is_dir()):
+        return None
+    return candidate
+
+
+def _dependency_closure(document, mods_root):
+    """Return the installed custom mods one document loads, dependencies first.
+
+    Only mods that the document (or one of its dependencies) actually names are
+    returned, so a cold build never repackages every installed Archipelago mod.
+    """
+    mods_root = Path(mods_root).resolve()
+    pending = [(Path(document), 0)]
+    done = {}
+    order = []
+    seen = set()
+    while pending:
+        current, depth = pending.pop()
+        key = os.path.normcase(str(Path(current).resolve()))
+        if key in done or depth > 32:
+            continue
+        done[key] = None
+        resolved = Path(current)
+        for parts in _document_dependencies(resolved):
+            candidate = _installed_dependency(mods_root, parts)
+            if candidate is None:
+                continue
+            key = os.path.normcase(str(candidate))
+            if key in seen:
+                continue
+            seen.add(key)
+            order.append(candidate)
+            pending.append((candidate, depth + 1))
+    return order
+
+
+def compiled_map(source, maps_root, progress=None):
+    """Package one installed mission map and the mods it actually loads.
+
+    ``progress`` is an optional callable receiving one human readable message
+    per step. The return value and the output layout under
+    ``Maps/SlayZhCNRuntime`` are unchanged.
+    """
     source, maps_root = Path(source).resolve(), Path(maps_root).resolve()
     assert source.is_relative_to(maps_root / 'ArchipelagoCampaign')
     relative = source.relative_to(maps_root / 'ArchipelagoCampaign')
     target = maps_root / 'SlayZhCNRuntime' / relative
     assert target.is_relative_to(maps_root / 'SlayZhCNRuntime')
     mods = maps_root.parent / 'Mods'
-    for mod in sorted(mods.glob('Archipelago*.SC2Mod')):
-        if mod.is_dir():
-            _compiled_document(mod, mods / 'SlayZhCNRuntime' / mod.name)
-    return _compiled_document(source, target)
+    dependencies = _dependency_closure(source, mods)
+    _notify(progress, f'准备地图 {source.name}：模组依赖共 {len(dependencies)} 个')
+    for index, mod in enumerate(dependencies):
+        _compiled_document(mod, mods / 'SlayZhCNRuntime' / mod.name,
+                           progress=_step_progress(progress, f'模组 {index + 1}/{len(dependencies)} {mod.name}'))
+    return _compiled_document(source, target,
+                              progress=_step_progress(progress, f'地图 {source.name}'))
 
 _PLAYER_UNITS = 'Base.SC2Data/GameData/UnitData.xml'
 _PLAYER_ACTORS = 'Base.SC2Data/GameData/ActorData.xml'
@@ -3036,6 +3179,89 @@ def _source_signature(source):
                 signature[member] = [*stamp, "range-tech-5"]
     return files, signature
 
+
+_RUNTIME_FORMAT = 4
+_RUNTIME_PACKAGE = 3
+
+
+def _manifest_hashes(previous):
+    hashes = previous.get('__hashes') or {}
+    return hashes if isinstance(hashes, dict) else {}
+
+
+_STAMP_FIELDS = 2
+_MANIFEST_META = frozenset({'__runtime_format', '__package', '__hashes'})
+
+
+def _manifest_entries(payload):
+    return {name: value for name, value in payload.items() if name not in _MANIFEST_META}
+
+
+def _manifest(previous, signature, files, *, clean=False):
+    """Return the manifest worth storing, or None when the package must be rebuilt.
+
+    A stat that only differs by timestamp is repaired in place: an installer or
+    an archive extraction rewrites mtimes without changing content, and the
+    stored content hashes prove the packaged members are still current.
+    """
+    if clean or not isinstance(previous, dict) or not isinstance(files, dict):
+        return None
+    if previous.get('__package') != _RUNTIME_PACKAGE:
+        return None
+    if previous.get('__runtime_format') != _RUNTIME_FORMAT:
+        return None
+    previous_entries = _manifest_entries(previous)
+    current_entries = _manifest_entries(signature)
+    if previous_entries == current_entries:
+        # The stat fast path already matched; only the stored metadata differs.
+        return previous if isinstance(previous.get('__hashes'), dict) else None
+    # A stamp is [size, mtime_ns, *derived markers]. Only an unchanged marker list
+    # with a changed stat is repairable: anything else means a different build.
+    if set(previous_entries) != set(current_entries):
+        return None
+    repair = {}
+    for name in current_entries:
+        stored, stamp = previous_entries[name], current_entries[name]
+        if not isinstance(stamp, list) or not isinstance(stored, list):
+            return None
+        if not isinstance(stamp[0], int) or not isinstance(stamp[1], int):
+            return None
+        if len(stored) < _STAMP_FIELDS or stamp[0] != stored[0] or stamp[_STAMP_FIELDS:] != stored[_STAMP_FIELDS:]:
+            return None
+        if stamp != stored:
+            repair[name] = stamp
+    if not repair:
+        return None
+    # Content hashing is only ever reached for a file whose stat differs from the
+    # manifest, so an unchanged installation never re-reads its media.
+    hashes = _manifest_hashes(previous)
+    for name in repair:
+        path = files.get(name)
+        if path is None or not path.is_file():
+            return None
+        digest = hashes.get(name)
+        if not isinstance(digest, str) or _file_digest(path).hex() != digest:
+            return None
+    repaired = dict(previous)
+    repaired.update(repair)
+    return repaired
+
+
+def _manifest_document(signature, hashes):
+    """Build the manifest document, including the hashes that harden against mtime changes."""
+    payload = dict(signature)
+    payload['__runtime_format'] = _RUNTIME_FORMAT
+    payload['__package'] = _RUNTIME_PACKAGE
+    payload['__hashes'] = dict(hashes)
+    return payload
+
+
+def _write_manifest(manifest, payload):
+    """Replace one manifest atomically so a truncated file never survives a crash."""
+    staged = manifest.with_name(manifest.name + '.manifest')
+    staged.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
+    os.replace(staged, manifest)
+
 def _hud_assets(source):
     if source.name.lower() == 'archipelagotriggers.sc2mod':
         return Path(__file__).resolve().parents[2] / 'BattleUI'
@@ -4326,9 +4552,16 @@ def _worker_merge_catalog(data, fixes, original):
     return ET.tostring(root,encoding='utf-8',xml_declaration=True)
 
 
-def _compiled_document(source, target, *, clean=False):
+def _compiled_document(source, target, *, clean=False, progress=None):
+    """Package one mission or mod source tree into an MPQ archive.
+
+    ``progress`` is an optional callable receiving one human readable message per
+    step (scan, cache hit, repair, cold build, incremental update, verification).
+    """
     source, target = Path(source), Path(target)
     from slay_zerg_research import CATALOG_LIMITS, limit_catalog
+    started = time.monotonic()
+    _notify(progress, f'扫描源文件 {source.name}')
     files, signature = _source_signature(source)
     manifest = target.with_suffix('.source.json')
     previous = None
@@ -4337,8 +4570,6 @@ def _compiled_document(source, target, *, clean=False):
             previous = json.loads(manifest.read_text(encoding='utf-8'))
         except (ValueError, OSError):
             logging.getLogger('Starcraft2').exception('Invalid runtime package manifest; rebuilding %s', target)
-        if previous == signature and not clean:
-            return target
     target.parent.mkdir(parents=True, exist_ok=True)
     lib = _stormlib()
     ignored = {'(listfile)', '(attributes)', '(signature)'}
@@ -4352,9 +4583,22 @@ def _compiled_document(source, target, *, clean=False):
     if source.stem.lower() == 'ap_the_reckoning':
         for key, path in _palace_members():
             members.setdefault(key, path)
-    incremental = not clean and isinstance(previous, dict) and previous.get('__runtime_format') == 3 and target.is_file()
+    reused = None if clean else _manifest(previous, signature, members)
+    if reused is not None:
+        if reused is previous:
+            _notify(progress, f'命中缓存 {source.name}')
+            _LOG.info('Runtime package cache hit: %s; files=%s; elapsed=%.2fs', target, len(files),
+                      time.monotonic() - started)
+        else:
+            # Only timestamps changed; the packaged members are still byte-identical.
+            _notify(progress, f'内容未变，刷新缓存记录 {source.name}')
+            _LOG.info('Runtime package reused after mtime-only change: %s; files=%s; elapsed=%.2fs', target,
+                      len([name for name in reused if not name.startswith('__')]), time.monotonic() - started)
+            _write_manifest(manifest, reused)
+        return target
+    incremental = not clean and isinstance(previous, dict) and previous.get('__package') == _RUNTIME_PACKAGE and target.is_file()
     old_members = {n for n in previous if not n.startswith('__') and n not in ignored} if isinstance(previous, dict) else set()
-    changed = {n for n in members if not incremental or previous.get(n) != signature[n]}
+    changed = {n for n in members if not incremental or n not in old_members or previous.get(n) != signature[n]}
     removed = old_members - members.keys() if incremental else set()
     if removed:
         incremental = False
@@ -4366,6 +4610,10 @@ def _compiled_document(source, target, *, clean=False):
         stage = work / target.name
         prepared = {}
         expected = {}
+        source_hashes = {}
+        if incremental and isinstance(previous, dict):
+            source_hashes.update({name: digest for name, digest in _manifest_hashes(previous).items()
+                                  if name in members})
         def prepare(names):
             dialogue = {}
             if source.suffix.lower() == '.sc2map':
@@ -4784,7 +5032,12 @@ def _compiled_document(source, target, *, clean=False):
                     local_source = work / ('autocast-' + str(len(prepared)) + '.xml')
                     local_source.write_bytes(data)
                 prepared[name] = local_source
-                expected[name] = _file_digest(local_source)
+                packaged = _file_digest(local_source)
+                expected[name] = packaged
+                if local_source == members[name]:
+                    source_hashes[name] = packaged.hex()
+                else:
+                    source_hashes[name] = _file_digest(members[name]).hex()
         def open_archive(path, flags=0):
             handle = C.c_void_p()
             if not lib.SFileOpenArchive(str(path), 0, flags, C.byref(handle)):
@@ -4799,6 +5052,10 @@ def _compiled_document(source, target, *, clean=False):
                           if not key.startswith('__') and isinstance(row, list) and row and isinstance(row[0], int))
         store_media = (source.suffix.lower() == '.sc2mod' and media_bytes < 4_000_000_000
                        and shutil.disk_usage(work).free > 2 * media_bytes + 2**30)
+        # Reading every member back out of a freshly built archive doubles the cold
+        # build's disk traffic on a hard drive. The cold path trusts the archiver's
+        # own checksums and re-reads only the members that decide how SC2 boots.
+        verified = [name for name in ('DocumentInfo', 'DocumentHeader', 'MapScript.galaxy') if name in members]
         def update(in_place, names):
             if in_place:
                 shutil.copyfile(target, stage)
@@ -4827,7 +5084,7 @@ def _compiled_document(source, target, *, clean=False):
                 close_archive(handle)
             handle = open_archive(stage, 0x100)
             try:
-                for name in names:
+                for name in names if in_place else verified:
                     if _archive_digest(lib, handle, name) != expected[name]:
                         raise OSError('Runtime member verification failed: ' + name)
                 for name in removed:
@@ -4836,6 +5093,10 @@ def _compiled_document(source, target, *, clean=False):
             finally:
                 close_archive(handle)
         prepare(changed)
+        _notify(progress, f'准备增量包 {source.name}（{len(changed)} 个变更成员）' if incremental
+                else f'准备冷构建 {source.name}（{len(members)} 个成员）')
+        _LOG.info('Runtime package build started: %s; cold=%s; members=%s; changed=%s; elapsed=%.2fs',
+                  target, not incremental, len(members), len(changed), time.monotonic() - started)
         if incremental:
             try:
                 handle = open_archive(target, 0x100)
@@ -4851,15 +5112,23 @@ def _compiled_document(source, target, *, clean=False):
                 incremental = False
         if not incremental:
             prepare(members)
+            _notify(progress, f'写入运行时包 {source.name}')
             update(False, members)
         current = _source_signature(source)[1]
         if current != signature:
             raise OSError('Component source changed during runtime packaging: ' + str(source))
-        staged_manifest = work / 'source.json'
-        staged_manifest.write_text(json.dumps(signature, ensure_ascii=False), encoding='utf-8')
         if stage.is_file():
             os.replace(stage, target)
-        os.replace(staged_manifest, manifest)
+        # Hashes are only needed where the stat fast path was already enough to
+        # prove a rebuild; they are the only way to recognize re-extracted sources.
+        for name in members:
+            if name not in source_hashes:
+                source_hashes[name] = _file_digest(members[name]).hex()
+        _write_manifest(manifest, _manifest_document(signature, source_hashes))
+        _notify(progress, f'完成 {source.name}')
+        _LOG.info('Runtime package %s: %s; files=%s; verified=%s; elapsed=%.2fs',
+                  'incrementally updated' if incremental else 'built cold', target, len(members),
+                  len(expected) if incremental else len(verified), time.monotonic() - started)
     return target
 
 def install():

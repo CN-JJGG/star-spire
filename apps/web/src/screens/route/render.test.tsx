@@ -67,6 +67,21 @@ describe("星图屏冒烟", () => {
     expect(mount()).toContain("正在连接本局群岛服务器");
   });
 
+  it("启动中显示编译子步骤和确定进度条", () => {
+    mount();
+    act(() => frames.push({ ...(fixture as unknown as RouteFrame), seq: 1, running: true }));
+    act(() => frames.push({
+      event: "launch_status", seq: 2, stage: "正在准备地图和模组", cancelToken: "job", elapsed: 7,
+      detail: "模组 2/3 · ArchipelagoPlayer.SC2Mod", current: 2, total: 4,
+    }));
+    const panel = host.querySelector(".ck-battle")?.textContent;
+    expect(panel).toContain("正在准备地图和模组 · 已等待 7 秒");
+    expect(panel).toContain("模组 2/3 · ArchipelagoPlayer.SC2Mod");
+    const meter = host.querySelector(".ck-battle [role=\"progressbar\"]");
+    expect(meter?.getAttribute("aria-valuenow")).toBe("2");
+    expect(meter?.getAttribute("aria-valuemax")).toBe("4");
+  });
+
   it("准备期间可取消，启动游戏后立即收回取消按钮，进入战斗后恢复原提示", () => {
     mount();
     const route = fixture as unknown as RouteFrame;

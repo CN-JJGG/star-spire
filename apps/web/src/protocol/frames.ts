@@ -159,6 +159,11 @@ export interface LaunchStatusFrame extends FrameBase {
   stage: string;
   cancelToken?: string | null;
   elapsed?: number;
+  /** 当前子步骤说明（例如“模组 2/6 …”）；旧帧可能没有。 */
+  detail?: string;
+  /** 确定进度：当前步/总步数；缺失时只显示阶段与已等待时间。 */
+  current?: number;
+  total?: number;
 }
 
 /**

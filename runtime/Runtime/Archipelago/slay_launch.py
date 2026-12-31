@@ -11,12 +11,44 @@ from pathlib import Path
 
 LOG=logging.getLogger('Starcraft2')
 
+# SC2 protocol/client state changes go through the bundled bot logger.
+BOT_LOGGER_NAME='worlds._sc2common.bot'
+
+def _bridge_bot_logger(handler,expected):
+    """Route the bot's loguru messages into the same portable file.
+
+    The bundled bot package logs with loguru, so a standard-library logger
+    named after the package would never see its records. One sink, added once.
+    """
+    try:
+        from loguru import logger as bot_loguru
+    except ImportError:
+        return False
+    if getattr(bot_loguru,'_slay_portable_log',None)==expected:
+        return True
+    def sink(message):
+        record=getattr(message,'record',None) or {}
+        level=getattr(getattr(record.get('level'),'name',None),'lower',lambda:'info')()
+        if level=='trace':level='debug'
+        if level=='success':level='info'
+        if level not in {'debug','info','warning','error','critical'}:level='info'
+        # Keep only the message: loguru records can carry local paths.
+        try:
+            text=str(message).rstrip('\n').split('\n',1)[-1]
+        except Exception:
+            text=repr(message)
+        logging.getLogger(BOT_LOGGER_NAME+'.loguru').log(getattr(logging,level.upper(),logging.INFO),'%s',text)
+    try:bot_loguru.add(sink,level='INFO',format='{level} | {message}')
+    except Exception:return False
+    bot_loguru._slay_portable_log=expected
+    return True
+
 def configure_launch_logging(context_class=None):
     """Portable imports skip the upstream __main__ logging setup."""
     portable=os.environ.get('SLAY_DATA_DIR','').strip() or os.environ.get('SLAY_PORTABLE_ROOT','').strip()
     if not portable:return None
     target=Path(portable)/'Runtime/Logs/SlayLauncher.log'
-    loggers=[logging.getLogger(name) for name in ('Starcraft2','Client')]
+    loggers=[logging.getLogger(name) for name in ('Starcraft2','Client',BOT_LOGGER_NAME+'.loguru')]
     try:
         target.parent.mkdir(parents=True,exist_ok=True)
         expected=str(target.resolve())
@@ -35,6 +67,7 @@ def configure_launch_logging(context_class=None):
             if handler not in logger.handlers:logger.addHandler(handler)
             logger.setLevel(logging.INFO)
             logger.disabled=False
+        _bridge_bot_logger(handler,expected)
         if context_class is not None and not getattr(context_class,'_slay_gui_error_logged',False):
             original=context_class.gui_error
             def gui_error(ctx,title,text):
@@ -57,11 +90,50 @@ def configure_launch_logging(context_class=None):
 
 
 def flush_launch_logging():
-    for name in ('Starcraft2','Client'):
+    for name in ('Starcraft2','Client',BOT_LOGGER_NAME+'.loguru'):
         for handler in logging.getLogger(name).handlers:
             if getattr(handler,'_slay_portable_log',None):
                 try:handler.flush()
                 except OSError:pass
+
+
+def windowed_retry_state(ctx,report):
+    """Whether the dialog may offer an opt-in windowed retry, and why not."""
+    from slay_expedition import lang
+    if getattr(ctx,'slay_game_active',False) or getattr(ctx,'slay_hotkey_cleanup_active',False):
+        return False,lang('The previous launch is still closing. Retry in a moment.',
+                         '上次启动仍在结束，请稍后重试。')
+    mission=report.get('mission')
+    if not isinstance(mission,int) or isinstance(mission,bool):
+        return False,lang('This failure did not record a mission to retry.',
+                          '本次失败没有记录可重试的关卡。')
+    if report.get('launch_options',{}).get('-displayMode')!='1':
+        # Already windowed: switching changes nothing, so offer nothing.
+        return False,lang('The last attempt already used windowed mode.',
+                          '上一次启动已经是窗口模式。')
+    return True,''
+
+def enable_windowed_mode_and_replay(ctx,mission_id):
+    """Opt-in retry: persist windowed mode, then re-enter the same mission.
+
+    Called only from the dialog button; normal starts never take this path.
+    """
+    ok,reason=windowed_retry_state(ctx,{'mission':mission_id,
+        'launch_options':(getattr(ctx,'slay_error_diagnostics',None) or {}).get('launch_options',{})})
+    if not ok:return False,reason
+    from worlds.sc2 import client as c
+    settings=getattr(c.SC2World,'settings',None)
+    if settings is not None:
+        settings.game_windowed_mode=True
+        try:
+            # Reuse the settings' own persistence instead of a second file path.
+            settings.save(getattr(settings,'_filename',None) or None)
+        except Exception:
+            LOG.exception('Could not persist windowed mode; retrying with it for this session only')
+    LOG.info('Opt-in windowed retry for mission %s',mission_id)
+    ctx.slay_launch_error=None
+    accepted=bool(ctx.play_mission(mission_id))
+    return accepted,''
 
 
 def decorate_launch_error(ctx,popup,title,text):
@@ -82,6 +154,25 @@ def decorate_launch_error(ctx,popup,title,text):
         Clipboard.copy(str(title)+'\n'+str(text)+'\n'+json.dumps(report,ensure_ascii=False,indent=2))
     copy_button=Button(text=lang('Copy diagnostics','复制诊断'));copy_button.bind(on_release=copy)
     actions.add_widget(copy_button)
+    if report.get('diagnosis')=='d3d9_device_lost':
+        allowed,reason=windowed_retry_state(ctx,report)
+        if allowed:
+            def retry(*_):
+                # Let the failed attempt's own cleanup finish before re-entering.
+                from kivy.clock import Clock
+                def task(_):
+                    try:accepted,why=enable_windowed_mode_and_replay(ctx,report['mission'])
+                    except Exception as error:
+                        LOG.exception('Windowed retry could not start')
+                        display.text=lang('The windowed retry could not start: ','以窗口模式重试未能启动：')+str(error);return
+                    if not accepted:
+                        display.text=why or lang('The mission could not be started again. Pick it from the journey.',
+                                                 '无法再次启动该关卡，请在旅程页面重新选择。')
+                    else:
+                        popup.dismiss()
+                Clock.schedule_once(task,0)
+            button=Button(text=lang('Retry in windowed mode','以窗口模式重试'));button.bind(on_release=retry)
+            actions.add_widget(button)
     if report.get('map') and report.get('selected_installation',{}).get('base'):
         def independent(*_):
             if getattr(ctx,'slay_game_active',False) or getattr(ctx,'slay_hotkey_cleanup_active',False):
@@ -268,7 +359,7 @@ def _configuration(base):
     cpu=os.environ.get('PROCESSOR_IDENTIFIER') or os.environ.get('PROCESSOR_ARCHITECTURE','unknown')
     return f'OS={system}; CPU={cpu}; logical CPUs={os.cpu_count()}; RAM={memory}; free disk={free} MiB; Python={platform.python_version()}/{64 if sys.maxsize>2**32 else 32}bit; SC2={base}'
 
-def prepare_files(s,physical,variant,budget=5,abathur_plan=None):
+def prepare_files(s,physical,variant,budget=5,abathur_plan=None,progress=None):
     from worlds._sc2common.bot.paths import Paths
     from worlds._sc2common.bot import maps
     from slay_launch_api import bind_installation
@@ -276,15 +367,37 @@ def prepare_files(s,physical,variant,budget=5,abathur_plan=None):
     LOG.info('Mission launch configuration: %s',_configuration(Paths.BASE))
     from slay_launch_api import validate_install, validate_map_install
     validate_install(Paths.BASE,Paths.EXECUTABLE,Paths.CWD)
+    if progress:progress('准备运行时依赖变体')
     s.install_dependency_variant(variant,physical.id)
     from slay_mapcache import priced_mission_map
-    game_map = priced_mission_map(maps.get(physical.map_file), budget)
+    if progress:progress('检查任务地图与装备定价')
+    game_map = priced_mission_map(maps.get(physical.map_file), budget, progress=progress)
     if abathur_plan is not None:
         from slay_abathur import specimen_map
         game_map = specimen_map(game_map, abathur_plan)
+    if progress:progress('校验任务地图与模组依赖')
     validate_map_install(game_map,Paths.BASE)
     game_map._slay_installation=installation
     return game_map
+
+def _compile_progress_detail(message,state):
+    """Turn one mapcache progress line into a small, UI-friendly snapshot."""
+    detail={'detail':message}
+    if not isinstance(state,dict):
+        state={}
+    match=re.search(r'模组\s+(\d+)/(\d+)',message)
+    if match:
+        current,total=int(match.group(1)),int(match.group(2))
+        state['total']=max(int(state.get('total') or 0),total+1)
+        detail.update(current=current,total=state['total'])
+    else:
+        match=re.search(r'模组依赖共\s+(\d+)\s+个',message)
+        if match:
+            state['total']=int(match.group(1))+1
+            detail.update(current=0,total=state['total'])
+        elif message.startswith('地图 ') and state.get('total'):
+            detail.update(current=state['total'],total=state['total'])
+    return detail
 
 def _progress(ctx,text,elapsed=0):
     notify=getattr(ctx,'slay_launch_progress',None)
@@ -295,6 +408,7 @@ def stage(ctx,text,*,preparing=False):
     # A delayed click must never cancel a different attempt or a live game.
     ctx.slay_launch_cancel_token=str(time.monotonic_ns()) if preparing else None
     ctx.slay_launch_stage=text
+    ctx.slay_launch_progress_detail=None
     LOG.info('Mission launch stage: %s',text)
     _progress(ctx,text)
     manager=getattr(ctx,'ui',None)
@@ -315,13 +429,14 @@ def files_pending(ctx):
     job=getattr(ctx,'slay_file_preparation',None)
     return job is not None and not job.done()
 
-async def _prepare_map(ctx,*args):
+async def _prepare_map(ctx,*args,progress=None):
     """A file worker cannot be interrupted mid-write. Only the waiter may leave."""
     if files_pending(ctx):
         from slay_expedition import lang
         raise RuntimeError(lang('Previous file preparation still pending. Retry shortly.',
                                 '上次启动的文件仍在写入，请稍后重试。'))
-    preparation=ctx.slay_file_preparation=asyncio.create_task(asyncio.to_thread(prepare_files,*args))
+    preparation=ctx.slay_file_preparation=asyncio.create_task(
+        asyncio.to_thread(prepare_files,*args,progress=progress))
     try:
         return await asyncio.shield(preparation)
     except asyncio.CancelledError:
@@ -396,6 +511,8 @@ async def _launch_once(ctx,mission_id,transaction=None):
             lang('Victory progress has been recorded. Collect your battle rewards to continue.','胜利进度已记录，请领取战后奖励后继续选择下一关。'))
     async def monitor():
         last_log=0.0
+        last_sent=0.0
+        last_detail=None
         while True:
             await asyncio.sleep(0.5)
             if ai is not None:
@@ -411,10 +528,15 @@ async def _launch_once(ctx,mission_id,transaction=None):
                     _progress(ctx,'')
                     return
             elapsed=int(time.monotonic()-started)
-            if elapsed>=5 and time.monotonic()-last_log>=5.0:
-                last_log=time.monotonic()
-                if not getattr(ctx,'slay_cancelled_preparation',None):
-                    _progress(ctx,ctx.slay_launch_stage,elapsed)
+            detail=getattr(ctx,'slay_launch_progress_detail',None)
+            now=time.monotonic()
+            changed=detail is not last_detail
+            if not getattr(ctx,'slay_cancelled_preparation',None) and (changed or (elapsed>=5 and now-last_sent>=5.0)):
+                _progress(ctx,ctx.slay_launch_stage,elapsed)
+                last_detail=detail
+                last_sent=now
+            if elapsed>=5 and now-last_log>=5.0:
+                last_log=now
                 LOG.info('Mission launch still pending after %s seconds: %s',elapsed,ctx.slay_launch_stage)
     watch=asyncio.create_task(monitor())
     try:
@@ -433,7 +555,13 @@ async def _launch_once(ctx,mission_id,transaction=None):
                 plan = deployment(s, ctx)
         # Compression, filesystem traversal and file replacement can take minutes
         # on a first launch. Keep them away from UI and websocket heartbeats.
-        map_settings=await _prepare_map(ctx,s,physical,variant,budget,plan)
+        # The worker thread only updates a snapshot; the monitor task below
+        # emits it on the loop, throttled and without any compile timeout.
+        compile_progress={}
+        def on_prepare_progress(message):
+            ctx.slay_launch_progress_detail=_compile_progress_detail(message,compile_progress)
+        map_settings=await _prepare_map(ctx,s,physical,variant,budget,plan,
+                                        progress=on_prepare_progress)
         if s.enabled(ctx):
             stage(ctx,lang('Preparing hotkey profile','正在准备快捷键配置'),preparing=True)
             from slay_hotkey_profiles import prepare_for_launch
@@ -482,6 +610,13 @@ async def _launch_once(ctx,mission_id,transaction=None):
         message=lang('Stage: ','失败阶段：')+failed+'\n'+str(exc)
         portable=os.environ.get('SLAY_DATA_DIR','').strip() or os.environ.get('SLAY_PORTABLE_ROOT','')
         if portable:message+='\n'+lang('Log: ','日志：')+str(Path(portable)/'Runtime/Logs/SlayLauncher.log')
+        # A fast abort already knows its evidence; keep the conclusion in the
+        # main log even if the JSON report could not be written.
+        aborted=getattr(exc,'reason',None)
+        if isinstance(aborted,dict) and aborted.get('diagnosis'):
+            message+='\n'+lang('Evidence: ','证据文件：')+str(aborted.get('path',''))
+            LOG.error('Mission launch aborted early: diagnosis=%s; evidence=%s; markers=%s',
+                      aborted['diagnosis'],aborted.get('path'),aborted.get('markers'))
         ctx.slay_launch_error={'mission':mission_id,'stage':failed,'elapsed':round(time.monotonic()-started,2),'exception':repr(exc)}
         if isinstance(exc, NativeProcessExited) and ai is not None:
             try:
@@ -498,6 +633,9 @@ async def _launch_once(ctx,mission_id,transaction=None):
                 '\n可以从旅程页面重新进入同一关。原生战斗存档仍保存在磁盘上。')
         native_failure=startup.get('diagnostics') if startup else None
         ctx.slay_error_diagnostics=native_failure or {'error':repr(exc),'stage':failed}
+        # The dialog needs the mission and the display mode to offer a retry.
+        ctx.slay_error_diagnostics.setdefault('mission',mission_id)
+        ctx.slay_error_diagnostics.setdefault('launch_options',(startup or {}).get('launch_options'))
         native_error=(startup or {}).get('native_error')
         if native_error:
             ctx.slay_error_diagnostics['native_error']=native_error
@@ -505,12 +643,20 @@ async def _launch_once(ctx,mission_id,transaction=None):
                 message+=lang(
                     '\nStarCraft II reported an out-of-memory error. Close unused apps and check available disk space for the Windows page file before retrying.',
                     '\n星际 II 报告内存不足。请关闭不用的程序，确认 Windows 分页文件所在磁盘有足够空间，再重试本关。')
+        if aborted and aborted.get('diagnosis'):
+            ctx.slay_error_diagnostics.setdefault('diagnosis',aborted['diagnosis'])
+            if not ctx.slay_error_diagnostics.get('evidence'):
+                ctx.slay_error_diagnostics['evidence']=[{'path':aborted.get('path',''),
+                                                         'markers':aborted.get('markers',[])}]
         import traceback
         ctx.slay_error_diagnostics['launcher_traceback']=traceback.format_exc()
         ctx.slay_show_launch_diagnostics=True
         if native_failure:
             from slay_launch_api import startup_failure_hint
             message+='\n'+startup_failure_hint(native_failure)
+        elif aborted and aborted.get('diagnosis'):
+            from slay_launch_api import startup_failure_hint
+            message+='\n'+startup_failure_hint(ctx.slay_error_diagnostics)
         flush_launch_logging()
         await launcher_window_state(ctx,False)
         ctx.gui_error(title,message)
@@ -528,6 +674,7 @@ async def _launch_once(ctx,mission_id,transaction=None):
         restore_interrupted=False
         ctx.slay_game_active=False
         ctx.slay_launch_stage=''
+        ctx.slay_launch_progress_detail=None
         manager=getattr(ctx,'ui',None)
         if manager is not None:
             from kivy.clock import Clock
