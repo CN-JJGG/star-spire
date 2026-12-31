@@ -20,6 +20,7 @@ import uuid
 
 LOG = logging.getLogger('Starcraft2')
 PROFILE_NAME = 'Archipelago_SlayTheStarCraft'
+TEMPLATE_PROFILE = b'[Settings]\n\n[Hotkeys]\n\n[Commands]\n'
 SELECTOR = re.compile(rb'(?im)^[ \t]*hotkeyprofile[ \t]*=[^\r\n]*(?:\r?\n|$)')
 VALUE = re.compile(rb'(?im)^[ \t]*hotkeyprofile[ \t]*=([^\r\n]*)')
 
@@ -418,7 +419,7 @@ class ProfileSession:
         if names - {'0_Default'}:
             detail = _text(' Unusable native file(s): ', ' 不可用的原生文件：') + '; '.join(rejected) if rejected else ''
             raise ProfileError(_text('This native hotkey layout has no custom file to migrate. Save it as SlayStarCraft first, or provide the local AP profile.SC2Hotkeys.', '当前使用非标准原生快捷键方案且没有可迁移的自定义文件；请先将该方案另存为SlayStarCraft，或提供群岛本地profile.SC2Hotkeys。') + detail)
-        return b'[Settings]\n\n[Hotkeys]\n\n[Commands]\n', 'native 0_Default inheritance'
+        return TEMPLATE_PROFILE, 'native 0_Default inheritance'
 
     def _choose_seed(self, variables):
         """Return (seed bytes, journal migration source, problem). Reads only.
@@ -462,8 +463,19 @@ class ProfileSession:
         try:
             self.lease = _Lease(self.userdata / '.ArchipelagoSlayHotkeys.lock')
             self._idle()
+            pending_failed = False
             if self.pending.is_file():
-                self._recover()
+                try:
+                    self._recover()
+                except RecoveryDeferred:
+                    raise
+                except Exception as error:
+                    pending_failed = True
+                    LOG.warning('Pending hotkey recovery failed (%s); using template hotkey profile.', error)
+                    try:
+                        self.pending.unlink()
+                    except OSError:
+                        pass
             variables = self._variables()
             folders = [self.userdata / 'Hotkeys'] + [p.parent / 'Hotkeys' for p in variables if p.parent != self.userdata]
             if any(not p.resolve().is_relative_to(self.userdata) for p in folders):
@@ -471,7 +483,18 @@ class ProfileSession:
             for folder in folders:
                 _check_writable(folder)
             self.store.mkdir(parents=True, exist_ok=True)
-            seed, migration, problem = self._choose_seed(variables)
+            if pending_failed:
+                previous = _read(self.canonical)
+                if previous is not None:
+                    try:
+                        _atomic(self.store / 'revisions' / (_hash(previous) + '.SC2Hotkeys'), previous)
+                    except OSError:
+                        LOG.warning('Could not back up the previous AP hotkey profile', exc_info=True)
+                _atomic(self.canonical, TEMPLATE_PROFILE)
+                seed, migration = TEMPLATE_PROFILE, 'template hotkey profile'
+                problem = None
+            else:
+                seed, migration, problem = self._choose_seed(variables)
             if problem is not None:
                 if not allow_uninitialized:
                     raise ProfileError(_text(
@@ -489,7 +512,7 @@ class ProfileSession:
                 try:
                     seed, migration = self._seed(variables)
                 except ProfileError:
-                    seed, migration = b'[Settings]\n\n[Hotkeys]\n\n[Commands]\n', 'native 0_Default inheritance'
+                    seed, migration = TEMPLATE_PROFILE, 'native 0_Default inheritance'
                 if _read(self.canonical) != damaged:
                     raise ProfileError('Hotkey profile changed during recovery')
                 _atomic(self.canonical, seed)

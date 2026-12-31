@@ -3,8 +3,10 @@
 * 增量方案：仅修改过命令卡的原生方案（没有 [Hotkeys] 区段）仍可迁移。
 * 无效文件跳过：空或损坏的 SlayStarCraft.SC2Hotkeys 不会被迁移，也不影响其他可用来源。
 * 不阻断启动：无法安全修复时保留原文件并使用原生快捷键。
+* pending 恢复失败：备份旧方案并改用模板继续暂存。
 * 不修改文件：降级路径不写入 canonical、不创建独立方案、不修改 Variables.txt。
 """
+import json
 import os
 from pathlib import Path
 import sys
@@ -166,6 +168,35 @@ class HotkeySeedCase(unittest.TestCase):
                     self.assertIsNone(hotkeys.prepare_for_launch())
                 self.assertEqual(self.canonical.read_bytes(), TRUNCATED)
                 self.assertEqual((self.userdata / "Variables.txt").read_bytes(), VARIABLES)
+
+    def test_pending_failure_uses_template_profile(self):
+        self.store.mkdir()
+        (self.store / "pending.json").write_text("{broken", "utf-8")
+        self.canonical.write_bytes(DELTA)
+        staged = self.userdata / "Hotkeys/Archipelago_SlayTheStarCraft.SC2Hotkeys"
+        with self.assertLogs("Starcraft2", level="WARNING") as logs:
+            session = self.session().begin(allow_uninitialized=True)
+        self.assertIn("template hotkey profile", " ".join(logs.output))
+        self.assertEqual(staged.read_bytes(), hotkeys.TEMPLATE_PROFILE)
+        self.assertEqual(self.canonical.read_bytes(), hotkeys.TEMPLATE_PROFILE)
+        self.assertEqual(next((self.store / "revisions").glob("*.SC2Hotkeys")).read_bytes(), DELTA)
+        self.assertFalse(session.finish()["requires_review"])
+        self.assertEqual((self.userdata / "Variables.txt").read_bytes(), VARIABLES)
+
+    def test_pending_journal_failure_uses_template_profile(self):
+        session_dir = self.store / "sessions/s1"
+        session_dir.mkdir(parents=True)
+        (session_dir / "journal.json").write_text("{broken", "utf-8")
+        (self.store / "pending.json").write_text(
+            json.dumps({"journal_relative": "sessions/s1/journal.json", "userdata": str(self.userdata)}), "utf-8")
+        self.native.write_bytes(DELTA)
+        with self.assertLogs("Starcraft2", level="WARNING"):
+            session = self.session().begin(allow_uninitialized=True)
+        staged = self.userdata / "Hotkeys/Archipelago_SlayTheStarCraft.SC2Hotkeys"
+        self.assertEqual(staged.read_bytes(), hotkeys.TEMPLATE_PROFILE)
+        self.assertFalse(session.finish()["requires_review"])
+        self.assertEqual(self.native.read_bytes(), DELTA)
+        self.assertEqual((self.userdata / "Variables.txt").read_bytes(), VARIABLES)
 
     def test_corrupt_bookkeeping_json_does_not_block_launch(self):
         """identity.json / journal.json 被截断时，prepare_for_launch 只记 warning。"""
