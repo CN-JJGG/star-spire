@@ -9,13 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 AP = ROOT / 'runtime/Runtime/Archipelago'
 sys.path.insert(0, str(AP))
 import slay_launch
+import slay_mapcache
 
 
 class CompileProgressDetailTest(unittest.TestCase):
     def test_module_steps_include_the_final_map_step(self):
         state = {}
         start = slay_launch._compile_progress_detail(
-            '准备地图 ap_test.SC2Map：模组依赖共 2 个', state)
+            '准备地图 ap_test.SC2Map：需要编译 2 个模组', state)
         self.assertEqual(start['current'], 0)
         self.assertEqual(start['total'], 3)
         first = slay_launch._compile_progress_detail(
@@ -54,6 +55,42 @@ class StageProgressTest(unittest.TestCase):
         stage, token, elapsed = ctx.slay_launch_progress.call_args.args
         self.assertEqual((stage, elapsed), ('正在准备快捷键配置', 0))
         self.assertIsNotNone(token)
+
+
+class MapcacheProgressTest(unittest.TestCase):
+    def test_compiled_map_reports_every_archipelago_mod_and_the_map(self):
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            maps = root / 'Maps'
+            source = maps / 'ArchipelagoCampaign' / 'WoL' / 'ap_test.SC2Map'
+            source.mkdir(parents=True)
+            mods = root / 'Mods'
+            for name in ('ArchipelagoPlayer.SC2Mod', 'ArchipelagoTriggers.SC2Mod', 'Unrelated.SC2Mod'):
+                (mods / name).mkdir(parents=True)
+            calls = []
+            messages = []
+
+            def fake_compiled(src, target):
+                calls.append((Path(src).name, Path(target).as_posix()))
+                return Path(target)
+
+            with patch.object(slay_mapcache, '_compiled_document', fake_compiled):
+                with slay_mapcache.progress_sink(messages.append):
+                    result = slay_mapcache.compiled_map(source, maps)
+
+            self.assertEqual(Path(result), maps / 'SlayZhCNRuntime' / 'WoL' / 'ap_test.SC2Map')
+            self.assertEqual([name for name, _ in calls],
+                             ['ArchipelagoPlayer.SC2Mod', 'ArchipelagoTriggers.SC2Mod', 'ap_test.SC2Map'])
+            self.assertEqual(messages, [
+                '准备地图 ap_test.SC2Map：需要编译 2 个模组',
+                '模组 1/2 ArchipelagoPlayer.SC2Mod',
+                '模组 2/2 ArchipelagoTriggers.SC2Mod',
+                '地图 ap_test.SC2Map',
+            ])
+            self.assertIsNone(slay_mapcache._ACTIVE_PROGRESS)
 
 
 if __name__ == '__main__':

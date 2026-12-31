@@ -369,9 +369,10 @@ def prepare_files(s,physical,variant,budget=5,abathur_plan=None,progress=None):
     validate_install(Paths.BASE,Paths.EXECUTABLE,Paths.CWD)
     if progress:progress('准备运行时依赖变体')
     s.install_dependency_variant(variant,physical.id)
-    from slay_mapcache import priced_mission_map
+    from slay_mapcache import priced_mission_map, progress_sink
     if progress:progress('检查任务地图与装备定价')
-    game_map = priced_mission_map(maps.get(physical.map_file), budget, progress=progress)
+    with progress_sink(progress):
+        game_map = priced_mission_map(maps.get(physical.map_file), budget)
     if abathur_plan is not None:
         from slay_abathur import specimen_map
         game_map = specimen_map(game_map, abathur_plan)
@@ -391,7 +392,7 @@ def _compile_progress_detail(message,state):
         state['total']=max(int(state.get('total') or 0),total+1)
         detail.update(current=current,total=state['total'])
     else:
-        match=re.search(r'模组依赖共\s+(\d+)\s+个',message)
+        match=re.search(r'(?:模组依赖共|需要编译)\s+(\d+)\s+个',message)
         if match:
             state['total']=int(match.group(1))+1
             detail.update(current=0,total=state['total'])
