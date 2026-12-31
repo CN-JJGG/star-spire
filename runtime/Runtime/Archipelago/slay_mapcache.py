@@ -4367,9 +4367,15 @@ def _compiled_document(source, target, *, clean=False):
         except (ValueError, OSError):
             logging.getLogger('Starcraft2').exception('Invalid runtime package manifest; rebuilding %s', target)
         if isinstance(previous, dict):
-            # Drop metadata written by the reverted package format so existing caches still match.
-            previous = {name: value for name, value in previous.items()
-                        if name not in ('__runtime_format', '__package', '__hashes')}
+            # Only v4 manifests for package 3 share the native v3 member stamps.
+            version = previous.get('__runtime_format')
+            package = previous.get('__package')
+            if (type(version) is int and version == 4 and type(package) is int and package == 3
+                    and isinstance(previous.get('__hashes', {}), dict)):
+                previous['__runtime_format'] = previous.pop('__package')
+                previous.pop('__hashes', None)
+            elif type(version) is not int or version != 3 or '__package' in previous or '__hashes' in previous:
+                previous = None
         if previous == signature and not clean:
             return target
     target.parent.mkdir(parents=True, exist_ok=True)
