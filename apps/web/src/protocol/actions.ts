@@ -181,11 +181,14 @@ export interface DiscardMaterial {
   token: string;
 }
 
-/** session.py:596-603 —— windowed 来自 DisplayOptions.GameWindowed（BridgeWindow.xaml.cs:126）。 */
+/** SC2 -displayMode 语义：窗口化 / 无边框全屏 / 独占全屏。 */
+export type GameDisplayMode = "windowed" | "borderless" | "fullscreen";
+
+/** session.py:596-603 —— displayMode 来自 slay_display.json。 */
 export interface DeveloperPlay {
   action: "developer_play";
   mission: number;
-  windowed: boolean;
+  displayMode: GameDisplayMode;
 }
 /** session.py:605-610 —— option 是事件 id；mission 同理。 */
 export interface StartDeveloperEvent {
@@ -201,17 +204,29 @@ export interface SkipBattle {
   floorToken?: string;
 }
 
+/**
+ * session.py 的 skip_failed_battle —— 战斗没打赢（失败或意外退出）后直接写掉本关，不必重开本关。
+ * reward=true 按完美胜利结算（临阵退缩），false 只推进路线、不发本关奖励（溜了溜了）。
+ */
+export interface SkipFailedBattle {
+  action: "skip_failed_battle";
+  mission: number;
+  /** 无尽模式的楼层 token，非无尽为 -1（照 briefing 帧的 floorToken 发 number）。 */
+  floorToken?: number;
+  reward: boolean;
+}
+
 /** session.py:659-660 —— 星图上点节点。 */
 export interface Select {
   action: "select";
   mission: number;
 }
 
-/** session.py:661-687 —— launch：战斗带 windowed；其余房间（gift / merchant / chest / event）只带 mission。 */
+/** session.py:661-687 —— launch：战斗带 displayMode；其余房间（gift / merchant / chest / event）只带 mission。 */
 export interface Launch {
   action: "launch";
   mission: number;
-  windowed?: boolean;
+  displayMode?: GameDisplayMode;
 }
 
 /** session.py:604 / 622 / 702 / 740-780 —— 房间内确认选项。 */
@@ -229,7 +244,7 @@ export type Action =
   | Facility | FacilityBuy | Allocate | BountyAccept | BountyCancel | BountyRefresh
   | DeveloperShop | DeveloperBuy | Shop | ShopBuy | LockTech | RerollShop | ShopService
   | Inventory | UseMaterial | DiscardMaterial | DeveloperPlay | StartDeveloperEvent
-  | SkipBattle | Select | Launch | Choose
+  | SkipBattle | SkipFailedBattle | Select | Launch | Choose
   | { action: "cancel_launch"; token: string };
 
 export type ActionName = Action["action"];
@@ -237,7 +252,7 @@ export type ActionName = Action["action"];
 /** PORT-CONTRACT §3 列的 35 个动作名；漏一个就是协议缺口，用测试守住。 */
 export const ACTION_NAMES = [
   "close", "refresh", "select", "preview", "sector", "stored", "choose", "collect",
-  "launch", "cancel_launch", "skip_battle", "save_prompt", "save_slot", "shop", "inventory",
+  "launch", "cancel_launch", "skip_battle", "skip_failed_battle", "save_prompt", "save_slot", "shop", "inventory",
   "use_material", "discard_material", "facility", "facility_buy", "allocate",
   "bounty_accept", "bounty_refresh", "bounty_cancel", "primal_open", "primal_close",
   "mengsk_fiscal", "mengsk_policy", "mengsk_slider", "mengsk_slot",

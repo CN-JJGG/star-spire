@@ -69,10 +69,11 @@ export default function VictoryScreen() {
   const theme = accentOf(frame?.commander ?? "raynor");
   const commanderName = officer?.Name ?? frame?.commander ?? "";
 
-  // 本次通关解锁的下一位主线指挥官（雷诺 → 凯瑞甘 → 阿塔尼斯 → 蒙斯克）。
-  const nextId = frame ? Object.keys(UNLOCK_REQUIRES).find((id) => UNLOCK_REQUIRES[id] === frame.commander) : undefined;
+  // 本次通关解锁的下一位主线指挥官（任意一位初始指挥官通关一周目解锁蒙斯克）。
+  const nextId = frame
+    ? Object.keys(UNLOCK_REQUIRES).find((id) => UNLOCK_REQUIRES[id].includes(frame.commander))
+    : undefined;
   const nextName = nextId ? OFFICERS.find((o) => o.Id === nextId)?.Name ?? nextId : undefined;
-  const counted = frame ? frame.played !== false : true;
   const unlockedNames = (progress?.unlocked ?? [])
     .map((id) => OFFICERS.find((o) => o.Id === id)?.Name ?? id);
 
@@ -132,17 +133,12 @@ export default function VictoryScreen() {
           <HudFrame className="ss-victory__panel" title="通关结算" meta={frame.name || undefined}>
             <HudDataList className="ss-victory__list" rows={rows} />
 
-            <div className="ss-victory__unlock" data-played={counted ? "true" : "false"}>
-              {nextName && counted ? (
+            <div className="ss-victory__unlock" data-played="true">
+              {nextName ? (
                 <>
                   <span className="ss-victory__unlock-tag">解锁新指挥官</span>
                   <span className="ss-victory__unlock-name">{nextName}</span>
                   <span className="ss-victory__unlock-note">已加入选角页</span>
-                </>
-              ) : nextName && !counted ? (
-                <>
-                  <span className="ss-victory__unlock-tag">开发者跳关</span>
-                  <span className="ss-victory__unlock-note">本次通关未计入解锁条件</span>
                 </>
               ) : (
                 <>

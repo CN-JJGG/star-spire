@@ -12,6 +12,9 @@ class Starcraft2Settings(settings.Group):
     class GameWindowedMode(settings.Bool):
         """Controls whether the game should start in windowed mode"""
 
+    class GameDisplayMode(str):
+        """How the game window opens: windowed, borderless or fullscreen"""
+
     class TerranButtonColor(list):
         """Defines the colour of terran mission buttons in the launcher in rgb format (3 elements ranging from 0 to 1)"""
 
@@ -38,6 +41,7 @@ class Starcraft2Settings(settings.Group):
 
     window_width: WindowWidth = WindowWidth(1080)
     window_height: WindowHeight = WindowHeight(720)
+    game_display_mode: GameDisplayMode = GameDisplayMode("borderless")
     game_windowed_mode: Union[GameWindowedMode, bool] = False
     show_traps: Union[ShowTraps, bool] = False
     disable_forced_camera: DisableForcedCamera = DisableForcedCamera("default")

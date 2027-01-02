@@ -1,8 +1,13 @@
-"""Stage a private SC2 hotkey profile and collect it into local AP storage.
+"""Stage an SC2 hotkey profile permanently and collect edits into local AP storage.
 
-Only hotkeyprofile selectors and newly created, uniquely named profile files
-are touched. A durable journal precedes every mutation. Normal SC2 profiles
-are migration sources only. Nothing runs at import time.
+Once a profile is written to the game directory it is never withdrawn: the
+offline-root profile file and the ``hotkeyprofile`` selector stay in place
+after the game exits, so third-party tools can keep editing the profile.
+Account copies are staged for the game session and consolidated back into the
+single offline-root profile afterwards. Existing valid profile edits are
+adopted as-is instead of being overwritten. A durable
+journal precedes every mutation. Normal SC2 profiles are migration sources only.
+Nothing runs at import time.
 """
 from __future__ import annotations
 
@@ -382,7 +387,7 @@ class ProfileSession:
 
     def _idle(self):
         if self.probe():
-            raise RecoveryDeferred(_text('SC2 is still running. Hotkeys were not switched, collected, or restored. Exit SC2 completely and retry.', '星际2仍在运行：快捷键未切换、未采集、未恢复。请完全退出游戏后重试。'))
+            raise RecoveryDeferred(_text('SC2 is still running. Hotkeys were not switched or collected. Exit SC2 completely and retry.', '星际2仍在运行：快捷键未切换、未采集。请完全退出游戏后重试。'))
 
     def _save(self, journal):
         _json(self.store / journal['journal_relative'], journal)
@@ -483,6 +488,49 @@ class ProfileSession:
             for folder in folders:
                 _check_writable(folder)
             self.store.mkdir(parents=True, exist_ok=True)
+            identity_path = self.store / 'identity.json'
+            config = json.loads(identity_path.read_text('utf-8')) if identity_path.is_file() else {}
+            if not isinstance(config, dict):
+                raise ProfileError(_text('The AP hotkey identity is invalid.', '群岛快捷键方案记录无效。'))
+            stored_name = config.get('profile_name')
+            if stored_name is not None and (not isinstance(stored_name, str)
+                    or not re.fullmatch(r'[A-Za-z0-9_ -]{1,90}', stored_name)):
+                raise ProfileError(_text('The AP hotkey profile name is invalid.', '群岛快捷键方案名无效。'))
+
+            def scan_name(candidate):
+                present = []
+                invalid_any = False
+                for folder in folders:
+                    path = folder / (candidate + '.SC2Hotkeys')
+                    if not path.exists():
+                        continue
+                    data = _read(path)
+                    if data is None or not _validate_profile(data)[0]:
+                        invalid_any = True
+                    present.append((path, data))
+                return present, invalid_any
+
+            # A name recorded in identity belongs to us: keep reusing it even
+            # though its file stays in the game directory. Unknown collisions
+            # still get a fresh suffix so foreign files are never overwritten.
+            if stored_name is not None:
+                present, invalid = scan_name(stored_name)
+                if not invalid:
+                    name = stored_name
+                else:
+                    stored_name = None
+            if stored_name is None:
+                for suffix in range(100):
+                    candidate = PROFILE_NAME if suffix == 0 else PROFILE_NAME + '_' + str(suffix)
+                    present, invalid = scan_name(candidate)
+                    if not present:
+                        name = candidate
+                        break
+                else:
+                    raise ProfileError(_text('No independent hotkey profile name is available without replacing an existing file.', '无法找到不覆盖现有文件的独立快捷键方案名。'))
+                present = []
+            existing_valid = [(path, data) for path, data in present if data is not None]
+
             if pending_failed:
                 previous = _read(self.canonical)
                 if previous is not None:
@@ -493,6 +541,29 @@ class ProfileSession:
                 _atomic(self.canonical, TEMPLATE_PROFILE)
                 seed, migration = TEMPLATE_PROFILE, 'template hotkey profile'
                 problem = None
+            elif existing_valid:
+                # Persistent game-directory profile (possibly edited by a
+                # third-party tool) wins over the local canonical copy.
+                existing_valid.sort(key=lambda item: (item[0].stat().st_mtime_ns, str(item[0])), reverse=True)
+                candidate = existing_valid[0][1]
+                migration = 'existing game-dir profile'
+                problem = None
+                current = _read(self.canonical)
+                canonical_valid = current is not None and _validate_profile(current)[0]
+                if canonical_valid and candidate in (current, _inherit_burrow_keys(current)):
+                    # The game file is just the normalized staging copy of the
+                    # local canonical profile; keep the canonical bytes intact.
+                    seed = current
+                else:
+                    seed = candidate
+                    if current != seed:
+                        if current is not None:
+                            suffix = '.SC2Hotkeys' if canonical_valid else '.invalid.SC2Hotkeys'
+                            try:
+                                _atomic(self.store / 'revisions' / (_hash(current) + suffix), current)
+                            except OSError:
+                                LOG.warning('Could not back up the previous AP hotkey profile', exc_info=True)
+                        _atomic(self.canonical, seed)
             else:
                 seed, migration, problem = self._choose_seed(variables)
             if problem is not None:
@@ -519,18 +590,7 @@ class ProfileSession:
                 LOG.warning('Rebuilt editable AP hotkey profile from %s (%s)', migration, problem)
             if not self.canonical.exists():
                 _atomic(self.canonical, seed)
-            config = json.loads((self.store / 'identity.json').read_text('utf-8')) if (self.store / 'identity.json').is_file() else {}
-            name = config.get('profile_name', PROFILE_NAME)
-            if not re.fullmatch(r'[A-Za-z0-9_ -]{1,90}', name):
-                raise ProfileError(_text('The AP hotkey profile name is invalid.', '群岛快捷键方案名无效。'))
-            # Existing same-name files are never assumed to belong to us.
-            for suffix in range(100):
-                candidate = name if suffix == 0 else PROFILE_NAME + '_' + str(suffix)
-                if not any((p / (candidate + '.SC2Hotkeys')).exists() for p in folders):
-                    name = candidate; break
-            else:
-                raise ProfileError(_text('No independent hotkey profile name is available without replacing an existing file.', '无法找到不覆盖现有文件的独立快捷键方案名。'))
-            _json(self.store / 'identity.json', {'version': 1, 'profile_name': name})
+            _json(identity_path, {'version': 1, 'profile_name': name})
             ident = time.strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:10]
             relative = 'sessions/' + ident + '/journal.json'
             journal = {'version': 1, 'id': ident, 'journal_relative': relative, 'userdata': str(self.userdata),
@@ -546,13 +606,23 @@ class ProfileSession:
             # detected against the bytes actually staged in each account.
             seed = _inherit_burrow_keys(seed)
             for folder in folders:
-                journal['profiles'].append({'path': str(folder / (name + '.SC2Hotkeys')),
-                                            'staged_sha256': _hash(seed), 'created': False})
+                path = folder / (name + '.SC2Hotkeys')
+                existing = _read(path)
+                if existing is not None:
+                    if not _validate_profile(existing)[0]:
+                        raise ProfileError(_text('A hotkey profile changed during preparation.', '准备期间快捷键方案发生变化。'))
+                    journal['profiles'].append({'path': str(path), 'staged_sha256': _hash(existing),
+                                                'created': False, 'trusted': True})
+                else:
+                    journal['profiles'].append({'path': str(path), 'staged_sha256': _hash(seed),
+                                                'created': False, 'trusted': True})
             self._save(journal)
             _json(self.pending, {'journal_relative': relative, 'userdata': str(self.userdata)})
             for item in journal['profiles']:
                 self._idle()
                 p = Path(item['path']); p.parent.mkdir(parents=True, exist_ok=True)
+                if p.exists():
+                    continue
                 with p.open('xb') as stream:
                     stream.write(seed); stream.flush(); os.fsync(stream.fileno())
                 item['created'] = True; self._save(journal)
@@ -591,8 +661,8 @@ class ProfileSession:
             target = Path(item['path']).resolve()
             if not target.is_relative_to(self.userdata) or target.name != 'Variables.txt':
                 raise ProfileError(_text('A Variables target in the recovery journal is invalid.', '恢复日记的Variables目标路径无效。'))
-        # Save the actual exit selection before restoring any selector. This
-        # also survives a retry after a later collection/write failure.
+        # Capture which profile SC2 actually selected so its edits can be
+        # collected. The selector itself is never restored afterwards.
         selected = {x['path']: x for x in journal.get('selected_profiles', [])}
         if not journal.get('selection_captured'):
             for item in journal['variables']:
@@ -629,7 +699,7 @@ class ProfileSession:
                 journal['events'].append({'profile': str(p), 'status': 'invalid_profile_preserved', 'reason': reason})
                 continue  # Do not promote or delete a malformed native file.
             if item.get('owned'):
-                if not item['created'] and digest != item['staged_sha256']:
+                if item.get('trusted') is not True and not item['created'] and digest != item['staged_sha256']:
                     journal['events'].append({'profile': str(p), 'status': 'unacknowledged_external_file_preserved'})
                     continue
                 snapshots[str(p)] = digest
@@ -655,34 +725,12 @@ class ProfileSession:
         elif len(promote) > 1:
             journal['events'].append({'status': 'divergent_native_edits_preserved_as_revisions', 'count': len(promote)})
         journal['phase'] = 'collected'; self._save(journal)
+        # Persistent mode: profile files and Variables.txt selectors are never
+        # restored or deleted. Third-party edits therefore remain in the game.
         for item in journal['variables']:
-            self._idle()
-            p = Path(item['path']); current = _read(p)
-            if current is None:
-                journal['events'].append({'variables': str(p), 'status': 'user_deleted_file_preserved'})
-                continue
-            backup = (self.store / item['backup_relative']).resolve()
-            if not backup.is_relative_to(self.store / 'sessions'):
-                raise ProfileError(_text('The hotkey settings backup path is invalid.', '快捷键备份路径无效。'))
-            original = backup.read_bytes()
-            if _hash(original) != item['before_sha256']:
-                raise ProfileError(_text('The original settings backup failed verification; user settings were not replaced.', '快捷键原配置备份校验失败；未覆盖用户配置。'))
-            restored, status = _restore_selector(current, original, journal['profile_name'], force=item.get('applied', False))
-            if restored != current:
-                # Re-read to avoid overwriting an edit made while collecting.
-                if _read(p) != current:
-                    raise ProfileError(_text('User settings changed during recovery; the journal was retained for retry.', '恢复期间用户配置又发生变化；保留日记等待下次安全恢复。'))
-                _atomic(p, restored)
-            journal['events'].append({'variables': str(p), 'status': status})
+            journal['events'].append({'variables': item['path'], 'status': 'selector_preserved'})
         for item in journal['profiles']:
-            self._idle()
-            p = Path(item['path']); current = _read(p)
-            if current is not None and snapshots.get(str(p)) == _hash(current):
-                p.unlink()  # Only this transaction's new private-name profile.
-            elif str(p) in invalid:
-                continue
-            elif current is not None:
-                journal['events'].append({'profile': str(p), 'status': 'concurrent_edit_preserved'})
+            journal['events'].append({'profile': item['path'], 'status': 'profile_preserved'})
         journal['phase'] = 'complete'; self._save(journal)
         self.pending.unlink()
         review = [event for event in journal['events'] if event.get('status', '').startswith(
@@ -691,50 +739,57 @@ class ProfileSession:
                 'collected_edits': len(set(changed) | set(explicitly_selected)), 'events': journal['events'],
                 'requires_review': bool(review)}
 
-    def _restore_after_collection_error(self):
-        """A failed AP-store write must not leave normal SC2 selected on AP.
-
-        Keep the journal and native files so edits can still be collected on
-        retry. Restore only the owned selector, never whole Variables files.
-        """
-        self._idle()
-        pointer = json.loads(self.pending.read_text('utf-8'))
-        if Path(pointer['userdata']).resolve() != self.userdata:
-            raise ProfileError(_text('The recovery directory does not match the SC2 user directory.', '恢复目录与当前SC2用户目录不一致。'))
-        path = (self.store / pointer['journal_relative']).resolve()
-        if not path.is_relative_to(self.store / 'sessions'):
-            raise ProfileError(_text('The recovery journal path is invalid.', '恢复日记路径无效。'))
-        journal = json.loads(path.read_text('utf-8'))
-        for item in journal['variables']:
-            self._idle()
-            target = Path(item['path']).resolve()
-            backup = (self.store / item['backup_relative']).resolve()
-            if (not target.is_relative_to(self.userdata) or target.name != 'Variables.txt'
-                    or not backup.is_relative_to(self.store / 'sessions')):
-                raise ProfileError(_text('A recovery target or backup path is invalid.', '恢复目标或备份路径无效。'))
-            current = _read(target)
-            if current is None:
-                continue
-            original = backup.read_bytes()
-            if _hash(original) != item['before_sha256']:
-                raise ProfileError(_text('The original settings backup failed verification.', '原配置备份校验失败。'))
-            restored, _ = _restore_selector(current, original, journal['profile_name'], force=item.get('applied', False))
-            if restored != current and _read(target) == current:
-                _atomic(target, restored)
-
     def finish(self):
         try:
             self._idle()
-            return self._recover() if self.pending.is_file() else {'status': 'already_restored'}
+            result = self._recover() if self.pending.is_file() else {'status': 'already_kept'}
+            if result.get('profile_name'):
+                self._consolidate_game_profile(result['profile_name'])
+            return result
         except Exception:
-            if self.pending.is_file() and not self.probe():
-                try:
-                    self._restore_after_collection_error()
-                except Exception:
-                    LOG.exception('Profile selector recovery also failed; journal retained')
+            # Keep the journal and game-directory files untouched for retry.
+            LOG.exception('Hotkey profile collection deferred; journal retained')
             raise
         finally:
             self._release()
+
+    def _consolidate_game_profile(self, name):
+        """Keep one editable profile in the offline root; account copies are temporary."""
+        if (not name or self.probe()
+                or not re.fullmatch(r'[A-Za-z0-9_ -]{1,90}', name)):
+            return
+        folders = [self.userdata / 'Hotkeys'] + [
+            p.parent / 'Hotkeys' for p in self._variables() if p.parent != self.userdata]
+        folders = [f for f in folders if f.resolve().is_relative_to(self.userdata)]
+        seed = _read(self.canonical)
+        if seed is None or not _validate_profile(seed)[0]:
+            candidates = []
+            for folder in folders:
+                path = folder / (name + '.SC2Hotkeys')
+                data = _read(path)
+                if data is not None and _validate_profile(data)[0]:
+                    candidates.append((path.stat().st_mtime_ns, str(path), data))
+            if not candidates:
+                return
+            seed = max(candidates)[2]
+            _atomic(self.canonical, seed)
+        root = self.userdata / 'Hotkeys' / (name + '.SC2Hotkeys')
+        staged = _inherit_burrow_keys(seed)
+        current = _read(root)
+        if current != staged:
+            if current is not None:
+                _atomic(self.store / 'revisions' / (_hash(current) + '.SC2Hotkeys'), current)
+            _atomic(root, staged)
+        for folder in folders:
+            target = folder / (name + '.SC2Hotkeys')
+            if target.resolve() == root.resolve():
+                continue
+            current = _read(target)
+            if current is None:
+                continue
+            suffix = '.SC2Hotkeys' if _validate_profile(current)[0] else '.invalid.SC2Hotkeys'
+            _atomic(self.store / 'revisions' / (_hash(current) + suffix), current)
+            target.unlink()
 
 
 def prepare_for_launch():
@@ -753,6 +808,27 @@ def prepare_for_launch():
         # file must not block the mission either.
         LOG.warning('Hotkey profile preparation skipped (%s); user settings were not changed. '
                     'This launch uses SC2 native hotkeys.', error)
+        return None
+
+
+def prepare_on_launcher_start(userdata=None, store=None, process_probe=None):
+    """Create or keep the editable AP profile when the launcher opens.
+
+    The profile is written to the game directory immediately, before any
+    mission is entered, and collected back into local storage without a
+    pending journal. Failures stay non-blocking and leave SC2 settings alone.
+    """
+    try:
+        session = ProfileSession(userdata, store, process_probe)
+        started = session.begin(allow_uninitialized=True)
+        if started is None:
+            return None
+        result = started.finish()
+        LOG.info('AP hotkey profile ready at launcher start: %s',
+                 result.get('profile_name') or result.get('status'))
+        return result
+    except Exception as error:
+        LOG.warning('Hotkey profile creation at launcher start skipped (%s).', error)
         return None
 
 

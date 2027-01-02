@@ -444,7 +444,8 @@ def validate_map_install(map_settings, base):
     """Check the actual packed custom dependency closure, not a developer path."""
     base = Path(base).resolve()
     game_map = Path(map_settings.path).resolve()
-    if not game_map.is_relative_to((base / 'Maps').resolve()) or not game_map.is_file():
+    maps_root = base / ('maps' if (base / 'maps').is_dir() else 'Maps')
+    if not game_map.is_relative_to(maps_root.resolve()) or not game_map.is_file():
         raise LaunchAPIError(_lang('The mission is not installed under the selected SC2 directory: ',
                                   '关卡未正确安装到所选星际2目录：') + str(game_map))
     pending, seen, official = [game_map], set(), set()

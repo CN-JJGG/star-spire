@@ -77,7 +77,7 @@ TECH_PRICE_KEYS=tuple(f"tech_price_{i}" for i in range(1,6))
 
 def tech_prices(ctx):
     cfg=getattr(ctx,"slay_config",None) or {}
-    defaults=BRUTAL_TECH_PRICES if cfg.get("difficulty_preset")==4 else TECH_PRICES
+    defaults=BRUTAL_TECH_PRICES if cfg.get("difficulty_preset") in (4,5) else TECH_PRICES
     return tuple(cfg.get(key,default) for key,default in zip(TECH_PRICE_KEYS,defaults))
 
 def technology_price(s,name,ctx=None):

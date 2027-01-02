@@ -25,12 +25,19 @@ export function FrameRouter() {
   useScreenNav(screenFrame ?? null);
 
   // 会话结束（connect.ts 的 CLOSED_EVENT / 后端 closed）要**收尾**：
-  // 基线里子进程退出会关掉面板回主菜单；之前这里什么都不做，断线后就停在旧星图上。
+  // 基线里子进程退出会关掉面板回主菜单；启动失败/超时由后端先发 error 帧，
+  // 这里优先展示具体错误，而不是只报“会话已结束”。
+  const errorFrame = latest.error;
   useEffect(() => {
     if (last?.event !== "closed") return;
-    showNotice("旅程会话已结束。", "星际尖塔");
+    const message =
+      errorFrame && "message" in errorFrame && typeof errorFrame.message === "string"
+        ? errorFrame.message.trim()
+        : "";
+    if (message) showNotice(message, "无法读取旅程");
+    else showNotice("旅程会话已结束。", "星际尖塔");
     navigate("/home");
-  }, [last, navigate]);
+  }, [last, errorFrame, navigate]);
 
   return null;
 }

@@ -13,7 +13,7 @@ MAX_PRESETS = 256
 MODES = ("adventure", "expedition", "endless")
 
 # v1 的 Index 对应 Runtime/Archipelago/slay_run_options.py 的 PRESETS 顺序。
-BUILTINS = ("休闲", "简单", "标准", "困难", "残酷")
+BUILTINS = ("休闲", "简单", "标准", "困难", "残酷", "梦魇")
 DIFFICULTIES = ("easy", "medium", "hard", "brutal")
 SWITCHES = {"developer_mode", "developer_events_enabled", "developer_skip_battles", "developer_free_select", "developer_all_units"}
 MULTIPLIERS = {"mutation_frequency", "blessing_frequency", "victory_credit_reward_multiplier"}

@@ -1,0 +1,70 @@
+/*
+ * 报错界面底部的反馈表链接（src/ui/FeedbackLink.tsx）。
+ * 浮窗（HudNotice）、渲染边界（ErrorBoundary）、各屏内联错误共用同一颗。
+ * 按用户要求做成醒目的大号粗体红字，并持续抖动；不加 .ss-hud 前缀，
+ * ErrorBoundary 的整页报错不在 HudProvider 里。
+ */
+.ss-feedback-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.25em;
+  padding: 0.2em 0.65em 0.25em;
+  color: #ff1f1f;
+  background: rgba(255, 24, 24, 0.16);
+  border: 1.5px solid rgba(255, 70, 70, 0.85);
+  border-radius: 6px;
+  box-shadow:
+    0 0 12px rgba(255, 24, 24, 0.65),
+    inset 0 0 8px rgba(255, 24, 24, 0.18);
+  font-family: var(--ss-font);
+  font-size: clamp(1.05rem, 0.92rem + 0.45vw, 1.4rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: #ff8a8a;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+  text-shadow:
+    0 0 6px rgba(255, 80, 80, 0.95),
+    0 0 14px rgba(255, 0, 0, 0.55);
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  animation: ss-feedback-shake 0.55s linear infinite;
+  transform-origin: center;
+}
+.ss-feedback-link:hover {
+  color: #ff5a5a;
+  background: rgba(255, 24, 24, 0.28);
+  border-color: #ff9a9a;
+  box-shadow:
+    0 0 18px rgba(255, 24, 24, 0.9),
+    inset 0 0 10px rgba(255, 24, 24, 0.25);
+  animation-duration: 0.32s;
+}
+.ss-feedback-link:focus-visible {
+  color: #ffd0d0;
+  outline: 2px solid #ffdf5d;
+  outline-offset: 3px;
+}
+.ss-feedback-link:active {
+  color: #ffb0b0;
+  transform: scale(0.97);
+}
+@keyframes ss-feedback-shake {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  10% { transform: translate3d(-2.5px, 1px, 0) rotate(-1.6deg) scale(1.03); }
+  20% { transform: translate3d(2.5px, -1px, 0) rotate(1.6deg) scale(1.03); }
+  30% { transform: translate3d(-2.2px, -0.5px, 0) rotate(-1.3deg) scale(1.02); }
+  40% { transform: translate3d(2.2px, 0.5px, 0) rotate(1.3deg) scale(1.02); }
+  50% { transform: translate3d(-1.6px, 0.5px, 0) rotate(-0.9deg) scale(1.01); }
+  60% { transform: translate3d(1.6px, -0.5px, 0) rotate(0.9deg) scale(1.01); }
+  70% { transform: translate3d(-0.8px, 0, 0) rotate(-0.4deg) scale(1); }
+  80% { transform: translate3d(0.8px, 0, 0) rotate(0.4deg) scale(1); }
+  90% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-feedback-link { animation: none; }
+}

@@ -17,6 +17,7 @@ export function showNotice(message: string, title = "星际尖塔") {
     height: 270,
     render: (handle) => (
       <HudNotice
+        feedback
         message={message}
         actions={
           <HudButton tone="hero" block={false} autoFocus onClick={handle.close}>

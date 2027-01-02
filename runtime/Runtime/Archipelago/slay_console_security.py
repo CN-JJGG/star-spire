@@ -32,7 +32,7 @@ __all__ = [
     "derive_public_key", "verify_password", "issue_grant", "verify_grant",
     "grant_path", "read_grant", "write_grant", "has_valid_grant",
     "progression_clears", "commander_available", "reset_throttle",
-    "CHAIN_ORDER", "UNLOCK_CHAIN", "EXPERIMENT_COMMANDERS", "PROGRESSION_FILE",
+    "CHAIN_ORDER", "UNLOCK_CHAIN", "DEFAULT_UNLOCKED", "EXPERIMENT_COMMANDERS", "PROGRESSION_FILE",
 ]
 
 # --------------------------------------------------------------------------- Ed25519（RFC 8032）
@@ -292,7 +292,9 @@ _SCOPE_FILES = {
 SCOPES = tuple(_SCOPE_FILES)
 
 CHAIN_ORDER = ("raynor", "kerrigan", "artanis", "mengsk")
-UNLOCK_CHAIN = {"kerrigan": "raynor", "artanis": "kerrigan", "mengsk": "artanis"}
+# 主线前三位（雷诺、凯瑞甘、阿塔尼斯）初始可用；任意一位通关一周目即可解锁蒙斯克，或使用签名授权。
+DEFAULT_UNLOCKED = ("raynor", "kerrigan", "artanis")
+UNLOCK_CHAIN = {"mengsk": DEFAULT_UNLOCKED}
 EXPERIMENT_COMMANDERS = {"abathur": "experiment:abathur", "dehaka": "experiment:dehaka",
                          "stukov": "experiment:stukov"}
 PROGRESSION_FILE = "commander_progression.json"
@@ -419,13 +421,16 @@ def progression_clears(config_dir) -> dict:
 def commander_available(config_dir, commander) -> bool:
     """该指挥官当前能否新建旅程。
 
-    雷诺始终可用；主线三位由「上一位通关」或签名授权解锁；实验版三位只看实验授权；
-    未知指挥官一律按未授权处理。
+    雷诺、凯瑞甘、阿塔尼斯初始可用；蒙斯克由「任意一位初始指挥官通关一周目」或签名授权解锁；
+    实验版三位只看实验授权；未知指挥官一律按未授权处理。
     """
-    if commander == "raynor":
+    if commander in DEFAULT_UNLOCKED:
         return True
     if commander in UNLOCK_CHAIN:
-        return (progression_clears(config_dir).get(UNLOCK_CHAIN[commander], 0) > 0
+        clears = progression_clears(config_dir)
+        required = UNLOCK_CHAIN[commander]
+        required = (required,) if isinstance(required, str) else required
+        return (any(clears.get(name, 0) > 0 for name in required)
                 or has_valid_grant(config_dir, "commander:" + commander))
     if commander in EXPERIMENT_COMMANDERS:
         return has_valid_grant(config_dir, EXPERIMENT_COMMANDERS[commander])

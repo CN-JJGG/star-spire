@@ -19,7 +19,7 @@ const blessings = [
 
 export function NightmareBriefing() {
   return (
-    <HudFrame className="ss-nightmare" title="七咒之梦魇" meta="难度锁定为残酷">
+    <HudFrame className="ss-nightmare" title="七咒之梦魇" meta="难度锁定为梦魇">
       <div className="ss-nightmare__columns">
         {[curses, blessings].map((group, index) => (
           <section key={index}>

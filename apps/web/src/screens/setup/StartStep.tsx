@@ -1,4 +1,4 @@
-import { HudButton, HudField, HudFrame, HudInput } from "../../ui";
+import { FeedbackLink, HudButton, HudField, HudFrame, HudInput } from "../../ui";
 import { randomJourneyName } from "./data";
 
 /**
@@ -56,6 +56,7 @@ export function StartStep({
             </span>
           </HudField>
           <div className="ss-setup__start-error">{error}</div>
+          {error && <FeedbackLink />}
           <div className="ss-setup__dialog-actions">
             <HudButton tone="action" block={false} onClick={onCancel}>
               返回

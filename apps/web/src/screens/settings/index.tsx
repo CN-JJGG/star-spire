@@ -33,6 +33,8 @@ import {
   CONTROL_SCALES,
   controlScaleTitle,
   DEFAULT_DISPLAY,
+  GAME_DISPLAY_MODES,
+  gameDisplayModeTitle,
   gesture,
   keyLabel,
   RATES,
@@ -338,13 +340,15 @@ function OptionsBody({ exit }: { exit: () => void }) {
                   onChange={(v) => setDraft({ ...draft, controlScale: Number(v) })}
                 />
                 <p className="ss-settings__note">调整按钮、导航、下拉框与输入框等控件的尺寸，适合大屏幕使用。</p>
-                <HudField label="星际Ⅱ任务以窗口模式启动" sub="Windowed missions">
-                  <HudSwitch
-                    checked={draft.gameWindowed}
-                    label="星际Ⅱ任务以窗口模式启动"
-                    onChange={(gameWindowed) => setDraft({ ...draft, gameWindowed })}
-                  />
-                </HudField>
+                <Pick
+                  label="星际争霸 II 显示模式"
+                  sub="StarCraft II display mode"
+                  value={draft.gameDisplayMode}
+                  choices={GAME_DISPLAY_MODES}
+                  title={gameDisplayModeTitle}
+                  onChange={(gameDisplayMode) => setDraft({ ...draft, gameDisplayMode })}
+                />
+                <p className="ss-settings__note">选择星际Ⅱ任务的启动方式：窗口化、全屏无边框或独占全屏。下次开始关卡时生效。</p>
                 <HudField label="界面动画" sub="Interface animation">
                   <HudSwitch checked={draft.effects} label="界面动画" onChange={(effects) => setDraft({ ...draft, effects })} />
                 </HudField>

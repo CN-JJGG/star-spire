@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { getAudioDeck } from "../../audio/useAudio";
 import { motion } from "../../ui/anim";
+import type { GameDisplayMode } from "../../protocol/actions";
 
 /**
  * DisplayOptions.cs:9-59 —— 画面选项（分辨率 / 显示模式 / 主题 / 帧率 / 音量 / 快捷键）。
@@ -54,9 +55,11 @@ export function controlScaleTitle(scale: number): string {
 
 export type Mode = "windowed" | "borderless" | "fullscreen";
 export type Theme = "terran" | "zerg" | "protoss";
-
 const MODES: readonly Mode[] = ["windowed", "borderless", "fullscreen"];
 const THEMES: readonly Theme[] = ["terran", "zerg", "protoss"];
+export const GAME_DISPLAY_MODES: readonly GameDisplayMode[] = ["windowed", "borderless", "fullscreen"];
+export const gameDisplayModeTitle = (mode: GameDisplayMode) =>
+  mode === "windowed" ? "窗口化" : mode === "borderless" ? "全屏无边框" : "全屏";
 
 export interface DisplayOptions {
   resolution: string;
@@ -67,7 +70,7 @@ export interface DisplayOptions {
   music: number;
   effects: boolean;
   sound: boolean;
-  gameWindowed: boolean;
+  gameDisplayMode: GameDisplayMode;
   keys: Record<Binding, string>;
   /** Web 端新增：控件尺寸百分比，取值见 CONTROL_SCALES，落盘键 control_scale。 */
   controlScale: number;
@@ -91,7 +94,7 @@ export const DEFAULT_DISPLAY: DisplayOptions = {
   music: 20,
   effects: true,
   sound: true,
-  gameWindowed: false,
+  gameDisplayMode: "borderless",
   keys: { ...DEFAULT_KEYS },
   controlScale: 100,
 };
@@ -159,6 +162,19 @@ export function readDisplay(json: Record<string, unknown>): DisplayOptions {
     claimed.add(free);
   }
   const fps = number("fps", 60);
+  // 星际争霸 II 启动模式：新键 game_display_mode 优先；旧布尔配置按旧 UI 的默认全屏语义回退到无边框全屏。
+  const gameDisplayModeRaw = json["game_display_mode"] == null ? "" : String(json["game_display_mode"]).trim().toLowerCase();
+  const legacyWindowed = json["game_windowed"] === true || String(json["game_windowed"] ?? "").trim().toLowerCase() === "true";
+  const fullscreenRaw = json["game_fullscreen"];
+  const hasFullscreen = fullscreenRaw !== undefined && fullscreenRaw !== null && String(fullscreenRaw).trim() !== "";
+  const hasLegacyWindowed = json["game_windowed"] !== undefined && json["game_windowed"] !== null && String(json["game_windowed"]).trim() !== "";
+  const gameDisplayMode: GameDisplayMode = (GAME_DISPLAY_MODES as readonly string[]).includes(gameDisplayModeRaw)
+    ? gameDisplayModeRaw as GameDisplayMode
+    : hasFullscreen
+      ? (fullscreenRaw === false || String(fullscreenRaw).trim().toLowerCase() === "false" ? "windowed" : "borderless")
+      : hasLegacyWindowed
+        ? (legacyWindowed ? "windowed" : "borderless")
+        : DEFAULT_DISPLAY.gameDisplayMode;
   return {
     resolution: pick("resolution", DEFAULT_DISPLAY.resolution, RESOLUTIONS),
     mode: pick("window_mode", "windowed", MODES),
@@ -166,7 +182,7 @@ export function readDisplay(json: Record<string, unknown>): DisplayOptions {
     fps: RATES.includes(fps) ? fps : 60,
     volume: clamp(number("volume", 32)),
     music: clamp(number("bgm_volume", 20)),
-    gameWindowed: json["game_windowed"] === true || String(json["game_windowed"] ?? "").toLowerCase() === "true",
+    gameDisplayMode,
     sound: flag("sound"),
     effects: flag("effects"),
     keys,
@@ -183,7 +199,9 @@ export function writeDisplay(value: DisplayOptions, base: Record<string, unknown
     window_mode: value.mode,
     theme: value.theme,
     fps: value.fps,
-    game_windowed: value.gameWindowed,
+    game_display_mode: value.gameDisplayMode,
+    game_windowed: value.gameDisplayMode === "windowed",
+    game_fullscreen: value.gameDisplayMode !== "windowed",
     volume: value.volume,
     bgm_volume: value.music,
     sound: value.sound,

@@ -4891,7 +4891,7 @@ def parse_args() -> argparse.Namespace:
 
     parser.add_argument("--starting-credits", type=int, default=800, help="Starting shop credits (default 800)")
 
-    parser.add_argument("--difficulty-preset",type=int,choices=range(5),default=None)
+    parser.add_argument("--difficulty-preset",type=int,choices=range(6),default=None)
     parser.add_argument("--minimum-mutators",type=int,choices=range(21),default=None)
     parser.add_argument("--minimum-blessings",type=int,choices=range(21),default=None)
     parser.add_argument("--mutation-frequency", dest="mutation_frequency", default=None, help=argparse.SUPPRESS)

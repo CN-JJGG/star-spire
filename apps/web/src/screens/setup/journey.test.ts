@@ -19,7 +19,8 @@ it("restores a named preset in its own mode and falls back to its base if remove
 it("includes the seal once in Mengsk's total without changing the chosen base", () => {
   const custom: CustomPreset = { Name: "自定义", Index: 4, Mode: "expedition", Data: { starting_credits: 750 } };
   const entries = difficultyList(PRESETS, [custom], "expedition", "mengsk");
-  [3150, 2600, 2000, 950, 900, 1250].forEach((amount, i) => {
+  // 六档内置（休闲…梦魇，残酷与梦魇都是 400）加一条自定义（750）。
+  [3150, 2600, 2000, 950, 900, 900, 1250].forEach((amount, i) => {
     expect(entries[i].openingHint).toBe(`初始军费　${amount}（含天命玉玺 +500）`);
     expect(entries[i].summary).toContain(entries[i].openingHint);
   });

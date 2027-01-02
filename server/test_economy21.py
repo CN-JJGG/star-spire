@@ -44,9 +44,9 @@ class Economy(JourneyCase):
         from slay_web.difficulties import validate_preset
         web = Path(__file__).resolve().parents[1] / "apps/web/src/screens/setup/presets.json"
         self.assertEqual(json.loads(web.read_text("utf8")), generate.presets())
-        for i, start in enumerate([2650,2100,1500,450,400]):
+        for i, start in enumerate([2650,2100,1500,450,400,400]):
             p = generate.resolve_difficulty("expedition", i, None)["values"]
-            self.assertEqual((p["starting_credits"],p["tech_draw_limit"]), (start,2 if i==4 else 3))
+            self.assertEqual((p["starting_credits"],p["tech_draw_limit"]), (start,2 if i in (4,5) else 3))
         for n in (0,1,20):
             data=dict(difficulty="hard",tech_draw_limit=n)
             validate_preset(dict(Mode="expedition",Data=data,Name="test",Index=2))
@@ -124,9 +124,9 @@ class Shop(test_initial_shop.ShopPurchaseStockTest):
         from slay_balance import tech_prices
         from slay_meta_tech import SHOP_CODE
         s,c=self.rules,self.ctx
-        for i in range(5):
+        for i in range(6):
             c.slay_config.update(generate.difficulty_options("expedition",i,None)["content_options"])
-            expected=(150,250,350,450,600) if i==4 else (100,150,250,300,400)
+            expected=(150,250,350,450,600) if i in (4,5) else (100,150,250,300,400)
             self.assertEqual(tech_prices(c),expected)
             for row in self.shop.snapshot()["rows"]:
                 if row["category"]=="technology":

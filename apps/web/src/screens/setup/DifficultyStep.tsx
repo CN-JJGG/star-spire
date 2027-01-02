@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AssetImage, HudButton, HudFrame } from "../../ui";
+import { AssetImage, FeedbackLink, HudButton, HudFrame } from "../../ui";
 import { MODES } from "./data";
 import type { CustomPreset, DifficultyEntry } from "./journey";
 
@@ -9,7 +9,7 @@ import type { CustomPreset, DifficultyEntry } from "./journey";
  */
 
 /** 仪表指针角度，按 PRESETS 下标。 */
-const NEEDLE = [-90, -67.5, -45, 0, 45];
+const NEEDLE = [-90, -63, -36, -9, 18, 45];
 
 export function DifficultyStep({
   kind,
@@ -115,6 +115,7 @@ export function DifficultyStep({
           </div>
 
           {status && <div role="alert" className="ss-setup-custom__status" data-error>{status}</div>}
+          {status && <FeedbackLink />}
           {confirmDelete && custom ? (
             <div className="ss-setup__dialog-actions">
               <span className="ss-setup__confirm-copy">删除「{custom.Name}」？</span>

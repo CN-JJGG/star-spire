@@ -21,7 +21,7 @@ def find_map_in_dir(name, path):
     if Map.matches_target_map_name(path, name):
         return Map(path)
 
-    if path.name.endswith("SC2Map"):
+    if path.name.casefold().endswith(".sc2map"):
         return None
 
     if path.is_dir():
@@ -61,8 +61,8 @@ class Map:
 
     @classmethod
     def is_map_file(cls, file: Path) -> bool:
-        return file.is_file() and file.suffix == ".SC2Map"
+        return file.is_file() and file.suffix.casefold() == ".sc2map"
 
     @classmethod
     def matches_target_map_name(cls, file: Path, name: str) -> bool:
-        return cls.is_map_file(file) and file.stem == name
+        return cls.is_map_file(file) and file.stem.casefold() == str(name).casefold()

@@ -20,6 +20,9 @@ TERMINATE_TIMEOUT = 1
 KILL_TIMEOUT = 2
 DRAIN_TIMEOUT = 3
 PENDING_ACTIONS = 64
+# 启动等待：进程完全没有输出时按 60 秒判定；确认有输出/在工作后最多等 240 秒。
+STARTUP_IDLE_TIMEOUT = 60.0
+STARTUP_WORKING_TIMEOUT = 240.0
 _CLOSE = '{"action":"close"}\n'
 # 瞬时帧仅在生成时对在线客户端有效；新接入的客户端回放状态快照时不含这些帧，避免重复弹出提示或浮窗。
 SNAPSHOT_SKIP = frozenset({
@@ -64,6 +67,11 @@ class Session:
         self._watcher: asyncio.Task | None = None
         self._shutdown: asyncio.Task[int | None] | None = None
         self.shutdown_timed_out = False
+        self.startup_output = False
+        self.startup_ready = False
+        self.startup_timed_out = False
+        self._startup_started = 0.0
+        self._startup_watch: asyncio.Task | None = None
         self._replay = _load_fixture(run_dir) if fixtures and run_dir else []
 
     # ---- 帧 ----
@@ -73,6 +81,8 @@ class Session:
         self.frames.append(frame)
         del self.frames[: max(0, len(self.frames) - BUFFER_LIMIT)]
         event = frame.get("event")
+        if self._startup_started and isinstance(event, str) and event not in ("loading", "console"):
+            self.startup_ready = True
         if isinstance(event, str):
             self.latest.pop(event, None)
             self.latest[event] = frame
@@ -151,11 +161,16 @@ class Session:
                 self.push(frame)
             return
         args = [str(self.run_dir)] + ([self.slot] if self.slot else [])
+        self._startup_started = time.monotonic()
+        self.startup_output = False
+        self.startup_ready = False
+        self.startup_timed_out = False
         proc = self.proc = process.start("session.py", args, capture=True)
         for stream, protocol in ((proc.stdout, True), (proc.stderr, False)):
             self._readers.append(self._read_pipe(stream, protocol))
         threading.Thread(target=self._write_pipe, args=(proc.stdin,), daemon=True).start()
         self._watcher = asyncio.create_task(self._watch_process(proc))
+        self._startup_watch = asyncio.create_task(self._watch_startup(proc))
 
     def _read_pipe(self, stream, protocol: bool) -> asyncio.Future:
         loop = asyncio.get_running_loop()
@@ -176,6 +191,8 @@ class Session:
                     raw = raw.strip() if protocol else raw.rstrip()
                     if protocol and not raw:
                         continue
+                    if raw and self._startup_started:
+                        self.startup_output = True
                     frame = None
                     if protocol:
                         with contextlib.suppress(ValueError, RecursionError):
@@ -201,6 +218,35 @@ class Session:
                     break
         self._input_closed.set()
 
+    def _fail_startup(self, message: str) -> None:
+        if self.closed or self.startup_timed_out:
+            return
+        self.startup_timed_out = True
+        self.startup_ready = True
+        self.push({"event": "error", "message": message})
+        proc = self.proc
+        if proc is not None and proc.poll() is None:
+            with contextlib.suppress(OSError):
+                proc.kill()
+
+    async def _watch_startup(self, proc: subprocess.Popen) -> None:
+        while not self.closed and not self.startup_ready:
+            if proc.poll() is not None:
+                return
+            elapsed = time.monotonic() - self._startup_started
+            if not self.startup_output:
+                if elapsed >= STARTUP_IDLE_TIMEOUT:
+                    self._fail_startup(
+                        f"读取旅程超时：启动 {int(STARTUP_IDLE_TIMEOUT)} 秒内没有任何输出，已关闭本次会话。"
+                    )
+                    return
+            elif elapsed >= STARTUP_WORKING_TIMEOUT:
+                self._fail_startup(
+                    f"读取旅程超时：已等待 {int(STARTUP_WORKING_TIMEOUT)} 秒仍未完成，已关闭本次会话。"
+                )
+                return
+            await asyncio.sleep(0.1)
+
     async def _watch_process(self, proc: subprocess.Popen) -> None:
         while proc.poll() is None:
             await asyncio.sleep(0.05)
@@ -216,6 +262,9 @@ class Session:
         self.code = code
         self.push({"event": "closed", "code": code})
         self.closed = True
+        if self._startup_watch is not None:
+            self._startup_watch.cancel()
+            self._startup_watch = None
 
     @property
     def accepting(self) -> bool:

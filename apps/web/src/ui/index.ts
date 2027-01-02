@@ -4,6 +4,7 @@
  */
 export { motion, usePresence } from "./anim";
 export { curtain, CurtainHost } from "./curtain";
+export { LoadingProgress } from "./loading";
 export { AssetImage, AssetImageButton } from "./AssetImage";
 export { routeIcon, ScreenFocus } from "./assets";
 export { px, S } from "./px";
@@ -86,3 +87,5 @@ export { AssemblyRoster, AssemblyEditor } from "./assembly";
 export { Training } from "./commander/Training";
 export { ContactPortrait } from "./ContactPortrait";
 export { LeviathanConsole } from "./commander/leviathan";
+/* 报错界面底部的「尖塔反馈表」链接（showNotice / ErrorBoundary / 各屏内联错误共用）。 */
+export { FEEDBACK_LABEL, FEEDBACK_URL, FeedbackLink } from "./FeedbackLink";

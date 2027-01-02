@@ -201,7 +201,7 @@ def reconcile(s,ctx):
 
 def limit_reached(s,ctx,mid):
     cfg=ctx.slay_config
-    limit=int(cfg.get("tech_draw_limit",2 if cfg.get("difficulty_preset")==4 else 3))
+    limit=int(cfg.get("tech_draw_limit",2 if cfg.get("difficulty_preset") in (4,5) else 3))
     return sum(row.get("mid")==mid for row in rows(s,ctx).values()) >= limit
 
 def reserve(s,ctx,mid,loc,within_transaction=False):

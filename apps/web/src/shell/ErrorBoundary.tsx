@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { reportGap } from "../diag";
+import { FeedbackLink } from "../ui/FeedbackLink";
 
 const loadError = /dynamically imported module|module script failed|loading chunk|unable to preload css/i;
 
@@ -74,6 +75,9 @@ export class ErrorBoundary extends Component<
           </div>
           <p>{this.state.error.message}</p>
           <button type="button" onClick={() => location.reload()}>重新载入界面</button>
+          <div style={{ marginTop: "12px" }}>
+            <FeedbackLink />
+          </div>
           <details style={{ marginTop: 12 }}>
             <summary>错误详情</summary>
             <pre style={{ whiteSpace: "pre-wrap", margin: 0 }}>{String(this.state.error.stack ?? this.state.error)}</pre>

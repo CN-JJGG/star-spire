@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Caption } from "../../ui";
+import { LoadingProgress } from "../../ui";
 import { useSession } from "../../session/client";
 import { useJourneyMenu } from "../../shell/useJourneyMenu";
 import { useLatest } from "../../session/store";
@@ -53,8 +53,8 @@ export default function RouteScreen() {
   if (!frame) {
     return (
       <div data-screen="route" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "#06101a" }}>
-        {/* BridgeWindow.xaml.cs:58 —— 连接中的状态文案 */}
-        <Caption>正在连接本局群岛服务器…</Caption>
+        {/* BridgeWindow.xaml.cs:58 —— 连接中显示启动进度，阶段来自 session.py 的 loading 帧 */}
+        <LoadingProgress fallback="正在连接本局群岛服务器…" />
       </div>
     );
   }

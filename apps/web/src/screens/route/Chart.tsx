@@ -520,7 +520,7 @@ function DeveloperBattlePicker({
   send: (action: Action) => void;
   close: () => void;
 }) {
-  const { gameWindowed } = useDisplay();
+  const { gameDisplayMode } = useDisplay();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   /** Encounter.cs:15-20 —— Filter() 每筛一次就把 SelectedIndex 复位到 0，高亮行与发出去的那一行必须同一行 */
@@ -556,7 +556,7 @@ function DeveloperBattlePicker({
             const row = rows[selected] ?? rows[0];
             if (!row) return;
             close();
-            send({ action: "developer_play", mission: row.id, windowed: gameWindowed });
+            send({ action: "developer_play", mission: row.id, displayMode: gameDisplayMode });
           }}
         >
           开始试玩

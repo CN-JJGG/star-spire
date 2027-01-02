@@ -6,6 +6,13 @@ using System.Text.Json;
 
 namespace StarSpire.Host;
 
+/// <summary>报错界面底部的反馈表（与网页端 apps/web/src/ui/FeedbackLink.tsx 同一颗链接）。</summary>
+internal static class Feedback
+{
+    public const string Label = "尖塔反馈表";
+    public const string Url = "https://docs.qq.com/sheet/DR2VyT0dmdWZGY3FI?tab=BB08J2";
+}
+
 /// <summary>外壳入口：先起 `python -m slay_web`，等 /api/health 200 再开窗；关窗先等后端收尾。</summary>
 internal static class Program
 {
@@ -43,7 +50,8 @@ internal static class Program
         {
             LauncherServer.Log("fatal", error.ToString());
             if (hasOutput) Console.Error.WriteLine(error.Message);
-            else System.Windows.MessageBox.Show(error.Message, "星际尖塔");
+            // Win32 的 MessageBox 装不下可点的超链接：把反馈表按纯文本附在报错下面（其余报错界面是可点的链接）
+            else System.Windows.MessageBox.Show($"{error.Message}\n\n{Feedback.Label}：{Feedback.Url}", "星际尖塔");
             return 1;
         }
     }

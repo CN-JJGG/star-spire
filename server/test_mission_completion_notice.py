@@ -36,7 +36,7 @@ class MissionCompletionNoticeTest(unittest.IsolatedAsyncioTestCase):
                                 dependency_variant_for_mission=lambda *_: None)
         client = SimpleNamespace(slay=rules, DllDirectory=nullcontext, Bot=Mock(),
                                  Race=SimpleNamespace(Terran="terran"),
-                                 SC2World=SimpleNamespace(settings=SimpleNamespace(game_windowed_mode=True)),
+                                 SC2World=SimpleNamespace(settings=SimpleNamespace(game_display_mode="borderless", game_windowed_mode=True)),
                                  ArchipelagoBot=Mock(return_value=bot))
         host_game = AsyncMock(side_effect=ConnectionAlreadyClosed if disconnected else None)
         modules = {

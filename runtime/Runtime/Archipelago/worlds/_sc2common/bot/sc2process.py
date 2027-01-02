@@ -20,6 +20,17 @@ from .paths import Paths
 from .versions import VERSIONS
 
 
+_DISPLAY_MODES = {"windowed": 0, "borderless": 1, "fullscreen": 2}
+
+
+def _display_mode(value: Union[bool, int, str]) -> int:
+    if isinstance(value, bool):
+        return 2 if value else 0
+    if isinstance(value, int):
+        return value
+    return _DISPLAY_MODES[str(value).strip().lower()]
+
+
 class kill_switch:
     _to_kill: List[Any] = []
 
@@ -47,7 +58,7 @@ class SC2Process:
 
     :param host: hostname for the url the SCII application will listen to
     :param port: the websocket port the SCII application will listen to
-    :param fullscreen: whether to launch the SCII application in fullscreen or not, defaults to False
+    :param fullscreen: bool compatibility switch, or a display mode name ("windowed"/"borderless"/"fullscreen") / int 0-2, defaults to False
     :param resolution: (window width, window height) in pixels, defaults to (1024, 768)
     :param placement: (x, y) the distances of the SCII app's top left corner from the top left corner of the screen
                        e.g. (20, 30) is 20 to the right of the screen's left border, and 30 below the top border
@@ -61,7 +72,7 @@ class SC2Process:
         self,
         host: Optional[str] = None,
         port: Optional[int] = None,
-        fullscreen: bool = False,
+        fullscreen: Union[bool, int, str] = False,
         resolution: Optional[Union[List[int], Tuple[int, int]]] = None,
         placement: Optional[Union[List[int], Tuple[int, int]]] = None,
         render: bool = False,
@@ -73,8 +84,11 @@ class SC2Process:
         assert isinstance(port, int) or port is None
 
         self._render = render
-        self._arguments: Dict[str, str] = {"-displayMode": str(int(fullscreen))}
-        if not fullscreen:
+        # SC2 display modes: 0 = windowed, 1 = borderless fullscreen, 2 = exclusive fullscreen.
+        # `fullscreen` also accepts a mode name/int from the launcher (default: borderless).
+        display_mode = _display_mode(fullscreen)
+        self._arguments: Dict[str, str] = {"-displayMode": str(display_mode)}
+        if display_mode == 0:
             if resolution and len(resolution) == 2:
                 self._arguments["-windowwidth"] = str(resolution[0])
                 self._arguments["-windowheight"] = str(resolution[1])

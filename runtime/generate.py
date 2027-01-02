@@ -15,8 +15,8 @@ ACT_COUNTS = tuple(f"act_{kind}_{i}" for i in range(1, 5) for kind in ("mutation
 
 
 def presets():
-    return [dict(zip(("id", "name", *DIFFICULTY_FIELDS), row), tech_draw_limit=2 if row[0]=="Brutal" else 3,
-                 **dict(zip(TECH_PRICE_KEYS, BRUTAL_TECH_PRICES if row[0]=="Brutal" else TECH_PRICES)))
+    return [dict(zip(("id", "name", *DIFFICULTY_FIELDS), row), tech_draw_limit=2 if row[0] in ("Brutal","Nightmare") else 3,
+                 **dict(zip(TECH_PRICE_KEYS, BRUTAL_TECH_PRICES if row[0] in ("Brutal","Nightmare") else TECH_PRICES)))
             for row in PRESETS]
 
 
@@ -108,7 +108,7 @@ def generation_options(request):
     mode, index = request["mode"], request["preset"]
     nightmare = request.get("nightmare") is True
     if nightmare:
-        index = 4
+        index = 5
     options = difficulty_options(mode, index, None if nightmare else request.get("custom"))
     if nightmare:
         options["victory_credit_reward_multiplier"] = 0.8

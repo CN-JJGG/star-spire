@@ -87,36 +87,41 @@ class AbathurJourney(unittest.TestCase):
             self.addCleanup(security.reset_throttle)
             config = Path(tmp)/"Config"
             config.mkdir()
-            validate_new_commander("raynor")          # 雷诺始终可用
-            validate_new_commander(None)              # 标准模式没有指挥官
-            for commander in ("kerrigan", "artanis", "mengsk", "abathur", "dehaka", "stukov"):
+            # 主线前三位初始可用；标准模式没有指挥官
+            for commander in ("raynor", "kerrigan", "artanis", None):
+                with self.subTest(commander=commander):
+                    validate_new_commander(commander)
+            for commander in ("mengsk", "abathur", "dehaka", "stukov"):
                 with self.subTest(commander=commander), self.assertRaises(ValueError):
                     validate_new_commander(commander)
             # 旧版无签名的解锁文件一律无效
             for name in ("abathur_lab.json", "dehaka_lab_unlock.json", "stukov_lab_unlock.json",
-                         "kerrigan_code_unlock.json"):
+                         "mengsk_code_unlock.json"):
                 (config/name).write_text(json.dumps({"version": 1}), encoding="utf-8")
-            for commander in ("kerrigan", "abathur", "dehaka", "stukov"):
+            for commander in ("mengsk", "abathur", "dehaka", "stukov"):
                 with self.subTest(commander=commander), self.assertRaises(ValueError):
                     validate_new_commander(commander)
-            # 主线：上一位通关一周目才解锁下一位
+            # 蒙斯克：任意一位初始指挥官通关一周目都解锁。
+            for cleared in ("raynor", "kerrigan", "artanis"):
+                with self.subTest(cleared=cleared):
+                    (config/"commander_progression.json").write_text(
+                        json.dumps({"version": 1, "clears": {cleared: 1}}), encoding="utf-8")
+                    validate_new_commander("mengsk")
             (config/"commander_progression.json").write_text(
-                json.dumps({"version": 1, "clears": {"raynor": 1}}), encoding="utf-8")
-            validate_new_commander("kerrigan")
-            with self.assertRaises(ValueError):
-                validate_new_commander("artanis")
+                json.dumps({"version": 1, "clears": {"mengsk": 1, "nobody": 1}}), encoding="utf-8")
+            with self.assertRaises(ValueError) as caught:
+                validate_new_commander("mengsk")
+            self.assertIn("任意一位", str(caught.exception))
             # 损坏的通关记录不算数
             (config/"commander_progression.json").write_text("{oops", encoding="utf-8")
             with self.assertRaises(ValueError):
-                validate_new_commander("kerrigan")
+                validate_new_commander("mengsk")
             # 签名授权放行主线与实验版
-            for scope, commander in (("commander:artanis", "artanis"), ("experiment:abathur", "abathur"),
+            for scope, commander in (("commander:mengsk", "mengsk"), ("experiment:abathur", "abathur"),
                                      ("experiment:dehaka", "dehaka"), ("experiment:stukov", "stukov")):
                 with self.subTest(scope=scope):
                     security.write_grant(config, scope, security.issue_grant(TEST_PASSWORD, scope))
                     validate_new_commander(commander)
-            with self.assertRaises(ValueError):
-                validate_new_commander("mengsk")      # 没授权也没通关，仍然拦
 
     def test_all_deployable_models(self):
         models = set()

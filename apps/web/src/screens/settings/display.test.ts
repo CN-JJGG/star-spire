@@ -89,6 +89,32 @@ it("applyDisplay 把控件尺寸写进 --ss-control-scale，回到默认档写�
   expect(scaleVar()).toBe("1");
 });
 
+it("星际争霸显示模式默认全屏无边框，支持窗口化/全屏无边框/全屏并兼容旧布尔配置", () => {
+  expect(DEFAULT_DISPLAY.gameDisplayMode).toBe("borderless");
+  expect(readDisplay({}).gameDisplayMode).toBe("borderless");
+  expect(readDisplay({ game_display_mode: "windowed" }).gameDisplayMode).toBe("windowed");
+  expect(readDisplay({ game_display_mode: "borderless" }).gameDisplayMode).toBe("borderless");
+  expect(readDisplay({ game_display_mode: "fullscreen" }).gameDisplayMode).toBe("fullscreen");
+  expect(readDisplay({ game_fullscreen: true }).gameDisplayMode).toBe("borderless");
+  expect(readDisplay({ game_fullscreen: "true" }).gameDisplayMode).toBe("borderless");
+  expect(readDisplay({ game_fullscreen: false }).gameDisplayMode).toBe("windowed");
+  expect(readDisplay({ game_fullscreen: "false" }).gameDisplayMode).toBe("windowed");
+  expect(readDisplay({ game_windowed: true }).gameDisplayMode).toBe("windowed");
+  expect(readDisplay({ game_windowed: false }).gameDisplayMode).toBe("borderless");
+  // 新键优先于旧布尔键。
+  expect(readDisplay({ game_display_mode: "borderless", game_windowed: true, game_fullscreen: false }).gameDisplayMode).toBe("borderless");
+
+  const borderless = writeDisplay(DEFAULT_DISPLAY, { unknown_key: "保留" });
+  expect(borderless).toMatchObject({ game_display_mode: "borderless", game_fullscreen: true, game_windowed: false, unknown_key: "保留" });
+  expect(readDisplay(borderless).gameDisplayMode).toBe("borderless");
+  const full = writeDisplay({ ...DEFAULT_DISPLAY, gameDisplayMode: "fullscreen" }, { unknown_key: "保留" });
+  expect(full).toMatchObject({ game_display_mode: "fullscreen", game_fullscreen: true, game_windowed: false, unknown_key: "保留" });
+  expect(readDisplay(full).gameDisplayMode).toBe("fullscreen");
+  const windowed = writeDisplay({ ...DEFAULT_DISPLAY, gameDisplayMode: "windowed" }, { unknown_key: "保留" });
+  expect(windowed).toMatchObject({ game_display_mode: "windowed", game_fullscreen: false, game_windowed: true, unknown_key: "保留" });
+  expect(readDisplay(windowed).gameDisplayMode).toBe("windowed");
+});
+
 it("既有字段的解析不变：volume / bgm_volume 按 0-100 夹紧，fps 只认 RATES", () => {
   const value = readDisplay({ volume: "55", bgm_volume: 130, fps: 144, sound: false });
   expect(value.volume).toBe(55);

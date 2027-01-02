@@ -45,6 +45,26 @@ class DifficultyGenerationTest(unittest.TestCase):
         self.assertEqual(counts(0, "boss", True, *args, settings=settings), (5, 0))
         self.assertEqual(counts(0, "boss", True, *args, settings={**settings, "act_mutations_1": 6}), (9, 0))
 
+    def test_preset_factor_counts_are_halved_and_nightmare_matches_old_brutal(self):
+        ap = str(RUNTIME / "Runtime" / "Archipelago")
+        with patch.object(sys, "path", [ap, *sys.path]):
+            generator = runpy.run_path(str(RUNTIME / "generate.py"))
+        counts = generator["effect_counts"]
+        # 减半前各档每幕的固定因子数量（Casual/Easy/Standard 共用一条曲线）。
+        before = {0: (1, 2, 3, 7), 1: (1, 2, 3, 7), 2: (1, 2, 3, 7), 3: (2, 3, 4, 8), 4: (3, 4, 5, 9)}
+        for preset, old in before.items():
+            for act, count in enumerate(old):
+                with self.subTest(preset=preset, act=act):
+                    # 统一除以 2，四舍五入（(n+1)//2）。
+                    self.assertEqual(counts(act, "battle", False, 2, 2, preset)[0], (count + 1) // 2)
+        for act, count in enumerate(before[4]):
+            with self.subTest(nightmare=act):
+                self.assertEqual(counts(act, "battle", False, 2, 2, 5)[0], count)
+        # 祝福曲线不变；高危/Boss 的额外 +1/+3 仍叠加在减半后的数量上。
+        self.assertEqual(counts(0, "battle", False, 2, 2, 5), (3, 1))
+        self.assertEqual(counts(1, "battle", True, 2, 2, 5), (5, 0))
+        self.assertEqual(counts(2, "boss", True, 2, 2, 5), (8, 0))
+
 
 class DifficultyTransferTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -162,7 +182,7 @@ class DifficultyTransferTest(unittest.IsolatedAsyncioTestCase):
             [{key: value for key, value in PRESET.items() if key != "Mode"}],
             [{**PRESET, "Name": "标准"}],
             [{**PRESET, "Index": True}],
-            [{**PRESET, "Index": 5}],
+            [{**PRESET, "Index": 6}],
             [{**PRESET, "Mode": "adventure"}],
             [{**PRESET, "Data": {**PRESET["Data"], "starting_credits": 1.5}}],
             [{**PRESET, "Data": {**PRESET["Data"], "act_blessings_4": 21}}],
@@ -242,7 +262,7 @@ class DifficultyTransferTest(unittest.IsolatedAsyncioTestCase):
                 custom = await self.resolve_preset(mode, 4, builtin["data"])
                 self.assertEqual(builtin, custom)
                 if mode == "expedition":
-                    self.assertEqual(custom["values"]["act_mutations_1"], 3)
+                    self.assertEqual(custom["values"]["act_mutations_1"], 2)
                 else:
                     self.assertEqual(custom["values"]["minimum_mutators"], 0)
 

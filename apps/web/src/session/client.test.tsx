@@ -114,6 +114,23 @@ describe("SessionProvider", () => {
     expect(actions).toHaveBeenCalledTimes(1);
   });
 
+  it("启动失败时展示后端 error 帧的具体原因，而不是泛化的会话结束提示", async () => {
+    const error = { event: "error", seq: 0, message: "读取旅程超时：启动 60 秒内没有任何输出，已关闭本次会话。" } as const;
+    vi.spyOn(api, "frames").mockResolvedValueOnce({ next: 2, frames: [error, { event: "closed", code: -1, seq: 0 }] });
+    function NavigationProbe() {
+      const location = useLocation();
+      return <output>{location.pathname}</output>;
+    }
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={["/session/run-a/route"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <SessionProvider run="run-a"><FrameRouter /><NavigationProbe /></SessionProvider>
+      </MemoryRouter>,
+    ));
+    await vi.waitFor(() => expect(showNotice).toHaveBeenCalledWith(error.message, "无法读取旅程"));
+    expect(showNotice).not.toHaveBeenCalledWith("旅程会话已结束。", "星际尖塔");
+    expect(host.querySelector("output")?.textContent).toBe("/home");
+  });
+
   it("404 立即清除旧帧，新会话的同序号简报接管手动导航", async () => {
     vi.useFakeTimers();
     vi.mocked(openResumableSession).mockResolvedValueOnce({ sid: "old", port: 8770 }).mockResolvedValueOnce({ sid: "new", port: 8770 });

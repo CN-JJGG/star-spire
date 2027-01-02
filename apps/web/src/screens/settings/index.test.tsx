@@ -117,6 +117,31 @@ it("画面页可以选控件尺寸：应用后写回 control_scale 并套用全�
   expect(scaleVar()).toBe("1.5");
 });
 
+it("画面页的「星际争霸 II 显示模式」下拉提供窗口化/全屏无边框/全屏并写回", async () => {
+  await mount();
+  const row = [...host.querySelectorAll<HTMLElement>(".ss-hud-field")]
+    .find((field) => field.textContent?.includes("星际争霸 II 显示模式"));
+  if (!row) throw new Error("画面页里找不到「星际争霸 II 显示模式」行");
+  const trigger = row.querySelector<HTMLElement>('[role="combobox"]');
+  if (!trigger) throw new Error("找不到显示模式下拉");
+  expect(trigger.textContent).toContain("全屏无边框");
+
+  await act(async () => trigger.click());
+  const options = [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+  const labels = options.map((item) => item.textContent ?? "");
+  expect(labels.some((text) => text.includes("窗口化"))).toBe(true);
+  expect(labels.some((text) => text.includes("全屏无边框"))).toBe(true);
+  expect(labels.some((text) => text.trim() === "全屏" || text.endsWith("全屏"))).toBe(true);
+  const option = options.find((item) => item.textContent?.includes("窗口化"));
+  if (!option) throw new Error("找不到窗口化选项");
+  await act(async () => option.click());
+  expect(trigger.textContent).toContain("窗口化");
+
+  await act(async () => footerButton("应用").click());
+  await flush();
+  expect(saved.at(-1)).toMatchObject({ game_display_mode: "windowed", game_fullscreen: false, game_windowed: true });
+});
+
 it("应用失败时回滚到打开设置前的控件尺寸", async () => {
   await mount();
   await pickScale("超大 150%");

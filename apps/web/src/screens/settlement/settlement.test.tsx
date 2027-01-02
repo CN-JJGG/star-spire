@@ -83,6 +83,16 @@ it("settlement 帧弹出单关结算页，显示明细并可用「继续」关�
   expect(host.querySelector(".ss-settlement-layer")).toBeNull();
 });
 
+it("无奖励跳关的结算页显示「无奖励」而不是 +0 军费", async () => {
+  await mount();
+  await act(async () => {
+    frames.push({ ...settlement, reward: 0, played: false } as Frame);
+  });
+  const text = host.textContent ?? "";
+  expect(text).toContain("无奖励");
+  expect(text).not.toContain("+0 军费");
+});
+
 it("战后有待领取奖励时「继续」变成「领取奖励」，新结算帧会重新弹出", async () => {
   await mount();
   await act(async () => {

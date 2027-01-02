@@ -95,6 +95,11 @@ export interface RouteFrame extends FrameBase, SupportStatus {
    * 队列没清也能推进星图。
    */
   rewardsPending: number;
+  /**
+   * session.py report_snapshot() —— 上一场没打赢（失败或意外退出）的关卡 ID；
+   * 结算完、或重新开始本关后是 null。旧夹具可能没有这个键。
+   */
+  failedBattle?: number | null;
   floor: number;
   supplies: GearSlot[];
   relics: GearSlot[];
@@ -127,6 +132,17 @@ export interface ErrorFrame extends FrameBase {
   message: string;
 }
 
+/** 读取存档 / 启动会话进度；session.py 在启动各阶段推送，首帧星图到来即结束加载。 */
+export interface LoadingFrame extends FrameBase {
+  event: "loading";
+  stage: string;
+  /** 0–100；缺省时按不确定进度显示。 */
+  percent?: number;
+  /** 从会话启动开始已等待的秒数（发出该帧时）。 */
+  elapsed?: number;
+  detail?: string;
+}
+
 /**
  * 终局胜利（一周目通关）结算帧 —— session.py 的 finish_pending_victory() 在终局胜利落盘后发一次。
  * 前端据此切到通关结算画面；服务端据此记一次通关并解锁下一位指挥官。
@@ -145,7 +161,7 @@ export interface VictoryFrame extends FrameBase {
   credits: number;
   /** 从创建旅程到通关的秒数（创建时间读不到时为 0）。 */
   durationSeconds: number;
-  /** 开发者跳关（played=false）不算实际通关，服务端不会据此解锁。 */
+  /** 是否实际游玩（played=false 表示跳关/作弊跳过；同样计入通关解锁）。 */
   played: boolean;
 }
 
@@ -188,7 +204,7 @@ export interface SettlementFrame extends FrameBase {
   credits: number;
   /** 本周目已通关的战斗场数（含本关）。 */
   battles: number;
-  /** 开发者跳关（played=false）不算实际通关。 */
+  /** 是否实际游玩（played=false 表示跳关/作弊跳过；同样计入通关解锁）。 */
   played: boolean;
 }
 
@@ -440,6 +456,8 @@ export interface BriefingFrame extends FrameBase {
   world: string;
   /** developer_skip_battles 且该关在 frontier 上时才可跳过 */
   canSkip: boolean;
+  /** 本关上一场没打赢（失败或意外退出）：关卡界面提供「临阵退缩 / 溜了溜了」两个跳过按钮。 */
+  failed?: boolean;
   /** 无尽模式的楼层 token，非无尽为 -1 */
   floorToken: number;
   race: string;
@@ -929,6 +947,7 @@ export type Frame =
   | NoticeFrame
   | ConsoleFrame
   | ErrorFrame
+  | LoadingFrame
   | VictoryFrame
   | SettlementFrame
   | AcquiredFrame

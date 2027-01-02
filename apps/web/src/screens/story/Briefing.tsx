@@ -113,7 +113,7 @@ function BriefGroup({ title, rows, kind }: { title: string; rows: BriefRow[]; ki
 
 export function Briefing({ frame, commander, send }: { frame: BriefingFrame; commander: string; send: Sender }) {
   const [tab, setTab] = useState<TabKey>("任务情报");
-  const { gameWindowed: windowed, effects, fps } = useDisplay();
+  const { gameDisplayMode, effects, fps } = useDisplay();
   const [busy, setBusy] = useState(false);
   const pending = useRef<object | null>(null);
 
@@ -162,13 +162,21 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
       setBusy(false);
     });
   };
-  const start = () => submit({ action: "launch", mission: frame.mission, windowed });
+  const start = () => submit({ action: "launch", mission: frame.mission, displayMode: gameDisplayMode });
   const skip = () => {
     const floorToken = typeof frame.floorToken === "number" ? frame.floorToken : undefined;
     // 协议缺口：actions.ts 把 SkipBattle.floorToken 声明成 string，实现要 int
     // （session.py:649 → skip_battle 里 type(floor_token) is not int 直接拒绝）。按实现发 number。
     const action = { action: "skip_battle", mission: frame.mission, ...(floorToken === undefined ? {} : { floorToken }) } as unknown as Action;
     submit(action);
+  };
+  /**
+   * 战斗失败 / 意外退出后（session.py 的 failed_mission）写掉本关：直接结算，不必重开本关。
+   * reward=true 按完美胜利结算，false 只推进路线。两个按钮都在关卡界面（这份简报）上。
+   */
+  const retreat = (reward: boolean) => {
+    const floorToken = typeof frame.floorToken === "number" ? frame.floorToken : undefined;
+    submit({ action: "skip_failed_battle", mission: frame.mission, reward, ...(floorToken === undefined ? {} : { floorToken }) });
   };
 
   return (
@@ -238,6 +246,25 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
                   ))
                 : null}
             </div>
+            {frame.failed ? (
+              /* 战斗失败 / 意外退出：不用重开本关，直接写掉这一关。 */
+              <div className="bf-retreat">
+                <Button
+                  onClick={() => retreat(true)}
+                  disabled={busy}
+                  title="按完美胜利结算本关：交齐全部检查点与已接悬赏，发放对应奖励。"
+                >
+                  临阵退缩:跳过本关并获得全部奖励
+                </Button>
+                <Button
+                  onClick={() => retreat(false)}
+                  disabled={busy}
+                  title="跳过本关继续航行：不发放本关的胜利军费、检查点与悬赏奖励。"
+                >
+                  溜了溜了:跳过本关,但不获得奖励
+                </Button>
+              </div>
+            ) : null}
             <footer className="bf-bar" data-skip={frame.canSkip ? "true" : undefined}>
               {frame.canSkip ? (
                 <Button onClick={skip} disabled={busy} title="完美完成本关全部检查点、支线、挑战和已接悬赏。发放对应奖励，保留开发者跳关标记。">

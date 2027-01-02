@@ -1,15 +1,30 @@
 """Responsive mission preparation; SC2 and AP sockets stay on their original loop."""
 import asyncio
+import contextvars
 import logging
 import os
 import platform
 import re
 import shutil
 import sys
+import threading
 import time
 from pathlib import Path
 
 LOG=logging.getLogger('Starcraft2')
+_PREPARATION_CANCEL=contextvars.ContextVar('slay_preparation_cancel',default=None)
+
+
+def preparation_cancelled():
+    """Whether the file worker currently running in this context was cancelled."""
+    event=_PREPARATION_CANCEL.get()
+    return event is not None and event.is_set()
+
+
+def _raise_if_preparation_cancelled():
+    if preparation_cancelled():
+        from slay_mapcache import PreparationCancelled
+        raise PreparationCancelled('Mission preparation cancelled')
 
 # SC2 protocol/client state changes go through the bundled bot logger.
 BOT_LOGGER_NAME='worlds._sc2common.bot'
@@ -107,8 +122,9 @@ def windowed_retry_state(ctx,report):
     if not isinstance(mission,int) or isinstance(mission,bool):
         return False,lang('This failure did not record a mission to retry.',
                           '本次失败没有记录可重试的关卡。')
-    if report.get('launch_options',{}).get('-displayMode')!='1':
+    if report.get('launch_options',{}).get('-displayMode')=='0':
         # Already windowed: switching changes nothing, so offer nothing.
+        # '2' (exclusive fullscreen) and the legacy '1' can still be retried in a window.
         return False,lang('The last attempt already used windowed mode.',
                           '上一次启动已经是窗口模式。')
     return True,''
@@ -124,6 +140,7 @@ def enable_windowed_mode_and_replay(ctx,mission_id):
     from worlds.sc2 import client as c
     settings=getattr(c.SC2World,'settings',None)
     if settings is not None:
+        settings.game_display_mode='windowed'
         settings.game_windowed_mode=True
         try:
             # Reuse the settings' own persistence instead of a second file path.
@@ -360,6 +377,7 @@ def _configuration(base):
     return f'OS={system}; CPU={cpu}; logical CPUs={os.cpu_count()}; RAM={memory}; free disk={free} MiB; Python={platform.python_version()}/{64 if sys.maxsize>2**32 else 32}bit; SC2={base}'
 
 def prepare_files(s,physical,variant,budget=5,abathur_plan=None,progress=None):
+    _raise_if_preparation_cancelled()
     from worlds._sc2common.bot.paths import Paths
     from worlds._sc2common.bot import maps
     from slay_launch_api import bind_installation
@@ -367,15 +385,20 @@ def prepare_files(s,physical,variant,budget=5,abathur_plan=None,progress=None):
     LOG.info('Mission launch configuration: %s',_configuration(Paths.BASE))
     from slay_launch_api import validate_install, validate_map_install
     validate_install(Paths.BASE,Paths.EXECUTABLE,Paths.CWD)
+    _raise_if_preparation_cancelled()
     if progress:progress('准备运行时依赖变体')
     s.install_dependency_variant(variant,physical.id)
+    _raise_if_preparation_cancelled()
     from slay_mapcache import priced_mission_map, progress_sink
     if progress:progress('检查任务地图与装备定价')
-    with progress_sink(progress):
+    with progress_sink(progress, cancelled=preparation_cancelled):
+        _raise_if_preparation_cancelled()
         game_map = priced_mission_map(maps.get(physical.map_file), budget)
+    _raise_if_preparation_cancelled()
     if abathur_plan is not None:
         from slay_abathur import specimen_map
         game_map = specimen_map(game_map, abathur_plan)
+    _raise_if_preparation_cancelled()
     if progress:progress('校验任务地图与模组依赖')
     validate_map_install(game_map,Paths.BASE)
     game_map._slay_installation=installation
@@ -423,6 +446,8 @@ def cancel_preparation(ctx,token):
         return False
     ctx.slay_launch_cancel_token=None
     ctx.slay_cancelled_preparation=task
+    cancel=getattr(ctx,'slay_file_cancel',None)
+    if cancel is not None:cancel.set()
     task.cancel()
     return True
 
@@ -431,25 +456,48 @@ def files_pending(ctx):
     return job is not None and not job.done()
 
 async def _prepare_map(ctx,*args,progress=None):
-    """A file worker cannot be interrupted mid-write. Only the waiter may leave."""
-    if files_pending(ctx):
-        from slay_expedition import lang
-        raise RuntimeError(lang('Previous file preparation still pending. Retry shortly.',
-                                '上次启动的文件仍在写入，请稍后重试。'))
-    preparation=ctx.slay_file_preparation=asyncio.create_task(
-        asyncio.to_thread(prepare_files,*args,progress=progress))
+    """Cancel a previous worker at safe checkpoints, then prepare this attempt."""
+    previous=getattr(ctx,'slay_file_preparation',None)
+    if previous is not None and not previous.done():
+        # A cancelled worker normally aborts at its next safe checkpoint. Wait for
+        # it so two preparation workers never write the same game files at once.
+        try:
+            await asyncio.shield(previous)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            pass
+    cancel=threading.Event()
+    ctx.slay_file_cancel=cancel
+    token=_PREPARATION_CANCEL.set(cancel)
+    try:
+        preparation=ctx.slay_file_preparation=asyncio.create_task(
+            asyncio.to_thread(prepare_files,*args,progress=progress))
+    finally:
+        _PREPARATION_CANCEL.reset(token)
+    def finished(job):
+        if job.cancelled():return
+        error=job.exception()
+        if error is None:return
+        from slay_mapcache import PreparationCancelled
+        if not isinstance(error,PreparationCancelled):
+            LOG.warning('Cancelled mission file preparation failed: %s',error)
     try:
         return await asyncio.shield(preparation)
     except asyncio.CancelledError:
+        cancel.set()
         if getattr(ctx,'slay_cancelled_preparation',None) is not asyncio.current_task():
             await preparation
         else:
             # No hotkeys, battle receipts, or SC2 process exist yet. The worker
-            # only returns a map and has no continuation that could launch it.
-            def finished(job):
-                if not job.cancelled() and job.exception():
-                    LOG.warning('Cancelled mission file preparation failed: %s',job.exception())
+            # stops at its next safe checkpoint and never replaces files midway.
             preparation.add_done_callback(finished)
+        raise
+    except Exception:
+        if cancel.is_set():
+            # The worker reached a cancellation checkpoint before task.cancel()
+            # was delivered; report this as the user cancellation it was.
+            raise asyncio.CancelledError() from None
         raise
 
 def refresh_native_feature_snapshot(s,ctx,mission_id):
@@ -589,7 +637,7 @@ async def _launch_once(ctx,mission_id,transaction=None):
             with launch_scope(lambda text:stage(ctx,text),getattr(map_settings,'_slay_installation',None),getattr(map_settings,'path',None)) as startup:
                 lobby_race = c.Race.Zerg if (getattr(ctx, 'slay_config', None) or {}).get('commander_id') == 'dehaka' else c.Race.Terran
                 await _host_game(map_settings,[c.Bot(lobby_race,ai,name='Archipelago',
-                    fullscreen=not c.SC2World.settings.game_windowed_mode)],realtime=True)
+                    fullscreen=c.SC2World.settings.game_display_mode)],realtime=True)
         ai=ctx.last_bot or ai
         if ai.mission_completed:completed_notice()
     except asyncio.CancelledError:
@@ -671,7 +719,7 @@ async def _launch_once(ctx,mission_id,transaction=None):
             restore_job=asyncio.create_task(asyncio.to_thread(profile_session.finish))
             try:
                 restored,restore_interrupted=await _await_profile_task(restore_job)
-                LOG.info('AP hotkey profile collected/restored: %s',restored)
+                LOG.info('AP hotkey profile collected (game files kept): %s',restored)
                 ctx.slay_hotkey_recovery_pending=False
                 if restored.get('requires_review'):
                     ctx.gui_error(lang('Hotkey edits preserved separately','快捷键修改已分别保留'),
@@ -680,12 +728,12 @@ async def _launch_once(ctx,mission_id,transaction=None):
             except Exception as exc:
                 # A still-running SC2 process must keep its pending journal;
                 # the next launch recovers after the game has really exited.
-                LOG.exception('AP hotkey restoration deferred; journal retained for recovery')
+                LOG.exception('AP hotkey collection deferred; journal retained for recovery')
                 ctx.slay_hotkey_recovery_pending=True
                 ctx.slay_hotkey_recovery_error=str(exc)
-                ctx.gui_error(lang('Hotkeys awaiting recovery','快捷键等待恢复'),
-                    lang('Hotkey files and the recovery journal were retained. Exit SC2 completely and retry from this client. ',
-                         '快捷键文件和恢复日记已保留；请完全退出星际2后从本客户端重试。')+str(exc))
+                ctx.gui_error(lang('Hotkeys awaiting sync','快捷键等待同步'),
+                    lang('Game hotkey files were kept; the collection journal was retained. Exit SC2 completely and retry from this client. ',
+                         '游戏目录内的快捷键方案已保留；同步日记已保留，请完全退出星际2后从本客户端重试。')+str(exc))
             finally:ctx.slay_hotkey_cleanup_active=False
         await launcher_window_state(ctx,False)
         if cleanup_interrupted or restore_interrupted:raise asyncio.CancelledError()

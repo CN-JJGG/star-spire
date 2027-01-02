@@ -81,7 +81,10 @@
 }
 .ss-saves__facts dd { overflow-wrap: anywhere; }
 .ss-saves__message { padding: 0 13px; color: var(--mh-fg-muted); }
+/* 报错文案下方的「尖塔反馈表」链接：左边距跟 .ss-saves__message 对齐 */
+.ss-saves__feedback { margin: 0 13px; }
 .ss-saves__retry { padding: 8px 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ss-saves__retry .ss-feedback-link { align-self: center; }
 .ss-saves__actions { display: flex; gap: 10px; justify-content: flex-end; }
 /* 旅程管理：详情里的「重命名 / 导出 / 删除」与底栏靠左的导入入口 */
 .ss-saves__manage { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 13px 8px; }

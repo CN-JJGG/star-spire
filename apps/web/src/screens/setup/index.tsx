@@ -56,7 +56,7 @@ export default function SetupScreen() {
       window.removeEventListener("spire-dehaka-unlocked", unlock);
     };
   }, []);
-  /** 已通关一周目的指挥官（解锁链：雷诺 → 凯瑞甘 → 阿塔尼斯 → 蒙斯克）。 */
+  /** 已通关一周目的指挥官（解锁链：雷诺 / 凯瑞甘 / 阿塔尼斯初始可用 → 任意一位通关即可解锁蒙斯克）。 */
   /** 开发预览：?cleared=raynor,kerrigan 顶掉后端进度（出图用，不出现在生产构建）。 */
   const devCleared = import.meta.env.DEV ? new URLSearchParams(location.search).get("cleared") : null;
   const [cleared, setCleared] = useState<string[]>(() => (devCleared ? devCleared.split(",").filter(Boolean) : []));
@@ -77,7 +77,7 @@ export default function SetupScreen() {
       window.removeEventListener("spire-main-unlocked", refresh);
     };
   }, []);
-  /** 进度未知（接口失败）时将后续三位主线指挥官视为已解锁，避免前端单独拦截。 */
+  /** 进度未知（接口失败）时将主线指挥官视为已解锁，避免前端单独拦截（前三位本来就可用，只剩蒙斯克）。 */
   const gatingCleared = progressKnown ? cleared : ["kerrigan", "artanis", "mengsk"].map(id => "unlocked:" + id);
   const [stukovUnlocked, setStukovUnlocked] = useState(false);
   useEffect(() => {
@@ -115,7 +115,8 @@ export default function SetupScreen() {
   const modeIndex = MODES.findIndex((entry) => entry.id === mode);
   const [nightmareEnabled, setNightmare] = useState(false);
   const nightmare = mode === "expedition" && nightmareEnabled;
-  const effectivePreset = nightmare ? entries.findIndex((e) => !e.custom && e.index === 4) : presetIndex;
+  /** 七咒之梦魇锁定在梦魇档（PRESETS[5]，因子数量与减半前的残酷档持平）。 */
+  const effectivePreset = nightmare ? entries.findIndex((e) => !e.custom && e.index === 5) : presetIndex;
   const current = entries[effectivePreset] ?? entries[0];
   const form: JourneyForm = { name: state.name, seed: state.seed, mode, preset: effectivePreset, player: state.player, avatar: state.avatar, customs: state.customs };
   /** 右上角显示的名字：玩家名优先，留空则用当前指挥官的名字（后端拿的是同一个值）。 */

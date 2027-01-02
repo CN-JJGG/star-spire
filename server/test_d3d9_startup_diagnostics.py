@@ -289,6 +289,12 @@ class WindowedRetryTest(unittest.TestCase):
                   "diagnosis": "d3d9_device_lost"}
         self.assertEqual(slay_launch.windowed_retry_state(ctx, report), (True, ""))
 
+    def test_button_is_offered_for_exclusive_fullscreen_device_loss(self):
+        ctx = self.ctx()
+        report = {"mission": 7, "launch_options": {"-displayMode": "2"},
+                  "diagnosis": "d3d9_device_lost"}
+        self.assertEqual(slay_launch.windowed_retry_state(ctx, report), (True, ""))
+
     def test_no_button_when_the_attempt_was_already_windowed(self):
         ctx = self.ctx()
         report = {"mission": 7, "launch_options": {"-displayMode": "0"},
@@ -306,7 +312,7 @@ class WindowedRetryTest(unittest.TestCase):
 
     def retry(self, ctx, mission=7):
         """Call the helper without importing the real AP client (ModuleUpdate)."""
-        settings = SimpleNamespace(game_windowed_mode=False, save=Mock())
+        settings = SimpleNamespace(game_display_mode="borderless", game_windowed_mode=False, save=Mock())
         world = SimpleNamespace(settings=settings)
         fake = ModuleType("worlds.sc2.client")
         fake.SC2World = world
@@ -322,6 +328,7 @@ class WindowedRetryTest(unittest.TestCase):
         self.assertTrue(accepted)
         self.assertEqual(reason, "")
         self.assertTrue(settings.game_windowed_mode)
+        self.assertEqual(settings.game_display_mode, "windowed")
         settings.save.assert_called_once()
         ctx.play_mission.assert_called_once_with(7)
 

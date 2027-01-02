@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DifficultyDraft, DifficultyImport } from "../../protocol/difficulties";
 import { ApiError, api } from "../../session/http";
-import { HudButton, HudField, HudInput, HudSelect, HudSwitch, type HudOption } from "../../ui";
+import { FeedbackLink, HudButton, HudField, HudInput, HudSelect, HudSwitch, type HudOption } from "../../ui";
 import { DIFFICULTIES, difficultyLabel, type CustomPreset, type DifficultyEntry, type ModeId } from "./journey";
 
 const ECONOMY = [
@@ -193,6 +193,7 @@ export function CustomDifficultyPanel({
         {!draft && !status?.error && <p role="status">正在读取预设…</p>}
       </div>
       {status && <div className="ss-setup-custom__status" data-error={status.error || undefined} role="status">{status.text}</div>}
+      {status?.error && <FeedbackLink />}
       <div className="ss-setup-custom__actions">
         {conflict && <HudButton type="button" tone="action" block={false} disabled={pending} onClick={() => void importFile(conflict, true)}>覆盖同名预设</HudButton>}
         <HudButton type="submit" tone="hero" block={false} disabled={!draft || pending}>保存预设</HudButton>

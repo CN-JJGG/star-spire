@@ -15,18 +15,32 @@ from contextlib import contextmanager
 from functools import lru_cache
 
 _ACTIVE_PROGRESS = None
+_ACTIVE_CANCEL = None
+
+
+class PreparationCancelled(Exception):
+    """The user cancelled mission preparation; no target file was replaced."""
 
 
 @contextmanager
-def progress_sink(progress):
+def progress_sink(progress, cancelled=None):
     """Route compile progress to the current launch without changing compile logic."""
-    global _ACTIVE_PROGRESS
+    global _ACTIVE_PROGRESS, _ACTIVE_CANCEL
     previous = _ACTIVE_PROGRESS
+    previous_cancel = _ACTIVE_CANCEL
     _ACTIVE_PROGRESS = progress
+    _ACTIVE_CANCEL = cancelled
     try:
         yield
     finally:
         _ACTIVE_PROGRESS = previous
+        _ACTIVE_CANCEL = previous_cancel
+
+
+def _check_cancel():
+    callback = _ACTIVE_CANCEL
+    if callback is not None and callback():
+        raise PreparationCancelled('Mission preparation cancelled')
 
 
 def _notify_progress(message):
@@ -65,6 +79,7 @@ def _equipment_prices(data, percent):
 
 def priced_mission_map(game_map, budget):
     """Keep the exact budget variant available for native save and restart."""
+    _check_cancel()
     from worlds._sc2common.bot.maps import Map
     percent = _BUDGET_PERCENT.get(budget)
     if percent is None:
@@ -82,7 +97,9 @@ def priced_mission_map(game_map, budget):
             original_map.seek(0)
             with staged_map.open("wb") as output:
                 shutil.copyfileobj(original_map, output)
+            _check_cancel()
             _write_equipment_prices(staged_map, percent)
+            _check_cancel()
             try:
                 # Never replace a published map that a native save may already reference.
                 os.link(staged_map, target)
@@ -1352,17 +1369,22 @@ def _void_wave_production(text, map_id, *, companion=False):
     return text
 
 def compiled_map(source, maps_root):
+    _check_cancel()
     source, maps_root = Path(source).resolve(), Path(maps_root).resolve()
-    assert source.is_relative_to(maps_root / 'ArchipelagoCampaign')
-    relative = source.relative_to(maps_root / 'ArchipelagoCampaign')
+    if not source.is_relative_to(maps_root):
+        raise ValueError(f'Map source is outside the SC2 Maps directory: {source}')
+    campaign = maps_root / 'ArchipelagoCampaign'
+    relative = source.relative_to(campaign) if source.is_relative_to(campaign) else source.relative_to(maps_root)
     target = maps_root / 'SlayZhCNRuntime' / relative
     assert target.is_relative_to(maps_root / 'SlayZhCNRuntime')
     mods = maps_root.parent / 'Mods'
     candidates = [mod for mod in sorted(mods.glob('Archipelago*.SC2Mod')) if mod.is_dir()]
     _notify_progress(f'准备地图 {source.name}：需要编译 {len(candidates)} 个模组')
     for index, mod in enumerate(candidates, 1):
+        _check_cancel()
         _notify_progress(f'模组 {index}/{len(candidates)} {mod.name}')
         _compiled_document(mod, mods / 'SlayZhCNRuntime' / mod.name)
+    _check_cancel()
     _notify_progress(f'地图 {source.name}')
     return _compiled_document(source, target)
 
@@ -2824,8 +2846,10 @@ def _source_signature(source):
     signature = {}
     directories = [source]
     while directories:
+        _check_cancel()
         with os.scandir(directories.pop()) as entries:
             for entry in entries:
+                _check_cancel()
                 if entry.is_dir(follow_symlinks=False):
                     if not entry.is_symlink() and not (hasattr(entry, 'is_junction') and entry.is_junction()):
                         directories.append(entry.path)
@@ -4154,6 +4178,20 @@ def _file_digest(path):
     return digest.digest()
 
 
+_EMPTY_DIGEST = hashlib.sha256(b'').digest()
+
+
+def _source_digest(path):
+    """Digest one source member without opening a file that is not on disk.
+
+    An unpacked map ships no catalog of its own for some members: the merged
+    UnitData.xml is synthesized while packaging. Such a member has empty source
+    content, so it hashes like empty content instead of raising.
+    """
+    path = Path(path)
+    return _file_digest(path) if path.is_file() else _EMPTY_DIGEST
+
+
 def _archive_digest(lib, archive, name):
     handle = C.c_void_p()
     if not lib.SFileOpenFileEx(archive, _member_name(name), 0, C.byref(handle)):
@@ -4356,6 +4394,7 @@ def _worker_merge_catalog(data, fixes, original):
 
 
 def _compiled_document(source, target, *, clean=False):
+    _check_cancel()
     source, target = Path(source), Path(target)
     from slay_zerg_research import CATALOG_LIMITS, limit_catalog
     files, signature = _source_signature(source)
@@ -4406,11 +4445,13 @@ def _compiled_document(source, target, *, clean=False):
         prepared = {}
         expected = {}
         def prepare(names):
+            _check_cancel()
             dialogue = {}
             if source.suffix.lower() == '.sc2map':
                 import slay_campaign_dialogue
                 dialogue = slay_campaign_dialogue.prepare(source, set(names) - prepared.keys(), work)
             for name in names:
+                _check_cancel()
                 if name in prepared:
                     continue
                 local_source = dialogue.get(name, members[name])
@@ -4823,7 +4864,7 @@ def _compiled_document(source, target, *, clean=False):
                     local_source = work / ('autocast-' + str(len(prepared)) + '.xml')
                     local_source.write_bytes(data)
                 prepared[name] = local_source
-                expected[name] = _file_digest(local_source)
+                expected[name] = _source_digest(local_source)
         def open_archive(path, flags=0):
             handle = C.c_void_p()
             if not lib.SFileOpenArchive(str(path), 0, flags, C.byref(handle)):
@@ -4856,6 +4897,7 @@ def _compiled_document(source, target, *, clean=False):
                     if lib.SFileHasFile(handle, _member_name(name)) and not lib.SFileRemoveFile(handle, _member_name(name), 0):
                         raise OSError('Cannot remove runtime member: ' + name)
                 for name in sorted(names):
+                    _check_cancel()
                     # Store media directly on the cold mod build. Recompressing thousands
                     # of textures and sounds blocks SC2 startup for minutes on Windows.
                     store = store_media and name.lower().endswith(('.dds', '.ogg', '.m3', '.m3a', '.wav'))
@@ -4875,6 +4917,7 @@ def _compiled_document(source, target, *, clean=False):
             finally:
                 close_archive(handle)
         prepare(changed)
+        _check_cancel()
         if incremental:
             try:
                 handle = open_archive(target, 0x100)
@@ -4891,15 +4934,36 @@ def _compiled_document(source, target, *, clean=False):
         if not incremental:
             prepare(members)
             update(False, members)
+        _check_cancel()
         current = _source_signature(source)[1]
         if current != signature:
             raise OSError('Component source changed during runtime packaging: ' + str(source))
         staged_manifest = work / 'source.json'
         staged_manifest.write_text(json.dumps(signature, ensure_ascii=False), encoding='utf-8')
+        _check_cancel()
         if stage.is_file():
             os.replace(stage, target)
         os.replace(staged_manifest, manifest)
     return target
+
+def _walk_map_sources(top, wanted):
+    for folder, directories, _ in os.walk(top, followlinks=True):
+        for directory in directories:
+            if directory.casefold() == wanted:
+                return Path(folder) / directory
+        directories[:] = [d for d in directories if not d.casefold().endswith('.sc2map')]
+    return None
+
+
+def _find_source_map(maps_root, wanted):
+    root = Path(maps_root)
+    campaign = root / 'ArchipelagoCampaign'
+    if campaign.is_dir():
+        found = _walk_map_sources(campaign, wanted)
+        if found is not None:
+            return found
+    return _walk_map_sources(root, wanted)
+
 
 def install():
     from worlds._sc2common.bot import maps
@@ -4907,10 +4971,8 @@ def install():
     original = maps.get
     def get(name):
         wanted = (name + '.SC2Map').casefold()
-        for folder, directories, _ in os.walk(Paths.MAPS / 'ArchipelagoCampaign'):
-            for directory in directories:
-                if directory.casefold() == wanted:
-                    return maps.Map(compiled_map(Path(folder) / directory, Paths.MAPS))
-            directories[:] = [d for d in directories if not d.lower().endswith('.sc2map')]
+        source = _find_source_map(Paths.MAPS, wanted)
+        if source is not None:
+            return maps.Map(compiled_map(source, Paths.MAPS))
         return original(name)
     maps.get = get

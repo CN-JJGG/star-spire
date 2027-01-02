@@ -12,14 +12,14 @@ def catalog(nova_campaign=True):
     from worlds.sc2.mission_tables import SC2Campaign, SC2Mission, nova_playable
     from slay_launch_api import bind_installation
     from slay_zhcn import tr
-    root = Path(bind_installation()["base"]) / "Maps" / "ArchipelagoCampaign"
+    root = Path(bind_installation()["maps"])
     installed = set()
-    for _, dirs, files in os.walk(root):
-        installed.update(Path(n).stem.lower() for n in dirs + files if n.lower().endswith(".sc2map"))
-        dirs[:] = [n for n in dirs if not n.lower().endswith(".sc2map")]
+    for _, dirs, files in os.walk(root, followlinks=True):
+        installed.update(Path(n).stem.casefold() for n in dirs + files if n.casefold().endswith(".sc2map"))
+        dirs[:] = [n for n in dirs if not n.casefold().endswith(".sc2map")]
     rows, nova = [], []
     for mission in SC2Mission:
-        if mission.map_file.lower() not in installed or not nova_playable(mission, nova_campaign):
+        if mission.map_file.casefold() not in installed or not nova_playable(mission, nova_campaign):
             continue
         title = tr(mission.get_short_name())
         race = tr(mission.race.name.title())
@@ -31,7 +31,7 @@ def catalog(nova_campaign=True):
     return sorted(nova, key=lambda row: row["title"]) + rows
 
 
-async def play_copy(run, ctx, mid, windowed, emit, physical_id=None):
+async def play_copy(run, ctx, mid, display_mode, emit, physical_id=None):
     # The game client writes run state during a battle. Give it a private server
     # and a private save directory, including when replaying a completed node.
     with tempfile.TemporaryDirectory(prefix="sc2-free-select-") as folder:
@@ -39,7 +39,7 @@ async def play_copy(run, ctx, mid, windowed, emit, physical_id=None):
         for name in ("manifest.json", "run.json", "seed.zip"):
             shutil.copyfile(run/name, temp/name)
         (temp/"slay_state.json").write_text(json.dumps(ctx.slay_state), encoding="utf-8")
-        request = dict(mission=mid, physical=physical_id, windowed=windowed,
+        request = dict(mission=mid, physical=physical_id, display_mode=display_mode,
                        checked=list(ctx.checked_locations), items=list(ctx.items_received))
         (temp/"practice.json").write_text(json.dumps(request), encoding="utf-8")
         proc = await asyncio.create_subprocess_exec(sys.executable, "-X", "utf8", str(Path(sys.argv[0]).resolve()),
@@ -138,7 +138,8 @@ async def play_local(ctx, rules, request, emit):
         else:
             show_notice(title,message)
     ctx.gui_error = practice_notice
-    SC2World.settings.game_windowed_mode = request["windowed"]
+    SC2World.settings.game_display_mode = request["display_mode"]
+    SC2World.settings.game_windowed_mode = request["display_mode"] == "windowed"
     ctx.sc2_run_task = asyncio.create_task(starcraft_launch(ctx, mid))
     stop = asyncio.create_task(asyncio.to_thread(sys.stdin.readline))
     try:

@@ -109,28 +109,109 @@ def pending(rules, ctx):
     return rules.state(ctx).get("rooms", {}).get(KEY)
 
 
-def prepare_perfect(rules, ctx, mid, floor_token):
-    """Commit the actual route and freeze the full registered mission, never another floor."""
+def recover_interrupted_battle(rules, ctx):
+    """A loaded journey is never in a battle; an unfinished committed node is a failed attempt.
+
+    `chosen` keeps the last committed battle node, while ``ctx.slay_battle_failed``
+    was process-local and vanished on restart. Restore it from durable state so the
+    level stays skippable and does not hold the facility/shop lock forever.
+    """
+    if not rules.enabled(ctx) or not rules.state_ready(ctx):
+        return None
+    if pending(rules, ctx) is not None:
+        return None
+    task = getattr(ctx, "sc2_run_task", None)
+    if task is not None and not task.done():
+        return None
+    path = rules.chosen_path(ctx)
+    if not path:
+        return None
+    mid = int(path[-1])
+    if ctx.is_mission_completed(mid):
+        return None
+    if ((rules.node(ctx, mid) or {}).get("room_type") or "battle") != "battle":
+        return None
+    if mid not in rules.current_frontier(ctx):
+        return None
+    ctx.slay_battle_failed = mid
+    return mid
+
+
+def failed_mission(rules, ctx):
+    """The level whose last attempt ended without a victory, while it stays skippable.
+
+    `ctx.slay_battle_failed` is written by the desktop session when a launch returns
+    (defeat, an unexpected SC2 exit, or a launch error), and restored from durable
+    state when a saved journey is loaded. Settling or replaying the level clears it,
+    so the route stays the single source of truth.
+    """
+    mid = getattr(ctx, "slay_battle_failed", None)
+    if type(mid) is not int or pending(rules, ctx) is not None or ctx.is_mission_completed(mid):
+        return None
+    if (mid not in ctx.mission_id_to_location_ids or mid not in rules.current_frontier(ctx)
+            or ((rules.node(ctx, mid) or {}).get("room_type") or "battle") != "battle"
+            or not rules.can_launch(ctx, mid)):
+        return None
+    return mid
+
+
+def skip_target(rules, ctx, mid, floor_token):
+    """Shared precondition for writing a battle off without playing it."""
     floor = rules.state(ctx).get("endless", {}).get("floor", -1)
-    if (not (ctx.slay_config.get("developer_skip_battles") is True or rules.state(ctx).get("auto_victory_next"))
-            or type(mid) is not int or type(floor_token) is not int or floor_token != floor
+    if (type(mid) is not int or type(floor_token) is not int or floor_token != floor
             or pending(rules, ctx) is not None
             or (ctx.sc2_run_task is not None and not ctx.sc2_run_task.done())
             or mid not in ctx.mission_id_to_location_ids or mid not in rules.current_frontier(ctx)
             or ((rules.node(ctx, mid) or {}).get("room_type") or "battle") != "battle"
             or not rules.can_launch(ctx, mid)):
-        return "当前无法跳过这场战斗。"
+        return None, "当前无法跳过这场战斗。"
     if ctx.slot is None or not ctx.server or not ctx.server.socket.open:
-        return "旅程尚未连接，请在连接恢复后重试。"
+        return None, "旅程尚未连接，请在连接恢复后重试。"
     from worlds.sc2.client import get_location_id
     locations = set(ctx.locations_for_mission_id(mid)) & set(ctx.server_locations)
     if get_location_id(mid, 0) not in locations:
-        return "本关的检查点尚未同步，请在连接恢复后重试。"
+        return None, "本关的检查点尚未同步，请在连接恢复后重试。"
+    return (floor, locations), ""
+
+
+def commit_skip(rules, ctx, mid, floor, locations, *, perfect):
+    """Freeze the mission as written off. `perfect` pays every checkpoint and bounty."""
     if not rules.commit_mission(ctx, mid):
         return "路线已变化，请重新选择关卡。"
     prepare(rules, ctx, mid, floor, locations, is_goal(rules, ctx, mid, locations),
-            played=False, developer_victory=True)
+            played=False, developer_victory=perfect, rewarded=perfect)
     return ""
+
+
+def prepare_perfect(rules, ctx, mid, floor_token):
+    """Commit the actual route and freeze the full registered mission, never another floor."""
+    if not (ctx.slay_config.get("developer_skip_battles") is True or rules.state(ctx).get("auto_victory_next")):
+        return "当前无法跳过这场战斗。"
+    target, message = skip_target(rules, ctx, mid, floor_token)
+    if target is None:
+        return message
+    floor, locations = target
+    return commit_skip(rules, ctx, mid, floor, locations, perfect=True)
+
+
+def prepare_retreat(rules, ctx, mid, floor_token, *, reward):
+    """Write off a battle that ended without a victory.
+
+    `reward=True` settles it as a perfect victory (every registered checkpoint and
+    accepted bounty, exactly like the /victory command). `reward=False` only checks
+    the victory location the route needs to advance and pays nothing for the level.
+    """
+    if failed_mission(rules, ctx) != mid:
+        return "当前没有需要放弃的关卡。"
+    target, message = skip_target(rules, ctx, mid, floor_token)
+    if target is None:
+        return message
+    floor, locations = target
+    if not reward:
+        # Advancing the route needs the victory check and nothing else.
+        from worlds.sc2.client import get_location_id
+        locations = {get_location_id(mid, 0)}
+    return commit_skip(rules, ctx, mid, floor, locations, perfect=reward)
 
 
 async def submit_perfect(rules, ctx):
@@ -142,10 +223,14 @@ async def submit_perfect(rules, ctx):
     return await settle(rules, ctx, acknowledged)
 
 
-def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=True, developer_victory=False):
+def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=True, developer_victory=False,
+            rewarded=True):
     from slay_expedition import transaction
     row = dict(mid=mid, floor=floor, locations=sorted(set(locations) & set(ctx.server_locations)),
                goal=goal, played=played)
+    if not rewarded:
+        # Written off without pay: the level's credits and checkpoint rewards stay unclaimed.
+        row["rewarded"] = False
     old = pending(rules, ctx)
     if old is not None:
         if (old['mid'], old['floor']) != (mid, floor):
@@ -175,7 +260,9 @@ def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=Tru
     if played and bounty.enabled(ctx):
         row["bounty_checks"] = bounty.freeze_bounties(rules, ctx, row, attempt)
     with attempt.scope(rules, ctx):
-        reserve(rules, ctx, mid, set(row["locations"]) - attempt.locations)
+        if rewarded:
+            # A written-off level reserves nothing, so no checkpoint reward is granted.
+            reserve(rules, ctx, mid, set(row["locations"]) - attempt.locations)
     row["before"] = {k: v for k, v in attempt.base.items() if v != attempt.local.get(k, ABSENT)}
     row["after"] = {k: v for k, v in attempt.local.items() if v != attempt.base.get(k, ABSENT)}
 
@@ -231,12 +318,36 @@ async def settle(rules, ctx, confirm):
         if row.get("bounty_checks"):
             import slay_raynor_bounty as bounty
             bounty.state(rules, ctx)["victory_checks"] = row["bounty_checks"]
+        if row.get("rewarded") is False:
+            # Completing the node is what pays its credit_reward. Take it back in the
+            # same write, so the written-off level costs the player nothing but a level.
+            rooms = state.setdefault("rooms", {})
+            payout = int((rules.node(ctx, row["mid"]) or {}).get("credit_reward", 0) or 0)
+            if payout:
+                rooms["credit_bonus"] = int(rooms.get("credit_bonus", 0)) - payout
+            # No battle supplies, samples or relic payouts for a written-off level.
+            ledger = state.setdefault("rooms", {}).setdefault("expedition", {}).setdefault(
+                "battle_supplies", {"claimed": [], "offers": {}})
+            skipped = ledger.setdefault("rewardless", [])
+            if str(row["mid"]) not in skipped:
+                skipped.append(str(row["mid"]))
         record_victory(rules, ctx, row['mid'], row['floor'], played=row['played'],
-                       developer_victory=row.get("developer_victory") is True)
+                       developer_victory=row.get("developer_victory") is True,
+                       rewarded=row.get("rewarded") is not False)
         if rules.endless_mode(ctx):
             if not rules.complete_endless_mission(ctx, row['mid'], row['floor']):
                 raise ValueError("Pending victory does not match the current floor")
         rules.state(ctx)["rooms"].pop(KEY)
+        if not rules.endless_mode(ctx):
+            # Durable node completion: the next layer opens from local state
+            # even before/without AP checked-location synchronization.
+            completed = rules.state(ctx)["rooms"].setdefault("completed", [])
+            if str(row['mid']) not in completed:
+                completed.append(str(row['mid']))
+        if row['goal']:
+            # Durable completion marker: a settled final battle counts as a clear
+            # even when it was skipped (played=False) or its victory frame was missed.
+            rules.state(ctx)["rooms"]["journey_cleared"] = True
         # Credits and the new act become visible only when the pending row is gone.
         invalidate(ctx)
         if row.get("perfect") and row.get("bounty_checks"):

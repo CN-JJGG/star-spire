@@ -334,6 +334,15 @@
 .bf-bar .ck-btn {
   min-height: 46px;
 }
+/* 战斗失败 / 意外退出后的两个跳过钮：并排一条，和底栏同一套按钮高度 */
+.bf-retreat {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 12px;
+}
+.bf-retreat .ck-btn {
+  min-height: 46px;
+}
 /* 右上角的关闭叉：就是「返回航线」，按钮控件钉在整张卡的角上，不占底部一行 */
 .bf-close {
   position: absolute;

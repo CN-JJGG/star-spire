@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HudButton, HudInput, HudPanel, HudProvider } from "./hud";
 import { AssetImage } from "./AssetImage";
+import { FeedbackLink } from "./FeedbackLink";
 import { WebViewHost, type WebViewHostHandle } from "../stage3d/WebViewHost";
 import { abathurStageAssets } from "../stage3d/prefetch";
 import { useDisplay } from "../screens/settings/display";
@@ -153,6 +154,7 @@ export function AssemblyRoster({plans,capacity,locked,onExit,save,workshop}: {
     {remove&&<div className="ab-exit" role="alertdialog" aria-modal="true"><HudPanel>
       <h2>{Number(remove)<2?"恢复默认配装":"删除方案"}「{plans[remove]?.name}」？</h2>
       {warning&&<p>{warning}</p>}
+      {warning&&<FeedbackLink/>}
       <nav><HudButton autoFocus disabled={busy} onClick={()=>setRemove(undefined)}>取消</HudButton><HudButton disabled={busy} tone="danger" onClick={discard}>确认</HudButton></nav>
     </HudPanel></div>}
   </HudProvider>;

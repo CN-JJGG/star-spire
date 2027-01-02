@@ -29,7 +29,7 @@ export default function SettlementScreen({
     { label: "位置", value: place || "—" },
     { label: "战斗类型", value: kind, tone: frame.boss ? "danger" : frame.risk ? "warn" : "info" },
     { label: "战斗结果", value: "胜利", tone: "ok" },
-    { label: "关卡奖励", value: `+${frame.reward} 军费`, tone: "accent" },
+    { label: "关卡奖励", value: frame.reward > 0 ? `+${frame.reward} 军费` : "无奖励", tone: frame.reward > 0 ? "accent" : "info" },
     { label: "当前军费", value: String(frame.credits) },
     { label: "累计胜场", value: `${frame.battles} 场` },
   ];

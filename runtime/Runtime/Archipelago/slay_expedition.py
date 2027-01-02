@@ -269,13 +269,18 @@ def enabled(ctx):
     return getattr(ctx, 'slay_config', {}).get('game_mode') == MODE
 
 
+# Fixed mutations per act for each built-in difficulty preset; the index matches
+# slay_run_options.PRESETS (difficulty_preset). The five older tiers were halved
+# (rounded half up: (n+1)//2); Nightmare keeps the pre-halving Brutal counts.
+PRESET_MUTATIONS=((1,1,2,4),(1,1,2,4),(1,1,2,4),(1,2,2,4),(2,2,3,5),(3,4,5,9))
+
 def effect_counts(act,kind,risk,base_mut=1,base_bless=1,preset=2,mutation_multiplier=1,blessing_multiplier=1,*,settings=None):
     if preset is None:
         mutation=max(0,int((base_mut+(0,1,2,4)[act])*float(mutation_multiplier)+.5))+(2 if act==3 else 0)
         blessing=max(0,int(max(0,base_bless-act)*float(blessing_multiplier)+.5)) if act<2 else 0
     else:
-        p=max(0,min(4,int(preset)))
-        mutation=(1,2,3,7)[act]+max(0,p-2)
+        p=max(0,min(len(PRESET_MUTATIONS)-1,int(preset)))
+        mutation=PRESET_MUTATIONS[p][act]
         blessing=((2,1,0,0) if p<2 else (1,0,0,0))[act]
     custom_mutation = None
     if settings and settings.get('custom_act_counts'):

@@ -9,8 +9,36 @@
         TextOptions.TextFormattingMode="Display">
     <Grid x:Name="Root">
         <wv2:WebView2 x:Name="Browser" />
-        <TextBlock x:Name="Splash" Text="正在连接本局群岛服务器…" Foreground="#FFD8D2C4"
-                   FontFamily="Microsoft YaHei UI" FontSize="13.5"
-                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock x:Name="Splash" Text="正在连接本局群岛服务器…" Foreground="#FFD8D2C4"
+                       FontFamily="Microsoft YaHei UI" FontSize="13.5"
+                       HorizontalAlignment="Center" IsHitTestVisible="False" />
+            <!-- 报错提示下面的「尖塔反馈表」：和网页端各报错界面同一颗链接（ui/FeedbackLink.tsx），
+                 只在 ShowSplash 报错时出现（正常启动的那句「正在连接…」不挂）。 -->
+            <TextBlock x:Name="SplashFeedback" Visibility="Collapsed"
+                       FontFamily="Microsoft YaHei UI" FontSize="20" FontWeight="ExtraBold"
+                       Foreground="#FFFF2D2D" Background="#33FF1A1A"
+                       Padding="10,3"
+                       HorizontalAlignment="Center" Margin="0,14,0,0"
+                       RenderTransformOrigin="0.5,0.5">
+                <TextBlock.RenderTransform>
+                    <TranslateTransform X="0" />
+                </TextBlock.RenderTransform>
+                <TextBlock.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                 From="-3" To="3" Duration="0:0:0.07"
+                                                 AutoReverse="True" RepeatBehavior="Forever" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </TextBlock.Triggers>
+                <Hyperlink NavigateUri="https://docs.qq.com/sheet/DR2VyT0dmdWZGY3FI?tab=BB08J2"
+                           RequestNavigate="OnFeedbackNavigate"
+                           Foreground="#FFFF2D2D" FontWeight="ExtraBold">尖塔反馈表</Hyperlink>
+            </TextBlock>
+        </StackPanel>
     </Grid>
 </Window>

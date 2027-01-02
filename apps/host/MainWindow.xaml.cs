@@ -56,6 +56,15 @@ public partial class MainWindow : Window
         Splash.Text = text;
         Splash.TextWrapping = TextWrapping.Wrap;
         Splash.Visibility = Visibility.Visible;
+        // 报错文案下面挂「尖塔反馈表」（网页端各报错界面用的是同一颗，见 apps/web/src/ui/FeedbackLink.tsx）
+        SplashFeedback.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>报错提示里的反馈表链接：交给系统浏览器打开，不在 WebView 里导航。</summary>
+    private void OnFeedbackNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        e.Handled = true;
+        OpenExternal(e.Uri.AbsoluteUri);
     }
 
     private async Task<CoreWebView2Environment> EnsureEnvironmentAsync()

@@ -62,9 +62,18 @@ function mount() {
 }
 
 describe("星图屏冒烟", () => {
-  it("没有 route 帧时显示连接中，不抛", () => {
+  it("没有 route 帧时显示连接中与加载进度条，不抛", () => {
     frames.reset();
-    expect(mount()).toContain("正在连接本局群岛服务器");
+    mount();
+    expect(host.textContent).toContain("正在连接本局群岛服务器");
+    expect(host.querySelector('[role="progressbar"]')).not.toBeNull();
+  });
+
+  it("收到 loading 帧时显示阶段与百分比", () => {
+    mount();
+    act(() => frames.push({ event: "loading", seq: 1, stage: "正在读取旅程存档", percent: 52 }));
+    expect(host.textContent).toContain("正在读取旅程存档");
+    expect(host.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("52");
   });
 
   it("启动中显示编译子步骤和确定进度条", () => {

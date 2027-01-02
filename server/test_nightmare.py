@@ -12,7 +12,7 @@ class Nightmare(JourneyCase):
         request=dict(version=1,mode="expedition",preset=0,commander="raynor",races=["terran"],
                      name="test",player="test",custom=dict(difficulty="easy",developer_mode=True))
         opts=generation_options(dict(request,nightmare=True))
-        self.assertEqual((opts["difficulty_preset"],opts["starting_credits"],opts["victory_credit_reward_multiplier"]),(4,400,0.8))
+        self.assertEqual((opts["difficulty_preset"],opts["starting_credits"],opts["victory_credit_reward_multiplier"]),(5,400,0.8))
         flags=opts["content_options"]
         self.assertEqual((flags["tech_price_5"],flags["tech_draw_limit"],flags["nightmare"]),(600,2,True))
         self.assertFalse(flags.get("developer_mode"))

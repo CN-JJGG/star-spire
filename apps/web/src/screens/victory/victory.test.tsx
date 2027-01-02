@@ -10,10 +10,11 @@ import { FrameRouter } from "../../shell/FrameRouter";
 import { routeFrame } from "../../shell/frameRoutes";
 import VictoryScreen from "./index";
 
+// 主线前三位初始可用：任意一位初始指挥官通关都会解锁蒙斯克，结算屏才有「解锁新指挥官」。
 const victory: VictoryFrame = {
   event: "victory",
   seq: 9,
-  commander: "raynor",
+  commander: "artanis",
   mode: "expedition",
   name: "解放之旅",
   seed: 42,
@@ -37,7 +38,7 @@ beforeEach(() => {
   });
   vi.stubGlobal("fetch", async (url: string) => {
     if (String(url).includes("/api/progression")) {
-      return Response.json({ clears: { raynor: 1 }, cleared: ["raynor"], unlocked: ["raynor", "kerrigan"] });
+      return Response.json({ clears: { artanis: 1 }, cleared: ["artanis"], unlocked: ["raynor", "kerrigan", "artanis", "mengsk"] });
     }
     return Response.json({});
   });
@@ -112,12 +113,26 @@ it("通关结算显示统计并提示解锁下一位指挥官", async () => {
   });
 
   const text = host.textContent ?? "";
-  expect(text).toContain("雷诺");
+  expect(text).toContain("阿塔尼斯");
   expect(text).toContain("冒险模式");
   expect(text).toContain("困难");
   expect(text).toContain("17");
   expect(text).toContain("1234");
   expect(text).toContain("1 小时 1 分");
   expect(text).toContain("解锁新指挥官");
-  expect(text).toContain("凯瑞甘");
+  expect(text).toContain("蒙斯克");
+});
+
+it("作弊跳关（played=false）通关同样提示解锁指挥官", async () => {
+  await mountVictory();
+  await act(async () => {
+    frames.push({ ...victory, played: false } as Frame);
+  });
+  await act(async () => {
+    await Promise.resolve();
+  });
+  const text = host.textContent ?? "";
+  expect(text).toContain("解锁新指挥官");
+  expect(text).toContain("蒙斯克");
+  expect(text).not.toContain("未计入解锁条件");
 });

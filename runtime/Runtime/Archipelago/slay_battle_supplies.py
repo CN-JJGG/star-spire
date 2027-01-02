@@ -3,7 +3,9 @@ import random
 
 def completed_battles(s,ctx):
     if s.endless_mode(ctx):return [-(i+1) for i,n in enumerate(s.state(ctx).get('endless',{}).get('history',[])) if not n.get('room_type')]
-    return [int(mid) for mid in s.chosen_path(ctx) if not (s.node(ctx,int(mid)) or {}).get('room_type') and ctx.is_mission_completed(int(mid))]
+    skipped = set(s.state(ctx).get('rooms',{}).get('expedition',{}).get('battle_supplies',{}).get('rewardless',()))
+    return [int(mid) for mid in s.chosen_path(ctx)
+            if str(mid) not in skipped and not (s.node(ctx,int(mid)) or {}).get('room_type') and ctx.is_mission_completed(int(mid))]
 
 def pending(s,ctx):
     from slay_expedition import records

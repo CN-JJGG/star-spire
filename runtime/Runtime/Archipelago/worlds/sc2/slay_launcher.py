@@ -89,7 +89,9 @@ DEFAULT_ITEM_CREDIT_REWARD = 50
 
 DEFAULT_PLAYER_NAME = "Player"
 
-SERVER_START_TIMEOUT_SECONDS = 20.0
+SERVER_START_IDLE_TIMEOUT_SECONDS = 60.0
+
+SERVER_START_TIMEOUT_SECONDS = 240.0
 
 
 
@@ -721,6 +723,7 @@ class ServerProcess:
         self.port: int | None = None
 
         self.run_dir: Path | None = None
+        self.output_seq = 0
         from collections import deque
         self.output_tail=deque(maxlen=12)
 
@@ -791,6 +794,7 @@ class ServerProcess:
 
                 if line:
 
+                    self.output_seq += 1
                     tail.append(line)
                     _server_logger.info("[Server] %s", line)
 
@@ -809,6 +813,7 @@ class ServerProcess:
     def start(self, run_dir: Path) -> int:
 
         self.stop()
+        self.output_seq = 0
         self.output_tail.clear()
 
         seed = run_dir / "seed.zip"
@@ -873,9 +878,11 @@ class ServerProcess:
 
 
 
-        deadline = time.monotonic() + SERVER_START_TIMEOUT_SECONDS
+        started = time.monotonic()
+        seen_output = 0
+        saw_output = False
 
-        while time.monotonic() < deadline:
+        while True:
 
             if proc.poll() is not None:
 
@@ -890,11 +897,24 @@ class ServerProcess:
                         self.port = port
                         return port
 
+            if self.output_seq != seen_output:
+                seen_output = self.output_seq
+                saw_output = True
+
+            elapsed = time.monotonic() - started
+            if not saw_output:
+                if elapsed >= SERVER_START_IDLE_TIMEOUT_SECONDS:
+                    self.stop()
+                    raise RuntimeError(
+                        f"群岛服务启动超时：{int(SERVER_START_IDLE_TIMEOUT_SECONDS)} 秒内没有任何输出。"
+                    )
+            elif elapsed >= SERVER_START_TIMEOUT_SECONDS:
+                self.stop()
+                raise RuntimeError(
+                    f"群岛服务启动超时：已运行 {int(SERVER_START_TIMEOUT_SECONDS)} 秒仍未就绪。"
+                )
+
             time.sleep(0.10)
-
-        self.stop()
-
-        raise RuntimeError("Archipelago server did not become ready.")
 
 
 

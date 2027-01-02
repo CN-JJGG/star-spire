@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { frames, useLatest } from "../session/store";
 import { motion } from "./anim";
+import { LoadingProgress } from "./loading";
 import "./hud.css";
 
 /**
@@ -69,7 +70,7 @@ export function CurtainHost() {
   }, [on, pathname, route]);
   return (
     <div className="ss-curtain" data-on={on ? "" : undefined} aria-hidden={!on}>
-      <span className="ss-curtain__label">正在进入群岛…</span>
+      <LoadingProgress fallback="正在进入群岛…" />
     </div>
   );
 }

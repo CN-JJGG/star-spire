@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 from . import difficulties, layout, save_archive
@@ -204,9 +205,11 @@ def stukov_lab_unlocked() -> bool:
     return console_security().has_valid_grant(layout.config_dir(), "experiment:stukov")
 
 
-# 主线指挥官的解锁链：前一位通关一周目（完成一次完整旅程）后解锁下一位。
+# 主线指挥官解锁链：前三位（雷诺、凯瑞甘、阿塔尼斯）初始可用；
+# 任意一位初始指挥官通关一周目即可解锁蒙斯克。
 PROGRESSION_FILE = "commander_progression.json"
-UNLOCK_CHAIN = {"kerrigan": "raynor", "artanis": "kerrigan", "mengsk": "artanis"}
+DEFAULT_UNLOCKED = ("raynor", "kerrigan", "artanis")
+UNLOCK_CHAIN = {"mengsk": DEFAULT_UNLOCKED}
 CHAIN_ORDER = ("raynor", "kerrigan", "artanis", "mengsk")
 
 
@@ -223,6 +226,116 @@ def _progression_clears() -> dict[str, int]:
             if key in CHAIN_ORDER and isinstance(value, int) and not isinstance(value, bool) and value > 0}
 
 
+def _progression_recorded_saves() -> dict[str, str]:
+    data = _read_metadata(_progression_path()) or {}
+    raw = data.get("saves")
+    if not isinstance(raw, dict):
+        return {}
+    return {key: value for key, value in raw.items()
+            if isinstance(key, str) and key and isinstance(value, str) and value in CHAIN_ORDER}
+
+
+def _commander_of_folder(folder: Path) -> str:
+    """旅程使用的指挥官：以 run.json 为准，兼容只写进 manifest 的旧存档。"""
+    run = _read_metadata(folder / "run.json") or {}
+    manifest = _read_metadata(folder / "manifest.json") or {}
+    for source in (run, manifest):
+        value = source.get("commander_id")
+        if isinstance(value, str) and value in CHAIN_ORDER:
+            return value
+    return ""
+
+
+def commander_for_save(save_id: str) -> str:
+    try:
+        folder = save_archive.save_path(layout.saves_dir(), save_id)
+    except (OSError, ValueError):
+        return ""
+    return _commander_of_folder(folder)
+
+
+def _ap_save_reader():
+    """读取 AP 存档（server.apsave）的判断函数与 CLIENT_GOAL 值。"""
+    for folder in (layout.ap_dir(), layout.REPO_RUNTIME / "Runtime" / "Archipelago"):
+        entry = str(folder)
+        if entry not in sys.path:
+            sys.path.append(entry)
+    from NetUtils import ClientStatus
+    from Utils import restricted_loads
+    return restricted_loads, int(ClientStatus.CLIENT_GOAL)
+
+
+def _save_is_cleared(folder: Path) -> bool:
+    """存档是否已经完成终局：新存档看持久化标记，旧存档看 AP 目标状态。"""
+    run = _read_metadata(folder / "run.json") or {}
+    manifest = _read_metadata(folder / "manifest.json") or {}
+    mode = str(run.get("game_mode") or manifest.get("game_mode") or "")
+    if mode == "endless":
+        return False
+    state = _read_metadata(folder / "slay_state.json")
+    if isinstance(state, dict) and isinstance(state.get("rooms"), dict):
+        if state["rooms"].get("journey_cleared") is True:
+            return True
+    try:
+        raw = (folder / "server.apsave").read_bytes()
+    except OSError:
+        return False
+    if not raw:
+        return False
+    try:
+        restricted_loads, goal = _ap_save_reader()
+        data = restricted_loads(zlib.decompress(raw), allow_options=False)
+    except Exception:
+        return False
+    statuses = data.get("client_game_state") if isinstance(data, dict) else None
+    return isinstance(statuses, dict) and any(value == goal for value in statuses.values())
+
+
+_reconciled_signature: tuple | None = None
+
+
+def reconcile_progression() -> bool:
+    """扫描已完成的旅程存档，补记遗漏的通关（含跳关/作弊跳最后一关）。"""
+    global _reconciled_signature
+    runs = layout.saves_dir()
+    if not runs.is_dir():
+        return False
+    try:
+        entries = []
+        for entry in runs.iterdir():
+            folder = save_archive.save_path(runs, entry.name)
+            if not folder.is_dir() or not (folder / "manifest.json").is_file():
+                continue
+            stamps = []
+            for name in ("manifest.json", "run.json", "slay_state.json", "server.apsave"):
+                try:
+                    stamps.append((name, (folder / name).stat().st_mtime_ns))
+                except OSError:
+                    stamps.append((name, None))
+            entries.append((folder.name, tuple(stamps)))
+        entries.sort()
+        signature = (str(runs), tuple(entries))
+    except (OSError, ValueError):
+        return False
+    if signature == _reconciled_signature:
+        return False
+    recorded = _progression_recorded_saves()
+    changed = False
+    for save_id, _ in entries:
+        if save_id in recorded:
+            continue
+        folder = save_archive.save_path(runs, save_id)
+        commander = _commander_of_folder(folder)
+        if not commander:
+            continue
+        if _save_is_cleared(folder):
+            if record_clear(commander, save_id=save_id):
+                changed = True
+                recorded[save_id] = commander
+    _reconciled_signature = signature
+    return changed
+
+
 def write_console_grant(scope: str, grant: dict) -> None:
     """原子写入签名授权文件；凭证无效时抛 ValueError（不会落盘）。"""
     console_security().write_grant(layout.config_dir(), scope, grant)
@@ -233,15 +346,21 @@ def has_console_grant(scope: str) -> bool:
 
 
 def progression() -> dict:
-    """主线指挥官的解锁状态：clears 是各指挥官通关一周目的次数，unlocked 是由此解锁的指挥官。
+    """主线指挥官的解锁状态：clears 是各指挥官通关一周目的次数，unlocked 是已解锁的指挥官。
 
-    解锁来源只有两条：上一位指挥官通关一周目，或持有该指挥官的签名授权。
-    旧版明文解锁留下的 <commander>_code_unlock.json 没有签名，一律不算数。
+    前三位主线指挥官（雷诺、凯瑞甘、阿塔尼斯）初始可用；蒙斯克的解锁来源只有两条：
+    任意一位初始指挥官通关一周目，或持有该指挥官的签名授权。旧版明文解锁留下的
+    <commander>_code_unlock.json 没有签名，一律不算数。
     """
+    reconcile_progression()
     clears = _progression_clears()
-    unlocked = ["raynor"]
-    for commander in CHAIN_ORDER[1:]:
-        if clears.get(UNLOCK_CHAIN[commander], 0) > 0 or has_console_grant("commander:" + commander):
+    unlocked = [commander for commander in CHAIN_ORDER if commander in DEFAULT_UNLOCKED]
+    for commander in CHAIN_ORDER:
+        if commander in unlocked:
+            continue
+        required = UNLOCK_CHAIN[commander]
+        required = (required,) if isinstance(required, str) else required
+        if any(clears.get(name, 0) > 0 for name in required) or has_console_grant("commander:" + commander):
             unlocked.append(commander)
     return {"clears": clears, "cleared": [c for c in CHAIN_ORDER if clears.get(c, 0) > 0], "unlocked": unlocked}
 
@@ -252,16 +371,25 @@ def commander_unlocked(commander: str) -> bool:
 
 def commander_available(commander: str) -> bool:
     """该指挥官能否新建旅程：主线看解锁链/授权，实验版看实验授权，未知指挥官一律拒绝。"""
+    reconcile_progression()
     return console_security().commander_available(layout.config_dir(), commander)
 
 
-def record_clear(commander: str) -> bool:
-    """记录一次通关（一周目）。非主线指挥官不计入解锁链。"""
+def record_clear(commander: str, *, save_id: str | None = None) -> bool:
+    """记录一次通关（一周目）。非主线指挥官不计入解锁链。
+
+    同一存档编号只记一次，避免 victory 帧与存档校准重复计数。
+    """
     if commander not in CHAIN_ORDER:
         return False
     clears = _progression_clears()
+    saves = _progression_recorded_saves()
+    if isinstance(save_id, str) and save_id:
+        if save_id in saves:
+            return False
+        saves[save_id] = commander
     clears[commander] = clears.get(commander, 0) + 1
-    _write_json(_progression_path(), {"version": 1, "clears": clears})
+    _write_json(_progression_path(), {"version": 1, "clears": clears, "saves": saves})
     return True
 
 

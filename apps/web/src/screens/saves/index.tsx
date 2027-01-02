@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { FIXTURE_JOURNEYS, isFixturesEnabled, OFFICERS } from "../../fixtures";
 import { api, type JourneySummary } from "../../session/http";
 import { useSession } from "../../session/client";
-import { AssetImage, HudButton, HudDataList, HudField, HudFrame, HudInput } from "../../ui";
+import { AssetImage, FeedbackLink, HudButton, HudDataList, HudField, HudFrame, HudInput } from "../../ui";
 import { overlay } from "../../ui/overlay";
 import "./saves.css";
 
@@ -93,6 +93,7 @@ function SaveSlots({ run, current, selected, onSelect }: {
         <div className="ss-saves__retry" role="status">
           <span>无法读取分存档。</span>
           <HudButton block={false} onClick={() => { setRequest({ status: "loading" }); setAttempt(attempt + 1); }}>重试</HudButton>
+          <FeedbackLink />
         </div>
       )}
     </>
@@ -143,6 +144,7 @@ function RenameJourneyBody({ journey, onCancel, onRename }: {
         />
       </HudField>
       {error && <p role="alert" className="ss-saves__message">{error}</p>}
+      {error && <FeedbackLink />}
       <div className="ss-saves-dialog__actions">
         <HudButton tone="action" block={false} disabled={pending} onClick={onCancel}>取消</HudButton>
         <HudButton tone="hero" block={false} disabled={pending} onClick={() => void submit()}>
@@ -176,6 +178,7 @@ function DeleteJourneyBody({ journey, onCancel, onDelete }: {
         删除后无法恢复：旅程「{journey.name}」及其全部分存档将从磁盘移除。
       </p>
       {error && <p role="alert" className="ss-saves__message">{error}</p>}
+      {error && <FeedbackLink />}
       <div className="ss-saves-dialog__actions">
         <HudButton tone="action" block={false} disabled={pending} onClick={onCancel}>取消</HudButton>
         <HudButton tone="danger" block={false} disabled={pending} onClick={() => void submit()}>
@@ -311,6 +314,7 @@ function SavesBrowser({ run, onOpen, onCancel }: { run: string; onOpen: (id: str
                   <div className="ss-saves__retry" role="status">
                     <span>无法读取旅程列表。</span>
                     <HudButton block={false} onClick={() => { setRequest({ status: "loading" }); setAttempt(attempt + 1); }}>重试</HudButton>
+                    <FeedbackLink />
                   </div>
                 )}
                 {request.status === "ready" && !rows.length && <p role="status" className="ss-saves__message">此分类没有存档。</p>}
@@ -351,6 +355,7 @@ function SavesBrowser({ run, onOpen, onCancel }: { run: string; onOpen: (id: str
         </div>
         {error && <div role="alert" className="ss-saves__message">无法关闭当前旅程。{error}</div>}
         {opError && <div role="alert" className="ss-saves__message">{opError}</div>}
+        {(error || opError) && <FeedbackLink className="ss-saves__feedback" />}
         <div className="ss-saves__actions">
           {canManage && (
             <>

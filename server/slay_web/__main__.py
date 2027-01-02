@@ -28,7 +28,7 @@ from threading import Thread
 
 from aiohttp import web
 
-from slay_web import process
+from slay_web import layout, process
 from slay_web.app import make_app
 
 DEFAULT_PORT = 8770
@@ -130,6 +130,20 @@ def apply_sc2_path(value: str) -> str:
     return selected
 
 
+def prepare_hotkeys_on_startup() -> None:
+    """Create the editable hotkey profile when the launcher opens, not on mission entry."""
+    try:
+        for folder in (layout.ap_dir(), layout.REPO_RUNTIME / "Runtime" / "Archipelago"):
+            if folder.is_dir():
+                entry = str(folder)
+                if entry not in sys.path:
+                    sys.path.append(entry)
+        from slay_hotkey_profiles import prepare_on_launcher_start
+        prepare_on_launcher_start()
+    except Exception as exc:
+        print(f"slay_web: 快捷键方案初始化跳过：{exc}", file=sys.stderr, flush=True)
+
+
 def open_browser(url: str) -> None:
     try:
         if not webbrowser.open(url, new=2, autoraise=True):
@@ -166,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
     port = sock.getsockname()[1]
     url = endpoint_url(args.host, port)
     app = make_app(args.fixtures)
+    if not args.fixtures:
+        prepare_hotkeys_on_startup()
     if args.parent_stdin:
         app.on_startup.append(watch_parent_stdin)
     def report_listening(_: str) -> None:

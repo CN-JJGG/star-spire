@@ -100,22 +100,24 @@ export const OFFICERS = ORDER.map((id) => (commandersJson as Officer[]).find((o)
 );
 
 /**
- * 主线指挥官解锁链：雷诺默认解锁；前一位通关一周目后解锁下一位。
+ * 主线指挥官解锁链：雷诺、凯瑞甘、阿塔尼斯初始可用；蒙斯克由任意一位初始指挥官通关一周目后解锁。
  * （cleared = 已经通关过一周目的指挥官 Id 列表，来自 /api/progression）
  */
 export const CHAIN_ORDER = ["raynor", "kerrigan", "artanis", "mengsk"] as const;
-export const UNLOCK_REQUIRES: Record<string, string> = { kerrigan: "raynor", artanis: "kerrigan", mengsk: "artanis" };
+export const UNLOCK_REQUIRES: Record<string, readonly string[]> = {
+  mengsk: ["raynor", "kerrigan", "artanis"],
+};
 /** 其余三位尚未开放：选角页统一显示这句。 */
 export const COMING_SOON_LABEL = "开发中，敬请期待";
 
-/** 主线指挥官是否已按解锁链开放（雷诺始终开放）。 */
+/** 主线指挥官是否已按解锁链开放（前三位初始开放）。 */
 export const isChainUnlocked = (id: string, cleared: readonly string[] = []) => {
   if (!(CHAIN_ORDER as readonly string[]).includes(id)) return true;
   const need = UNLOCK_REQUIRES[id];
-  return !need || cleared.includes(need) || cleared.includes("unlocked:" + id);
+  return !need || need.some((required) => cleared.includes(required)) || cleared.includes("unlocked:" + id);
 };
 
-/** 主线解锁链上锁着的指挥官（凯瑞甘 / 阿塔尼斯 / 蒙斯克）。 */
+/** 主线解锁链上锁着的指挥官（目前只有蒙斯克）。 */
 export const isChainLocked = (id: string, cleared: readonly string[] = []) =>
   (CHAIN_ORDER as readonly string[]).includes(id) && !isChainUnlocked(id, cleared);
 
@@ -123,8 +125,8 @@ export const isChainLocked = (id: string, cleared: readonly string[] = []) =>
 export const lockHint = (id: string, cleared: readonly string[] = []) => {
   if (!isChainLocked(id, cleared)) return "";
   const need = UNLOCK_REQUIRES[id];
-  const name = OFFICERS.find((o) => o.Id === need)?.Name ?? need;
-  return `先以${name}通关一周目后解锁。`;
+  const names = need.map((required) => OFFICERS.find((o) => o.Id === required)?.Name ?? required).join("、");
+  return `以${names}任意一位通关一周目后解锁。`;
 };
 
 /** 尚未开放的指挥官（斯托科夫 / 德哈卡 / 阿巴瑟）：未通过实验通道解锁时显示「开发中，敬请期待」。 */
@@ -152,8 +154,8 @@ export const officerIcon = (id: string) => `assets/commanders/${id}_icon.png`;
 
 export const PRESETS = presetsJson as Preset[];
 
-/** JourneySetup.cs:32 —— 五档徽标的贴图后缀，与 PRESETS 下标一一对应。 */
-export const PRESET_BADGES = ["veryeasy", "easy", "medium", "hard", "veryhard"];
+/** JourneySetup.cs:32 —— 六档徽标的贴图后缀，与 PRESETS 下标一一对应（梦魇沿用最高档徽标）。 */
+export const PRESET_BADGES = ["veryeasy", "easy", "medium", "hard", "veryhard", "veryhard"];
 
 /** JourneySetup.cs:40-44 —— 游戏模式。endless 在 OpenPicker 里标「（暂未开放）」（CommanderLobby.cs:273）。 */
 export const MODES = [

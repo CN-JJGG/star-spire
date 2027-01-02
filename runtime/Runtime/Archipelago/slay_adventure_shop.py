@@ -66,7 +66,7 @@ def charge_upkeep(s,ctx):
     rooms["credit_bonus"] = int(rooms.get("credit_bonus", 0)) - fee
 
 
-def record_victory(s,ctx,mid,floor_token=None,*,played=True,developer_victory=False,victory_loop=0):
+def record_victory(s,ctx,mid,floor_token=None,*,played=True,developer_victory=False,victory_loop=0,rewarded=True):
     if not s.enabled(ctx) or not s.state_ready(ctx):return
     d=records(s,ctx).setdefault('shop_economy',{})
     token=str(mid)+':'+str(floor_token) if s.endless_mode(ctx) else str(mid)
@@ -76,14 +76,16 @@ def record_victory(s,ctx,mid,floor_token=None,*,played=True,developer_victory=Fa
     if played:
         from slay_battle_potions import settle_attempt
         used_support=settle_attempt(s,ctx,mid,floor_token if s.endless_mode(ctx) else None)
-    from slay_stukov_lab import award_samples
-    award_samples(s,ctx,mid,token)
+    if rewarded:
+        from slay_stukov_lab import award_samples
+        award_samples(s,ctx,mid,token)
     if (played or developer_victory) and __import__('slay_kerrigan').enabled(ctx):
         __import__('slay_kerrigan').victory(s,ctx,mid,developer=not played)
     if not s.endless_mode(ctx):
         charge_upkeep(s,ctx)
-    __import__('slay_relic_rewards50').victory(s,ctx,mid,token,played=played,
-        developer_victory=developer_victory,used_support=bool(used_support),victory_loop=victory_loop)
+    if rewarded:
+        __import__('slay_relic_rewards50').victory(s,ctx,mid,token,played=played,
+            developer_victory=developer_victory,used_support=bool(used_support),victory_loop=victory_loop)
     receipts.append(token)
     if not s.endless_mode(ctx):
         done=d.setdefault('confirmed_battles',[])

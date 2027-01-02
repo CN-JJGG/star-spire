@@ -618,9 +618,11 @@ class StarcraftClientProcessor(ClientCommandProcessor):
         if not value:
             sc2_logger.info("Use `/windowed_mode [true|false]` to set the windowed mode")
         elif value.casefold() in ('t', 'true', 'yes', 'y'):
+            SC2World.settings.game_display_mode = "windowed"
             SC2World.settings.game_windowed_mode = True
             force_settings_save_on_close()
         else:
+            SC2World.settings.game_display_mode = "borderless"
             SC2World.settings.game_windowed_mode = False
             force_settings_save_on_close()
         sc2_logger.info(f"Windowed mode is: {SC2World.settings.game_windowed_mode}")
@@ -2484,8 +2486,10 @@ def is_mod_installed_correctly() -> bool:
     """Searches for all required files."""
     if "SC2PATH" not in os.environ:
         check_game_install_path()
-    sc2_path: str = os.environ["SC2PATH"]
-    mapdir = sc2_path / Path('Maps/ArchipelagoCampaign')
+    sc2_path = Path(os.environ["SC2PATH"])
+    maps_root = sc2_path / ("maps" if (sc2_path / "maps").is_dir() else "Maps")
+    mapdir = maps_root / Path('ArchipelagoCampaign')
+    compiled_maps = maps_root / Path('SlayZhCNRuntime')
     mods = ["ArchipelagoCore", "ArchipelagoPlayer", "ArchipelagoPlayerSuper", "ArchipelagoPatches",
             "ArchipelagoTriggers", "ArchipelagoPlayerWoL", "ArchipelagoPlayerHotS",
             "ArchipelagoPlayerLotV", "ArchipelagoPlayerLotVPrologue", "ArchipelagoPlayerNCO"]
@@ -2503,7 +2507,8 @@ def is_mod_installed_correctly() -> bool:
     missing_maps: typing.List[str] = []
     for mapfile in required_maps:
         source = mapdir / mapfile
-        if not (source.is_file() or (source / 'MapInfo').is_file() and (source / 'ComponentList.SC2Components').is_file()):
+        compiled = compiled_maps / mapfile
+        if not (source.is_file() or ((source / 'MapInfo').is_file() and (source / 'ComponentList.SC2Components').is_file()) or compiled.is_file()):
             missing_maps.append(mapfile)
     if len(missing_maps) >= 19:
         sc2_logger.warning(f"All map files missing from {mapdir}.")

@@ -1,6 +1,7 @@
 import { highlightDescription } from "./textHighlights";
 import { forwardRef, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { AssetImage } from "./AssetImage";
+import { FeedbackLink } from "./FeedbackLink";
 import { Button as MonoButton, DataList, Input, MonohudProvider, Panel, Select, Slider, Switch, Tooltip } from "./monohud";
 import "./hud.css";
 
@@ -489,20 +490,28 @@ export const HudTile = forwardRef<HTMLButtonElement, HudTileProps>(function HudT
   );
 });
 
-/** 提示框正文：一段消息（左侧主题色竖线）+ 底栏按钮。 */
+/** 提示框正文：一段消息（左侧主题色竖线）+ 底栏按钮。feedback 在按钮下方挂一行「尖塔反馈表」。 */
 export function HudNotice({
   message,
   actions,
   tone = "info",
+  feedback = false,
 }: {
   message: ReactNode;
   actions?: ReactNode;
   tone?: "info" | "warn" | "danger";
+  /** 报错提示：底栏下方再挂一行反馈表链接（showNotice 的每一扇都带）。 */
+  feedback?: boolean;
 }) {
   return (
     <div className="ss-hud-notice" data-tone={tone}>
       <div className="ss-hud-notice__text">{message}</div>
       {actions != null && <div className="ss-hud-notice__actions">{actions}</div>}
+      {feedback && (
+        <div className="ss-hud-notice__feedback">
+          <FeedbackLink />
+        </div>
+      )}
     </div>
   );
 }

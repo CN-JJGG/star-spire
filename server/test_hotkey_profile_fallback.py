@@ -57,10 +57,34 @@ class HotkeySeedCase(unittest.TestCase):
             finally:
                 session.finish()
             self.assertEqual(self.native.read_bytes(), original)
-            self.assertEqual((self.userdata/'Variables.txt').read_bytes(), VARIABLES)
+            self.assertEqual(hotkeys._selected((self.userdata / 'Variables.txt').read_bytes()),
+                             'Archipelago_SlayTheStarCraft')
+            self.assertTrue(staged.is_file())
             if not attempt:
                 self.assertEqual(self.canonical.read_bytes(), original)
         self.assertIn(b'BurrowDown=V', self.canonical.read_bytes())
+
+    def test_third_party_edits_stay_in_game_directory_across_launches(self):
+        self.native.write_bytes(DELTA)
+        session = self.session().begin(allow_uninitialized=True)
+        staged = self.userdata / "Hotkeys/Archipelago_SlayTheStarCraft.SC2Hotkeys"
+        staged.write_bytes(DELTA.replace(b"=Q", b"=E"))
+        self.assertFalse(session.finish()["requires_review"])
+        self.assertEqual(self.canonical.read_bytes(), DELTA.replace(b"=Q", b"=E"))
+        self.assertEqual(hotkeys._selected((self.userdata / "Variables.txt").read_bytes()),
+                         "Archipelago_SlayTheStarCraft")
+
+        # 第三方软件在两次启动之间修改游戏目录里的方案：下次启动原样沿用。
+        third_party = DELTA.replace(b"=Q", b"=R")
+        staged.write_bytes(third_party)
+        second = self.session().begin(allow_uninitialized=True)
+        self.assertEqual(staged.read_bytes(), third_party)
+        self.assertEqual(self.canonical.read_bytes(), third_party)
+        self.assertFalse(second.finish()["requires_review"])
+        self.assertEqual(staged.read_bytes(), third_party)
+        self.assertEqual(hotkeys._selected((self.userdata / "Variables.txt").read_bytes()),
+                         "Archipelago_SlayTheStarCraft")
+        self.assertFalse((self.userdata / "Hotkeys/Archipelago_SlayTheStarCraft_1.SC2Hotkeys").exists())
 
     def test_only_empty_shared_burrow_commands_inherit(self):
         keep = b'[Hotkeys]\nBurrowDown=\n[Commands]\nBurrowDown/AP_Queen=\nBurrowDown=Control+R\n'
@@ -103,8 +127,11 @@ class HotkeySeedCase(unittest.TestCase):
 
         restored = session.finish()
         self.assertFalse(restored["requires_review"])
-        self.assertFalse(staged.exists())
-        self.assertEqual((self.userdata / "Variables.txt").read_bytes(), VARIABLES)
+        # 写入游戏目录后的方案与选择不撤回。
+        self.assertTrue(staged.is_file())
+        self.assertEqual(staged.read_bytes(), DELTA)
+        self.assertEqual(hotkeys._selected((self.userdata / "Variables.txt").read_bytes()),
+                         "Archipelago_SlayTheStarCraft")
         self.assertEqual(self.native.read_bytes(), DELTA)
 
     def test_broken_migration_source_is_skipped_for_a_usable_one(self):
@@ -134,7 +161,9 @@ class HotkeySeedCase(unittest.TestCase):
         self.assertEqual(staged.read_bytes(), edited)
         second.finish()
         self.assertEqual(self.native.read_bytes(), DELTA)
-        self.assertEqual((self.userdata / "Variables.txt").read_bytes(), VARIABLES)
+        self.assertEqual(staged.read_bytes(), edited)
+        self.assertEqual(hotkeys._selected((self.userdata / "Variables.txt").read_bytes()),
+                         "Archipelago_SlayTheStarCraft")
 
     def test_missing_native_custom_profile_creates_editable_default(self):
         with self.assertLogs("Starcraft2", level="WARNING"):
@@ -145,7 +174,10 @@ class HotkeySeedCase(unittest.TestCase):
         session.finish()
         self.assertEqual(self.canonical.read_bytes(), DELTA)
         self.assertFalse(self.native.exists())
-        self.assertEqual((self.userdata / "Variables.txt").read_bytes(), VARIABLES)
+        self.assertTrue(staged.is_file())
+        self.assertEqual(staged.read_bytes(), DELTA)
+        self.assertEqual(hotkeys._selected((self.userdata / "Variables.txt").read_bytes()),
+                         "Archipelago_SlayTheStarCraft")
 
     def test_strict_begin_still_reports_an_unusable_profile(self):
         self.store.mkdir(parents=True)
@@ -181,7 +213,10 @@ class HotkeySeedCase(unittest.TestCase):
         self.assertEqual(self.canonical.read_bytes(), hotkeys.TEMPLATE_PROFILE)
         self.assertEqual(next((self.store / "revisions").glob("*.SC2Hotkeys")).read_bytes(), DELTA)
         self.assertFalse(session.finish()["requires_review"])
-        self.assertEqual((self.userdata / "Variables.txt").read_bytes(), VARIABLES)
+        self.assertTrue(staged.is_file())
+        self.assertEqual(staged.read_bytes(), hotkeys.TEMPLATE_PROFILE)
+        self.assertEqual(hotkeys._selected((self.userdata / "Variables.txt").read_bytes()),
+                         "Archipelago_SlayTheStarCraft")
 
     def test_pending_journal_failure_uses_template_profile(self):
         session_dir = self.store / "sessions/s1"
@@ -196,7 +231,9 @@ class HotkeySeedCase(unittest.TestCase):
         self.assertEqual(staged.read_bytes(), hotkeys.TEMPLATE_PROFILE)
         self.assertFalse(session.finish()["requires_review"])
         self.assertEqual(self.native.read_bytes(), DELTA)
-        self.assertEqual((self.userdata / "Variables.txt").read_bytes(), VARIABLES)
+        self.assertTrue(staged.is_file())
+        self.assertEqual(hotkeys._selected((self.userdata / "Variables.txt").read_bytes()),
+                         "Archipelago_SlayTheStarCraft")
 
     def test_corrupt_bookkeeping_json_does_not_block_launch(self):
         """identity.json / journal.json 被截断时，prepare_for_launch 只记 warning。"""
@@ -218,6 +255,46 @@ class HotkeySeedCase(unittest.TestCase):
         with patch.dict(os.environ, environment), patch.object(hotkeys, "running_sc2_pids", return_value=[]):
             with self.assertLogs("Starcraft2", level="WARNING"):
                 self.assertIsNone(hotkeys.prepare_for_launch())
+
+    def test_launcher_start_creates_profile_and_preserves_third_party_edits(self):
+        result = hotkeys.prepare_on_launcher_start(self.userdata, self.store, lambda: [])
+        self.assertEqual(result["profile_name"], "Archipelago_SlayTheStarCraft")
+        staged = self.userdata / "Hotkeys/Archipelago_SlayTheStarCraft.SC2Hotkeys"
+        self.assertTrue(staged.is_file())
+        self.assertEqual(self.canonical.read_bytes(), staged.read_bytes())
+        self.assertFalse((self.store / "pending.json").exists())
+        self.assertEqual(hotkeys._selected((self.userdata / "Variables.txt").read_bytes()),
+                         "Archipelago_SlayTheStarCraft")
+        edited = DELTA.replace(b"=Q", b"=T")
+        staged.write_bytes(edited)
+        hotkeys.prepare_on_launcher_start(self.userdata, self.store, lambda: [])
+        self.assertEqual(staged.read_bytes(), edited)
+        self.assertEqual(self.canonical.read_bytes(), edited)
+
+    def test_launcher_start_keeps_only_root_copy_with_newest_edit(self):
+        hotkeys.prepare_on_launcher_start(self.userdata, self.store, lambda: [])
+        accounts = self.userdata / "Accounts"
+        root = self.userdata / "Hotkeys/Archipelago_SlayTheStarCraft.SC2Hotkeys"
+        copies = [root]
+        for account in ("111", "222"):
+            folder = accounts / account / "Hotkeys"
+            folder.mkdir(parents=True)
+            (accounts / account / "Variables.txt").write_text(
+                "hotkeyprofile=QuickCast\n", encoding="utf-8")
+            copies.append(folder / "Archipelago_SlayTheStarCraft.SC2Hotkeys")
+        for path in copies:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(DELTA)
+        edited = DELTA.replace(b"=Q", b"=Y")
+        copies[1].write_bytes(edited)
+        stat = copies[1].stat()
+        os.utime(copies[1], ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+        result = hotkeys.prepare_on_launcher_start(self.userdata, self.store, lambda: [])
+        self.assertEqual(result["profile_name"], "Archipelago_SlayTheStarCraft")
+        self.assertEqual(root.read_bytes(), edited)
+        self.assertFalse(copies[1].exists())
+        self.assertFalse(copies[2].exists())
+        self.assertEqual(self.canonical.read_bytes(), edited)
 
     def test_profile_without_any_binding_section_is_still_rejected(self):
         self.assertFalse(hotkeys._validate_profile(TRUNCATED)[0])

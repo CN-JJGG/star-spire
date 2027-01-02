@@ -203,28 +203,38 @@ class CommanderAccessTest(unittest.TestCase):
         self.config = Path(self.enterContext(tempfile.TemporaryDirectory())) / "Config"
         self.config.mkdir()
 
-    def test_raynor_is_always_available_and_unknown_never_is(self):
-        self.assertTrue(security.commander_available(self.config, "raynor"))
-        for unknown in ("nobody", "", None, "raynor ", "RAynor"):
-            self.assertFalse(security.commander_available(self.config, unknown))
+    def test_first_three_commanders_are_available_and_unknown_never_is(self):
+        for commander in ("raynor", "kerrigan", "artanis"):
+            with self.subTest(commander=commander):
+                self.assertTrue(security.commander_available(self.config, commander))
+        for unknown in ("nobody", "", None, "raynor ", "RAynor", "mengsk"):
+            with self.subTest(unknown=unknown):
+                self.assertFalse(security.commander_available(self.config, unknown))
 
-    def test_chain_needs_previous_clear_or_grant(self):
-        for commander in ("kerrigan", "artanis", "mengsk"):
-            self.assertFalse(security.commander_available(self.config, commander))
+    def test_mengsk_needs_any_initial_commander_clear_or_grant(self):
+        self.assertFalse(security.commander_available(self.config, "mengsk"))
+        # 任意一位初始指挥官通关一周目都解锁蒙斯克。
+        for cleared in ("raynor", "kerrigan", "artanis"):
+            with self.subTest(cleared=cleared):
+                (self.config / "commander_progression.json").write_text(
+                    json.dumps({"version": 1, "clears": {cleared: 1}}), encoding="utf-8")
+                self.assertTrue(security.commander_available(self.config, "mengsk"))
         (self.config / "commander_progression.json").write_text(
-            json.dumps({"version": 1, "clears": {"raynor": 1}}), encoding="utf-8")
-        self.assertTrue(security.commander_available(self.config, "kerrigan"))
-        self.assertFalse(security.commander_available(self.config, "artanis"))
+            json.dumps({"version": 1, "clears": {"mengsk": 1, "nobody": 1}}), encoding="utf-8")
+        self.assertFalse(security.commander_available(self.config, "mengsk"))
+
+    def test_mengsk_accepts_a_signed_grant_and_ignores_plaintext_files(self):
         # 旧版明文解锁文件没有签名，不算解锁
-        (self.config / "artanis_code_unlock.json").write_text('{"version": 1}', encoding="utf-8")
-        self.assertFalse(security.commander_available(self.config, "artanis"))
-        security.write_grant(self.config, "commander:artanis", signed_grant("commander:artanis"))
-        self.assertTrue(security.commander_available(self.config, "artanis"))
+        (self.config / "mengsk_code_unlock.json").write_text('{"version": 1}', encoding="utf-8")
+        self.assertFalse(security.commander_available(self.config, "mengsk"))
+        security.write_grant(self.config, "commander:mengsk", signed_grant("commander:mengsk"))
+        self.assertTrue(security.commander_available(self.config, "mengsk"))
 
     def test_corrupt_progression_file_unlocks_nothing(self):
         (self.config / "commander_progression.json").write_text("{not json", encoding="utf-8")
         self.assertEqual(security.progression_clears(self.config), {})
-        self.assertFalse(security.commander_available(self.config, "kerrigan"))
+        self.assertFalse(security.commander_available(self.config, "mengsk"))
+        self.assertTrue(security.commander_available(self.config, "artanis"))
 
     def test_experiments_need_their_own_grant(self):
         for commander in ("abathur", "dehaka", "stukov"):

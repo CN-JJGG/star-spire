@@ -18,14 +18,18 @@ def validate_new_commander(commander):
         from slay_abathur import check_unlock
         check_unlock(root)
         return
-    if commander not in ("kerrigan", "artanis", "mengsk", "dehaka", "stukov"):
-        return                      # 雷诺始终可用；未指定/未知指挥官不在这里拦
-    from slay_console_security import commander_available
+    if commander not in ("mengsk", "dehaka", "stukov"):
+        return                      # 雷诺、凯瑞甘、阿塔尼斯初始可用；未指定/未知指挥官不在这里拦
+    from slay_console_security import UNLOCK_CHAIN, commander_available
     if commander_available(config, commander):
         return
     if commander in ("dehaka", "stukov"):
         raise ValueError("该实验版指挥官尚未解锁：请在控制台输入开发者口令解锁。")
-    raise ValueError("该指挥官尚未解锁：请先以解锁链中的上一位指挥官通关一周目。")
+    required = UNLOCK_CHAIN.get(commander, ())
+    required = (required,) if isinstance(required, str) else tuple(required)
+    names = "、".join({"raynor": "雷诺", "kerrigan": "凯瑞甘", "artanis": "阿塔尼斯",
+                         "mengsk": "蒙斯克"}.get(item, item) for item in required)
+    raise ValueError(f"该指挥官尚未解锁：请先以{names}任意一位通关一周目。")
 
 
 PRESETS=(
@@ -34,6 +38,7 @@ PRESETS=(
     ('Standard','标准','hard',1.00,1.00,1.00,1500,50),
     ('Hard','困难','brutal',1.00,1.00,1.00,450,50),
     ('Brutal','残酷','brutal',1.40,.80,1.00,400,40),
+    ('Nightmare','梦魇','brutal',1.40,.80,1.00,400,40),
 )
 
 def standard_max_layers(races):
@@ -141,7 +146,7 @@ def setup_controls(manager,add_field,mode,races,length,controls,extras=None):
     toggle=BoxLayout(size_hint=(None,1),width=dp(160),pos_hint={'right':1,'y':0})
     custom=CheckBox(size_hint_x=None,width=dp(28));toggle.add_widget(custom)
     toggle.add_widget(Label(text=lang('Custom difficulty','自定义难度'),font_size=dp(13)));row.add_widget(toggle);root.add_widget(row)
-    slider=Slider(min=0,max=4,step=1,value=2,padding=dp(56),size_hint_y=None,height=dp(32))
+    slider=Slider(min=0,max=len(PRESETS)-1,step=1,value=2,padding=dp(56),size_hint_y=None,height=dp(32))
     from slay_theme import COMMAND,register_paint,palette
     slider.background_horizontal=str(COMMAND/'ui_battlenet_glue_multiplayer_difficulty_progressbarbg.png')
     slider.background_width=dp(8);slider.value_track=True;slider.value_track_width=dp(3)
@@ -153,16 +158,16 @@ def setup_controls(manager,add_field,mode,races,length,controls,extras=None):
     for i,(en,zh,*_) in enumerate(PRESETS):
         hit=CommandButton(text='',size_hint=(None,None),size=(dp(96),dp(70)));theme_button(hit)
         hit.bind(on_release=lambda _,n=i:setattr(slider,'value',n));stops.add_widget(hit);preset_buttons.append(hit)
-        badge=Image(source=str(COMMAND/('ui_glues_icons_gamemode_difficulty_'+('veryeasy','easy','medium','hard','veryhard')[i]+'.png')),size_hint=(None,None),size=(dp(34),dp(34)))
+        badge=Image(source=str(COMMAND/('ui_glues_icons_gamemode_difficulty_'+('veryeasy','easy','medium','hard','veryhard','veryhard')[i]+'.png')),size_hint=(None,None),size=(dp(34),dp(34)))
         stops.add_widget(badge);badges.append(badge)
         label=Label(text=lang(en,zh),font_size=dp(13),size_hint=(None,None),size=(dp(90),dp(24)))
         stops.add_widget(label);labels.append(label)
     def align_stops(*_):
         for i,label in enumerate(labels):
-            label.center_x=slider.x+slider.padding+(slider.width-2*slider.padding)*i/4
+            label.center_x=slider.x+slider.padding+(slider.width-2*slider.padding)*i/max(1,len(PRESETS)-1)
             label.y=stops.y+dp(4)
             badges[i].center_x=label.center_x;badges[i].y=stops.y+dp(29)
-            hit=preset_buttons[i];hit.width=min(dp(104),max(dp(52),(slider.width-2*slider.padding)/5))
+            hit=preset_buttons[i];hit.width=min(dp(104),max(dp(52),(slider.width-2*slider.padding)/len(PRESETS)))
             hit.center_x=label.center_x;hit.y=stops.y
             hit.slay_active=int(slider.value)==i and not custom.active;hit.disabled=custom.active;hit._slay_button_paint()
     slider.bind(pos=align_stops,size=align_stops,padding=align_stops);stops.bind(pos=align_stops,size=align_stops)
@@ -762,7 +767,7 @@ def install_saved_presets(manager,add_field,registry,custom,slider,refresh):
         normalize_shop_prices(values,mode)
         if mode=='expedition':values.setdefault('enable_shop_refresh',True)
         if values.get('mode')!=mode:raise ValueError(lang('This preset belongs to another game mode.','该预设属于其他游戏模式，请先切换到对应模式。'))
-        if not isinstance(entry.get('custom'),bool) or type(entry.get('difficulty_preset')) is not int or not 0<=entry['difficulty_preset']<=4:raise ValueError(lang('Invalid difficulty preset.','难度预设无效。'))
+        if not isinstance(entry.get('custom'),bool) or type(entry.get('difficulty_preset')) is not int or not 0<=entry['difficulty_preset']<=len(PRESETS)-1:raise ValueError(lang('Invalid difficulty preset.','难度预设无效。'))
         for key,value in values.items():
             if key=='mode' or key not in active_keys(mode):continue
             w=registry[key]

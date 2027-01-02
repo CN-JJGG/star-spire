@@ -61,6 +61,8 @@ CONSOLE_MESSAGES = {
     "experiment:dehaka": "已解锁实验版：德哈卡。",
     "experiment:stukov": "已解锁实验版：斯托科夫。",
 }
+# 主线指挥官的中文名：解锁链提示里点名需要通关的那一位。
+COMMANDER_NAMES = {"raynor": "雷诺", "kerrigan": "凯瑞甘", "artanis": "阿塔尼斯", "mengsk": "蒙斯克"}
 # 口令错与命令无授权共用同一句话：不告诉对方到底哪一项不对。
 CONSOLE_AUTH_FAILED = "口令无效或无权执行该命令。"
 
@@ -139,15 +141,18 @@ class Sessions:
         return item
 
     @staticmethod
-    def _observe_frame(frame: dict) -> None:
-        """会话里一局通关（终局胜利结算成功）就记一次通关，作为解锁下一位指挥官的依据。"""
+    def _observe_frame(frame: dict, save_id: str | None = None) -> None:
+        """终局胜利帧只做即时记录；落盘标记与存档校准负责兜底补记。
+
+        跳关/开发者跳关（played=false）同样算通关；同一存档只计一次。
+        """
         if frame.get("event") != "victory":
             return
-        if frame.get("played") is False:
-            return  # 开发者跳关不算通关
         commander = frame.get("commander")
-        if isinstance(commander, str) and commander:
-            store.record_clear(commander)
+        if not isinstance(commander, str) or commander not in store.CHAIN_ORDER:
+            commander = store.commander_for_save(save_id) if save_id else ""
+        if isinstance(commander, str) and commander in store.CHAIN_ORDER:
+            store.record_clear(commander, save_id=save_id)
 
     async def open(self, run_id: str, slot: str | None, fixtures: bool, resume_key: str | None) -> sessions.Session:
         async with self.save_lock:
@@ -159,8 +164,10 @@ class Sessions:
             if item is None or replay:
                 if not fixtures and not (run_dir / "manifest.json").is_file():
                     raise FileNotFoundError(f"旅程不存在：{run_id}")
+                observer = (None if fixtures else
+                            functools.partial(self._observe_frame, save_id=run_id))
                 item = sessions.Session(sessions.new_id("s"), run_id, run_dir, slot, fixtures, resume_key=resume_key,
-                                        on_frame=None if fixtures else self._observe_frame)
+                                        on_frame=observer)
                 await item.start()
                 self.items[item.sid] = item
             else:
@@ -365,8 +372,11 @@ def make_app(fixtures: bool = False) -> web.Application:
                 raise ValueError("commander 必须是字符串。")
             if commander and not store.commander_available(commander):
                 if commander in store.CHAIN_ORDER:
-                    return error(403, "该指挥官尚未解锁：请先以解锁链中的上一位指挥官通关一周目。",
-                                 "COMMANDER_LOCKED", "完成一次完整旅程后即可解锁下一位指挥官。")
+                    need = store.UNLOCK_CHAIN.get(commander)
+                    required = (need,) if isinstance(need, str) else tuple(need or ())
+                    names = "、".join(COMMANDER_NAMES.get(item, item) for item in required)
+                    return error(403, f"该指挥官尚未解锁：请先以{names}任意一位通关一周目。",
+                                 "COMMANDER_LOCKED", f"以{names}任意一位通关一周目后即可解锁。")
                 return error(403, "该指挥官尚未解锁：请在控制台输入开发者口令解锁。",
                              "COMMANDER_LOCKED", "在控制台输入开发者口令后即可解锁。")
         if pool.fixtures:

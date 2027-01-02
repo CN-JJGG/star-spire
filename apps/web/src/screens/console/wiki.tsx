@@ -1,6 +1,6 @@
 import { makeStyles } from "@fluentui/react-components";
 import { useRef, useState } from "react";
-import { HudButton } from "../../ui";
+import { FeedbackLink, HudButton } from "../../ui";
 import { overlay } from "../../ui/overlay";
 import { reportGap } from "../../diag";
 import { showNotice } from "../../ui/notify";
@@ -143,14 +143,17 @@ function WikiBody({ onClose }: { onClose: () => void }) {
             className={s.frameBody}
             style={{
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
+              gap: 12,
               padding: 24,
               color: "#FFB4B4",
               background: "repeating-linear-gradient(45deg, #3a1111 0 6px, #2a0c0c 6px 12px)",
             }}
           >
-            wiki 页面加载失败：{WIKI_INDEX}
+            <span>wiki 页面加载失败：{WIKI_INDEX}</span>
+            <FeedbackLink />
           </div>
         ) : (
           <iframe
