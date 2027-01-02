@@ -985,7 +985,7 @@ def salvage(s,ctx,unit_name):
             if not consumed:
                 extra=ledger.setdefault('extra',{})
                 extra[unit_name]=int(extra.get(unit_name,0))+1
-        ledger.setdefault('units',{})[unit_name]=int(ledger.get('units',{}).get(unit_name,0))+1
+        removal.record_loss(s,ctx,unit_name)
         serial=int(data.get('salvage_serial',0))+1
         reward=salvage_reward(ctx.slay_config.get('run_seed'),serial,unit_name)
         for row in reward['items']:

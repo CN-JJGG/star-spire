@@ -51,7 +51,7 @@ bool NMHero(unit u){return UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeH
 bool NMGiant(unit u){return UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeMassive);}
 bool NMBigBoss(unit u){return StringFind(UnitGetType(u),"AP_BM_",c_stringNoCase)==1 || UnitHasBehavior(u,"NMHunter");}
 bool NMBoss(unit u){return NMHero(u)||NMBigBoss(u)||UnitFilterMatch(u,nmPlayer,UnitFilterStr("MapBoss;-"));}
-bool NMFoe(unit u){return u!=null&&UnitFilterMatch(u,nmPlayer,UnitFilterStr("Enemy;Missile"));}
+bool NMFoe(unit u){return u!=null&&!APRG_IsQuillgorObjective(u)&&UnitFilterMatch(u,nmPlayer,UnitFilterStr("Enemy;Missile"));}
 bool NMHome(unit u){
     string k=UnitGetType(u);
     return NMStruct(u)&&(APRG_IsTownHallType(k)||k=="PrimalTownHall"||k=="AP_PrimalTownHall"||k=="AP_DH_DehakaHatcheryUprooted")&&!StringContains(k,"Tech",c_stringAnywhere,c_stringNoCase);
@@ -589,7 +589,7 @@ bool NMDeath(bool test,bool run){
         helpers=DataTableGetUnitGroup(true,id);
         if(helpers!=null){DataTableValueRemove(true,id);}
     }
-    if(EventUnitDamageDeathCheck(c_deathTypeMorph)||EventUnitDamageDeathCheck(c_deathTypeUnlink)||EventUnitDamageDeathCheck(c_deathTypeCancel)||!APRG_RelicGameplayUnit(u)){return true;}
+    if(!APRG_GameplayDeathAllowed(u)||!APRG_RelicGameplayUnit(u)){return true;}
     k=UnitGetType(u);p=UnitGetPosition(u);
     if(UnitFilterMatch(u,nmPlayer,UnitFilterStr("Missile;-"))){return true;}
     if(nmOwn[28]&&nmSoul<500&&!NMTemp(u)&&!NMStruct(u)&&(UnitGetOwner(u)==nmPlayer||NMFoe(u))){
@@ -811,6 +811,7 @@ void NMHunt(){
         if(den!=null){
             u=UnitGroupUnit(UnitCreate(1,"AP_Mutalisk",c_unitCreateIgnorePlacement,UnitGetOwner(den),UnitGetPosition(den),0.0),1);
             if(u!=null){
+                APRG_BlockBossRespawn(u);
                 UnitGroupAdd(nmHunters,u);NMPut(u,"NMHunter");NMPut(u,"NM54");UnitSetScale(u,180.0,180.0,180.0);
                 UnitSetPropertyFixed(u,c_unitPropLifeMax,2200.0);NMHeal(u,1.0,0.0);NMFX(u,"KtEmerge",UnitGetPosition(den));
             }

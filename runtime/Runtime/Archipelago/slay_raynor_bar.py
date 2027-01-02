@@ -469,6 +469,7 @@ CONTACT_ITEMS = (
 SPECIAL_ITEMS = (CONTACT_ITEMS[9][1], "Phase Reactor (Stalker)", CONTACT_ITEMS[8][0],
                  "Improved Barrier (Immortal)", "Hardened Carapace (Zergling)",
                  CONTACT_ITEMS[10][0], "Chitinous Plating (Ultralisk)")
+BAR_RESEARCH = frozenset(SPECIAL_ITEMS).union(*CONTACT_ITEMS)
 FIELD_TECH = frozenset(("armor", "bulk", "fast", "deal", "friends"))
 
 

@@ -88,7 +88,9 @@ class CampaignRegressions(unittest.TestCase):
         from worlds.sc2 import slay_the_starcraft as slay
         stages = slay.MISSION_SPAWN_STAGE_OBJECTIVES
         self.assertEqual(set(stages), set(slay.MISSION_SPAWN_OPENING_REGIONS))
-        self.assertEqual(len(stages), 12)
+        self.assertEqual(len(stages), 13)
+        self.assertEqual(slay.MISSION_SPAWN_OPENING_REGIONS["evacuation"], 29)
+        self.assertEqual(stages["evacuation"], "Param/Value/19E961B1")
         ap = Path(cache.__file__).parent
         main = (ap / "APRogue.galaxy").read_text("utf-8-sig")
         self.assertLess(main.index("bool APRG_MutationSpawnsReady()"), main.index('include "Scripts/APRogueRelicExpansion"'))

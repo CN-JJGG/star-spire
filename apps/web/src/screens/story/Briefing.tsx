@@ -10,9 +10,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
 import type { BriefingFrame, Dict } from "../../protocol/frames";
 import { useDisplay } from "../settings/display";
-import { AssetImage, Button, Card, Chip, CommanderScope, Plate, SectionHeader, Tabs, type DataRows, type TabItem } from "../../ui";
+import { BattleRecon, AssetImage, Button, Card, Chip, CommanderScope, Plate, SectionHeader, Tabs, type DataRows, type TabItem } from "../../ui";
 import { itemArt } from "../../ui/assets";
-import { DataList, Frame, MonohudProvider, Tag } from "../../ui/monohud";
+import { DataList, Frame, MonohudProvider } from "../../ui/monohud";
 import missionPlanets from "../../data/mission-planets.json";
 import { field } from "./scene";
 import { OrbitPlanet } from "../../ui/OrbitPlanet";
@@ -49,7 +49,7 @@ const PLANETS = missionPlanets as Record<string, string>;
  * 表的键是英文任务名，而帧里的 world 是中文名，所以再拿 english 字段（含去掉 The 前缀）试一次。
  */
 function planetArt(world: string, english: string): string {
-  const key = (value: string) => value.replace(/ \(Terran|Zerg|Protoss\)$/, "").trim();
+  const key = (value: string) => value.replace(/ \((?:Terran|Zerg|Protoss)\)$/, "").trim();
   for (const candidate of [key(world), key(english), key(english).replace(/^The /, "")]) {
     const file = PLANETS[candidate];
     if (file) return "assets/planets/" + file;
@@ -179,47 +179,44 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
       </div>
       <MonohudProvider theme="ion" detail="minimal" distortion={0} className="ck-mono bf-mono">
         <div className="bf-shell" data-story="briefing" data-kind={KIND_KEY[kindText] ?? "normal"} data-preview={preview ? "true" : undefined}>
-          <section className="bf-id">
-            <div className="bf-id-top">
-              <Tag tone="accent">{(field(frame.sector) || "任务航线") + " · 第 " + field(frame.floor) + " 层"}</Tag>
-              <Chip tone={difficultyTone}>{"难度　" + difficultyLabel}</Chip>
+          <header className="bf-masthead">
+            <div className="bf-destination">
+              <div className="bf-chart-line">
+                <span>战前简报</span>
+                <span>{(field(frame.sector) || "任务航线") + " · 第 " + field(frame.floor) + " 层"}</span>
+              </div>
+              <div className="bf-title-line">
+                <h1 className="bf-title">{field(frame.title)}</h1>
+                <span className="bf-english">{field(frame.english)}</span>
+              </div>
+            </div>
+            <div className="bf-metadata">
               {preview ? <Chip tone="accent">预览 · 不可开始</Chip> : null}
+              <Chip>我方　{field(frame.race)}</Chip>
+              <Chip tone={difficultyTone}>{"难度　" + difficultyLabel}</Chip>
+              <Chip tone={KIND_TONE[kindText]}>{kindText}</Chip>
             </div>
-            <div className="bf-planet">
-              <div className="bf-disc">
-                <AssetImage path={planet} fit="cover" />
-                <OrbitPlanet path={planet.replace(/^assets\/planets\//, "theme/Planets/").replace(/\.png$/i, ".jpg")} animate={effects} fps={fps} />
+          </header>
+          <section className="bf-id">
+            <BattleRecon key={frame.mission} terrain={frame.terrain} enemies={frame.enemyRaces} intel={frame.terrainIntel} title={field(frame.title)}>
+              <div className="bf-planet bf-orbit-view">
+                <AssetImage path="theme/Blizzard/mainmenustars.png" fit="cover" className="bf-stars" />
+                <span className="bf-orbit" aria-hidden />
+                <div className="bf-disc">
+                  <AssetImage path={planet} fit="cover" />
+                  <OrbitPlanet path={planet.replace(/^assets\/planets\//, "theme/Planets/").replace(/\.png$/i, ".jpg")} animate={effects} fps={fps} />
+                </div>
+                {/* 种族质感层：与可购买卡片同一套（泰伦扫描光带 / 星灵呼吸 / 异虫搏动） */}
+                <span className="ck-item-fx" aria-hidden>
+                  <span className="ck-item-scan" />
+                  <span className="ck-item-vein" />
+                </span>
+                <Frame className="bf-planet-frame" enter={false} aria-hidden />
               </div>
-              {/* 种族质感层：与可购买卡片同一套（泰伦扫描光带 / 星灵呼吸 / 异虫搏动） */}
-              <span className="ck-item-fx" aria-hidden>
-                <span className="ck-item-scan" />
-                <span className="ck-item-vein" />
-              </span>
-              <Frame className="bf-planet-frame" enter={false} aria-hidden />
-            </div>
-            <div className="bf-id-text">
-              <h1 className="bf-title">{field(frame.title)}</h1>
-              <div className="bf-english">{field(frame.english)}</div>
-              <div className="bf-chips">
-                <Chip>{field(frame.race)}</Chip>
-                <Chip tone={KIND_TONE[kindText]}>{kindText}</Chip>
-                {frame.enemyRaces?.length ? <Chip>敌军 {frame.enemyRaces.join(" · ")}</Chip> : null}
-              </div>
-            </div>
+            </BattleRecon>
           </section>
 
           <section className="bf-main">
-            <SectionHeader title="战前简报" />
-            <Plate className="bf-pay">
-              <div className="bf-pay-main">
-                <AssetImage path="theme/Blizzard/Factions/icon_minerals.png" fit="contain" width={28} height={28} />
-                <div>
-                  <div className="bf-pay-value">{field(frame.reward)}</div>
-                  <div className="bf-pay-label">胜利军费</div>
-                </div>
-              </div>
-              <DataList className="bf-pay-data" rows={payRows} />
-            </Plate>
             <Tabs items={TAB_ITEMS} value={tab} onChange={(key) => setTab(key as TabKey)} ariaLabel="战前简报" />
             <div className="bf-scroll">
               {tab === "任务情报" ? <BriefGroup title="诅咒与祝福" rows={factors} kind="factor" /> : null}
@@ -238,6 +235,16 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
                   ))
                 : null}
             </div>
+            <Plate className="bf-pay">
+              <div className="bf-pay-main">
+                <AssetImage path="theme/Blizzard/Factions/icon_minerals.png" fit="contain" width={28} height={28} />
+                <div>
+                  <div className="bf-pay-value">{field(frame.reward)}</div>
+                  <div className="bf-pay-label">胜利军费</div>
+                </div>
+              </div>
+              <DataList className="bf-pay-data" rows={payRows} />
+            </Plate>
             <footer className="bf-bar" data-skip={frame.canSkip ? "true" : undefined}>
               {frame.canSkip ? (
                 <Button onClick={skip} disabled={busy} title="完美完成本关全部检查点、支线、挑战和已接悬赏。发放对应奖励，保留开发者跳关标记。">

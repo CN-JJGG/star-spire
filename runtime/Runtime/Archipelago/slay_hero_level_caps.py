@@ -1,5 +1,7 @@
 """Enforce the separate Kerrigan and Stukov level acquisition limits."""
 import re
+from slay_unit_removal import orphaned_technology
+from slay_performance import module_read
 
 LEVEL_CAP = 100
 RECKLESS_CAP = 3
@@ -121,11 +123,13 @@ def capped_item(s, ctx, name):
     return bool(hero and maxed(s, ctx, hero)) or research_maxed(s, ctx, name)
 
 
-def available(s, ctx, names):
+@module_read
+def available(s, ctx, names, *, bundle=False):
     blocked = {hero for hero in HEROES if maxed(s, ctx, hero)}
     owned = s._logic_owned_item_counts(ctx) if s.state_ready(ctx) else {}
     return [name for name in names if (not blocked or item_hero(s, name) not in blocked)
-            and not research_maxed(s, ctx, name, owned)]
+            and not research_maxed(s, ctx, name, owned)
+            and not orphaned_technology(s, ctx, name, alongside=names if bundle else ())]
 
 
 def grantable(s, ctx, names):
@@ -175,11 +179,11 @@ def install(s):
 
     old_can, old_eligible = s.can_buy_shop_item, s._eligible_to_buy
     def can(ctx, name, *args, **kwargs):
-        if capped_item(s, ctx, name):
+        if capped_item(s, ctx, name) or orphaned_technology(s, ctx, name):
             return False
         return old_can(ctx, name, *args, **kwargs)
-    def eligible(ctx, name):
-        if capped_item(s, ctx, name):
+    def eligible(ctx, name, *, alongside=()):
+        if capped_item(s, ctx, name) or orphaned_technology(s, ctx, name, alongside=alongside):
             return False
         return old_eligible(ctx, name)
     s.can_buy_shop_item, s._eligible_to_buy = can, eligible
@@ -199,9 +203,12 @@ def install(s):
         return [(title, available(s, ctx, names)) for title, names in rows]
     def render(ctx, names, *args, **kwargs):
         rows = old_render(ctx, names, *args, **kwargs)
-        return {name: (count, False if capped_item(s, ctx, name) else can_buy, cost)
+        return {name: (count, False if capped_item(s, ctx, name) or orphaned_technology(s, ctx, name) else can_buy, cost)
                 for name, (count, can_buy, cost) in rows.items()}
     def purchase(ctx, name, *args, **kwargs):
+        if orphaned_technology(s, ctx, name):
+            from slay_expedition import lang
+            return False, lang('No remaining unit can use this technology.', '当前没有可使用该科技的兵种。')
         if capped_item(s, ctx, name):
             from slay_expedition import lang
             return False, lang('Level or stack limit reached.', '已达到等级或层数上限。')
@@ -240,6 +247,6 @@ def install(s):
         return available(s, ctx, old_chests(ctx, *args, **kwargs))
     def gifts(module, ctx, *args, **kwargs):
         rows = old_gifts(module, ctx, *args, **kwargs)
-        return [dict(row, items=available(module, ctx, row['items'])) if 'items' in row else row
+        return [dict(row, items=available(module, ctx, row['items'], bundle=True)) if 'items' in row else row
                 for row in rows]
     features.chest_offers, expedition.gift_options = chests, gifts

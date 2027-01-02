@@ -677,7 +677,7 @@ unitgroup SpireVoidSeen(unit u,string required,fixed range) {
     unit t;
     while (i>0) {
         t=UnitGroupUnit(g,i);
-        if (!libNtve_gf_UnitIsVisibleToPlayer(t,UnitGetOwner(u))) { UnitGroupRemove(g,t); }
+        if (APRG_IsQuillgorObjective(t) || !libNtve_gf_UnitIsVisibleToPlayer(t,UnitGetOwner(u))) { UnitGroupRemove(g,t); }
         i-=1;
     }
     return g;
@@ -692,6 +692,7 @@ unit SpireVoidBest(unit u,string a,unitgroup g,string mode) {
     while (i>0) {
         t=UnitGroupUnit(g,i);
         i-=1;
+        if (APRG_IsQuillgorObjective(t)) { continue; }
         hp=SpireVoidVital(t,c_unitPropLife);
         score=hp+SpireVoidVital(t,c_unitPropShields);
         if (mode=="energy") { score=SpireVoidVital(t,c_unitPropEnergy)-49; }
@@ -952,6 +953,7 @@ unit SpireVoidLegionSupportTarget(unit caster, bool shields, fixed distance) {
     if (shields) { prop = c_unitPropShields; maxProp = c_unitPropShieldsMax; }
     for (i = UnitGroupCount(allies,c_unitCountAlive); i > 0; i -= 1) {
         candidate = UnitGroupUnitFromEnd(allies,i);
+        if (APRG_IsQuillgorObjective(candidate)) { continue; }
         missing = SpireVoidVital(candidate,maxProp) - SpireVoidVital(candidate,prop);
         if (missing > bestMissing) { best = candidate; bestMissing = missing; }
     }
@@ -1446,6 +1448,7 @@ void SpireVoidConvertUnit(unit u, bool deployed) {
     p = UnitGetOwner(u);
     if (!SpireVoidHostile(p) || UnitBehaviorCount(u, "SpireVoidVeteran") > 0) { return; }
     k = UnitGetType(u);
+    if (APRG_IsQuillgorObjectiveType(k)) { return; }
     previous = DataTableGetString(true, SpireVoidSpawnTypeKey(u));
     if (previous != "") {
         SpireVoidFinalize(u,k,SpireVoidOnMarch(u),SpireVoidDefending(u));
@@ -1727,7 +1730,7 @@ bool SpireVoidBirth(bool tc, bool run) {
     int abilityClass;
     if (!run) { return true; }
     u = EventUnitCreatedUnit();
-    if (u == null || !SpireVoidHostile(UnitGetOwner(u))) { return true; }
+    if (u == null || !SpireVoidHostile(UnitGetOwner(u)) || APRG_IsQuillgorObjective(u)) { return true; }
     if (spireVoidCreating > 0) { UnitGroupAdd(spireVoidQueue,u); return true; }
     ability = EventUnitCreatedAbil();
     if (SpireVoidIsProductionOrder(ability)) {
@@ -1903,7 +1906,7 @@ void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
     for (i = UnitGroupCount(members, c_unitCountAlive); i > 0; i -= 1) {
         member = UnitGroupUnitFromEnd(members, i);
         if (UnitHasBehavior(member, "SpireVoidWaveCarrier")) { return; }
-        if (!SpireVoidHostile(UnitGetOwner(member))) { continue; }
+        if (!SpireVoidHostile(UnitGetOwner(member)) || APRG_IsQuillgorObjective(member)) { continue; }
         if (lead == null || (!UnitFilterMatch(lead, UnitGetOwner(lead), UnitFilterStr("Ground;-")) &&
                            UnitFilterMatch(member, UnitGetOwner(member), UnitFilterStr("Ground;-")))) {
             lead = member;
@@ -1994,7 +1997,7 @@ void SpireVoidAddActThreeAttackers(wave outgoing, unitgroup members) {
     index = UnitGroupCount(members,c_unitCountAlive);
     while (index > 0 && lead == null) {
         member = UnitGroupUnitFromEnd(members,index);
-        if (SpireVoidHostile(UnitGetOwner(member)) &&
+        if (SpireVoidHostile(UnitGetOwner(member)) && !APRG_IsQuillgorObjective(member) &&
             UnitFilterMatch(member,UnitGetOwner(member),UnitFilterStr("-;Structure,Worker,Heroic,MapBoss,Missile,Hidden")) &&
             !UnitGroupHasUnit(spireVoidActThreeAttackers,member)) { lead = member; }
         index -= 1;

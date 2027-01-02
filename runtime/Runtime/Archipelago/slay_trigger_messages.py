@@ -16,6 +16,12 @@ _MESSAGE_KEYS = {
 }
 
 _EXTRA_MESSAGES = {
+    "Beast0": ("Devour in 4 s — leave the 8 range circle", "吞噬倒计时4秒，撤出8格范围"),
+    "Beast1": ("Headbutt — clear the front arc", "头槌，避开正面3格"),
+    "Beast2": ("Carapace — leave the 8 range circle", "共生甲壳，退至8格外"),
+    "Beast3": ("Spike burst — leave the 4 range circle", "尖刺爆发，退至4格外"),
+    "Beast4": ("Stab — leave the 7 range circle", "共生穿刺，避开7格范围"),
+
     "OdinIncoming": ("Odin incoming!", "奥丁即将抵达！"),
     "BrakkIncoming": ("Brakk's pack is attacking!", "巴拉克的族群来袭！"),
     "ZagaraFallbackPrefix": ("Zagara is unavailable. ", "扎加拉无法部署。"),

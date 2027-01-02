@@ -75,6 +75,7 @@ void SpireHostAdd(unitgroup team,int playerId,point pos,string kind,int count,in
         AISetUnitScriptControlled(u,false);
         UnitGroupAdd(team,u);
         UnitGroupAdd(hostAlive,u);
+        APRG_BlockBossRespawn(u);
     }
 }
 

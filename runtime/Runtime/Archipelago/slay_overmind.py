@@ -169,8 +169,10 @@ def free_tech(s,ctx,loc,selected):
     disabled=set(disabled_items(s,ctx))
     choices=set()
     from slay_balance import unit
+    from slay_unit_removal import orphaned_technology
     for member in sorted(roster(s,ctx) or ()):
         for name,level in related_tech(ctx,member):
+            if orphaned_technology(s,ctx,name):continue
             if name not in table or unit(s,name) or name in disabled or s._is_deprecated_item(name,table[name]):continue
             cap=s._duplicate_owned_cap(name,table[name]) or 1
             if not (s._is_stackable_progressive_item(name) or name in s.RACE_WEAPON_ARMOR_UPGRADE_ITEMS):cap=1

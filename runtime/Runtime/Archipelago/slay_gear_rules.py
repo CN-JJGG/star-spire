@@ -38,6 +38,8 @@ def equipment_help_style(s,name):
     return dict(color=QUALITIES[quality][2], quality=quality, native_icon="Assets\\Textures\\"+native+".dds")
 
 def owned_relic(s,ctx,effect,*,direct_only=False):
+    from slay_legendary_research import RETIRED, ROWS
+    if effect in RETIRED or effect in ROWS:return False
     from slay_adventure_gear import effect_parts
     from slay_expedition import records
     from slay_relic_catalog50 import EVOLUTIONS

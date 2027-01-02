@@ -57,6 +57,9 @@ def discard_item(s,ctx,kind,name):
  if name not in loss_pool(s,ctx,kind):return False
  if kind in ('unit','upgrade'):
   s.state(ctx)['purchases'][name]-=1
+  if kind=='unit':
+   from slay_unit_removal import record_loss
+   record_loss(s,ctx,name)
  else:
   data=gear(s,ctx);key=__import__('slay_adventure_gear').consumable_storage(data,name)[0] if kind=='potion' else 'relics'
   data[key].remove(name)
@@ -175,7 +178,9 @@ def encounter(ctx,mid,preview=False):
    candidates_to_check=[entry for option in saved['options'] for entry in (option,*option.get('resolved_extra_rewards',[]))]
    stale_relics=[o for o in candidates_to_check if (o.get('item') or '').startswith(RELIC) and
                  not random_relic_allowed(o['item'][len(RELIC):])]
-   if stale or stale_relics:
+   from slay_event_rewards import repair_saved_research, scale_credits, CREDIT_MULTIPLIER
+   scaled=scale_credits(saved)
+   if repair_saved_research(s,ctx,key,saved['options']) or stale or stale_relics or scaled:
     from slay_relic_rewards import pool as relic_pool
     for o in stale_relics:
      candidates=relic_pool(s,ctx)
@@ -184,12 +189,12 @@ def encounter(ctx,mid,preview=False):
      preferred=[e for e in candidates if not qualities or catalog_entry(RELIC+e).get('quality') in qualities]
      rng=random.Random(f"{ctx.slay_config.get('run_seed')}:event-relic:{key}:{o.get('id',o['item'])}")
      o['item']=RELIC+rng.choice(preferred or candidates) if candidates else None
-     if not candidates:o['reward_fallback_credits']=int(o.get('overflow_credits') or 120)
+     if not candidates:o['reward_fallback_credits']=int(o.get('overflow_credits') or 120 * CREDIT_MULTIPLIER)
     candidates=available(s,ctx,allowed) if stale else []
     for o in stale:
      rng=random.Random(f"{ctx.slay_config.get('run_seed')}:event-roster:{key}:{o['id']}")
      o['item']=rng.choice(candidates) if candidates else None
-     if not candidates:o['unit_fallback_credits']=int(o.get('fallback_bonus',{}).get('credits',120))
+     if not candidates:o['unit_fallback_credits']=int(o.get('fallback_bonus',{}).get('credits',120 * CREDIT_MULTIPLIER))
     for o in saved['options']:
      if o.get('emergency'):o['alternatives']=copy.deepcopy([v for v in saved['options'] if not v.get('emergency')])
     s._persist_state(ctx)
@@ -320,11 +325,12 @@ def encounter(ctx,mid,preview=False):
   option['actual_loss']=option['loss'] if option['won'] else int(option.get('failure_loss',0))+option['loss']
   __import__('slay_event_rewards').prepare(s,ctx,option,rng)
   options.append(option)
+ record=dict(key=key,event_id=event_ident,rules_version=2,title=definition['title'],title_zh=definition['zh'],event_type=definition['type'],options=options,selected=None)
+ __import__('slay_event_rewards').scale_credits(record)
  for option in options:
   if option.get('emergency'):
    option['emergency']=True
    option['alternatives']=copy.deepcopy([o for o in options if not o.get('emergency')])
- record=dict(key=key,event_id=event_ident,rules_version=2,title=definition['title'],title_zh=definition['zh'],event_type=definition['type'],options=options,selected=None)
  if developer:record['developer']=True
  records[key]=record;s._persist_state(ctx)
  return record

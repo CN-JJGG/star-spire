@@ -2094,7 +2094,7 @@ bool APRG_MS_Died_Func(bool testConds, bool runActions) {
         DataTableValueRemove(true, killKey+"Blocked");
         DataTableValueRemove(true, killKey+"Retry");
     }
-    if (EventUnitDamageDeathCheck(c_deathTypeRemove)) {
+    if (!APRG_GameplayDeathAllowed(victim)) {
         if (UnitGetType(victim) == "AP_BattlecruiserMengsk") {
             DataTableValueRemove(true, "APRG_MS_FleetLife_" + IntToString(UnitGetTag(victim)));
         }

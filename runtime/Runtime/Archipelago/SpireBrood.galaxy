@@ -23,6 +23,7 @@ void SpireColumnAdd(unitgroup team,int player,point origin,string kind,int amoun
         AISetUnitScriptControlled(u,true);
         UnitGroupAdd(team,u);
         UnitGroupAdd(broodColumns,u);
+        APRG_BlockBossRespawn(u);
     }
 }
 
@@ -170,6 +171,7 @@ void SpireBroodReinforce(int player) {
         if (u==null) { return; }
         if (kind=="AP_MercUltralisk" && TechTreeUpgradeCount(UnitGetOwner(u),"AP_HotSTorrasque",c_techCountCompleteOnly)==0) { UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1); }
         UnitGroupAdd(broodEscort,u);
+        APRG_BlockBossRespawn(u);
         AISetUnitScriptControlled(u,false);
         AIAttackWaveUseUnit(player,u);
     }
@@ -207,6 +209,7 @@ void SpireBroodSpawn() {
             UnitSetPropertyFixed(u,c_unitPropEnergyPercent,100.0);
         }
         u=broodQueen[i];
+        APRG_BlockBossRespawn(u);
         if (!UnitHasBehavior(u,"SpireBladeShield"+IntToString(i))) {
             UnitBehaviorAdd(u,"SpireBladeShield"+IntToString(i),u,1);
             if (UnitHasBehavior(u,"SpireBladeShield"+IntToString(i))) { UnitBehaviorRemove(u,"ForceShield",1); }

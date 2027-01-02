@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <!-- ProtossBuildingPowerUp starts unpowered. An instant warp can consume
+         the power transition before birth. Wait out the 0.07/0.10 s native
+         timers, then reconcile only a stale visual. The legacy UnpoweredAnim
+         macro does not listen for the newer ProtossPowerUp signal. -->
+    <CActorEventMacro id="SpirePowerVisualFinish">
+        <On Terms="ActorCreation; ValidateUnit NotDeadOrConstruction" Send="TimerSet 0.500000 SpireBirthPowerCheck"/>
+        <On Terms="UnitConstruction.*.Finish" Send="TimerSet 0.500000 SpireBirthPowerCheck"/>
+        <On Terms="UnitBirth.*.Normal" Send="TimerSet 0.500000 SpireBirthPowerCheck"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="SetTransferOverrideAnim"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="AnimBlendTimeApply 0.000000"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="AnimGroupRemove Unpowered"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="SetTintColor 255,255,255 1.000000"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="StatusSet Unpowered 0"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="AnimSetPaused GL_BSD 0"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="AnimSetPaused GL_BSD_A 0"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="AnimBaselineStart"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower" Send="AnimBlendTimeApply"/>
+        <On Terms="TimerExpired; TimerName SpireBirthPowerCheck; !ValidateUnit HasNoPower; !IsStatus Queuing 0" Send="AnimBracketStart Queuing Work,Start Work Work,End"/>
+    </CActorEventMacro>
+</Catalog>

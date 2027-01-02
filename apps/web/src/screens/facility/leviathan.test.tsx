@@ -296,6 +296,8 @@ it("每位虫母单独按兵种收费，全部中阶完成后才开放高阶，�
   expect(host.textContent).toContain("中阶 1/2");
   expect(host.querySelectorAll('.lv-study-path [data-state=live]')).toHaveLength(3);
   expect(button("需全部中阶").disabled).toBe(true);
+  expect(button("需全部中阶").closest(".lv-study-unit")?.textContent).toContain("400 军费 + 3 进化点");
+  expect(button("研发中阶").closest(".lv-study-unit")?.textContent).toContain("300 军费 + 2 异变点");
   expect(button("研发中阶").disabled).toBe(false);
   show(true, data);
   expect(button("研发中阶").disabled).toBe(true);
@@ -303,6 +305,7 @@ it("每位虫母单独按兵种收费，全部中阶完成后才开放高阶，�
   show(false, { ...full, evolution: 1, queens: [{ ...fixture.queens[0],
     doctrine: full.queens[0].doctrine.map(row=>({...row,available:false})) }] });
   expect(button("进化点不足").disabled).toBe(true);
+  expect(button("进化点不足").closest(".lv-study-unit")?.textContent).toContain("400 军费 + 3 进化点");
   show(false, full);
   expect(host.textContent).toContain("中阶 2/2");
   click("研发高阶");

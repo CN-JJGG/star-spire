@@ -92,6 +92,13 @@ def grant_loadout(s,c,commander):
  from slay_features import award
  counts=s._logic_owned_item_counts(c)
  names=(*starting_units(commander),*starting_defenses(commander))
+ if not data(s,c).get('initialized'):
+  if commander is COMMANDERS['raynor']:
+   # AP unlockCommandCenterScannerSweep also grants AP_OrbitalRelay.
+   names+=('Scanner Sweep (Command Center)','War Pigs')
+  if commander is COMMANDERS['kerrigan']:
+   from slay_zerg_research import PERCEPTION
+   names+=(PERCEPTION,)
  if commander is COMMANDERS['stukov']:names+=('slay_stukov_hero::unlock',)
  if c.slay_config.get('developer_all_units') is True and not data(s,c).get('initialized'):
   from slay_reward_roster import complete_roster
@@ -494,6 +501,9 @@ def facility_exclusive(s,name):
 
 def normal_offer(s,c,name):
  if definition(c) and name in mercenary_contracts(s):return False
+ if raynor(c.slay_config):
+  from slay_raynor_bar import BAR_RESEARCH, armory_grants
+  if name in BAR_RESEARCH and name in armory_grants(s,c):return False
  return track_allowed(s,c,name) and not (recruitment_id(c.slay_config) and facility_exclusive(s,name))
 
 TRAITS=(('life','生命值',20),('damage','伤害',2),('armor','护甲',1),

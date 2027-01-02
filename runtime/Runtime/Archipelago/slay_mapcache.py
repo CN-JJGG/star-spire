@@ -12,6 +12,7 @@ import logging
 import shutil
 import tempfile
 from contextlib import contextmanager
+import textwrap
 from functools import lru_cache
 
 _ACTIVE_PROGRESS = None
@@ -477,6 +478,59 @@ def _fix_side_objective_script(text, map_name):
         if text.count(remove_on_load) != 1:
             raise ValueError('Unexpected Evacuation chrysalis cleanup trigger')
         text = text.replace(remove_on_load, '    TriggerEnable(gt_ResearchObjectiveChrysalisRemove, false);')
+        # Player 6 is the Zerg ambush roster. Isolate the three pickups
+        # before enemy modifiers run, retaining the original handles for AP.
+        for uid in (2010,397,612):
+            marker = f'    UnitSetState(UnitFromId({uid}), c_unitStateTargetable, false);'
+            if text.count(marker)!=1:
+                raise ValueError('Unexpected Evacuation pickup owner')
+            text = text.replace(marker, f'    UnitSetOwner(UnitFromId({uid}),0,false);\n'+marker)
+        # After a variant morph the original Zergling command no longer
+        # belongs to the unit. Use its actual up command before AI handoff.
+        helper = """void SpireEvacuationUnburrow(unit u,bool lc_toggle) {
+    string kind=UnitGetType(u);
+    string link="BurrowZerglingUp";
+    if (kind=="AP_ImpalerBurrowed") { link="AP_UnburrowImpaler"; }
+    else if (kind=="AP_LurkerBurrowed") { link="AP_BurrowLurkerUp"; }
+    else if (kind=="AP_ZerglingBurrowed" || kind=="AP_RoachBurrowed" ||
+             kind=="AP_HydraliskBurrowed" || kind=="AP_BanelingBurrowed" || kind=="AP_UltraliskBurrowed") {
+        link="AP_Burrow"+StringSub(kind,4,StringLength(kind)-8)+"Up";
+    }
+    else if (kind=="UltraliskBurrowed") { link="BurrowUltraliskUp"; }
+    else if (kind=="RoachBurrowed") { link="BurrowRoachUp"; }
+    else if (kind=="HydraliskBurrowed") { link="BurrowHydraliskUp"; }
+    else if (kind=="BanelingBurrowed") { link="BurrowBanelingUp"; }
+    if (!UnitAbilityExists(u,link)) {
+        if (!UnitAbilityExists(u,"BurrowZerglingUp")) { return; }
+        link="BurrowZerglingUp";
+    }
+    if (lc_toggle) { UnitIssueOrder(u,OrderSetAutoCast(AbilityCommand(link,0),true),c_orderQueueReplace); }
+    else { UnitIssueOrder(u,Order(AbilityCommand(link,0)),c_orderQueueReplace); }
+}
+
+"""
+        anchor = 'void gf_AttackwithUnburrowingUnits (int lp_player, unitgroup lp_units) {'
+        if text.count(anchor) != 1:
+            raise ValueError('Unexpected Evacuation ambush')
+        text = text.replace(anchor, helper+anchor)
+        for u in ('lv_u', 'UnitLastCreated()', 'autoE1052B09_var'):
+            auto = u=='autoE1052B09_var'
+            command = 'AbilityCommand("BurrowZerglingUp", 0)'
+            order = f'OrderSetAutoCast({command}, true)' if auto else f'Order({command})'
+            marker = f'UnitIssueOrder({u}, {order}, c_orderQueueReplace);'
+            if text.count(marker)!=1:
+                raise ValueError('Unexpected Evacuation unburrow command')
+            text = text.replace(marker,f'SpireEvacuationUnburrow({u},{str(auto).lower()});')
+        # Snapshot both handles before the seven-second wait. Other actors
+        # can be created and another tip can fire before this one finishes.
+        start = text.index('bool gt_ChrysalisPing_Func (')
+        end = text.index('\n}',start)
+        ping = (text[start:end].replace('    unit lv_unit;', '    unit lv_unit;\n    actor lv_eggMarker;')
+                .replace('    for (auto9777FDD0_i', '    lv_eggMarker=libNtve_gf_ActorLastCreated();\n    for (auto9777FDD0_i')
+                .replace('UnitIsAlive(gv_chrysalisPingUnit)', 'UnitIsAlive(lv_unit)')
+                .replace('libNtve_gf_KillModel(libNtve_gf_ActorLastCreated());',
+                         'if (lv_eggMarker!=null) { libNtve_gf_KillModel(lv_eggMarker); }'))
+        text = text[:start]+ping+text[end:]
         # The original tip grants vision for just ten seconds and only fires once.
         # Keep sight on the discovered item itself, not on the surrounding route.
         text = text.replace('void InitGlobals () {', 'revealer[3] spireEggSight;\nvoid InitGlobals () {', 1)
@@ -1137,6 +1191,9 @@ def _void_phase_assault(text, map_id):
 # These are the post-expansion cleanup handlers shared by watched and
 # skipped cutscenes. Rendezvous is intentionally active from its holdout.
 _COMBAT_PHASE_CLEANUP = {
+    # The escort trigger waits for the phase change; it is already running
+    # during the approach. Use the actual handover after the rescue instead.
+    'ap_evacuation': 'SwitchtoEscortPhase',
     'ap_echoes_of_the_future': 'MidCineCleanup',
     'ap_maw_of_the_void': 'BaseMidCleanup',
     'ap_supernova': 'MidCleanup',
@@ -1211,7 +1268,179 @@ def _combat_phase(text, map_id):
     if text.count(entry) != 1 or text[pos:end].strip() != 'return true;':
         raise ValueError('Unexpected combat phase anchors in ' + map_id)
     text = text[:pos] + '    APRG_OpenCombatPhase();\n' + text[pos:]
-    return text.replace(entry, entry + '\n    g_aprgRequiresCombatPhase = true;')
+    setup = '\n    g_aprgRequiresCombatPhase = true;'
+    if map_id == 'ap_evacuation':
+        setup += '\n    g_aprgHansonEscort = true;'
+    return text.replace(entry, entry + setup)
+
+
+_QUEST_MAPS = {'ap_echoes_of_the_future', 'ap_fire_in_the_sky', 'ap_into_the_void', 'ap_devils_playground'}
+_QUEST_SWEEPS = {
+    'ap_into_the_void': ('E088AAFB', '043C884C', '16090407', 'gv_cinematicHiddenUnits'),
+    'ap_devils_playground': ('00000058', '1ADD92CE', 'AF7E985D', 'gv_victoryHiddenUnitGroup'),
+}
+
+
+def _quest_gui(data, mission):
+    """Amend the mission's GUI actions in the private copy only."""
+    from copy import deepcopy
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data)
+    nodes = {(e.get('Type'), e.get('Id')): e for e in root.findall('Element')}
+
+    def make(kind, template=None):
+        uid = hashlib.sha256(f'{mission}:quest:{len(nodes)}'.encode()).hexdigest()[:8].upper()
+        if (kind, uid) in nodes:
+            raise ValueError('Campaign GUI identifier collision')
+        elem = ET.Element('Element', Type=kind) if template is None else deepcopy(template)
+        elem.set('Id', uid)
+        nodes[kind, uid] = elem
+        root.append(elem)
+        for edge in elem:
+            if edge.get('Type') in ('FunctionCall', 'Param') and not edge.get('Library'):
+                edge.set('Id', make(edge.get('Type'), nodes[edge.get('Type'), edge.get('Id')]).get('Id'))
+        return elem
+
+    def call(func, *params):
+        elem = make('FunctionCall')
+        ET.SubElement(elem, 'FunctionDef', Type='FunctionDef', Library='Ntve', Id=func)
+        for param, variable, library in params:
+            arg = make('Param')
+            ET.SubElement(arg, 'ParameterDef', Type='ParamDef', Library='Ntve', Id=param)
+            ET.SubElement(arg, 'Variable', Type='Variable', Id=variable, **({'Library': library} if library else {}))
+            ET.SubElement(elem, 'Parameter', Type='Param', Id=arg.get('Id'))
+        return elem.get('Id')
+
+    if mission == 'ap_echoes_of_the_future':
+        # Reuse the nested Triggering Unit expression, removing only Unit Type.
+        nodes['Param', '4BCAD8F1'].find('FunctionCall').set('Id', '88D0E98F')
+        root.remove(nodes['FunctionCall', 'CC35E79A'])
+        root.remove(nodes['Param', '3137A5C8'])
+        right = nodes['Param', '11B12BC2']
+        if right.findtext('Value') != 'Zeratul':
+            raise ValueError('Unexpected Zeratul defeat condition')
+        for tag in ('Value', 'ValueType', 'ValueGameType'):
+            right.remove(right.find(tag))
+        ET.SubElement(right, 'Variable', Type='Variable', Id='F2C77C45')
+    elif mission == 'ap_fire_in_the_sky':
+        # A shot from outside a nest skips both the launch scheduler and
+        # the +1 paired with the next ship's -1. Restore both on destruction.
+        trigger = nodes['Trigger', 'D23039EF']
+        lock = make('FunctionCall', nodes['FunctionCall', 'AE82D352'])
+        left, right = [nodes['Param', p.get('Id')] for p in lock.findall('Parameter')]
+        left.find('Variable').set('Id', 'FE682514')
+        right.find('Value').text = '1'
+        branch = deepcopy(nodes['FunctionCall', 'CF960CEA'])
+        branch.remove(branch.find('SubFunctionType'))
+        guard = branch.find("FunctionCall[@Id='26284E1E']")
+        guard.set('Id', 'C1846624')
+        start = make('FunctionCall', branch)
+        condition = nodes['FunctionCall', start.findall('FunctionCall')[1].get('Id')]
+        condition.find('SubFunctionType').set('Id', '00000003')
+        pos = list(trigger).index(trigger.find("Action[@Id='AE82D352']"))
+        for offset, node in enumerate((lock, start), 1):
+            trigger.insert(pos + offset, ET.Element('Action', Type='FunctionCall', Id=node.get('Id')))
+        # A launch bookmark need not fire (e.g. when skipping cinematics).
+        # The existing launch action rejects duplicates while a ship is alive.
+        launch = nodes['Trigger', 'C299F9AE']
+        delay = make('FunctionCall', nodes['FunctionCall', '5DAF151F'])
+        nodes['Param', delay.find('Parameter').get('Id')].find('Value').text = '10.0'
+        ET.SubElement(launch, 'Action', Type='FunctionCall', Id=delay.get('Id'))
+        retry = deepcopy(nodes['FunctionCall', '970DC834'])
+        retry.remove(retry.find("FunctionCall[@Id='F2C21FEF']"))
+        retry.find("FunctionCall[@Id='304890AD']").set('Id', 'C4E10699')
+        retry = make('FunctionCall', retry)
+        execute = nodes['FunctionCall', retry.find('FunctionCall').get('Id')]
+        target = next(nodes['Param', p.get('Id')].find('ValueElement') for p in execute.findall('Parameter')
+                      if nodes['Param', p.get('Id')].find('ValueElement') is not None)
+        target.set('Id', '1C617A66')
+        ET.SubElement(launch, 'Action', Type='FunctionCall', Id=retry.get('Id'))
+        # Reissue the original route after the launch lock, in case the
+        # ship was stunned as it emerged and rejected its first move order.
+        cruiser = nodes['Trigger', '1C617A66']
+        move = make('FunctionCall', nodes['FunctionCall', '20BD4133'])
+        alive = make('FunctionCall', nodes['FunctionCall', '4F0FCE6D'])
+        alive.find('SubFunctionType').set('Id', '00000003')
+        nodes['Param', alive.findall('Parameter')[2].get('Id')].find('Value').text = 'true'
+        move.insert(1, ET.Element('SubFunctionType', Type='SubFuncType', Library='Ntve', Id='00000004'))
+        action = make('FunctionCall')
+        ET.SubElement(action, 'FunctionDef', Type='FunctionDef', Library='Ntve', Id='00000137')
+        for child in (alive, move):
+            ET.SubElement(action, 'FunctionCall', Type='FunctionCall', Id=child.get('Id'))
+        pos = list(cruiser).index(cruiser.find("Action[@Id='330C8AAC']"))
+        cruiser.insert(pos, ET.Element('Action', Type='FunctionCall', Id=action.get('Id')))
+    else:
+        if mission == 'ap_into_the_void':
+            event = call('00000090', ('00000159', 'C8AD8BF0', None))
+            nodes['Trigger', 'AE1EA5C5'].insert(1, ET.Element('Event', Type='FunctionCall', Id=event))
+            # The cinematic's Stukov order may be interrupted. Use the same
+            # bounded Wait Until as Fire in the Sky's scourge hit sequence.
+            wait = nodes['FunctionCall', '3021CD9F']
+            wait.find("FunctionDef[@Id='E89F1335']").set('Id', '01DD8AFF')
+            nodes['Param', '33B3AC74'].find('ParameterDef').set('Id', '87841E09')
+            nodes['Param', '462B50A0'].find('ParameterDef').set('Id', '8832229B')
+            nodes['FunctionCall', 'AD08CDD4'].find('SubFunctionType').set('Id', '60A877ED')
+            limit = make('Param', nodes['Param', '33B3AC74'])
+            limit.find('ParameterDef').set('Id', '4ECD6D66')
+            limit.find('Value').text = '10.0'
+            wait.insert(3, ET.Element('Parameter', Type='Param', Id=limit.get('Id')))
+        trigger, loop, group, _ = _QUEST_SWEEPS[mission]
+        owner = nodes['Trigger', trigger]
+        pos = list(owner).index(owner.find(f"Action[@Id='{loop}']"))
+        for index, unit in enumerate(('BDB6AADE', 'C60D2412')):
+            remove = call('90CBEC01', ('834C89B2', unit, '5BD4895D'), ('3CACD790', group, None))
+            owner.insert(pos + index, ET.Element('Action', Type='FunctionCall', Id=remove))
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
+def _quest_script(data, mission):
+    """Project _quest_gui into the launcher's precompiled mission script."""
+    text = data.decode('utf8').replace('\r\n', '\n')
+    if mission == 'ap_echoes_of_the_future':
+        text = slay_nova_campaign._patch_trigger(text, 'DefeatZeratulDies',
+            'UnitGetType(EventUnit()) == "Zeratul"', 'EventUnit() == gv_zeratul')
+    elif mission == 'ap_fire_in_the_sky':
+        marker = '    gv_gorgonAttacker = 0;'
+        text = slay_nova_campaign._patch_trigger(text, 'GorgonDestroyed', marker, marker + '''
+    gv_clear2FireCheckCount = 1;
+    if ((gv_cinematicSkipCheck == false)) {
+        gv_cinematicSkipCheck = true;
+        TriggerExecute(gt_GorgonLaunchSchedule, true, false);
+    }''')
+        marker = '    CutscenePlay(gv_scene_GorgonLaunch);'
+        text = slay_nova_campaign._patch_trigger(text, 'GorgonLaunchPlay', marker, marker + '''
+    Wait(10.0, c_timeGame);
+    if ((gv_gorgonPing != c_invalidPingId)) {
+        TriggerExecute(gt_GorgonFirstCruiser02, true, false);
+    }''')
+        marker = '    gv_gorgonBeingSpawned = false;'
+        text = slay_nova_campaign._patch_trigger(text, 'GorgonFirstCruiser02', marker, '''
+    if ((UnitIsAlive(gv_tHE_ONE_GORGON) == true)) {
+        UnitIssueOrder(gv_tHE_ONE_GORGON, OrderTargetingPoint(AbilityCommand("move", 0), PointFromId(13)), c_orderQueueReplace);
+    }
+''' + marker)
+    else:
+        if mission == 'ap_into_the_void':
+            event = '    TriggerAddEventPlayerEffectUsed(gt_VictoryDefeatNarudCompleted, c_playerAny, "NarudEpilogueLowHPSet");'
+            if text.count(event) != 1:
+                raise ValueError('Unexpected Narud victory event')
+            text = text.replace(event, event + '\n    TriggerAddEventUnitDied(gt_VictoryDefeatNarudCompleted, UnitRefFromVariable("gv_narud"));')
+            patch = slay_nova_campaign._patch_trigger
+            declaration = '    unit lv_fakeNarudTarget;'
+            text = patch(text, 'VictoryCinematic', declaration, declaration + '\n    fixed auto3021CD9F_at;')
+            text = patch(text, 'VictoryCinematic', '''    while (!((UnitIsAlive(gv_cinematicNarud) == false))) {
+        Wait(0.1, c_timeGame);
+    }''', '''    auto3021CD9F_at = 0;
+    while (!((UnitIsAlive(gv_cinematicNarud) == false)) && auto3021CD9F_at <= 10.0) {
+        Wait(0.1, c_timeGame);
+        auto3021CD9F_at = auto3021CD9F_at + 0.1;
+    }''')
+        _, loop, _, group = _QUEST_SWEEPS[mission]
+        marker = f'    auto{loop}_g = {group};'
+        keep = ''.join(f'    UnitGroupRemove({group}, lib5BD4895D_gv_aP_Core_controller{suffix});\n'
+                       for suffix in ('', '2'))
+        text = slay_nova_campaign._patch_trigger(text, 'VictorySetup', marker, keep + marker)
+    return text.encode('utf8')
 
 
 def _dark_skies_gui(data):
@@ -1469,6 +1698,54 @@ _PLAYER_UNITS = 'Base.SC2Data/GameData/UnitData.xml'
 _PLAYER_ACTORS = 'Base.SC2Data/GameData/ActorData.xml'
 _PLAYER_MODELS = 'Base.SC2Data/GameData/ModelData.xml'
 _VOID_TURRETS = Path(__file__).with_name('SpireVoidTurrets.xml')
+_BUILD_VISUALS = Path(__file__).with_name('SpireBuildVisuals.xml')
+
+
+def _construction_actors(data):
+    """Attach finish events to the original actors, preserving inherited On slots."""
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data)
+    # Keep the native construction cocoon and progress animation. When the
+    # main actor also uses the finished model during construction, SC2 can
+    # transfer its hidden state into the completed building until the original
+    # build time expires. Do not change morph-only or emerging worm actors.
+    cocoons = {b.get('id') for b in root.findall('CActorModel')
+                if b.get('parent') == 'ZergBuildingBuild' or
+                (b.get('parent') == 'ModelConstruction' and
+                 b.find("Aliases[@value='_ZergBuildModel']") is not None)}
+    zerg, powered = set(), set()
+    for actor in root.findall('CActorUnit'):
+        uid = actor.get('unitName', '')
+        if not uid.startswith('AP_') or uid != actor.get('id'):
+            continue
+        if actor.get('parent') in ('ZergBuilding', 'ZergBuildingEx') and uid + 'Build' in cocoons:
+            if actor.find("BuildModel[@value='Invisible']") is None:
+                zerg.add(uid.encode())
+        macros = {item.get('value') for item in actor.findall('Macros')}
+        if 'ProtossBuildingPowerUp' in macros and 'SpirePowerVisualFinish' not in macros:
+            powered.add(uid.encode())
+    if not zerg and not powered:
+        return data
+
+    # Keep the original byte order, PI tokens, comments and indexed On events.
+    def attach(match):
+        header, uid, body = match.groups()
+        if uid in zerg:
+            body = re.sub(rb'<BuildModel\b[^>]*/>', b'', body)
+            return header + b'<BuildModel value="Invisible"/>' + body
+        if uid in powered:
+            return header + b'<Macros value="SpirePowerVisualFinish"/>' + body
+        return match[0]
+
+    data = re.sub(rb'(<CActorUnit\b[^>]*?\bid="([^"]+)"[^>]*?(?<!/)>)(.*?</CActorUnit>)',
+                  attach, data, flags=re.DOTALL)
+    if not powered:
+        return data
+    existing = {macro.get('id') for macro in root.findall('CActorEventMacro')}
+    definitions = b''.join(ET.tostring(macro, encoding='utf-8')
+                           for macro in ET.parse(_BUILD_VISUALS).findall('CActorEventMacro')
+                           if macro.get('id') not in existing)
+    return data.replace(b'</Catalog>', definitions + b'</Catalog>')
 
 
 def _kerrigan_portrait_anims(data):
@@ -1526,7 +1803,7 @@ _GROUND_BOSSES = {
 
 _TARRASQUE_STATS = {
     'Base.SC2Data/GameData/BossMutations/tarrasque/AP_BM_Tarrasque' + suffix + 'Data.xml'
-    for suffix in ('Abil', 'Weapon', 'Effect')
+    for suffix in ('Abil', 'Weapon', 'Effect', 'Behavior')
 }
 
 
@@ -1537,15 +1814,47 @@ def _ground_boss(name, data):
         node.set(field, format(float(node.attrib[field]) * factor, 'g'))
 
     if name in _TARRASQUE_STATS:
-        for cooldown in root.findall('.//Cooldown[@TimeUse]'):
-            scale(cooldown, 'TimeUse')
+        # Previously TimeUse was scaled by 0.5. Preserve native values for
+        # exactly twice the shipped cooldown on all five abilities.
+        for skill, windup in [('DevoursChildrenConsume','4'), ('HeadbuttTarrasque','1.25'),
+                              ('SymbioteCarapace','1'), ('SymbioteSpikeBurst','1.5'), ('SymbioteStab','0.75')]:
+            ability = root.find(f"*[@id='AP_BM_Tarrasque_{skill}']")
+            if ability is None or not ability.tag.startswith('CAbilEffect'):
+                continue
+            # New AI orders and sister autocasts must not restart the cast
+            # every frame. The telegraph stays centered for the windup.
+            ET.SubElement(ability,'UninterruptibleArray',index='Cast',value='1')
+            if skill == 'DevoursChildrenConsume':
+                ability.find('AutoCastRange').set('value','8')
+            for flag in ability.findall('Flags'):
+                if flag.get('index') not in ('Transient','AllowMovement','ReExecutable'):
+                    continue
+                flag.set('value','0')
+            intro = ability.find('CastIntroTime')
+            if intro is None:
+                intro = ET.SubElement(ability,'CastIntroTime')
+            intro.set('value',windup)
+        for circle in root.findall("CEffectEnumArea[@id='AP_BM_Tarrasque_DevoursChildrenConsumeSearch']/AreaArray"):
+            circle.set('Radius','8')
+        for pulses in root.findall("CEffectCreatePersistent[@id='AP_BM_Tarrasque_DevoursChildrenConsumeCreatePersistent']/PeriodCount"):
+            pulses.set('value','3')
+        for buff, duration in [('HeadbuttDazeTorrasque','2'),('SymbioteCarapace','5'),
+                               ('SymbioteCarapaceTaunt','3'),('SymbioteCarapaceTauntInvul','1.5')]:
+            for node in root.findall(f"CBehaviorBuff[@id='AP_BM_Tarrasque_{buff}']/Duration"):
+                node.set('value',duration)
         for period in root.findall("CWeaponLegacy[@id='AP_BM_Tarrasque_TarrasqueAutocratBlades']/Period"):
             scale(period, factor=2)
         for dmg in root.findall('CEffectDamage'):
             if dmg.get('id','').endswith(('CleaveAttackDamageTarrasque','HeadbuttDamageTarrasque','DevoursChildrenConsumeDamage','SymbioteSpikeBurstDamage','SymbioteStabDamage')):
-                scale(dmg.find('Amount'))
+                scale(dmg.find('Amount'),factor=0.35)
         return ET.tostring(root,encoding='utf-8',xml_declaration=True)
     unit = root.find(f"CUnit[@id='{_GROUND_BOSSES[name]}']")
+    if _GROUND_BOSSES[name] == 'AP_BM_MADZERG':
+        for key in ('LifeStart','LifeMax'):
+            stat = unit.find(key)
+            if stat is None:
+                stat = ET.SubElement(unit,key)
+            stat.set('value','20000')
     if _GROUND_BOSSES[name] == 'AP_BM_Tarrasque':
         for key in ('LifeStart','LifeMax','LifeArmor','LifeRegenRate','Speed'):
             for stat in unit.findall(key):
@@ -1741,6 +2050,27 @@ def _battle_hotkeys(data):
     return ('\n'.join(lines) + '\n').encode('utf-8-sig')
 
 _PLAYER_LIB = 'Base.SC2Data/Lib15EF4C78.galaxy'
+
+
+def _commander_revive(data):
+    """Support copies share the hero type, never the native revive slot."""
+    guard = b'DataTableGetBool(true, "APRG_KerriganSupport_" + IntToString(UnitGetTag('
+    begin = data.index(b'bool lib15EF4C78_gf_AP_Player_isKerriganAlive (')
+    end = data.index(b'trigger auto_lib15EF4C78_gf_StartKerriganReviveCooldown', begin)
+    block = data[begin:end]
+    alive = b'return (UnitGroupCount(lv_unitsToQuery, c_unitCountAlive) >= 1);'
+    stop = b'if (lv_currentUnit == null) { break; }'
+    if block.count(alive) != 1 or block.count(stop) != 1:
+        raise ValueError("Unexpected Kerrigan query")
+    block = block.replace(alive, b'while (UnitGroupCount(lv_unitsToQuery, c_unitCountAlive) > 0) {'
+        b' if (!' + guard + b'UnitGroupUnit(lv_unitsToQuery,1))))) { return true; }'
+        b' UnitGroupRemove(lv_unitsToQuery,UnitGroupUnit(lv_unitsToQuery,1)); } return false;')
+    block = block.replace(stop, stop + b' if (' + guard + b'lv_currentUnit)))) { lv_currentUnit=null; continue; }')
+    data = data[:begin] + block + data[end:]
+    death = data.index(b'bool lib15EF4C78_gt_AP_Player_ZS_KerriganDied_Func (')
+    insert = data.index(b'lv_player = UnitGetOwner(EventUnit());', death)
+    return data[:insert] + b'if (' + guard + b'EventUnit())))) { return true; } ' + data[insert:]
+
 _PLAYER_ZH_STRINGS = 'zhCN.SC2Data/LocalizedData/GameStrings.txt'
 
 def _player_tooltips(data):
@@ -1993,6 +2323,196 @@ def _waking_ancient_victory(data):
     return data
 
 
+def _infested_progress(data):
+    """Keep the eight capture points independent of their cosmetic beacons."""
+    text = data.decode('utf-8').replace('\r\r\n', '\n').replace('\r\n', '\n')
+
+    def once(old, new):
+        nonlocal text
+        if text.count(old) != 1:
+            raise ValueError('Infested layout changed: ' + old[:68])
+        text = text.replace(old, new)
+
+    once('    unit lv_beacon;', '    unit lv_beacon;\n    point lv_capturePoint;')
+    text, count = re.subn(r'    (gv_virophageRecord\[\w+\])\.lv_beacon = UnitFromId\(\d+\);',
+        r'\g<0>\n    \1.lv_capturePoint = UnitGetPosition(\1.lv_beacon);', text)
+    if count != 8:
+        raise ValueError('Expected eight Infested beacons')
+    once('    UnitSetCustomValue(lp_beacon, lv_unitHandled, 100.0);\n    while (true) {',
+         '    if (lv_recordIndex == 0 || !UnitIsAlive(lp_beacon)) { return true; }\n'
+         '    UnitSetCustomValue(lp_beacon, lv_unitHandled, 100.0);\n'
+         '    while (UnitIsAlive(lp_beacon) && !gv_gameOver) {')
+    # The marker is hidden on capture. Do not wait forever on a dead marker.
+    for alive in ('true', 'false'):
+        old = f'while (!((UnitIsAlive(gv_virophageRecord[lv_recordIndex].lv_virophage) == {alive})))'
+        once(old, old.replace('while (', 'while (!gv_gameOver && UnitIsAlive(lp_beacon) && '))
+    rec = 'gv_virophageRecord[auto91E56966_var]'
+    pos = f'UnitGetPosition({rec}.lv_beacon)'
+    if text.count(pos) != 13:
+        raise ValueError('Infested capture unit list changed')
+    text = text.replace(pos, rec + '.lv_capturePoint')
+    once('    auto91E56966_ae = gv_virophageMaxIndex;', """
+    if (gv_sneakAttackDone) {
+        for (auto91E56966_var=1; auto91E56966_var<=gv_virophageMaxIndex; auto91E56966_var+=1) {
+            if (UnitIsAlive(row.lv_virophage)) { continue; }
+            if (UnitGroupCount(UnitGroup(null, gv_pLAYER_01_USER, RegionCircle(row.lv_capturePoint,5.0),
+                UnitFilterStr("-;Dead,Hidden,Missile"),1),c_unitCountAlive)==0) { continue; }
+            if (!UnitIsAlive(row.lv_beacon)) {
+                row.lv_beacon=UnitGroupUnit(UnitCreate(1,"Beacon_Zerg",c_unitCreateIgnorePlacement,0,row.lv_capturePoint,270.0),1);
+            }
+            if (UnitIsAlive(row.lv_beacon) && UnitGetCustomValue(row.lv_beacon,0)!=100.0) {
+                gf_BeaconSwap(row.lv_beacon);
+            }
+        }
+    }
+    auto91E56966_ae = gv_virophageMaxIndex;""".replace('row.', rec+'.'))
+    # Instant Terran/Protoss completion can fire before the map assigns the
+    # slot. Bind before finishing, then credit the registered unit only once.
+    once('    string autoA3C448CB_val;', '    string autoA3C448CB_val;\n    unit spirePost;')
+    begin = text.index('            if (('+rec+'.lv_checkSent == false))')
+    create = text.index('            autoA3C448CB_val =', begin)
+    assign = text.index('            '+rec+'.lv_virophage = UnitLastCreated();', create)
+    done = text.index('\n        }\n',assign)
+    setup = text[create:assign].replace('                UnitSetProgressComplete(UnitLastCreated(), 1, 100);\n','')
+    setup = setup.replace('                libSwaC_gf_SetUnitInfoTextCampaign(UnitLastCreated(),',
+                          '                spirePost = UnitLastCreated();\n                libSwaC_gf_SetUnitInfoTextCampaign(spirePost,')
+    if setup.count('spirePost =') != 3:
+        raise ValueError('Unexpected garrison race branches')
+    setup = setup.replace('if (autoA3C448CB_val == "Neut")', 'if (autoA3C448CB_val == "Neut" || autoA3C448CB_val == "Zerg")')
+    text = (text[:begin]+'            spirePost = null;\n'+setup+
+            '            if (!UnitIsAlive(spirePost)) { continue; }\n'+
+            text[assign:done].replace('UnitLastCreated()', 'spirePost')+'\n'+text[begin:create]+
+            '            if (autoA3C448CB_val == "Terr" || autoA3C448CB_val == "Prot") {\n'
+            '                UnitSetProgressComplete(spirePost, 1, 100);\n            }\n'+text[done:])
+    start = text.index('bool gt_InfestGarrisons_Func (')
+    body = text.index('    gv_virophage_Count += 1;',start)
+    end = text.index('\n}',body)
+    credit = text[body:end].replace('EventUnitProgressUnit()', 'post')
+    # gf_InfestBuilding applies the infestation behavior to each building.
+    credit = credit.replace('            gf_InfestBuilding(post);\n','')
+    text = (text[:start]+"""bool SpireFinishPost(unit post) {
+    int auto88D8013B_ae;
+    int auto88D8013B_var;
+    if (!UnitIsAlive(post) || !UnitGroupHasUnit(gv_virophages,post) ||
+        UnitGroupHasUnit(gv_virophagesFinished,post) || libNtve_gf_UnitIsUnderConstruction(post)) { return false; }
+"""+credit+'\n}\n\n'+text[start:body]+'    return SpireFinishPost(EventUnitProgressUnit());'+text[end:])
+
+    # Only accept completed, owned structures, including buildings finished
+    # before the tip was activated and those that skipped Construct.Start.
+    start = text.index('bool gt_BonusObjectiveCreepTumorPlaced_Func (')
+    end = text.index('\n}',start)
+    award = text[text.index('                gv_objective_TumorActivated[lv_i] = true;',start):
+                 text.index('                return true;',text.index('                auto6377AF60_val = lv_i;',start))]
+    remove = text[text.index('            PingDestroy(gv_objective_BonusPings[lv_i]);',start):
+                  text.index('            autoF4C42D6A_at = 0;',start)]
+    # Finish the AP notification before transmissions or other delayed work.
+    delay = award.index('                Wait(1.0, c_timeGame);')
+    send = award.index('                auto6377AF60_val = lv_i;')
+    award = award[:delay] + award[send:] + award[delay:send]
+    text = text[:start]+"""bool SpireScienceBuilding(unit u) {
+    string k=UnitGetType(u);
+    string race=libABFE498B_gv_aP_Triggers_Option_overridePlayerRace;
+    if (!UnitIsAlive(u) || UnitGetOwner(u)!=gv_pLAYER_01_USER || libNtve_gf_UnitIsUnderConstruction(u)) { return false; }
+    if (race=="Terr") {
+        return k=="AP_SupplyDepot" || k=="AP_SupplyDepotDrop" || k=="AP_SupplyDepotLowered"
+            || k=="AP_SH_SupplyDepot" || k=="AP_SH_SupplyDepotDrop" || k=="AP_SH_SupplyDepotLowered";
+    }
+    if (race=="Prot") { return k=="AP_Pylon" || k=="AP_PylonOvercharged"; }
+    return k=="CreepTumorBurrowed" || k=="AP_CreepTumorBurrowed";
+}
+
+bool gt_BonusObjectiveCreepTumorPlaced_Func (bool testConds, bool runActions) {
+    int lv_i;
+    int auto6377AF60_val;
+    unit lv_tumor;
+    unitgroup candidates;
+    int n;
+    if (gv_gameOver || gv_inCinematic || !runActions) { return false; }
+    for (lv_i=1; lv_i<=3; lv_i+=1) {
+        if (gv_objective_TumorActivated[lv_i]) { continue; }
+        candidates=UnitGroup(null,gv_pLAYER_01_USER,gv_objective_TumorRegion[lv_i],UnitFilterStr("-;Dead,Hidden,Missile"),0);
+        for (n=UnitGroupCount(candidates,c_unitCountAlive); n>0; n-=1) {
+            lv_tumor=UnitGroupUnit(candidates,n);
+            if (!SpireScienceBuilding(lv_tumor)) { continue; }
+"""+remove+textwrap.indent(textwrap.dedent(award),'            ')+"""            break;
+        }
+    }
+    return true;"""+text[end:]
+    once('    TriggerAddEventUnitConstructProgress(gt_BonusObjectiveCreepTumorPlaced, null, c_unitProgressStageStart);',
+         '    TriggerAddEventTimePeriodic(gt_BonusObjectiveCreepTumorPlaced, 1.0, c_timeGame);')
+    once('    TriggerEnable(gt_BonusObjectiveCreepTumorPlaced, true);','')
+    first_line = '    libSwaC_gf_SendTransmissionCampaign(null, "zMission_Hybrid01|Line00130"'
+    once(first_line, '    TriggerEnable(gt_BonusObjectiveCreepTumorPlaced, true);\n' + first_line)
+
+    # The native counter is event-based. Some instantaneous completions have
+    # no Construct.Complete event. Reconcile only this mission's eight handles,
+    # and only while the objective is open. A lost post still needs recapture.
+    once('timer gv_mainTimer;', """timer gv_mainTimer;
+bool spireInfestedStageTwo;
+fixed spireGasRemaining=-1.0;
+int spireGasStalls;
+bool spireLabWasAlive;""")
+    once('    TimerStart(gv_mainTimer, 180.0, false, c_timeAI);', """
+    spireLabWasAlive=UnitIsAlive(gv_labEntranceUnit);
+    spireInfestedStageTwo=true;
+    TimerStart(gv_mainTimer, 180.0, false, c_timeGame);""")
+    for period in ('gv_gasOn_DURATION', 'gv_gasOff_DURATION'):
+        once(f'TimerStart(gv_mainTimer, {period}, false, c_timeAI);',
+             f'TimerStart(gv_mainTimer, {period}, false, c_timeGame);')
+    # The script destroys the old timer window before cycle 1. Only the HotS
+    # gauge is in use. Do not send subsequent calls to an invalid window ID.
+    text, count=re.subn(r'(?m)^    +TimerWindow\w+\(gv_mainTimerWindow[^\n]*\n', '', text)
+    if count != 7:
+        raise ValueError('Infested timer window changed')
+    # Replace the long-lived gauge thread (including its recursive restart)
+    # with independent ticks. Recovery never runs in a cinematic or on defeat.
+    start=text.index('    while (!((gv_inCinematic == false)))',text.index('bool gt_UpdateGauge_Func ('))
+    display=text.index('        autoFE5A62DA_val =',start)
+    end=text.index('        Wait(0.5, c_timeGame);',display)
+    tail=text.index('\n}',end)
+    text=text[:start]+"""    if (!spireInfestedStageTwo || gv_gameOver || gv_inCinematic) { return false; }
+"""+textwrap.indent(textwrap.dedent(text[display:end]), '    ')+'    return true;'+text[tail:]
+    once('void gt_UpdateGauge_Init () {', """bool SpireInfestedTick(bool testConds, bool runActions) {
+    int j;
+    int count=0;
+    unit post;
+    fixed remaining;
+    if (!runActions || gv_gameOver || gv_inCinematic || !spireInfestedStageTwo) { return false; }
+    if (spireLabWasAlive && !UnitIsAlive(gv_labEntranceUnit) && TriggerIsEnabled(gt_VictorySequence)) {
+        TriggerExecute(gt_VictorySequence,true,false);
+        return true;
+    }
+    remaining=TimerGetRemaining(gv_mainTimer);
+    if (remaining!=spireGasRemaining) { spireGasStalls=0; }
+    else { spireGasStalls+=1; }
+    spireGasRemaining=remaining;
+    if (spireGasStalls>=2) {
+        spireGasStalls=0;
+        if (remaining>0.0) { TimerPause(gv_mainTimer,false); }
+        else if (TriggerIsEnabled(gt_TimerCycling)) { TriggerExecute(gt_TimerCycling,true,false); }
+    }
+    if (!TriggerIsEnabled(gt_ObjectiveInfestAllGarrisonsUpdatePhageBorn)) { return true; }
+    for (j=1;j<=gv_virophageMaxIndex;j+=1) {
+        post=gv_virophageRecord[j].lv_virophage;
+        if (!UnitIsAlive(post) || libNtve_gf_UnitIsUnderConstruction(post)) { continue; }
+        if (!UnitGroupHasUnit(gv_virophagesFinished,post)) { SpireFinishPost(post); }
+        if (UnitGroupHasUnit(gv_virophagesFinished,post)) { count+=1; }
+    }
+    if (gv_virophage_Count!=count) {
+        gv_virophage_Count=count;
+        TriggerExecute(gt_ObjectiveInfestAllGarrisonsUpdatePhageBorn,true,false);
+    }
+    return true;
+}
+
+void gt_UpdateGauge_Init () {
+    TriggerAddEventTimePeriodic(TriggerCreate("SpireInfestedTick"),1.0,c_timeGame);""")
+    once('    gt_UpdateGauge = TriggerCreate("gt_UpdateGauge_Func");',
+         '    gt_UpdateGauge = TriggerCreate("gt_UpdateGauge_Func");\n'
+         '    TriggerAddEventTimePeriodic(gt_UpdateGauge,0.5,c_timeGame);')
+    return text.encode('utf-8')
+
+
 def _infested_victory(data):
     # Mark registered mission objects only. The garrison changes owners twice
     # and the replacement for a virophage depends on the player's race.
@@ -2008,22 +2528,7 @@ def _infested_victory(data):
         )
         if count != expected:
             raise ValueError('Infested drill objective registrations changed')
-    # Units can already be inside the reveal radius when the cinematic ends.
-    # Reuse the native one-shot marker, never synthesize a capture.
-    anchor = b"    auto91E56966_ae = gv_virophageMaxIndex;"
-    if data.count(anchor) != 1:
-        raise ValueError("Infested beacon scan changed")
-    data = data.replace(anchor, b"""    if (gv_sneakAttackDone && !gv_inCinematic && !gv_gameOver) {
-        auto91E56966_var = 1;
-        while (auto91E56966_var <= gv_virophageMaxIndex) {
-            if (UnitGetCustomValue(gv_virophageRecord[auto91E56966_var].lv_beacon, 0) != 100.0 &&
-                UnitGroupCount(UnitGroup(null, gv_pLAYER_01_USER, RegionCircle(UnitGetPosition(gv_virophageRecord[auto91E56966_var].lv_beacon), 5.0), UnitFilterStr("-;Dead,Hidden,Missile"), 1), c_unitCountAlive) > 0) {
-                gf_BeaconSwap(gv_virophageRecord[auto91E56966_var].lv_beacon);
-            }
-            auto91E56966_var += 1;
-        }
-    }
-""" + anchor)
+    data = _infested_progress(data)
     eol = b'\r\r\n' if b'\r\r\n' in data else (b'\r\n' if b'\r\n' in data else b'\n')
     sequence = b'bool gt_VictorySequence_Func ('
     signal = b'    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory);'
@@ -2620,6 +3125,30 @@ def _rooted_tunnel_map_catalog(path, void_cards=False, wol_cards=False, map_id='
     catalog.extend(command_cards())
     _story_ice_cards(catalog, map_id)
     _campaign_hotkeys(catalog, void_cards, wol_cards)
+    if map_id == 'ap_waking_the_ancient':
+        # AP's mind-control validator respects this marker. The native mission
+        # can still change ownership on harvest, carrier death and handover.
+        for link in ('SpaceCowMedium', 'SpaceCowSmall', 'SpaceCowCorpse', 'MediumTastyCorpse'):
+            entry = catalog.find(f"CUnit[@id='{link}']")
+            if entry is None:
+                entry = ET.SubElement(catalog, 'CUnit', id=link)
+            if entry.find("BehaviorArray[@Link='AP_MindControlImmune']") is None:
+                ET.SubElement(entry, 'BehaviorArray', Link='AP_MindControlImmune')
+    if wol_cards:
+        # Liberty predates Heroic. Preserve existing hero UI flags and abilities.
+        for link in ('Zeratul', 'Artanis', 'Urun', 'Mohandar', 'Selendis', 'Tassadar',
+                     'Mothership', 'Hyperion', 'Raynor01', 'RaynorCommando', 'TychusCommando',
+                     'TychusChaingun', 'Swann', 'Stetmann', 'Tosh', 'Nova', 'Odin',
+                     'Kerrigan', 'KerriganChar', 'AP_Zeratul', 'AP_Mohandar', 'AP_Selendis',
+                     'AP_Urun', 'AP_RaynorCommando', 'AP_TychusCommando', 'AP_Swann',
+                     'AP_Tosh', 'AP_Hyperion', 'AP_SOAMothershipv4', 'AP_Mothership'):
+            entry = catalog.find(f"CUnit[@id='{link}']")
+            if entry is None:
+                entry = ET.SubElement(catalog, 'CUnit', id=link)
+            flag = entry.find("Attributes[@index='Heroic']")
+            if flag is None:
+                flag = ET.SubElement(entry, 'Attributes', index='Heroic')
+            flag.set('value', '1')
     catalog.extend(ET.parse(Path(__file__).with_name("SpireCommandAndOdin.xml")).getroot())
     catalog.extend(ET.fromstring(b'<Catalog>' + b''.join(parts) + b'</Catalog>'))
     production = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml')
@@ -3001,6 +3530,10 @@ def _source_signature(source):
     files = [source / name for name in sorted(signature)]
     if _has_rooted_tunnel_overlay(source):
         production = _STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml'
+        if b'archipelagoplayerwol.sc2mod' in (source / 'DocumentInfo').read_bytes().lower():
+            signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).append('liberty-heroic-1')
+        if source.stem.lower() == 'ap_waking_the_ancient':
+            signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).append('quillgor-guard-1')
         signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).extend(
             ('rooted-crawler-tunnel-4', _file_digest(Path(__file__).with_name("slay_kerrigan_field.py")).hex(),
              _file_digest(Path(__file__).with_name("slay_kerrigan_feedback.py")).hex(), 'stukov-worker-cards-6', _file_digest(production).hex(),
@@ -3043,7 +3576,7 @@ def _source_signature(source):
     if source.name.lower() == 'ap_the_great_train_robbery.sc2map':
         signature['MapScript.galaxy'].append('train-catalog-life-1')
     if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map'}:
-        signature['MapScript.galaxy'].append('egg-sight-2' if source.stem.lower() == 'ap_evacuation' else 'side-objective-progress-1')
+        signature['MapScript.galaxy'].append('egg-owner-ambush-4' if source.stem.lower() == 'ap_evacuation' else 'side-objective-progress-1')
     if source.stem.lower() in _VOID_CAP_READS:
         signature['MapScript.galaxy'].append('void-replenishment-cap-3')
     if source.name.lower() == 'ap_supernova.sc2map':
@@ -3055,7 +3588,7 @@ def _source_signature(source):
     if source.name.lower() in _KERRIGAN_PHASE_REMOVALS:
         signature['MapScript.galaxy'].append('campaign-kerrigan-phase-removals-1')
     if source.name.lower() == 'ap_infested.sc2map':
-        signature['MapScript.galaxy'].append('infested-beacon-8-drill-targets')
+        signature['MapScript.galaxy'].append('infested-capture-science-clock-1')
     if source.name.lower() == 'ap_waking_the_ancient.sc2map':
         signature['MapScript.galaxy'].append('waking-ancient-victory-1')
     if source.name.lower() == 'ap_the_crucible.sc2map':
@@ -3083,7 +3616,7 @@ def _source_signature(source):
             if member in signature:
                 signature[member].append(limits)
         for member in _GROUND_BOSSES.keys() | _TARRASQUE_STATS:
-            signature[member].append('ground-boss-3')
+            signature[member].append('ground-boss-7-cast')
         tactical = _file_digest(Path(__file__).with_name('slay_tactical_supplies.json')).hex()
         tactical += _file_digest(Path(__file__).with_name('slay_raynor_bar.py')).hex()
         # A running launcher may still have the previous generator in sys.modules.
@@ -3165,13 +3698,14 @@ def _source_signature(source):
             if key.lower() == _ROYAL_STATUS_MEMBER:
                 signature[key].append(_file_digest(_ROYAL_STATUS).hex())
         signature[_PLAYER_ACTORS].extend(('reserved-turret-1', _file_digest(_VOID_TURRETS).hex()))
+        signature[_PLAYER_ACTORS].extend(('construction-visuals-5', _file_digest(_BUILD_VISUALS).hex()))
         if _PLAYER_MODELS in signature:
             signature[_PLAYER_MODELS].append('kerrigan-portrait-anims-1')
         signature[_PLAYER_UNITS].extend(('spire-worker-merge-6','raynor-command-center-2','training-3-k5-static',_file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts/HeroTrainingCards.xml').hex()))
         signature[_PLAYER_UNITS].extend(('larva-advanced-1', _file_digest(_LARVA_ADVANCED_CARDS).hex()))
         signature[_SI_MARINE_REQUIREMENTS].extend(('grafted-plague-1', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
         signature[_EQUIPMENT_FILE].extend(('infested-barracks-stock-1-scv-ability-gate-3', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
-        signature[_PLAYER_LIB].append(_file_digest(opening).hex())
+        signature[_PLAYER_LIB].extend((_file_digest(opening).hex(), 'commander-revive-1'))
     if source.suffix.lower() == '.sc2map':
         import slay_campaign_dialogue
         slay_campaign_dialogue.signature(source, signature)
@@ -3223,6 +3757,10 @@ def _source_signature(source):
                 signature[member].append('stance-cost-2')
     if source.suffix.lower() == '.sc2map' and 'MapScript.galaxy' in signature:
         signature['MapScript.galaxy'].append('objective-exit-1')
+        if source.stem.lower() in _QUEST_MAPS:
+            for name in ('Triggers', 'MapScript.galaxy'):
+                if name in signature:
+                    signature[name].append('campaign-quest-3')
         if source.stem.lower() in ('ap_trouble_in_paradise', 'ap_ghost_of_a_chance'):
             signature['MapScript.galaxy'].append('placed-object-1')
         if source.stem.lower() == 'ap_dark_skies':
@@ -4259,6 +4797,7 @@ def _trigger_overlay_members(ui):
     yield 'Base.SC2Data/GameData/SpireEconomyBehaviorData.xml', bundled / 'SpireEconomyBehaviorData.xml'
     heart = bundled / 'slay_stukov_heart'
     yield 'Base.SC2Data/Scripts/APBossMutations.galaxy', bundled / 'slay_boss_mutations/integration/Base.SC2Data/Scripts/APBossMutations.galaxy'
+    yield 'Base.SC2Data/Scripts/APOmenRebuild.galaxy', bundled / 'slay_boss_mutations/integration/Base.SC2Data/Scripts/APOmenRebuild.galaxy'
     yield 'Base.SC2Data/Scripts/APStukovHeartProducts.galaxy', heart / 'integration/APStukovHeartProducts.galaxy'
     native = heart / 'runtime'
     for member in (
@@ -4585,6 +5124,11 @@ def _compiled_document(source, target, *, clean=False):
                 if name in prepared:
                     continue
                 local_source = dialogue.get(name, members[name])
+                if source.stem.lower() in _QUEST_MAPS and name in ('Triggers', 'MapScript.galaxy'):
+                    adapted = work / ('Quest-' + name)
+                    transform = _quest_gui if name == 'Triggers' else _quest_script
+                    adapted.write_bytes(transform(local_source.read_bytes(), source.stem.lower()))
+                    local_source = adapted
                 if source.stem.lower() == 'ap_dark_skies' and name == 'Triggers':
                     adapted = work / 'DeathFleetTriggers'
                     adapted.write_bytes(_dark_skies_gui(local_source.read_bytes()))
@@ -4811,7 +5355,7 @@ def _compiled_document(source, target, *, clean=False):
                 if name == _PLAYER_ACTORS and _opening_base_overlay(source):
                     data = _reserve_turret_actors(local_source.read_bytes())
                     local_source = work / 'SpirePlayerActors.xml'
-                    local_source.write_bytes(data)
+                    local_source.write_bytes(_construction_actors(data))
                 if name == _PLAYER_MODELS and _opening_base_overlay(source):
                     data = _kerrigan_portrait_anims(local_source.read_bytes())
                     local_source = work / 'SpirePlayerModels.xml'
@@ -4853,7 +5397,7 @@ def _compiled_document(source, target, *, clean=False):
                     local_source = work / 'PlayerStrings.txt'
                     local_source.write_bytes(data)
                 if name == _PLAYER_LIB and _opening_base_overlay(source):
-                    data = local_source.read_bytes()
+                    data = _commander_revive(local_source.read_bytes())
                     anchor = b'        if ((lp_desiredFaction == "Terr") && (UnitGetType(lp_townHall) != "AP_CommandCenter")) {'
                     if data.count(anchor) != 1:
                         raise ValueError('Unexpected starting town hall implementation: ' + name)

@@ -118,6 +118,11 @@ def remaining_for_item(s,ctx,name):
     return float('inf')
 
 
+def voucher_applies(s,ctx,price):
+    limit = 250 if ctx.slay_config.get('nightmare') else 150
+    return (price <= limit and enabled(ctx) and __import__('slay_relic_expansion').owned(s,ctx,'meal_voucher')
+            and not economy(s,ctx).get('voucher_used'))
+
 def apply_purchase_relics(s,ctx,name,paid_before,was_free_voucher):
     exp_np=__import__('slay_relic_expansion')
     if paid_before>0 and exp_np.owned(s,ctx,'notepad') and not name.startswith('relic::') and not name.startswith('potion::'):
@@ -244,8 +249,7 @@ def install(s):
                 cur=int(cur*5//10)
             if exp_mod.owned(s,ctx,'membership_card') and not eco.get('membership_used'):
                 cur=int(cur*6//10)
-            voucher_limit = 250 if ctx.slay_config.get('nightmare') else 150
-            if exp_mod.owned(s,ctx,'meal_voucher') and not eco.get('voucher_used') and cur<=voucher_limit:
+            if voucher_applies(s,ctx,cur):
                 return 0
             return cur
         return base
@@ -339,8 +343,7 @@ def install(s):
                 success[0]=True;message[0]=lang('Purchased.','购买成功。')
             else:
                 paid_before=int(s.price_for_item(name,ctx)) if name!='shop::remove_unit' else 0
-                was_free_voucher=(name!='shop::remove_unit' and __import__('slay_relic_expansion').owned(s,ctx,'meal_voucher')
-                                  and not economy(s,ctx).get('voucher_used') and paid_before==0)
+                was_free_voucher=name!='shop::remove_unit' and paid_before==0 and voucher_applies(s,ctx,paid_before)
                 success[0],message[0]=old_purchase(ctx,name,**kw)
                 if success[0] and name!='shop::remove_unit':
                     apply_purchase_relics(s,ctx,name,paid_before,was_free_voucher)

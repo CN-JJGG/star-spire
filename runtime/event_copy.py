@@ -32,8 +32,9 @@ def _option_markup(option,ctx):
             _,duplicates,credits=__import__('slay_event_rewards').preview(s,ctx,option)
             if duplicates:lines.append('[color='+COST+']'+lang('Owned rewards: +','已有奖励折算：+')+str(credits)+lang(' credits','军费')+'[/color]')
         return '\n'.join(lines)
-    if any(e.get('id')=='snake_enemy' for e in option.get('effects',[])) and int(option.get('gain',0))==1000:
-        return '[color='+COST+']'+lang('Gain 1000 credits','获得 1000 军费')+'[/color]\n'+lang('Enemies: ','敌人：')+'[color='+RED+']'+lang('permanent +5% life, damage and armor.','生命值、伤害、护甲永久+5%。')+'[/color]'
+    if any(e.get('id')=='snake_enemy' for e in option.get('effects',[])) and option.get('gain'):
+        gain=option['gain']
+        return '[color='+COST+']'+lang(f'Gain {gain} credits',f'获得 {gain} 军费')+'[/color]\n'+lang('Enemies: ','敌人：')+'[color='+RED+']'+lang('permanent +5% life, damage and armor.','生命值、伤害、护甲永久+5%。')+'[/color]'
     if option.get('event_relic')=='snake_bite':
         return lang('Gain event relic: ','获得事件遗物：')+link(lang('Snake Bite!?','蛇咬!?'),'item:relic::snake_bite',LIME)+'\n'+lang('Select All Army also selects workers.','选择所有部队也会选中工人。')+'\n[color='+GREEN+']'+lang('Your units: +5% attack speed, +15% damage.','你的单位：攻击速度+5%，伤害+15%。')+'[/color]'
 

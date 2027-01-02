@@ -305,7 +305,20 @@ async def _setup_host_game(
 
 
 async def _wait_for_results_exit(client):
-    # Keep the results screen until the player confirms its exit.
+    # Devil's Playground can report the original Zerg bases eliminated
+    # without reaching the mineral quota or ever opening a results screen.
+    # A disrupted Narud cinematic can also keep the simulation in progress.
+    # Bound only that state, after receipt confirmation. Once results open
+    # the normal player-controlled exit applies, however long it takes.
+    bridge = getattr(client, "slay_active_ai", None)
+    mission = getattr(getattr(bridge, "slay_physical_mission", None), "map_file", None)
+    timeout = None
+    if getattr(bridge, "mission_completed", False):
+        if mission == "ap_devils_playground":
+            timeout = 5 if getattr(bridge, "minerals", 8000) < 7000 else 45
+        elif mission == "ap_into_the_void":
+            timeout = 90
+    deadline = asyncio.get_running_loop().time() + timeout if timeout is not None else None
     while True:
         try:
             await asyncio.wait_for(client.ping(), timeout=5)
@@ -319,6 +332,11 @@ async def _wait_for_results_exit(client):
             pass
         else:
             if client._status not in (Status.in_game, Status.ended):
+                return
+            if client._status == Status.ended:
+                deadline = None
+            elif deadline is not None and asyncio.get_running_loop().time() >= deadline:
+                logger.info(f"Confirmed victory in {mission} without native results; leaving the completed mission")
                 return
         await asyncio.sleep(1)
 

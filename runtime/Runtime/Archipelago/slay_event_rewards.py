@@ -1,6 +1,23 @@
 """Persisted named event rewards, using the central acquisition hook."""
 from slay_balance import base_price,related,associated
 
+CREDIT_MULTIPLIER = 2
+
+def scale_credits(record):
+    """Scale rolled awards once, including outstanding offers from earlier saves."""
+    if record.get('selected') or record.get('credit_multiplier') == CREDIT_MULTIPLIER:
+        return False
+    for option in record['options']:
+        if option.get('resolved'):
+            continue
+        for row in (option, *option.get('resolved_extra_rewards', ()), option.get('fallback_bonus', {})):
+            for field in ('gain', 'actual_gain', 'credits', 'overflow_credits', 'potion_overflow_credits',
+                          'unit_fallback_credits', 'reward_fallback_credits'):
+                if row.get(field, 0) > 0:
+                    row[field] *= CREDIT_MULTIPLIER
+    record['credit_multiplier'] = CREDIT_MULTIPLIER
+    return True
+
 def prepare(s,ctx,option,rng):
     if not option.get('units'):return
     from slay_relic_expansion import technologies_catalog
@@ -18,6 +35,36 @@ def prepare(s,ctx,option,rng):
     option['reward_items']=list(dict.fromkeys(names))
     option['rolled_techs']=selected
 
+def repair_saved_research(s, ctx, key, options):
+    """Revalidate unresolved random offers, leaving named unit packages and history intact."""
+    import random
+    from slay_expedition import reward_pool, UNIT_CATEGORIES
+    from slay_unit_removal import orphaned_technology
+    pool = None
+    for option in options:
+        extras = option.get('resolved_extra_rewards', ())
+        slots = [(option, 'item'), (option, 'unit_fallback_item')] + [(ex, 'item') for ex in extras]
+        used = {row.get(field) for row, field in slots}
+        for index, (row, field) in enumerate(slots):
+            if not orphaned_technology(s, ctx, row.get(field)):
+                continue
+            if pool is None:
+                pool = sorted(n for n in reward_pool(s, ctx) if s.shop_category_for_item(n,ctx) not in UNIT_CATEGORIES)
+            choices = [n for n in pool if n not in used]
+            rng = random.Random(f"{ctx.slay_config.get('run_seed')}:event-research:{key}:{option['id']}:{index}")
+            row[field] = rng.choice(choices) if choices else None
+            if choices:
+                used.add(row[field])
+            elif field == 'unit_fallback_item':
+                row['unit_fallback_credits'] = int(row.get('fallback_bonus', {}).get('credits', 150 * CREDIT_MULTIPLIER))
+            elif row is option:
+                amount = int(row.get('overflow_credits') or 120 * CREDIT_MULTIPLIER)
+                row.update(gain=amount, actual_gain=amount, cost=0)
+            else:
+                row.update(kind='credits', credits=int(row.get('overflow_credits') or 120 * CREDIT_MULTIPLIER))
+    return pool is not None
+
+
 def missing_requirements(s,ctx,option):
     counts=s._logic_owned_item_counts(ctx)
     return [n for n in option.get('requires_units',[]) if counts.get(n,0)<=0]
@@ -26,7 +73,8 @@ def preview(s,ctx,option):
     if option.get('resolved'):return option.get('granted_items',[]),option.get('converted_items',[]),int(option.get('conversion_credits',0))
     counts=s._logic_owned_item_counts(ctx);names=option.get('reward_items',[])
     duplicate=[n for n in names if counts.get(n,0)>0]
-    return [n for n in names if n not in duplicate],duplicate,sum(int(base_price(s,n) or s.price_for_item(n,None)) for n in duplicate)
+    credits=sum(int(base_price(s,n) or s.price_for_item(n,None)) for n in duplicate)
+    return [n for n in names if n not in duplicate],duplicate,credits * CREDIT_MULTIPLIER
 
 def grant(s,ctx,option):
     from slay_expedition import grant as acquire

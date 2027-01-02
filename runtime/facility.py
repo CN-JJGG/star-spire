@@ -324,7 +324,10 @@ class Facility:
         ):return False
         def purchase():
             from slay_features import award
+            from slay_adventure_shop import economy, voucher_applies
             state = s.state(c)
+            free_voucher = (price == 0 and not permission and not capacity_tech
+                            and name not in kh.QUEEN_TECH and voucher_applies(s, c, price))
             if capacity_tech and (price != capacity_tech_price(s, c) or s.credits(c) - price < floor):
                 return False
             before = state.get("purchases",{}).get(name,0)
@@ -341,6 +344,8 @@ class Facility:
                 award(s,c,[name])
                 if state["purchases"].get(name,0)!=before+1:raise ValueError("当前无法获得该军需品")
             state["spent"] = int(state.get("spent",0))+price
+            if free_voucher:
+                economy(s,c)["voucher_used"] = True
             refund_if_seal()
             if not permission and self.records_sale(name):ledger["sold"].append(name)
             return True

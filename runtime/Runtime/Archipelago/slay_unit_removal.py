@@ -21,6 +21,59 @@ def _ledger(s, ctx):
     return s.state(ctx).get('rooms', {}).get(LEDGER, {})
 
 
+def _lost_families(s, ctx):
+    """Remember actual losses, never infer them from unowned or never-seen units."""
+    from slay_balance import associated
+    rooms = (getattr(ctx, 'slay_state', None) or {}).get('rooms', {})
+    ledger = rooms.get(LEDGER, {})
+    lost = set(ledger.get('units', ()))
+    if ledger.get('sacrifice'):
+        lost.add(ledger['sacrifice'])
+    # Older sales and event losses were persisted outside the removal ledger.
+    lost.update(row[0] for row in rooms.get('expedition', {}).get('sales', ()) if row)
+    for event in rooms.get('events', {}).values():
+        if event.get('last_lost_name'):
+            lost.add(event['last_lost_name'])
+        for option in event.get('options', ()):
+            if option.get('lost_name') and option.get('id') == event.get('selected'):
+                lost.add(option['lost_name'])
+    if not lost:
+        return set(), set()
+    owned = {n for n, count in s._logic_owned_item_counts(ctx).items() if count > 0}
+    current = associated(s, owned)
+    return associated(s, lost) - current, current
+
+
+def orphaned_technology(s, ctx, name, *, alongside=()):
+    """Gate future offers only. A shared parent or bundled unlock keeps the tech valid."""
+    if not name:
+        return False
+    from slay_balance import associated, unit
+    cache = getattr(ctx, '_slay_read_cache', None)
+    if cache is None:
+        lost, current = _lost_families(s, ctx)
+    else:
+        if 'removed_unit_families' not in cache:
+            cache['removed_unit_families'] = _lost_families(s, ctx)
+        lost, current = cache['removed_unit_families']
+    if not lost:
+        return False
+    parents = s._unit_specific_parent_names(name)
+    if lost.isdisjoint(parents) or not current.isdisjoint(parents):
+        return False
+    # Morph unlocks also have AP parents. Their own acquisition rules still apply.
+    return not unit(s, name) and (not alongside or associated(s, alongside).isdisjoint(parents))
+
+
+def record_loss(s, ctx, name):
+    """Track the removed type independently of the number of paid removals."""
+    from slay_performance import invalidate
+    ledger = s.state(ctx).setdefault('rooms', {}).setdefault(LEDGER, {})
+    units = ledger.setdefault('units', {})
+    units[name] = _number(units.get(name, 0)) + 1
+    invalidate(ctx)
+
+
 def _active(s, ctx):
     return ctx is not None and s.enabled(ctx) and s.state_ready(ctx)
 
@@ -145,8 +198,7 @@ def consume_unlock(s, ctx, unit_name):
     # Unit purchases are local inventory, unlike the AP server's receipts.
     # Keep every technology entry and the separate purchase-cycle history.
     st.setdefault('purchases', {}).pop(unit_name, None)
-    ledger.setdefault('units', {})[unit_name] = _number(ledger.get('units', {}).get(unit_name, 0)) + 1
-    invalidate(ctx)
+    record_loss(s, ctx, unit_name)
     # Other source extensions can provide a unit without an AP receipt.
     # Consume that existing contribution, while allowing later gains.
     residue = _number(s._logic_owned_item_counts(ctx).get(unit_name, 0))

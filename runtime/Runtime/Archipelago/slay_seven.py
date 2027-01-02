@@ -255,6 +255,7 @@ def commands(s,c,mid,keys):
 
 def catalog():
     out=['<?xml version="1.0" encoding="utf-8"?>','<Catalog>']
+    out.append('<CBehaviorBuff id="SpireMercEliteDamage"><MaxStackCount value="255"/><InfoFlags index="Hidden" value="1"/><Modification><DamageDealtFraction index="Melee" value="0.25"/><DamageDealtFraction index="Ranged" value="0.25"/><DamageDealtFraction index="Splash" value="0.25"/><DamageDealtFraction index="Spell" value="0.25"/></Modification></CBehaviorBuff>')
     def buff(i,hp=0,dmg=0,atk=0,move=0,armor=0,t=0,taken=0,stack=1,flags='',extra='',body='',rng=0,shields=0):
         k=f'NM{i}'
         icon = (_ICONS[i-1] if isinstance(i, int) else _ICONS[0] if i == 'Shell' else

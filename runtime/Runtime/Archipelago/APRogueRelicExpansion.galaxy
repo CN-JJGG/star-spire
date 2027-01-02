@@ -137,7 +137,7 @@ bool APRG_BountyConfig_Func(bool testConds, bool runActions);
 // AP_Core_* are hidden protocol/supply units, not gameplay units. Controller
 // life encodes the AP state and its exact maximum is the Python reader's ID.
 bool APRG_RelicDamageTarget(unit u) {
-    if (u == null) { return false; }
+    if (u == null || APRG_IsQuillgorObjective(u)) { return false; }
     return !StringContains(UnitGetType(u),"AP_Core_",c_stringAnywhere,c_stringNoCase);
 }
 
@@ -315,14 +315,7 @@ bool APRG_RelicIsSupplyBuilding(string link) {
 }
 
 bool APRG_RelicIsMainBase(string link) {
-    return StringContains(link, "CommandCenter", c_stringAnywhere, c_stringNoCase) ||
-        StringContains(link, "OrbitalCommand", c_stringAnywhere, c_stringNoCase) ||
-        StringContains(link, "PlanetaryFortress", c_stringAnywhere, c_stringNoCase) ||
-        StringContains(link, "Hatchery", c_stringAnywhere, c_stringNoCase) ||
-        StringContains(link, "Lair", c_stringAnywhere, c_stringNoCase) ||
-        StringContains(link, "Hive", c_stringAnywhere, c_stringNoCase) ||
-        StringContains(link, "Nexus", c_stringAnywhere, c_stringNoCase) ||
-        StringContains(link, "IronNest", c_stringAnywhere, c_stringNoCase);
+    return APRG_IsTownHallType(link) || link == "PrimalTownHall" || link == "AP_PrimalTownHall";
 }
 
 bool APRG_RelicNearMainBase(unit u, int player) {
@@ -2072,7 +2065,9 @@ void APRG_BountyApplyResearch(int owner, string link) {
     }
     if (link == "AP_RG_HERCMengsk") {
         APRG_BountyResearch(owner, "AP_HERCJuggernautPlating AP_HERCLifeBoost AP_HERCGrapplePull AP_ResourceEfficiencyHERC");
-        APRG_BountyResearch(owner, "AP_RG_HERCMengskGrappleCooldown AP_RG_MengskHERCDreadnoughtSuit AP_RG_ImperialDecoration AP_RG_RoyalAcademy");
+        // McCree already receives full veterancy and the tier/sector health bonuses.
+        // Dreadnought Suit doubled the base again before all those multipliers.
+        APRG_BountyResearch(owner, "AP_RG_HERCMengskGrappleCooldown AP_RG_ImperialDecoration AP_RG_RoyalAcademy");
         APRG_BountyResearch(owner, "AP_RG_RoyalRetraining");
         return;
     }
@@ -2216,6 +2211,7 @@ void APRG_BountySpawnBoss(int slot, int player) {
     g_aprgBountySpawned[slot] = true;
     boss = UnitGroupUnit(created, 1);
     g_aprgBountyBossUnit[slot] = boss;
+    APRG_BlockBossRespawn(boss);
     buffId = "APRogueBountyBossT" + IntToString(MaxI(1, MinI(5, g_aprgBountyTier[slot])));
     if (CatalogEntryIsValid(c_gameCatalogBehavior, buffId)) {
         UnitBehaviorAdd(boss, buffId, boss, 1);
@@ -2420,6 +2416,7 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
         }
     }
     else if (kind == 15) { cur = MaxI(0,tgt-FixedToInt(now)); }
+    else if (kind == 16) { cur = param; }
     if (g_aprgBountyObjReg[slot] && (g_aprgBountyLastDisplay[slot] == cur || g_aprgBountyState[slot] != 0) && g_aprgBountyLastState[slot] == g_aprgBountyState[slot]) { return; }
     changed = g_aprgBountyLastState[slot] != g_aprgBountyState[slot];
     g_aprgBountyLastDisplay[slot] = cur;
@@ -2445,7 +2442,7 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
         else if (kind == 5) { label = StringExternal("Slay/Tactical/CollectMin"); }
         else if (kind >= 10) { label = StringExternal("Slay/Tactical/Contract" + IntToString(kind)); }
         else { label = StringExternal("Slay/Tactical/MaxLosses"); }
-        if (kind == 16) { label = label + StringToText(" ≤ " + IntToString(tgt)); }
+        if (kind == 16) { label = label + StringToText(" (" + IntToString(cur) + " / ≤ " + IntToString(tgt) + ")"); }
         else {
             if (kind == 12 || kind == 13) { tgt -= 1; }
             label = label + StringToText("(" + IntToString(cur) + "/" + IntToString(tgt) + ")");
@@ -2587,6 +2584,16 @@ bool APRG_BountyConfig_Func(bool testConds, bool runActions) {
     if (!runActions) { return true; }
     msg = EventChatMessage(false);
     if (StringWord(msg, 1) != "?SlayBounty") { return true; }
+    if (StringWord(msg, 2) == "gas") {
+        if (EventPlayer() != APRG_GetPrimaryPlayer()) { return true; }
+        for (slot = 0; slot < 5; slot += 1) {
+            if (g_aprgBountyActive[slot] && g_aprgBountyKind[slot] == 16) {
+                g_aprgContractParam[slot] = MaxI(0,StringToInt(StringWord(msg,3)));
+                APRG_BountyUpdateObj(slot,GameGetMissionTime());
+            }
+        }
+        return true;
+    }
     if (StringWord(msg, 2) == "bar") {
         DataTableSetInt(true,"RyAct",MaxI(1,MinI(3,StringToInt(StringWord(msg,3)))));
         DataTableSetInt(true,"RyTech",StringToInt(StringWord(msg,4)));

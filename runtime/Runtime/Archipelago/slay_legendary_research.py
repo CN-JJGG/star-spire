@@ -44,19 +44,32 @@ def active(s,ctx):
     return {row["effect"]: counts[name] for name,row in ROWS.items() if counts.get(name,0)>0 and name not in disabled}
 
 def migrate(s,ctx,gear):
-    old=set(gear.get("relics",())).intersection(RETIRED)
+    old={item for item in gear.get("relics",()) if item in RETIRED or item in ROWS}
     if not old:
         return
     state=s.state(ctx)
     counts=state.setdefault("purchases",{})
     for effect in old:
         rank=1
-        if effect.startswith("aiur_baneling_launcher"):
+        if effect in ROWS:
+            name=effect
+        elif effect.startswith("aiur_baneling_launcher"):
             rank={"aiur_baneling_launcher_mk2":2,"aiur_baneling_launcher_mk3":3}.get(effect,1)
             name=AIUR
         else:
             name=BY_EFFECT[effect]
         counts[name]=max(counts.get(name,0),rank)
+        gear.get("relic_effect_ownership",{}).pop(effect,None)
     gear["relics"]=[n for n in gear["relics"] if n not in old]
-    state["permanent_blessings"]=[n for n in state.get("permanent_blessings",()) if n not in old]
+    # Older relic grants recorded boon_* in permanent_boons. Leaving those
+    # behind re-enables the effect even when the research is disabled.
+    aliases=old | {ROWS[n]["effect"] for n in old if n in ROWS}
+    for track in ("permanent_blessings","permanent_boons"):
+        if track in state:
+            state[track]=[n for n in state[track] if n not in aliases]
+    for mission in state.get("rooms",{}).get("expedition",{}).get("gear_missions",{}).values():
+        if "sources" in mission:
+            mission["sources"]=[r for r in mission["sources"] if r["name"].removeprefix("relic::") not in aliases]
+    from slay_performance import invalidate
+    invalidate(ctx)
     s._persist_state(ctx)

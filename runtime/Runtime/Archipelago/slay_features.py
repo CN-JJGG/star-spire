@@ -251,7 +251,7 @@ def missing_parts(s, ctx, key):
     # A missing parent is bundled explicitly; do not require owning it to see the section.
     result = [] if owned else [parent]
     result += [name for name in parts if name in table and kit_tech_allowed(s,name) and
-               (s.can_buy_shop_item(ctx, name) if owned else s._eligible_to_buy(ctx, name))]
+               (s.can_buy_shop_item(ctx, name) if owned else s._eligible_to_buy(ctx, name, alongside=(parent,)))]
     return result
 
 def install(s):

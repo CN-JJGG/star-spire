@@ -62,8 +62,9 @@ def eligible_cards(s, ctx):
     if cid=="stukov":names.difference_update(__import__("slay_stukov_culture").CULTURES)
     result=[]
     names.discard(SUPPLY_BUNKER)
+    from slay_unit_removal import orphaned_technology
     for name in sorted(names):
-        if mercenary_unit(s,name):continue
+        if mercenary_unit(s,name) or orphaned_technology(s,ctx,name):continue
         if not panel_skill_available(s,ctx,name):continue
         if cid=="stukov":
             from slay_stukov_hero import specs
@@ -122,6 +123,19 @@ def victory_location(mid,loc):
     from worlds.sc2.client import get_location_id
     return loc==get_location_id(mid,0)
 
+def exhaust(s,ctx,row):
+    """Settle an already reserved expedition draw once, even if it was queued."""
+    from slay_expedition import checkpoint_credits, checkpoint_payout, enabled, records
+    row['picked']='@exhausted'
+    if not enabled(ctx) or primal(ctx):return
+    ledger=records(s,ctx).get('checkpoints',{})
+    key=f"{row['mid']}:{row['loc']}"
+    if ledger.get(key)!={'kind':'cards'}:return
+    payout=checkpoint_payout(ctx,checkpoint_credits(ctx))
+    ledger[key]=payout
+    rooms=s.state(ctx)['rooms']
+    rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+payout['amount']
+
 def active(s,ctx,in_battle=False,victory_mid=None,mission_id=None):
     from slay_hero_level_caps import available
     from slay_mengsk import SUPPLY_BUNKER
@@ -146,7 +160,7 @@ def active(s,ctx,in_battle=False,victory_mid=None,mission_id=None):
                 row=live_row(s,ctx,loc)
                 row.pop("pending_deal",None)
                 if names:draw(s,ctx,row,names)
-                else:row["picked"]="@exhausted"
+                else:exhaust(s,ctx,row)
             transaction(s,ctx,deal)
         row=live_row(s,ctx,loc)
         if row.get("cards") and not row.get("picked"):return row
@@ -232,8 +246,11 @@ def resolve(s,ctx,offered,choice):
         row=live_row(s,ctx,loc)
         if not row or row.get("picked") or row.get("token")!=token:return False
         names=pool(s,ctx,row.get("victory",False))
+        if not names:
+            exhaust(s,ctx,row)
+            return True
         if choice==5:
-            if not names or charges(s,ctx)<1:return False
+            if charges(s,ctx)<1:return False
             # Keep rarity rolls, favoring different candidates wherever the tier permits.
             ledger(s,ctx)["spent"]+=1
             __import__('slay_relic_expansion').rerolled(s,ctx)
@@ -247,8 +264,7 @@ def resolve(s,ctx,offered,choice):
         elif 1<=choice<=len(row["cards"]):
             name=row["cards"][choice-1]
             if name not in names:
-                if names:draw(s,ctx,row,names)
-                else:row["picked"]="@exhausted"
+                draw(s,ctx,row,names)
             else:
                 if primal(ctx):
                     from slay_dehaka_genetics import MODULE_PREFIX,acquire

@@ -444,6 +444,14 @@ export interface BriefingFrame extends FrameBase {
   floorToken: number;
   race: string;
   enemyRaces?: string[];
+  terrain?: string | null;
+  terrainIntel?: {
+    relief?: string;
+    escortRoute?: [number, number][];
+    width: number;
+    height: number;
+    sites: { x: number; y: number; kind: "base" | "minerals" | "gas" | "watch" | "danger" }[];
+  };
   sampleRewards?: string[];
   protossResearchReward?: boolean;
   protossResearchProgress?: number | null;

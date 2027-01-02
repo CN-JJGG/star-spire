@@ -3251,6 +3251,7 @@ ISLAND_MISSION_NAMES = {
 # Opening regions verified against the shipped maps' progression triggers.
 # No RPG/hero-only missions or Nova Covert Ops missions belong in this list.
 MISSION_SPAWN_OPENING_REGIONS = {
+    "evacuation": 29,
     "echoes of the future": 41,
     "maw of the void": 2,
     "supernova": 17,
@@ -3275,6 +3276,7 @@ def mutation_spawn_opening_region(ctx: Any, mission_id: int) -> int:
 # Original stage-two objective, created/shown after each mission's own Mid
 # transition. Use names instead of AP check associations so replay is safe.
 MISSION_SPAWN_STAGE_OBJECTIVES = {
+    "evacuation": "Param/Value/19E961B1",
     "echoes of the future": "Param/Value/99827D41",
     "maw of the void": "Param/Value/21481D55",
     "supernova": "Param/Value/57F9FE34",

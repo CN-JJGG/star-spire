@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import hashlib
 import io
@@ -12,6 +13,7 @@ import re
 import sys
 import tempfile
 from types import SimpleNamespace
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCH = ROOT / "runtime/Runtime/Archipelago"
@@ -34,19 +36,21 @@ import slay_commanders as cmd
 import slay_coop_mutators as coop
 import slay_dehaka_genetics as primal
 import slay_events as events
+from slay_event_rewards import CREDIT_MULTIPLIER, scale_credits
 import slay_item_quality as quality
 import slay_kerrigan_catalog as swarm
 import slay_kerrigan_army as army
 import slay_legendary_research as legendary
 import slay_night_supplies as supplies
 import slay_raynor_bar as bar
+import slay_raynor_bounty as bounty
 import slay_relic_catalog50 as expansion
 import slay_seven as seven
 import slay_zerg_research as zerg
 
 SECTIONS = dict(mechanics="玩法指南", commanders="指挥官", units="单位与建筑", tech="科技与升级",
                 relics="遗物", supports="支援品", blessings="祝福", mutations="突变因子",
-                bosses="首领因子", events="随机事件", contacts="游骑兵人脉",
+                bosses="首领与悬赏", events="随机事件", contacts="游骑兵人脉",
                 swarm="利维坦", skills="点数商店技能", primal="器官与基因")
 RACES = dict(terran="人类", protoss="星灵", zerg="异虫", any="通用")
 COMMANDERS = {k: v["zh"] for k, v in cmd.COMMANDERS.items()}
@@ -311,8 +315,110 @@ def factors():
             facts.append(["适用关卡",maps[k]])
         if k==boss.LAST_BASTION:
             facts.append(["排除关卡","救赎之战、虚空终章三关"])
-        add("bosses",k,definition["zh_name"],definition["zh_description"],group,
-            definition["icon_asset"],alias=definition["name"],facts=facts)
+        row = add("bosses",k,definition["zh_name"],definition["zh_description"],group,
+                  definition["icon_asset"],alias=definition["name"],facts=facts)
+        if k in boss.UNIT_FACTORS:
+            stats, mechanics, tactic = UNIT_GUIDES[k]
+            facts.extend(stats)
+            row["details"] = [["战斗机制", mechanics], ["弱点与对策", tactic]]
+
+
+UNIT_GUIDES = {
+    boss.MAD: (
+        [["移动方式","地面"], ["生命","20000"], ["引爆距离","距开局主基地 15.6 格内"]],
+        "沿路喷吐酸液。距离和生命两项条件只要满足一项就开始倒计时。若由半血触发，30 秒内平均每秒至少要打掉 334 点生命。",
+        "在基地外围提前截击。接近半血时先让增援就位，留好兴奋剂和爆发技能。若输出不足，倒计时结束前拉走爆心附近的部队。"),
+    boss.TARRASQUE: (
+        [["移动方式","地面"], ["生命","10000"], ["护甲","13"], ["吞噬","生命低于 4000 时可用"]],
+        "吞噬在蓄力后连续判定 3 次。头槌冷却 15 秒，甲壳冷却 20 秒，尖刺爆发冷却 10 秒，穿刺冷却 1 秒。",
+        "用高单发伤害的远程部队穿甲，分两翼输出。压到四成血前把前排撤退路线让出来，看到警示后退到 8 格外，等第 3 次吞噬结束再回攻。"),
+    boss.DEHAKAS_PACK: (
+        [["首波","基地就绪后 3 分钟"], ["英雄登场","第 7 分钟起每 3 分钟检查一次，阵亡后再派遣"], ["族群上限","144 只，德哈卡另计"]],
+        "进攻间隔从 60 秒起，在第 6、9、12、15 分钟依次缩短至 45、30、20、15 秒。德哈卡可以拖拽、治疗和制造分身，族群每 30 秒重新选取目标。",
+        "把脆弱的远程单位留在前排身后，防止拖拽。用范围攻击清理分身和跳虫，另留防空部队保矿。第 15 分钟后战斗间隔很短，优先推进任务目标。"),
+    boss.OMEN_REBUILD: (
+        [["移动方式","空中"], ["生命 / 护盾","12000 / 3600"], ["护甲","3"], ["裂隙生命","550"]],
+        "造成伤害时按伤害量的三分之一回盾。交战时每 30 秒可打开 3 道裂隙，裂隙每 4 秒增援一次，持续 24 秒。濒死时会献祭 10 格内符合条件的友军，按其生命与护盾上限之和恢复生命和护盾。",
+        "分散躲开闪电与轨道轰炸，派小队摧毁裂隙。击杀前先清空它身边的援军，再集中防空火力收尾，避免它靠献祭续命。"),
+}
+
+
+# Unupgraded chassis from UnitData, HTXLHybridMercUnitData and SlayRoyalUnitsA.
+# The contract applies research, rank, traits and area bonuses before the life floor.
+# Name, icon, life, shields, armor, combat characteristics.
+BOUNTY_UNITS = {
+    "AP_HammerSecurity": ("铁锤安保","btn-unit-terran-maraudermercenary",125,0,1,"劫掠者的榴弹擅长打击重甲，震撼弹会拖慢前排。"),
+    "AP_DevilDog": ("恶魔犬","btn-unit-terran-firebatmercenary",160,0,1,"强化喷火器覆盖近距离扇面，成群的轻甲步兵尤其危险。"),
+    "AP_Hydralisk": ("刺蛇","btn-unit-zerg-hydralisk",80,0,0,"可对空对地。狂暴提高射速，爆裂刺针和麻痹刺针威胁密集阵型。"),
+    "AP_SpartanCompany": ("斯巴达连队","btn-unit-terran-goliathmercenary",165,0,1,"多重锁定让机甲可以同时攻击空中与地面目标，生物钢能持续修复受损机体。"),
+    "APRogueMercRI13": ("RI-13「不朽」","btn-unit-zerg-roach",150,75,6,"重装机械佣兵，受蟑螂科技强化。带屏障，远程喷酸，近身改用灵能利刃。"),
+    "AP_DuskWing": ("黄昏之翼","btn-unit-terran-bansheemercenary",175,0,0,"具备隐形科技的空中对地目标。集束弹头会波及邻近单位，脱战后可自行修复。"),
+    "AP_RG_HERCMengsk": ("皇家破坏者","rg-hercmengsk",550,0,3,"满级重装近战步兵。抓钩能迅速接近地面部队，军衔会额外提高生命和回复速度。"),
+    "AP_RG_WarhoundMengsk": ("芬里尔连队","rg-warhoundmengsk",250,150,2,"满级皇家机甲有强化护盾，配备近战武器和龙卷导弹，能迅速打散地面阵型。"),
+    "AP_ColossusTaldarim": ("天罚行者","btn-unit-protoss-colossus-taldarim",200,150,1,"蓄力光束射程远，单次伤害高。空中追踪让它也能瞄准空军。"),
+    "AP_ThorMengsk": ("黑锤","btn-unit-terran-thormengsk",600,0,3,"满级皇家雷神具备护甲光环与防空火力，能切换到驻防模式。"),
+    "AP_Ultralisk": ("雷兽","btn-unit-zerg-ultralisk",500,0,3,"掘地冲锋能绕过前排，巨刃横扫近身地面目标，组织同化可在战斗中恢复生命。"),
+    "AP_SiegeBreaker": ("突围者","btn-unit-terran-siegetankmercenary-tank",200,0,1,"重型坦克可进入攻城模式，配有强化炮弹和蜘蛛雷科技。"),
+    "AP_ImmortalTaldarim": ("先锋","btn-unit-protoss-immortal-taldarim",200,100,1,"融合迫击炮能覆盖大范围地面区域，移动射击使追击它的步兵很容易遭到反击。"),
+    "AP_Battlecruiser": ("战列巡航舰","btn-unit-terran-battlecruiser",550,0,3,"空中重舰，同时具备大和炮、导弹舱、防御矩阵和战术跃迁科技。"),
+    "AP_CarrierTaldarim": ("天霸","btn-unit-collection-taldarim-carrier",300,150,2,"塔达林航母可用激光攻击，强化护盾和跃迁科技使它能够脱离交火。"),
+    "AP_HotSLeviathan": ("利维坦","btn-unit-zerg-leviathan",1000,0,2,"空中巨兽，可以对空对地。生物电浆和生物静滞会威胁集中行动的部队。"),
+    "AP_SOAMothershipv4": ("塔达林母舰","btn-unit-protoss-mothership-taldarim",1000,1000,2,"空中旗舰有厚重的护盾，具备黑洞、直线攻击与闪现能力。"),
+}
+
+
+# Same chassis can have multiple contracts. Keep advice specific to each encounter.
+BOUNTY_TACTICS = (
+    "先点掉陆战队员，再用空军对地。若走地面路线，分散轻甲步兵，别让重甲车队在狭口被减速。",
+    "把喷火方向引向单个耐打的前排，远程部队从侧面包抄。空军清掉护卫后可安全追击。",
+    "优先击杀随行刺蛇，分散后从两侧同时开火，避免在狂暴期间排成一列撤退。",
+    "别用空军吸引火力掩护步兵。集中地面反装甲火力，连续输出压过机体回复。",
+    "先消灭能对空的刺蛇护卫。让空军从侧面打击，或用高单发武器等屏障消退后再齐射。",
+    "保留一次扫描，侦测单位跟在战机后面。用空对空火力追击，地面步兵不要聚在同一处。",
+    "让廉价前排先吃抓钩，主力保持间距。空军绕开敌方防空后可以持续打击这名近战目标。",
+    "用小队引出导弹，主力从另一侧破盾。持续施压，防止它在两次交火之间回满护盾。",
+    "用便宜的前排接第一发光束，追猎者护卫倒下后立刻包夹。别把所有输出压在一艘重舰上。",
+    "利用机甲转场慢的特点，从两侧用远程反甲火力夹击。它半血强化时拉开，别让战机扎堆。",
+    "一队前排引出冲锋，另一队侧移后齐射。先清刺蛇，再用空军追击，避免让它靠近密集的步兵。",
+    "带侦测排雷。空军先点掉陆战队员，再从高地边缘切入，避开攻城炮覆盖的道路。",
+    "先引开光环范围内的护卫，再用地面重炮逼它转移。半血后保留退路，等强化结束再接战。",
+    "切断它接触地面目标的机会。清掉两只刺蛇后，让战机持续追击，地面部队分两路撤出冲锋方向。",
+    "用空军消灭两名追猎者后直取本体。地面部队在开阔地展开，看到炮弹落点就横移。",
+    "从两个方向派出小股部队诱导蓄力，快速单位趁射击间隔缩短距离。半血后让受伤单位先撤。",
+    "分开部署战机和地面对空部队，留扫描应对隐形。先用小队逼出防御矩阵，再把爆发火力打在舰体上。",
+    "准备多组能独立对空的部队，分担大和炮的威胁。被导弹舱锁定的战机散开，给地面火力留出追击路线。",
+    "用快速战机盯紧母舰，留一组预备队应对跃迁。打破护盾后保持接触，趁它尚未恢复集中击杀。",
+    "先清刺蛇，再分两翼对空。避免全部火力被同一轮静滞压住，轮换撤出受伤单位。",
+    "把防空火力分成三组，从不同方向压近。避开黑洞与直线攻击，破盾后保留机动队追击闪现。",
+)
+
+
+def bounty_rows():
+    buffs = ElementTree.parse(ARCH / "SlayBugfixes.xml")
+    galaxy = (ARCH / "APRogueRelicExpansion.galaxy").read_text("utf8")
+    spawn = galaxy.split("void APRG_BountySpawnBoss(int slot, int player) {",1)[1].split("\n}",1)[0]
+    floors = re.findall(r"scale = (\d+)\.0;", spawn)
+    assert len(floors) == 5 and len(BOUNTY_TACTICS) == len(bounty.BOSS_TABLE)
+    for i, (tier, unit, name, en) in enumerate(bounty.BOSS_TABLE):
+        assert f'if (idx == {i}) {{ return "{unit}"; }}' in galaxy
+        chassis, icon, hp, shields, armor, ability = BOUNTY_UNITS[unit]
+        guard = "刺蛇" if i in (2,4,10,13,19) else "追猎者" if i in (8,14,15,18,20) else "陆战队员"
+        count = (tier+1)//2
+        buff = buffs.find(f"CBehaviorBuff[@id='APRogueBountyBossT{tier}']/Modification")
+        bonus = float(buff.find("VitalMaxFractionArray[@index='Life']").attrib["value"])
+        damage = float(buff.find("DamageDealtFraction[@index='Ranged']").attrib["value"])
+        armor_bonus = buff.find("LifeArmorBonus").attrib["value"]
+        facts = [["基础单位",chassis], ["基础生命 / 护盾 / 护甲",f"{hp} / {shields} / {armor}"],
+                 ["悬赏加成",f"生命与护盾 +{bonus:.0%}，双甲 +{armor_bonus}，伤害 +{damage:.0%}"],
+                 ["出场生命下限",floors[tier-1]], ["护卫",f"{guard} × {count}"], ["侦测范围",buff.attrib["Detect"]+" 格"]]
+        traits = f"携带 {count} 项特性，可能获得攻速或移速 +15%、双甲 +2、每秒恢复 3 点生命。第二幕起每幕再提高 10% 生命与护盾，最多 3 层。"
+        if tier >= 3:
+            traits += "首次降到半血及以下时，攻速提高 20%，双甲再加 2，持续 8 秒。"
+        contract = (f"接取后，下一战从第 8 秒起留意地图标记。击杀目标完成委托。奖励以悬赏栏为准，"
+                    f"军费类奖励为 {bounty.CREDIT_REWARDS[tier]} 军费，基础失败罚金 {bounty.PENALTIES[tier]}，取消费 {bounty.CANCEL_FEES[tier]}。")
+        row = add("bosses",f"bounty_{i:02d}",name,ability,f"悬赏目标 · {tier} 星","icons/"+icon+".png",
+                  alias=en,facts=facts,details=[["弱点与对策",BOUNTY_TACTICS[i]],["强化机制",traits],["悬赏委托",contract]])
+        relate(row,"接取委托","commanders:raynor","悬赏目标")
 
 
 def encounters():
@@ -321,7 +427,8 @@ def encounters():
     for key, event in events.EVENTS.items():
         choices = []
         for o in event["options"]:
-            option = dict({"gain":0,"cost":0}, **o)
+            option = dict({"gain":0,"cost":0}, **copy.deepcopy(o))
+            scale_credits({"options":[option]})
             phrases = []
             if o.get("reward") in nouns:
                 kind = o["reward"]
@@ -336,7 +443,7 @@ def encounters():
                 phrases.append(f'额外获得 {o["random_tech_count"]} 项相关科技')
             for extra in o.get("extra_rewards",[]):
                 if extra["kind"]=="credits":
-                    phrases.append(f'额外获得 {extra["min"]}～{extra["max"]} 军费')
+                    phrases.append(f'额外获得 {extra["min"]*CREDIT_MULTIPLIER}～{extra["max"]*CREDIT_MULTIPLIER} 军费')
                 else:
                     phrases.append("额外获得随机"+nouns[extra["kind"]])
             if o.get("event_relic_pool"):
@@ -360,9 +467,9 @@ def encounters():
 def commanders():
     from slay_overmind import EVOLUTION
     guides = {
-      "raynor": "在悬赏栏接取委托，完成后提高委托人的好感度。在游骑兵酒馆查看支援、专属科技和盟友承诺。承诺提供持续效果，还能从指挥中心呼叫援军。",
+      "raynor": "开局解锁星轨指挥部、析象扫描和战地豪猪的佣兵权限。在悬赏栏接取委托，完成后提高委托人的好感度。在游骑兵酒馆查看支援、专属科技和盟友承诺。承诺提供持续效果，还能从指挥中心呼叫援军。",
       "abathur": "先选择躯体原型，再按节点数和生物质容量组合组件。注意组件的组合能力，催化剂可以同时强化多个方案。",
-      "kerrigan": "在利维坦中处置星球、分配异变点数并任命虫母。霸权越高，帝国的追击越频繁。点数商店与异变天赋共享部分技能，天赋树负责的技能不会重复出售。",
+      "kerrigan": "开局获得反隐科技「灵能感知」。在利维坦中处置星球、分配异变点数并任命虫母。霸权越高，帝国的追击越频繁。点数商店与异变天赋共享部分技能，天赋树负责的技能不会重复出售。",
       "artanis": "在军备库查看星灵单位的派系归属。结合初始遗物的派系效果安排招募，用亚顿之矛支援前线。",
       "stukov": "在斯托科夫之心选择感染宿主和嫁接路线。机械部队可以积累生物质，限时步兵负责补充前线。英雄的技能与单位改造分开管理。",
       "mengsk": "通过帝国财政与政策调整发展方向。先解锁基础部队，再检查对应皇家卫队的购买条件。天命玉玺的开局军费已计入选角页预览。",
@@ -374,6 +481,11 @@ def commanders():
             facts.append(["招募间隔",str(cmd.RECRUIT_INTERVAL[cid])+" 场战斗"])
         row = add("commanders",cid,c["zh"],guides[cid],RACES[c["race"]],"commanders/"+cid+"_icon.png",
                   alias=c["name"],facts=facts)
+        if cid == "raynor":
+            relate(row,"初始科技","tech:Scanner Sweep (Command Center)","初始指挥官")
+            relate(row,"初始佣兵权限","units:War Pigs","初始指挥官")
+        elif cid == "kerrigan":
+            relate(row,"初始科技","tech:"+zerg.PERCEPTION,"初始指挥官")
         for n in (*cmd.starting_units(c), *cmd.starting_defenses(c)):
             relate(row, "初始解锁","units:"+n,"初始指挥官")
         for n in ROSTERS[cid]:
@@ -594,6 +706,7 @@ def emit(check):
     gear_rows()
     command_links(evos)
     factors()
+    bounty_rows()
     encounters()
     contacts()
     leviathan()
@@ -624,7 +737,8 @@ def emit(check):
     assert all(len(ROWS[f"swarm:company{i+1}"]["details"])==len(team["tech"])
                for i,team in enumerate(army.COMPANIES))
     assert all("tech:"+n in ROWS["units:Colossus"]["links"]["关联科技"] for n in s.COLOSSUS_TECH)
-    assert len(section_rows("bosses"))==len(boss.FACTORS)
+    assert len(section_rows("bosses")) == len(boss.FACTORS) + len(bounty.BOSS_TABLE)
+    assert set(UNIT_GUIDES) == set(boss.UNIT_FACTORS)
     assert not any("units:"+a in ROWS for a in ALIASES)
     assert all("tech:"+n in ROWS for n in s.MERCENARY_CUSTOM_UPGRADE_ITEMS)
     for i,preset in enumerate(PRESETS):

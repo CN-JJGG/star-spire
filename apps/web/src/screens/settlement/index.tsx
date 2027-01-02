@@ -1,4 +1,4 @@
-import { HudButton, HudDataList, HudFrame, HudProvider, type HudDataRow } from "../../ui";
+import { AssetImage, HudButton, HudDataList, HudFrame, HudProvider, type HudDataRow } from "../../ui";
 import type { SettlementFrame } from "../../protocol/frames";
 import { accentOf, BIO, OFFICERS } from "../setup/data";
 import "./settlement.css";
@@ -25,10 +25,7 @@ export default function SettlementScreen({
   const kind = frame.boss ? "首领战斗" : frame.risk ? "高危战斗" : "普通战斗";
   const place = [frame.sector, `第 ${frame.floor} 层`].filter(Boolean).join(" · ");
   const rows: HudDataRow[] = [
-    { label: "关卡", value: frame.title || "—" },
-    { label: "位置", value: place || "—" },
     { label: "战斗类型", value: kind, tone: frame.boss ? "danger" : frame.risk ? "warn" : "info" },
-    { label: "战斗结果", value: "胜利", tone: "ok" },
     { label: "关卡奖励", value: `+${frame.reward} 军费`, tone: "accent" },
     { label: "当前军费", value: String(frame.credits) },
     { label: "累计胜场", value: `${frame.battles} 场` },
@@ -43,18 +40,15 @@ export default function SettlementScreen({
       }}
     >
       <div className="ss-settlement__card" role="document">
-        <div className="ss-settlement__eyebrow">
-          <span className="ss-settlement__eyebrow-line" aria-hidden="true" />
-          关卡结算 · MISSION CLEAR
-          <span className="ss-settlement__eyebrow-line" aria-hidden="true" />
-        </div>
-        <h2 className="ss-settlement__title">胜利</h2>
-        <div className="ss-settlement__sub">
-          {officer?.Name ?? frame.commander}
-          {bio?.[0] ? ` · ${bio[0]}` : ""}
-        </div>
+        <header className="ss-settlement__hero">
+          <AssetImage path="theme/Blizzard/mainmenustars.png" className="ss-settlement__stars" fit="cover" />
+          {officer && <AssetImage path={`assets/commanders/${officer.Id}.png`} className="ss-settlement__art" fit="cover" />}
+          <div className="ss-settlement__eyebrow">{place}</div>
+          <h2 className="ss-settlement__title">{frame.title || "任务完成"}</h2>
+          <strong className="ss-settlement__result">胜利</strong>
+        </header>
 
-        <HudFrame className="ss-settlement__frame" title="结算明细" meta={frame.title || undefined}>
+        <HudFrame className="ss-settlement__frame" title="关卡结算" meta={officer?.Name ?? frame.commander}>
           <HudDataList rows={rows} />
         </HudFrame>
 
@@ -63,6 +57,7 @@ export default function SettlementScreen({
         )}
 
         <div className="ss-settlement__actions">
+          {bio?.[0] && <span className="ss-settlement__sub">{bio[0]}</span>}
           <HudButton tone="hero" block={false} arrow sub={rewardPending ? "Reward" : "Continue"} onClick={onContinue}>
             {rewardPending ? "领取奖励" : "继续"}
           </HudButton>

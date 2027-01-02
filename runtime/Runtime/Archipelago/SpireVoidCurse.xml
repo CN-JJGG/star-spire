@@ -829,6 +829,13 @@
       <VitalMaxFractionArray index="Shields" value="0.2"/>
     </Modification>
   </CBehaviorBuff>
+  <!-- Keep the scripted MAD countdown at half life in every sector. -->
+  <CBehaviorBuff id="SpireNightmareMadEmpire" parent="SpireNightmareEmpire">
+    <Modification><VitalMaxFractionArray index="Life" value="0"/></Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireNightmareMadFrontier" parent="SpireNightmareFrontier">
+    <Modification><VitalMaxFractionArray index="Life" value="0"/></Modification>
+  </CBehaviorBuff>
   <CBehaviorBuff id="SpireNightmareExposed">
     <InfoFlags index="Hidden" value="1"/>
     <DamageResponse Chance="1" Location="Defender" ModifyFraction="1.2"/>

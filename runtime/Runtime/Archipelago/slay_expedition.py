@@ -747,7 +747,8 @@ def checkpoint_item_reward(s, ctx, name, key):
     invalidate(ctx)
     counts = s._logic_owned_item_counts(ctx)
     cap = s._duplicate_owned_cap(name, data)
-    if normal_offer(s,ctx,name) and (cap is None or counts.get(name, 0) < cap):
+    from slay_unit_removal import orphaned_technology
+    if normal_offer(s,ctx,name) and not orphaned_technology(s,ctx,name) and (cap is None or counts.get(name, 0) < cap):
         return name
     # A plan can predate a shop purchase or another reward. Use the same
     # category preference as AP duplicates, keeping checkpoint eligibility.
@@ -759,6 +760,10 @@ def checkpoint_item_reward(s, ctx, name, key):
     if not pool:
         return {'kind': 'credits', 'amount': max(0, int(ctx.slay_config.get('item_credit_reward', 50)))}
     return random.Random(f"{ctx.slay_config.get('run_seed', '')}:checkpoint-duplicate:{key}:{name}").choice(sorted(pool))
+
+
+def checkpoint_credits(ctx):
+    return {'kind':'credits','amount':max(0,int(ctx.slay_config.get('item_credit_reward',50)))}
 
 
 def checkpoint_payout(ctx, reward):
@@ -788,13 +793,20 @@ def checkpoint(ctx, mid, location_ids):
             from slay_checkpoint_cards import is_technology, reserve,victory_location,limit_reached
             from slay_legendary_research import ROWS
             original=pick
-            draw = victory_location(mid,loc) or isinstance(pick,str) and is_technology(s,ctx,pick)
+            draw = (victory_location(mid,loc) or isinstance(pick,str) and is_technology(s,ctx,pick)
+                    or isinstance(pick,dict) and pick.get('kind')=='cards')
             if draw and limit_reached(s,ctx,mid):
-                pick={'kind':'credits','amount':max(0,int(ctx.slay_config.get('item_credit_reward',50)))}
+                pick=checkpoint_credits(ctx)
             elif draw and reserve(s,ctx,mid,loc,within_transaction=True):
                 completed.append(loc)
                 ledger[key]={"kind":"cards"}
                 continue
+            elif draw and (__import__('slay_commanders').recruitment_id(ctx.slay_config)
+                           or isinstance(pick,dict) and pick.get('kind')=='cards'):
+                # The final research may have been claimed at another location.
+                # Never feed a card receipt to the normal item grant/duplicate pool.
+                if not isinstance(pick,dict) or pick.get('kind')=='cards':
+                    pick=checkpoint_credits(ctx)
             if isinstance(pick,str) and pick not in ROWS:
                 pick = checkpoint_item_reward(s,ctx,pick,key)
             if isinstance(pick,str) and not draw and is_technology(s,ctx,pick) and limit_reached(s,ctx,mid):
@@ -1004,6 +1016,9 @@ def sell(ctx, name):
     if not enabled(ctx) or not merchant_open(s, ctx) or name not in sellable(s, ctx): return False
     def action():
         s.state(ctx)['purchases'][name] -= 1
+        if s.shop_category_for_item(name,ctx) in UNIT_CATEGORIES:
+            from slay_unit_removal import record_loss
+            record_loss(s,ctx,name)
         rooms = s.state(ctx).setdefault('rooms', {})
         price = max(0, s.slay_scaled_base_price(name,ctx)//2)
         rooms['credit_bonus'] = rooms.get('credit_bonus', 0) + price

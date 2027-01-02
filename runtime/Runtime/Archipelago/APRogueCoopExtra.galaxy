@@ -184,7 +184,7 @@ point APRG_ExtraTornadoDestination(point origin, int slot) {
 }
 
 bool APRG_ExtraObjective(unit u) {
-    if (u == null) { return true; }
+    if (u == null || APRG_IsQuillgorObjective(u) || APRG_CoopHarvestingQuillgor(u)) { return true; }
     return CatalogFieldValueGet(c_gameCatalogUnit, UnitGetType(u), "Attributes[MapBoss]", UnitGetOwner(u)) == "1" ||
         APRG_IsScriptedPurifier(u) || APRG_IsRakShirObjectiveUnit(u);
 }
@@ -858,7 +858,7 @@ bool APRG_ExtraOrder_Func(bool testConds, bool runActions) {
         APRG_ExtraWorkerHarvest(u, true);
         return true;
     }
-    if (!APRG_ExtraHas(APRG_EXTRA_CAUTIOUS) || APRG_ExtraObjective(u)) { return true; }
+    if (!APRG_ExtraHas(APRG_EXTRA_CAUTIOUS) || ability == "DroneCarcassHarvest" || APRG_ExtraObjective(u)) { return true; }
     // Mission/cinematic transports use scripted orders while uncommandable.
     // Only direct player orders are restricted; do not cancel campaign queues.
     if (UnitBehaviorCount(u, "PermanentlyUncommandable") > 0) { return true; }
@@ -1104,7 +1104,8 @@ void APRG_ExtraTick(int player, fixed now) {
         i = UnitGroupCount(units, c_unitCountAlive);
         while (i > 0) {
             u = UnitGroupUnitFromEnd(units, i);
-            if (u == null || UnitBehaviorCount(u, "SlayCoopSleeping") > 0) { i -= 1; continue; }
+            if (u == null || UnitBehaviorCount(u, "SlayCoopSleeping") > 0 ||
+                APRG_IsQuillgorObjective(u) || APRG_CoopHarvestingQuillgor(u)) { i -= 1; continue; }
             UnitBehaviorAdd(u, "SlayCoopSleeping", u, 1);
             APRG_ExtraWorkerHarvest(u, false);
             UnitIssueOrder(u, Order(AbilityCommand("stop", 0)), c_orderQueueReplace);

@@ -93,6 +93,7 @@ def epic_units(s,ctx):
     # Unit cards no longer display quality. Use their production tier for this reward.
     return units(s,ctx,3)
 
+@module_read
 def technologies(s,ctx,advanced=False,parent=None,race_global=False,exclude_attack=True,epic=False,include_owned=False):
     from slay_item_quality import grade
     table=s._item_table();counts=s._logic_owned_item_counts(ctx)
@@ -288,15 +289,35 @@ def cursed_penalty(s,ctx):
     origin=int(initial.get('cursed_acquired_floor',current))
     return max(0,current-origin)*50
 
+@module_read
 def pending(s,ctx):
     from slay_reward_roster import roster
+    from slay_unit_removal import orphaned_technology
     rows=records(s,ctx).get('initial_relics',{}).get('pending',[])
     if not rows:return rows
     base_roster=roster(s,ctx)
-    if base_roster is None:return rows
     changed=False
     for row in list(rows):
         key=row['relic']
+        groups=row['options']
+        stale=[i for i,g in enumerate(groups) if any(orphaned_technology(s,ctx,n,alongside=g) for n in g)]
+        if stale:
+            # Repair only missing choices, retaining the source's original pool and other cards.
+            rng=rng_for(s,ctx,'pending-research:'+key)
+            if key=='whistle_candy':
+                from slay_relic_expansion import technologies as owned_tech
+                pool=owned_tech(s,ctx)
+            else:
+                pool=technologies(s,ctx,epic=key==PREFIX+'orange_censer')
+            reserved={n for r in rows for g in r['options'] for n in g}
+            replacements=sample(rng,set(pool)-reserved,len(stale))
+            for i in stale:
+                groups[i]=[replacements.pop()] if replacements else []
+            row['options']=[g for g in groups if g]
+            if not row['options']:rows.remove(row)
+            changed=True
+            continue
+        if base_roster is None:continue
         if key not in (PREFIX+'heavy_tablet',PREFIX+'scroll_case','vajra','smooth_stone'):continue
         allowed=base_roster
         if key in ('vajra','smooth_stone'):
@@ -327,9 +348,10 @@ def pending(s,ctx):
         return records(s,ctx)['initial_relics']['pending']
     return rows
 
-def choose_pending(s,ctx,index):
+def choose_pending(s,ctx,index,expected=None):
     choices=pending(s,ctx)
     if not choices or not 0<=index<len(choices[0]['options']):return False
+    if expected is not None and tuple(choices[0]['options'][index])!=expected:return False
     def action():
         row=choices.pop(0);names=row['options'][index]
         if row.get('kh') and names[0].startswith('relic::'):

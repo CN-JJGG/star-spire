@@ -569,6 +569,8 @@ async def apply_extensions(bot):
         for command in commands:
             __import__("logging").getLogger("Starcraft2").info("Slay native relic config: %s",command)
             await _barrier_send(bot, command)
+            if re.match(r'^\?SlayBounty [0-4] 16 ', command):
+                bot.slay_gas_contract=True
             if command.startswith('?SlayMengsk '):
                 bot.slay_mengsk_command=command
             if command.startswith('?SlayRoyalGuard '):
@@ -596,6 +598,22 @@ async def apply_extensions(bot):
             bot.slay_help_commands=mission_help_commands(slay,bot.ctx,bot.mission_id,include_native=False)
     except Exception:
         __import__('logging').getLogger('Starcraft2').exception('Mission initialized; optional help unavailable')
+
+async def sync_bounty_gas(bot):
+    """Display the same cumulative SC2 score used by victory settlement."""
+    if not getattr(bot,'slay_gas_contract',False) or not bot.slay_extensions_ready or getattr(bot,'mission_completed',False):
+        return
+    if time.monotonic() < getattr(bot,'slay_gas_retry_after',0.0):
+        return
+    spent = int(bot.state.score.spent_vespene)
+    if spent != getattr(bot,'slay_gas_display',0):
+        try:
+            await bot.chat_send(f'?SlayBounty gas {spent}')
+        except Exception:
+            bot.slay_gas_retry_after = time.monotonic() + 1.0
+            __import__('logging').getLogger('Starcraft2').exception('Bounty gas display update failed; retrying')
+        else:
+            bot.slay_gas_display = spent
 
 async def sync_kerrigan_allocation(bot):
     if not (bot.setup_done and bot.slay_engine_ready and bot.slay_extensions_ready):
@@ -743,6 +761,7 @@ async def guarded_step(bot,iteration,original):
                 await bot.chat_send('?SlayEnsureInit')
             return
     await sync_kerrigan_allocation(bot)
+    await sync_bounty_gas(bot)
     await sync_royal_guard(bot)
     await __import__('slay_scavengers').sync(bot)
     await __import__('slay_protoss_expansion').sync(bot)

@@ -203,6 +203,7 @@ function Doctrine({data,q,running,issue}:Pick<Controls,"data"|"running"|"issue">
               <h3>{r[1]}</h3>
               {phases.map((label,j)=><div key={j} className="lv-perk" data-live={j<=live}>
                 <header><small>{label} · {j<=live?"生效":j<=rank?"未激活":"未研发"}</small><b>{r[2+2*j]}</b></header>
+                {j>rank && data.doctrineCosts && <aside>{data.doctrineCosts[j-1][0]} 军费 + {data.doctrineCosts[j-1][1]} {j===1?"异变点":"进化点"}</aside>}
                 <div>{highlight(r[3+2*j])}</div>
                 {j===1&&r[8]&&<aside>{r[8]}　{r[9]}</aside>}
               </div>)}
@@ -228,6 +229,7 @@ function Doctrine({data,q,running,issue}:Pick<Controls,"data"|"running"|"issue">
             <div className="lv-study-path">
               {phases.map((phase,j)=><span key={j} data-state={active&&j<=live?"live":j<=rank?"owned":"locked"}>{phase}</span>)}
             </div>
+            {rank<2 && <small>{price}</small>}
           </div>
           {rank===2?<small>{active&&live===2?"已完成":!active?"待任命":"待终极能力"}</small>:
             <Button size="sm" variant="gold" disabled={running||!study.available}

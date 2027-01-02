@@ -231,8 +231,19 @@ def reconcile_technology_stock(s,ctx,current):
     state=s.state(ctx);rooms=state.setdefault('rooms',{})
     from slay_meta_tech import SHOP_CODE, active_level
     token=[-1 if ctx.slay_config.get("nightmare") else active_level(s,ctx,SHOP_CODE),TECHNOLOGY_QUOTA_VERSION,s.victory_count(ctx),state.get('shop_reroll_nonce',0),selected_shop_races(ctx),expansion(s,ctx)]
-    if rooms.get('technology_quota_version')==token:return current
+    from slay_unit_removal import orphaned_technology
+    hold=rooms.get('expedition',{}).get('desktop_shop_hold',{})
     before=list(state.get('shop_stock',[]))
+    from slay_raynor_bar import armory_grants
+    granted=armory_grants(s,ctx)
+    stale={n for n in (*before,hold.get('pending'),hold.get('second'))
+           if n and (n in granted or orphaned_technology(s,ctx,n))}
+    if not stale and rooms.get('technology_quota_version')==token:return current
+    if stale:
+        before=[n for n in before if n not in stale]
+        current=[n for n in current if n not in stale]
+        for slot in ('pending','second'):
+            if hold.get(slot) in stale:hold.pop(slot)
     ctx._slay_reconciling_technology_stock=True
     try:
         repaired=repair_technologies(s,ctx,before,keep_existing=True)

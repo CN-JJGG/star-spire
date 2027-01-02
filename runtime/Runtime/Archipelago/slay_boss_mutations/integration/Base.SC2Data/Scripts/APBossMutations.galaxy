@@ -5,7 +5,7 @@ const fixed APBM_FIRST_SPAWN_TIME = 600.0;
 const fixed APBM_RESPAWN_DELAY = 600.0;
 const fixed APBM_MAD_HQ_RADIUS = 15.6;
 const fixed APBM_HQ_POSITION_TOLERANCE = 2.5;
-const fixed APBM_MAD_LOW_LIFE = 1000.0;
+const fixed APBM_MAD_LOW_LIFE = 10000.0;
 const fixed APBM_COUNTDOWN_DURATION = 30.0;
 int APBM_Mode = 0;
 int APBM_Player = 1;
@@ -122,6 +122,7 @@ void APBM_Notify(int mode, string key) {
 }
 
 bool APBM_IsHQType(string unitType) {
+    if (unitType == "PrimalTownHall" || unitType == "AP_PrimalTownHall") { return true; }
     if (APRG_IsTownHallType(unitType)) { return true; }
     // These native AP/infested/Hive variants can have arbitrary prefixes.
     if (StringContains(unitType, "HiveMindEmulator", c_stringAnywhere, c_stringNoCase)) { return false; }
@@ -444,6 +445,8 @@ bool APBM_Tick(bool testConds, bool runActions) {
         APBM_MissionComplete();
         return true;
     }
+    // Only the colony handover defines the player's opening base on Evacuation.
+    if (APRG_AwaitingHanson()) { return true; }
     // Snapshot the opening location as soon as the map creates an HQ, before
     // the delayed optional-extension packet or any later base construction.
     APBM_CaptureOpeningHQ();
@@ -479,7 +482,7 @@ bool APBM_Tick(bool testConds, bool runActions) {
     if (boss != null && UnitIsAlive(boss)) {
         if (mode == APO2_MODE) { APO2_Update(APBM_OpeningHQPoint, now); }
         if (mode == 1 && !APBM_MADCountdownStarted &&
-            (UnitGetPropertyFixed(boss, c_unitPropLife, c_unitPropCurrent) < APBM_MAD_LOW_LIFE || APBM_OpeningHQInBlast(boss))) {
+            (UnitGetPropertyFixed(boss, c_unitPropLife, c_unitPropCurrent) <= APBM_MAD_LOW_LIFE || APBM_OpeningHQInBlast(boss))) {
             APBM_StartMADCountdown();
         }
         // Do not interrupt native casts/channels. Reissue only an idle order.
@@ -543,6 +546,19 @@ int apbmNightmare = 0;
 int apbmNightmareResearchLevel = 0;
 bool[16] apbmNightmareUpgraded;
 
+// Cover both campaign and AP research commands, including alternate tracks
+// that share a production building but have distinct upgrade IDs.
+void APBM_LockResearch(int p, string family) {
+    int i;
+    string key;
+    for (i = 1; i <= 5; i += 1) {
+        key = family + "Level" + IntToString(i);
+        if (CatalogEntryIsValid(c_gameCatalogUpgrade,key)) { TechTreeUpgradeAllow(p,key,false); }
+        key = "AP_" + key;
+        if (CatalogEntryIsValid(c_gameCatalogUpgrade,key)) { TechTreeUpgradeAllow(p,key,false); }
+    }
+}
+
 void APBM_NightmareResearch(int p, string family) {
     int i;
     string key;
@@ -559,6 +575,9 @@ void APBM_NightmareResearch(int p, string family) {
         }
     }
     if (missing > 0) { TechTreeUpgradeAddLevel(p,"SpireNightmare"+family,missing); }
+    // Leave scripted sector grants intact. Lock the AI's research buttons
+    // even in sector one, where there are no starting levels to grant.
+    APBM_LockResearch(p,family);
 }
 
 // Liberty Story and Swarm each add three levels to campaign units.
@@ -583,39 +602,57 @@ void APBM_NightmareEquip(unit u) {
     int p;
     int player = APRG_GetPrimaryPlayer();
     string buff = "";
-    if (u == null || !UnitIsAlive(u)) { return; }
+    if (u == null || !UnitIsAlive(u) || APRG_IsQuillgorObjective(u)) { return; }
     p = UnitGetOwner(u);
     if (!UnitFilterMatch(u,p,UnitFilterStr("-;Missile,Item,Destructible,Dead"))) { return; }
     if (p == player && apbmNightmare >= 2) { buff = "SpireNightmareExposed"; }
     if (p > 0 && p < 16 && p != player && libNtve_gf_PlayerIsEnemy(p,player,libNtve_ge_PlayerRelation_Enemy)) {
         buff = "SpireNightmareEmpire";
-        if (apbmNightmare >= 2) {
-            buff = "SpireNightmareFrontier";
-            if (!apbmNightmareUpgraded[p]) {
-                apbmNightmareUpgraded[p] = true;
-                APBM_NightmareResearch(p,"TerranInfantryWeapons");
-                APBM_NightmareResearch(p,"TerranInfantryArmors");
-                APBM_NightmareResearch(p,"TerranVehicleWeapons");
-                APBM_NightmareResearch(p,"TerranVehicleArmors");
-                APBM_NightmareResearch(p,"TerranShipWeapons");
-                APBM_NightmareResearch(p,"TerranShipArmors");
-                APBM_NightmareResearch(p,"ProtossGroundWeapons");
-                APBM_NightmareResearch(p,"ProtossGroundArmors");
-                APBM_NightmareResearch(p,"ProtossAirWeapons");
-                APBM_NightmareResearch(p,"ProtossAirArmors");
-                APBM_NightmareResearch(p,"ProtossShields");
-                APBM_NightmareResearch(p,"ZergMeleeWeapons");
-                APBM_NightmareResearch(p,"ZergMissileWeapons");
-                APBM_NightmareResearch(p,"ZergGroundArmors");
-                APBM_NightmareResearch(p,"ZergFlyerWeapons");
-                APBM_NightmareResearch(p,"ZergFlyerArmors");
-                APBM_NormalizeCampaignResearch(p);
-            }
+        if (apbmNightmare >= 2) { buff = "SpireNightmareFrontier"; }
+        if (UnitGetType(u) == "AP_BM_MADZERG") {
+            buff = "SpireNightmareMadEmpire";
+            if (apbmNightmare >= 2) { buff = "SpireNightmareMadFrontier"; }
+        }
+        if (!apbmNightmareUpgraded[p]) {
+            apbmNightmareUpgraded[p] = true;
+            APBM_NightmareResearch(p,"TerranInfantryWeapons");
+            APBM_NightmareResearch(p,"TerranInfantryArmors");
+            APBM_NightmareResearch(p,"TerranVehicleWeapons");
+            APBM_NightmareResearch(p,"TerranVehicleArmors");
+            APBM_NightmareResearch(p,"TerranShipWeapons");
+            APBM_NightmareResearch(p,"TerranShipArmors");
+            APBM_NightmareResearch(p,"ProtossGroundWeapons");
+            APBM_NightmareResearch(p,"ProtossGroundArmors");
+            APBM_NightmareResearch(p,"ProtossAirWeapons");
+            APBM_NightmareResearch(p,"ProtossAirArmors");
+            APBM_NightmareResearch(p,"ProtossShields");
+            APBM_NightmareResearch(p,"ZergMeleeWeapons");
+            APBM_NightmareResearch(p,"ZergMissileWeapons");
+            APBM_NightmareResearch(p,"ZergGroundArmors");
+            APBM_NightmareResearch(p,"ZergFlyerWeapons");
+            APBM_NightmareResearch(p,"ZergFlyerArmors");
+            if (apbmNightmare >= 2) { APBM_NormalizeCampaignResearch(p); }
+            APBM_LockResearch(p,"TerranVehicleAndShipWeapons");
+            APBM_LockResearch(p,"TerranVehicleAndShipArmors");
+            APBM_LockResearch(p,"TerranInfantryWeaponsUltraCapacitors");
+            APBM_LockResearch(p,"TerranVehicleWeaponsUltraCapacitors");
+            APBM_LockResearch(p,"TerranShipWeaponsUltraCapacitors");
+            APBM_LockResearch(p,"TerranInfantryArmorsVanadiumPlating");
+            APBM_LockResearch(p,"TerranVehicleArmorsVanadiumPlating");
+            APBM_LockResearch(p,"TerranShipArmorsVanadiumPlating");
+            APBM_LockResearch(p,"SH_StukovBiologicalArmor");
+            APBM_LockResearch(p,"SH_StukovBiologicalWeapons");
+            APBM_LockResearch(p,"SH_StukovBiomechanicalArmor");
+            APBM_LockResearch(p,"SH_StukovBiomechanicalWeapons");
         }
     }
     if (buff != "" && UnitBehaviorCount(u,buff) > 0) { return; }
     UnitBehaviorRemove(u,"SpireNightmareEmpire",c_unitBehaviorCountAll);
     UnitBehaviorRemove(u,"SpireNightmareFrontier",c_unitBehaviorCountAll);
+    if (UnitGetType(u) == "AP_BM_MADZERG") {
+        UnitBehaviorRemove(u,"SpireNightmareMadEmpire",c_unitBehaviorCountAll);
+        UnitBehaviorRemove(u,"SpireNightmareMadFrontier",c_unitBehaviorCountAll);
+    }
     UnitBehaviorRemove(u,"SpireNightmareExposed",c_unitBehaviorCountAll);
     if (buff != "") { UnitBehaviorAdd(u,buff,u,1); }
 }
@@ -649,6 +686,34 @@ void APBM_StartNightmare(int level) {
     }
 }
 
+// Before Hanson transfers the colony, remember the requested mode but do
+// not capture a temporary HQ, start a crew, or accrue boss countdown time.
+void APBM_StartDeployment(fixed phaseStart) {
+    int mode;
+    mode = APBM_Mode;
+    if (mode == 0 || APBM_Ended) { return; }
+    if (APBM_FixedSpawnOwner < 0) { APBM_InitFixedSpawn(); }
+    APBM_Player = APRG_GetPrimaryPlayer();
+    APBM_CaptureOpeningHQ();
+    if (mode == 3) {
+        APLB_Start(GameGetMissionTime());
+        if (g_aprgHansonEscort) {
+            APLB_NextSpawn = MaxF(APLB_NextSpawn, phaseStart + APLB_FIRST_CREW_TIME);
+            APLB_NextDiagnostic = MaxF(APLB_NextDiagnostic, APLB_NextSpawn);
+        }
+        return;
+    }
+    APBM_CaptureEnemyHQ();
+    APBM_NextSpawn[mode] = phaseStart + APBM_FIRST_SPAWN_TIME;
+    if (mode == APO2_MODE) {
+        APBM_SpawnCount[mode] = 0;
+        APBM_NextSpawn[mode] = phaseStart + APO2_FIRST;
+    }
+    APBM_NextUIUpdate = 0.0;
+    if (mode == APO2_MODE) { APBM_Notify(mode, "Slay/BossFactors/OmenV2Initial"); }
+    else { APBM_Notify(mode, "Slay/BossFactors/Initial"); }
+}
+
 bool APBM_Config(bool testConds, bool runActions) {
     int mode;
     string message;
@@ -669,22 +734,48 @@ bool APBM_Config(bool testConds, bool runActions) {
     APBM_Stop();
     APBM_Mode = mode;
     if (mode == 0) { return true; }
-    if (APBM_FixedSpawnOwner < 0) { APBM_InitFixedSpawn(); }
-    APBM_Player = APRG_GetPrimaryPlayer();
-    APBM_CaptureOpeningHQ();
-    if (mode == 3) {
-        APLB_Start(GameGetMissionTime());
-        return true;
+    if (!APRG_AwaitingHanson()) {
+        if (g_aprgHansonEscort) { APBM_StartDeployment(spireVoidPhaseStart); }
+        else { APBM_StartDeployment(0.0); }
     }
-    APBM_CaptureEnemyHQ();
-    APBM_NextSpawn[mode] = APBM_FIRST_SPAWN_TIME;
-    if (mode == APO2_MODE) {
-        APBM_SpawnCount[mode] = 0;
-        APBM_NextSpawn[mode] = APO2_FIRST;
+    return true;
+}
+
+// Dedicated cast-stage warnings. Use sampled perimeter points rather than
+// assuming the source model has a particular world-space radius.
+bool APBM_BeastCast(bool test, bool run) {
+    actor[12] marks;
+    string skill;
+    fixed radius;
+    fixed duration;
+    fixed angle = 0.0;
+    fixed arc = 360.0;
+    int i;
+    point center;
+    text warning;
+    if (!run || APBM_Unit[2] == null || !UnitIsAlive(APBM_Unit[2])) { return true; }
+    skill = AbilityCommandGetAbility(EventUnitAbility());
+    center = UnitGetPosition(EventUnit());
+    if (skill == "AP_BM_Tarrasque_DevoursChildrenConsume") { radius = 8.0; duration = 4.9; warning = StringExternal("UI/Slay/Message/Beast0"); }
+    else if (skill == "AP_BM_Tarrasque_HeadbuttTarrasque") { radius = 3.0; duration = 1.25; warning = StringExternal("UI/Slay/Message/Beast1"); }
+    else if (skill == "AP_BM_Tarrasque_SymbioteCarapace") { radius = 8.0; duration = 1.0; warning = StringExternal("UI/Slay/Message/Beast2"); }
+    else if (skill == "AP_BM_Tarrasque_SymbioteSpikeBurst") { radius = 4.0; duration = 1.5; warning = StringExternal("UI/Slay/Message/Beast3"); }
+    else if (skill == "AP_BM_Tarrasque_SymbioteStab") { radius = 7.0; duration = 0.75; warning = StringExternal("UI/Slay/Message/Beast4"); }
+    else { return true; }
+    if (skill == "AP_BM_Tarrasque_HeadbuttTarrasque") {
+        angle = UnitGetFacing(EventUnit()) - 90.0;
+        arc = 180.0;
     }
-    APBM_NextUIUpdate = 0.0;
-    if (mode == APO2_MODE) { APBM_Notify(mode, "Slay/BossFactors/OmenV2Initial"); }
-    else { APBM_Notify(mode, "Slay/BossFactors/Initial"); }
+    UIDisplayMessage(PlayerGroupSingle(APBM_Player), c_messageAreaSubtitle, warning);
+    for (i = 0; i < 12; i += 1) {
+        marks[i] = libNtve_gf_CreateModelAtPoint("GhostNukeIndicator", PointWithOffsetPolar(center, radius, angle));
+        if (marks[i] != null) { ActorSend(marks[i], "SetScale 0.12,0.12,0.12"); }
+        angle += arc / 12.0;
+    }
+    Wait(duration, c_timeGame);
+    for (i = 0; i < 12; i += 1) {
+        if (marks[i] != null) { ActorSend(marks[i], "Destroy"); }
+    }
     return true;
 }
 
@@ -692,6 +783,13 @@ void APBM_Init() {
     trigger handler;
     if (APBM_Initialized) { return; }
     APBM_Initialized = true;
+    handler = TriggerCreate("APBM_BeastCast");
+    TriggerAddEventUnitAbility(handler, null, AbilityCommand("AP_BM_Tarrasque_DevoursChildrenConsume", 0), c_abilEffectStageCast, false);
+    TriggerAddEventUnitAbility(handler, null, AbilityCommand("AP_BM_Tarrasque_HeadbuttTarrasque", 0), c_abilEffectStageCast, false);
+    TriggerAddEventUnitAbility(handler, null, AbilityCommand("AP_BM_Tarrasque_SymbioteCarapace", 0), c_abilEffectStageCast, false);
+    TriggerAddEventUnitAbility(handler, null, AbilityCommand("AP_BM_Tarrasque_SymbioteSpikeBurst", 0), c_abilEffectStageCast, false);
+    TriggerAddEventUnitAbility(handler, null, AbilityCommand("AP_BM_Tarrasque_SymbioteStab", 0), c_abilEffectStageCast, false);
+
     APO2_Init();
     APBM_Objective[APO2_MODE] = c_invalidObjectiveId;
     APBM_NextSpawn[APO2_MODE] = -1.0;

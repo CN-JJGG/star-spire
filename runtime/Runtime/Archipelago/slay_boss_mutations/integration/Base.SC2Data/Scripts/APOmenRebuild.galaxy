@@ -104,6 +104,7 @@ unit APO2_Create(string kind, point site, bool hybrid) {
     unit u;
     if (site == null || !CatalogEntryIsValid(c_gameCatalogUnit, kind)) { return null; }
     u = UnitGroupUnitFromEnd(UnitCreate(1, kind, 0, UnitGetOwner(APO2_Boss), site, UnitGetFacing(APO2_Boss)),1);
+    APRG_BlockBossRespawn(u);
     if (u != null && hybrid) {
         UnitBehaviorAdd(u, "SpireVoidConstructPermanent", u, 1);
         UnitBehaviorAdd(u, "AP_BM_OmenV2HybridMark", u, 1);

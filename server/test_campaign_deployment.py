@@ -81,6 +81,69 @@ class CampaignDeployment(unittest.TestCase):
         self.assertEqual(patched.count('SpireInfestedDrillObjective'), 28)
 
     @unittest.skipUnless(MAPS.is_dir(), 'Requires campaign sources')
+    def test_infested_capture_clock_and_missing_events(self):
+        raw = (MAPS / 'HotS/ap_infested.SC2Map/MapScript.galaxy').read_bytes()
+        script = cache._infested_victory(raw).decode('utf-8-sig')
+        self.assertEqual(script.count('.lv_capturePoint = UnitGetPosition('), 8)
+        self.assertNotIn('RegionCircle(UnitGetPosition(gv_virophageRecord[auto91E56966_var].lv_beacon)', script)
+        self.assertLess(script.index('.lv_virophage = spirePost;'), script.index('UnitSetProgressComplete(spirePost'))
+        self.assertIn('UnitGroupHasUnit(gv_virophagesFinished,post) || libNtve_gf_UnitIsUnderConstruction(post)', script)
+        self.assertIn('if (!SpireScienceBuilding(lv_tumor)) { continue; }', script)
+        self.assertIn('if (gv_objective_TumorActivated[lv_i]) { continue; }', script)
+        self.assertIn('spireLabWasAlive && !UnitIsAlive(gv_labEntranceUnit) && TriggerIsEnabled(gt_VictorySequence)', script)
+        self.assertIn('if (remaining>0.0) { TimerPause(gv_mainTimer,false); }', script)
+        self.assertEqual(script.count('TriggerCreate("SpireInfestedTick")'), 1)
+
+    @unittest.skipUnless(MAPS.is_dir(), 'Requires campaign sources')
+    def test_evacuation_pickup_and_ambush_orders(self):
+        source = MAPS / 'WoL/ap_evacuation.SC2Map'
+        script = cache._fix_side_objective_script((source / 'MapScript.galaxy').read_text('utf-8-sig'), source.name.lower())
+        for uid in (2010, 397, 612):
+            self.assertEqual(script.count(f'UnitSetOwner(UnitFromId({uid}),0,false);'), 1)
+        self.assertEqual(script.count('SpireEvacuationUnburrow('), 4)
+        self.assertIn('UnitAbilityExists(u,link)', script)
+        self.assertIn('libNtve_gf_KillModel(lv_eggMarker)', script)
+        self.assertNotIn('Order(AbilityCommand("BurrowZerglingUp"', script)
+
+    @unittest.skipUnless(MAPS.is_dir(), 'Requires campaign sources')
+    def test_evacuation_waits_for_actual_colony_transfer(self):
+        source = MAPS / 'WoL/ap_evacuation.SC2Map'
+        raw = (source / 'MapScript.galaxy').read_text('utf-8')
+        side = cache._fix_side_objective_script(raw, source.name.lower())
+        script = cache._void_wave_production(cache._campaign_dialogue(side.encode()).decode(), source.stem)
+        self.assertIn('combat-phase-clock-2', cache._source_signature(source)[1]['MapScript.galaxy'])
+        self.assertEqual(script.count('APRG_OpenCombatPhase();'), 1)
+        init = script.split('void InitMap () {', 1)[1].split('    InitTriggers();', 1)[0]
+        self.assertIn('g_aprgRequiresCombatPhase = true;', init)
+        self.assertIn('g_aprgHansonEscort = true;', init)
+        self.assertIn('TriggerAddEventUnitRegion(gt_SwitchtoEscortPhase, null, RegionFromId(29), true);', script)
+        self.assertIn('ObjectiveCreate(StringExternal("Param/Value/19E961B1")', script)
+        handoff = script.split('bool gt_SwitchtoEscortPhase_Func (', 1)[1].split('\n}', 1)[0]
+        anchors = ('TriggerExecute(gt_MainObjectiveReachHansonComplete,', 'libNtve_gf_RescueUnit(',
+                   'collectLocationUpdateObjective(gv_LOCATION_ID_REACH_HANSON)',
+                   'resetBase(gv_p1_USER)', 'APRG_OpenCombatPhase();')
+        indices = [handoff.index(anchor) for anchor in anchors]
+        self.assertEqual(indices, sorted(indices))
+        self.assertEqual(script.count('SpireEvacuationUnburrow('), 4)
+
+    def test_evacuation_clocks_use_handover_not_map_load(self):
+        rogue = (AP / 'APRogue.galaxy').read_text('utf-8-sig')
+        boss = (AP / 'slay_boss_mutations/integration/Base.SC2Data/Scripts/APBossMutations.galaxy').read_text('utf-8-sig')
+        self.assertIn('return g_aprgHansonEscort && !g_aprgCombatPhaseStarted;', rogue)
+        macro = rogue.split('void APRG_UpdateMacroBaseReady(int player) {')[1].split('\n}')[0]
+        self.assertLess(macro.index('APRG_AwaitingHanson()'), macro.index('APRG_PlayerWorkers('))
+        reset = rogue.split('void APRG_ResetDeploymentClocks(fixed now) {')[1].split('\n}')[0]
+        for deadline in ('g_apcm4NextBot = now + 180.0;', 'g_aprgExtraNextSleep = now + 45.0;',
+                         'g_aprgNextArmsRaceTime = now + 120.0;', 'APBM_StartDeployment(now);',
+                         'g_aprgNextTowerDefenseTime = now + 30.0;', 'g_aprgNextDecayTime = now + 1.0;',
+                         'g_aprgNextEnergyLeakTime = now + 3.0;', 'g_aprgNextEnemyRapidEvolutionTime = now + 5.0;'):
+            self.assertIn(deadline, reset)
+        tick = boss.split('bool APBM_Tick(')[1].split('\n}')[0]
+        self.assertLess(tick.index('APRG_AwaitingHanson()'), tick.index('APBM_CaptureOpeningHQ()'))
+        for delay in ('APBM_FIRST_SPAWN_TIME', 'APO2_FIRST', 'APLB_FIRST_CREW_TIME'):
+            self.assertIn('phaseStart + ' + delay, boss)
+
+    @unittest.skipUnless(MAPS.is_dir(), 'Requires campaign sources')
     def test_waking_ancient_preserves_victory_through_both_cinematics(self):
         source = MAPS / 'HotS/ap_waking_the_ancient.SC2Map'
         raw = (source / 'MapScript.galaxy').read_bytes()

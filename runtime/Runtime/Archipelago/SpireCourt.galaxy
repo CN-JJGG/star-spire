@@ -219,6 +219,7 @@ void PalaceDeployGuard(string kind,point p,unit target) {
     UnitXPSetCurrentLevel(u,rank,RandomInt(2,4));
     UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
     UnitGroupAdd(palaceReserves,u);
+    APRG_BlockBossRespawn(u);
     AISetUnitScriptControlled(u,true);
     APRG_OrderAttackMove(u,UnitGetPosition(target));
 }
@@ -302,6 +303,7 @@ void PalaceInit() {
     for (i=0;i<2;i+=1) {
         if (!PalaceAlive(i)) { continue; }
         u=palaceGuard[i];
+        APRG_BlockBossRespawn(u);
         AISetUnitScriptControlled(u,true);
         UnitBehaviorAdd(u,"SpirePalaceRank",u,1);
         if (UnitHasBehavior(u,"SpirePalaceRank")) { UnitXPSetCurrentLevel(u,"SpirePalaceRank",6); }
@@ -536,6 +538,7 @@ void PalaceTick() {
             UnitGroupAddUnitGroup(palaceWing,wing);
             for (i=UnitGroupCount(wing,c_unitCountAlive);i>0;i-=1) {
                 u=UnitGroupUnit(wing,i);
+                APRG_BlockBossRespawn(u);
                 AISetUnitScriptControlled(u,true);
                 APRG_OrderAttackMove(u,UnitGetPosition(target));
             }
@@ -583,6 +586,7 @@ void SpireCourtMerc(unit u) {
     UnitCreateEffectUnit(u,"SpireVoidTo"+form,u);
     if (UnitGetType(u)!=form) { return; }
     UnitGroupAdd(spireCourtDeployed,u);
+    APRG_BlockBossRespawn(u);
     UnitGroupAdd(spireCourtByOwner[UnitGetOwner(u)],u);
     SpireVoidRememberSpawnType(u,old);
     SpireVoidRestoreKit(u,old,form,false);
@@ -617,6 +621,7 @@ void SpireCourtFill(unit bunker) {
     UnitCargoCreate(bunker,form,4);
     passengers=UnitCargoLastCreatedGroup();
     for (j=UnitGroupCount(passengers,c_unitCountAlive);j>0;j-=1) {
+        APRG_BlockBossRespawn(UnitGroupUnit(passengers,j));
         SpireVoidRememberSpawnType(UnitGroupUnit(passengers,j),"MengskMarine");
     }
 }
@@ -699,6 +704,7 @@ bool SpireCourtDeploy(int lane, int formation, bool defense) {
     if (!defense) { goal=APRG_NearestPathablePlayerStructure(leader,1); }
     for (i=UnitGroupCount(team,c_unitCountAlive);i>0;i-=1) {
         u=UnitGroupUnit(team,i);
+        APRG_BlockBossRespawn(u);
         if (defense) {
             UnitGroupAdd(spireCourtPosts,u);
             if (UnitAbilityExists(u,"move")) { UnitIssueOrder(u,Order(AbilityCommand("move",2)),c_orderQueueReplace); }

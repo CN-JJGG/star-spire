@@ -204,7 +204,7 @@ class RewardQueue:
             elif all(is_technology(s,ctx,n) for group in groups for n in group):title="科技抽取"
             for i,names in enumerate(groups):
                 add(" ＋ ".join(tr(s.shop_entry_display_name(n)) for n in names),
-                    "\n".join(tr(s.shop_entry_description(n)) for n in names),initial.choose_pending,s,ctx,i)
+                    "\n".join(tr(s.shop_entry_description(n)) for n in names),initial.choose_pending,s,ctx,i,tuple(names))
                 decorate(names[0])
                 choices[-1]["unit"] = unit_picker
         else:

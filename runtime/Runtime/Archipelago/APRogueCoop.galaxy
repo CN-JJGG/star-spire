@@ -25,11 +25,18 @@ bool APRG_CoopHas(int flag) {
     return (g_aprgMissionFlags & flag) != 0;
 }
 
+// The campaign channels for 60 seconds. Lazy Workers otherwise stops every
+// harvest at its 45-second pulse, even if the player wakes the worker instantly.
+bool APRG_CoopHarvestingQuillgor(unit u) {
+    return u != null && UnitIsAlive(u) && UnitOrderCount(u) > 0 &&
+        AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u, 0))) == "DroneCarcassHarvest";
+}
+
 bool APRG_CoopMobile(unit u) {
     string t;
     if (u == null || !UnitIsAlive(u)) { return false; }
     t = UnitGetType(u);
-    if (UnitTypeTestAttribute(t, c_unitAttributeStructure) ||
+    if (APRG_IsQuillgorObjectiveType(t) || UnitTypeTestAttribute(t, c_unitAttributeStructure) ||
         !UnitFilterMatch(u, APRG_GetPrimaryPlayer(), UnitFilter(0, 0,
             (1 << c_targetFilterMissile), (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32))))) { return false; }
     if (APRG_IsScriptedPurifier(u) || APRG_IsRakShirObjectiveUnit(u)) { return false; }
@@ -80,7 +87,7 @@ void APRG_CoopBlink(unit u) {
     point origin;
     point target;
     int attempt;
-    if (UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeHeroic) ||
+    if (APRG_IsQuillgorObjective(u) || UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeHeroic) ||
         UnitFilterMatch(u, UnitGetOwner(u), UnitFilter((1 << c_targetFilterAir), 0, 0, 0)) ||
         UnitBehaviorCount(u, "SlayCoopBlinkCooldown") > 0) { return; }
     origin = UnitGetPosition(u);
@@ -116,7 +123,7 @@ bool APRG_CoopDamage_Func(bool testConds, bool runActions) {
     player = APRG_GetPrimaryPlayer(); now = GameGetMissionTime();
     if (APRG_CoopEnemy(source, player) && UnitGetOwner(victim) == player) {
         if (APRG_CoopHas(APRG_COOP_LIFE_LEECH)) { APRG_CoopHeal(source, damage * 0.5); }
-        if (APRG_CoopMobile(victim)) {
+        if (APRG_CoopMobile(victim) && !APRG_CoopHarvestingQuillgor(victim)) {
             if (APRG_CoopHas(APRG_COOP_CONCUSSIVE)) { UnitBehaviorAdd(victim, "SlayCoopConcussive", source, 1); }
             key = "SlayCoopFear_" + IntToString(UnitGetTag(victim));
             if (APRG_CoopHas(APRG_COOP_FEAR) && DataTableGetFixed(true, key) <= now && RandomInt(1, 100) <= 20) {
@@ -210,7 +217,7 @@ void APRG_CoopFatalAttraction(unit source, int player, point center) {
     while (i > 0) {
         target = UnitGroupUnitFromEnd(targets, i);
         i -= 1;
-        if (APRG_IsSlayDamageProtected(target) || APRG_IsRakShirObjectiveUnit(target)) { continue; }
+        if (APRG_IsSlayDamageProtected(target) || APRG_IsRakShirObjectiveUnit(target) || APRG_CoopHarvestingQuillgor(target)) { continue; }
         start = UnitGetPosition(target);
         distance = DistanceBetweenPoints(start, center);
         pull = MinF(4.0, distance - 0.6);

@@ -797,6 +797,7 @@ bool g_aprgOutlawsCloseObjectiveUIRestored = false;
 bool g_aprgOutlawsNorthObjectiveUIRestored = false;
 bool g_aprgSpawnOpeningReleased = false;
 bool g_aprgRequiresCombatPhase = false;
+bool g_aprgHansonEscort = false;
 bool spireVoidAwaitingExpansion = false;
 bool g_aprgCombatPhaseStarted = false;
 fixed g_aprgSpawnOpeningStableAt = -1.0;
@@ -1019,9 +1020,7 @@ bool g_aprgMutationCatalogApplied = false;
 bool g_aprgUnlimitedPowerCatalogApplied = false;
 fixed g_aprgNextMercenaryCooldownWatchTime = 0.0;
 bool g_aprgMercenaryCatalogApplied = false;
-bool g_aprgMercenaryDamageBusy = false;
 unitgroup g_aprgMercenaryHpProcessed;
-trigger g_aprgMercenaryDamageTrigger;
 bool g_aprgConcussedShellsApplied = false;
 fixed g_aprgNextGorgonBlessingTime = 0.0;
 fixed g_aprgNextGorgonMutationTime = 0.0;
@@ -1987,6 +1986,18 @@ bool APRG_IsSpiderMineType(string unitType) {
     return unitType != "" && StringContains(unitType, "SpiderMine", c_stringAnywhere, c_stringNoCase);
 }
 
+// Waking the Ancient tracks a camp by unit handle through two native morphs.
+// Ownership changes during harvest. Neither allegiance nor invulnerability
+// identifies these units reliably while meat is being carried or dropped.
+bool APRG_IsQuillgorObjectiveType(string kind) {
+    return kind == "SpaceCowMedium" || kind == "SpaceCowSmall" ||
+        kind == "SpaceCowCorpse" || kind == "MediumTastyCorpse";
+}
+
+bool APRG_IsQuillgorObjective(unit u) {
+    return u != null && APRG_IsQuillgorObjectiveType(UnitGetType(u));
+}
+
 bool APRG_IsSlayStructureEffectEligibleType(string unitType) {
     return unitType != "" && !APRG_IsCreepTumorType(unitType) && !APRG_IsSpiderMineType(unitType);
 }
@@ -2153,7 +2164,7 @@ unitgroup APRG_EnemyMobileUnits(int player) {
     for (i = UnitGroupCount(result, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(result, i);
         if (u == null) { continue; }
-        if (UnitTestState(u, c_unitStateInvulnerable) || APRG_BorrowedUnit(u)) { UnitGroupRemove(result, u); continue; }
+        if (UnitTestState(u, c_unitStateInvulnerable) || APRG_IsQuillgorObjective(u) || APRG_BorrowedUnit(u)) { UnitGroupRemove(result, u); continue; }
         key = "APRG_MineralThief_" + IntToString(UnitGetTag(u));
         if (DataTableGetBool(true, key)) { UnitGroupRemove(result, u); continue; }
         key = "APRG_RaynorRepair_" + IntToString(UnitGetTag(u));
@@ -2251,8 +2262,8 @@ bool APRG_SpawnStageObjectiveReady() {
             objective = DataTableGetObjective(true, "PS_Obj_" + source);
         }
     }
-    else if (source == "Param/Value/99827D41" || source == "Param/Value/21481D55" || source == "Param/Value/57F9FE34") {
-        // Echoes, Maw and Supernova create their stage-two goal as the second
+    else if (source == "Param/Value/19E961B1" || source == "Param/Value/99827D41" || source == "Param/Value/21481D55" || source == "Param/Value/57F9FE34") {
+        // Evacuation, Echoes, Maw and Supernova create their stage-two goal as the second
         // Primary row. Their original map scripts retain the first row.
         if (lib5BD4895D_gv_aP_Core_objectiveUsedCategories > 0 &&
             lib5BD4895D_gv_aP_Core_objectivePanel.lv_categories[0].lv_rollingIndex > 1) {
@@ -2300,9 +2311,15 @@ bool APRG_MutationSpawnsReady() {
     return true;
 }
 
+bool APRG_AwaitingHanson() {
+    return g_aprgHansonEscort && !g_aprgCombatPhaseStarted;
+}
+
 void APRG_UpdateMacroBaseReady(int player) {
     unitgroup workers;
     unitgroup structures;
+    // Relics and commandeered buildings are not a colony handover.
+    if (APRG_AwaitingHanson()) { return; }
     if (g_aprgMacroBaseReady && g_aprgMacroPlayer == player) {
         return;
     }
@@ -4389,7 +4406,7 @@ unitgroup APRG_MobileCandidates(int player) {
 }
 
 bool APRG_ExcludeMobileCandidate(unit u) {
-    return u == g_aprgPotionTargetCaster || APRG_IsRakShirObjectiveUnit(u) || APRG_BorrowedUnit(u);
+    return u == g_aprgPotionTargetCaster || APRG_IsRakShirObjectiveUnit(u) || APRG_IsQuillgorObjective(u) || APRG_BorrowedUnit(u);
 }
 
 unitgroup APRG_PlayerMobileUnits(int player) {
@@ -4412,7 +4429,7 @@ unitgroup APRG_OwnedCandidates(int player) {
 }
 
 bool APRG_ExcludeOwnedCandidate(unit u) {
-    return u == g_aprgPotionTargetCaster || APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_BorrowedUnit(u);
+    return u == g_aprgPotionTargetCaster || APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_IsQuillgorObjective(u) || APRG_BorrowedUnit(u);
 }
 
 unitgroup APRG_PlayerAllUnits(int player) {
@@ -4442,12 +4459,13 @@ bool APRG_IsSlayDamageProtected(unit u) {
     if (u == null) { return false; }
     if (UnitTestState(u, c_unitStateInvulnerable) || APRG_IsCampaignNullCircuit(u)) { return true; }
     unitType = UnitGetType(u);
+    if (APRG_IsQuillgorObjectiveType(unitType)) { return true; }
     return unitType == "GehennaCruiser" || unitType == "AP_GehennaCruiser" ||
         DataTableGetBool(true, "APRG_WarfieldGorgon_" + IntToString(UnitGetTag(u)));
 }
 
 // A native AoE effect cannot exclude one victim via Galaxy's effect command.
-// Suppress Slay-created scripted AoE if it would overlap a Null Circuit; native
+// Suppress Slay-created scripted AoE near a Null Circuit or quillgor. Native
 // campaign weapon/projectile damage and mission effects are never altered.
 bool APRG_SlayEffectOverlapsNullCircuit(point p, fixed radius) {
     unitgroup nearby;
@@ -4458,7 +4476,7 @@ bool APRG_SlayEffectOverlapsNullCircuit(point p, fixed radius) {
         UnitFilter(0, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
     for (i = UnitGroupCount(nearby, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(nearby, i);
-        if (u != null && UnitIsAlive(u) && APRG_IsCampaignNullCircuit(u)) { return true; }
+        if (u != null && UnitIsAlive(u) && (APRG_IsCampaignNullCircuit(u) || APRG_IsQuillgorObjective(u))) { return true; }
     }
     return false;
 }
@@ -4477,7 +4495,7 @@ unitgroup APRG_HostileCandidates(int player) {
 }
 
 bool APRG_ExcludeHostileCandidate(unit u) {
-    return APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_IsCampaignNullCircuit(u) || APRG_BorrowedUnit(u);
+    return APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_IsCampaignNullCircuit(u) || APRG_IsQuillgorObjective(u) || APRG_BorrowedUnit(u);
 }
 
 unitgroup APRG_EnemyAllUnits(int player) {
@@ -6056,23 +6074,55 @@ point APRG_FindSiegeModeSpawnPoint(int player, fixed clearance) {
     return APRG_FindStaticPatrolGroundPointWithBuildingClearance(player, clearance);
 }
 
+// Campaign pickups can be neutral, hidden or invulnerable and need not
+// block pathing. Some use a Pickup ability without the Item target flag.
+bool APRG_SiegePointNearPickup(point p) {
+    unitgroup nearby;
+    unit u;
+    int i;
+    int j;
+    nearby = UnitGroup(null, c_playerAny, RegionCircle(p, 4.0),
+        UnitFilter(0, 0, 1 << c_targetFilterMissile, 1 << (c_targetFilterDead - 32)), 0);
+    i = UnitGroupCount(nearby, c_unitCountAlive);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(nearby, i);
+        if (UnitFilterMatch(u, UnitGetOwner(u), UnitFilter(1 << c_targetFilterItem, 0, 0, 0))) { return true; }
+        j = UnitAbilityCount(u);
+        while (j > 0) {
+            if (StringContains(UnitAbilityGet(u, j), "Pickup", c_stringAnywhere, c_stringNoCase)) { return true; }
+            j = j - 1;
+        }
+        i = i - 1;
+    }
+    return false;
+}
+
 void APRG_TrySpawnSiegeMode(int player) {
     point p;
     int owner;
     int targetCount = 10;
     unitgroup created;
+    unit tank;
     if (!APRG_MutationSpawnsReady()) { return; }
     if (APRG_HasExtension4(APRG_EXT4_MUT_SIEGE_MODE_X5)) { targetCount = 50; }
     if (g_aprgSiegeSpawned >= targetCount || g_aprgSiegeRetries >= APRG_STATIC_SPAWN_MAX_RETRIES * 5) { return; }
     g_aprgSiegeRetries += 1;
     p = APRG_FindSiegeModeSpawnPoint(player, 15.0);
-    if (p == null) { return; }
+    if (p == null || APRG_SiegePointNearPickup(p)) { return; }
     if (APRG_PointNearPlayerOrAlliedBuilding(p, player, 15.0)) { return; }
     owner = APRG_FindHostileOwnerNearPoint(player, p);
     if (owner < 0) { return; }
     created = UnitCreate(1, "SiegeTankSieged", 0, owner, p, libNtve_gf_RandomAngle());
+    if (UnitGroupCount(created, c_unitCountAlive) == 0) { return; }
+    // Normal placement can snap away from p. Reject only the new tank
+    // and let the existing bounded retry loop find another point.
+    tank = UnitGroupUnitFromEnd(created, 1);
+    if (APRG_SiegePointNearPickup(UnitGetPosition(tank))) {
+        UnitRemove(tank);
+        return;
+    }
     APRG_RegisterMutationEnemyGroup(created);
-    if (UnitGroupCount(created, c_unitCountAlive) > 0) { g_aprgSiegeSpawned += 1; }
+    g_aprgSiegeSpawned += 1;
 }
 
 // Private weapons preserve their original effect chain and turret attachment.
@@ -6455,6 +6505,15 @@ void APRG_ResolveFatalLifeLoss(unit u) {
     else if (UnitHasBehavior(u, "AP_MercTorrasqueDontDie") && UnitAbilityExists(u, "AP_MercTorrasqueCorpse")) {
         UnitCreateEffectUnit(u, "AP_MercTorrasqueCorpse", u);
     }
+    // A scripted lethal hit bypasses the campaign's fatal damage responses.
+    // Retain the original quillgor handle (camp index) and Narud (cinematic).
+    else if (UnitGetType(u) == "SpaceCowMedium" && UnitHasBehavior(u, "SpaceCowDontDie") && UnitAbilityExists(u, "SpaceCowCorpse")) {
+        UnitCreateEffectUnit(u, "SpaceCowCorpse", u);
+    }
+    else if (APRG_IsQuillgorObjective(u)) { return; }
+    else if (UnitGetType(u) == "NarudEpilogue" && UnitHasBehavior(u, "NarudEpilogueDontDie")) {
+        UnitCreateEffectUnit(u, "NarudEpilogueLowHPSet", u);
+    }
     else { UnitKill(u); }
 }
 
@@ -6558,7 +6617,7 @@ point APRG_FindLeviathanDropPoint(int player) {
         candidate = UnitGroupUnitFromEnd(allies, i);
         if (candidate == null || UnitGetOwner(candidate) == player ||
             APRG_IsCreepTumorType(UnitGetType(candidate)) ||
-            APRG_IsRakShirObjectiveUnit(candidate)) { continue; }
+            APRG_IsRakShirObjectiveUnit(candidate) || APRG_IsQuillgorObjective(candidate)) { continue; }
         UnitGroupAdd(targets, candidate);
     }
 
@@ -6774,7 +6833,7 @@ unit APRG_NearestOwnedInjuredAbilityTarget(unit caster, fixed maxRange) {
     units = UnitGroup(null, owner, RegionCircle(origin, maxRange), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
     for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(units, i);
-        if (u == null || !UnitIsAlive(u)) { continue; }
+        if (u == null || !UnitIsAlive(u) || APRG_IsQuillgorObjective(u)) { continue; }
         distance = DistanceBetweenPoints(origin, UnitGetPosition(u));
         if (distance >= bestDistance) { continue; }
         life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
@@ -7071,7 +7130,7 @@ unitgroup APRG_AIOpposingTargetsNear(unit caster, int player, bool friendlyToPla
     }
     for (i = UnitGroupCount(result, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(result, i);
-        if (u != null && (UnitTestState(u, c_unitStateInvulnerable) || APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u))) { UnitGroupRemove(result, u); }
+        if (u != null && (UnitTestState(u, c_unitStateInvulnerable) || APRG_IsCreepTumorType(UnitGetType(u)) || APRG_IsRakShirObjectiveUnit(u) || APRG_IsQuillgorObjective(u))) { UnitGroupRemove(result, u); }
     }
     return result;
 }
@@ -7277,7 +7336,7 @@ bool APRG_TrySwannFlamingBetty(unit swann, int player) {
 
 bool APRG_TryAutonomousUnitOrder(unit caster, string abilityType, int commandIndex, unit target) {
     order castOrder;
-    if (caster == null || target == null || !UnitIsAlive(target)) { return false; }
+    if (caster == null || target == null || !UnitIsAlive(target) || APRG_IsQuillgorObjective(target)) { return false; }
     castOrder = OrderTargetingUnit(AbilityCommand(abilityType, commandIndex), target);
     if (!UnitOrderIsValid(caster, castOrder)) { return false; }
     UnitIssueOrder(caster, castOrder, c_orderQueueReplace);
@@ -7719,7 +7778,7 @@ void APRG_CareSquad(string kind, string primary, string upgradeLink, int slot, i
         best=100.0;
         for (j=UnitGroupCount(nearby,c_unitCountAlive);j>0;j-=1) {
             ally=UnitGroupUnitFromEnd(nearby,j);
-            if (ally==u) { continue; }
+            if (ally==u || APRG_IsQuillgorObjective(ally)) { continue; }
             hp=UnitGetPropertyFixed(ally,c_unitPropLifePercent,c_unitPropCurrent);
             if (hp>=best || hp<=0.0) { continue; }
             healOrder=OrderTargetingUnit(AbilityCommand(primary,0),ally);
@@ -9335,6 +9394,7 @@ void APRG_FlushDeathTags() {
         DataTableValueRemove(true, "APRG_LastAttacker_" + tag);
         DataTableValueRemove(true, "APRG_WorkerExpiry_" + tag);
         DataTableValueRemove(true, "APRG_HadTimedLife_" + tag);
+        DataTableValueRemove(true, "APRG_NoBossRespawn_" + tag);
         DataTableValueRemove(true, "APRG_BasicZombie_" + tag);
         DataTableValueRemove(true, "APRG_ZombieApocalypse_" + tag);
         g_aprgDeathRead += 1;
@@ -9426,13 +9486,39 @@ void APRG_SpawnZombie(point p, int owner, bool allied, int player) {
     }
 }
 
+// Dynamic Heroic/MapBoss buffs can already be gone in UnitDied. Remember
+// boss-factor actors at creation, including ordinary chassis used as bosses.
+void APRG_BlockBossRespawn(unit u) {
+    if (u != null && APRG_HasExtension(APRG_EXT_MUT_VICTORY_TEMPORARY)) {
+        DataTableSetBool(true, "APRG_NoBossRespawn_" + IntToString(UnitGetTag(u)), true);
+    }
+}
+
+bool APRG_RespawnBossExcluded(unit u) {
+    string kind = UnitGetType(u);
+    int i;
+    if (APRG_IsQuillgorObjectiveType(kind)) { return true; }
+    if (StringFind(kind,"AP_BM_",c_stringNoCase) == 1 ||
+        UnitTypeTestAttribute(kind,c_unitAttributeHeroic) ||
+        !UnitFilterMatch(u,UnitGetOwner(u),UnitFilterStr("-;Heroic,MapBoss")) ||
+        DataTableGetBool(true,"APRG_NoBossRespawn_" + IntToString(UnitGetTag(u)))) { return true; }
+    if (u == g_aprgTorrasque || u == g_aprgDelayedOdin || u == g_aprgPurifier ||
+        u == g_aprgBaseLeviathan || u == g_aprgTosh || u == g_aprgRaynorHyperion ||
+        (g_aprgHeroesOfStormUnits != null && UnitGroupHasUnit(g_aprgHeroesOfStormUnits,u)) ||
+        u == g_aprgDehakaPackHero || APRG_IsScriptedPurifier(u)) { return true; }
+    for (i = 0; i < g_aprgGeneratedHeroCount; i += 1) {
+        if (g_aprgGeneratedHeroes[i] == u) { return true; }
+    }
+    return false;
+}
+
 void APRG_QueueEnemyRespawn(unit dead, int player, fixed now) {
     int i;
     int owner;
     string unitType;
     fixed speed;
     if (!APRG_MutationSpawnsReady()) { return; }
-    if (dead == null || RandomInt(1, 100) > 50) { return; }
+    if (dead == null || APRG_RespawnBossExcluded(dead) || RandomInt(1, 100) > 50) { return; }
     owner = UnitGetOwner(dead);
     if (owner < 0 || !libNtve_gf_PlayerIsEnemy(owner, player, libNtve_ge_PlayerRelation_Enemy)) { return; }
     unitType = UnitGetType(dead);
@@ -9821,6 +9907,30 @@ void APRG_NuclearWorkerDeath(point p, int player) {
 // Shared by gameplay UnitDied listeners. Engine removal, morph handoff,
 // training completion/cancel, salvage and timed expiry are lifecycle events.
 // Combat deaths and voluntary Suicide/Blast remain eligible, for every owner.
+bool APRG_DeathProxy(unit dead, string kind) {
+    if (APRG_IsQuillgorObjectiveType(kind)) { return true; }
+    if (kind == "" || UnitFilterMatch(dead,UnitGetOwner(dead),UnitFilterStr("Missile;-"))) { return true; }
+    // Check the chassis, never temporary invulnerability on a real unit.
+    if (UnitTypeTestFlag(kind,c_unitFlagInvulnerable) &&
+        CatalogFieldValueGet(c_gameCatalogUnit,kind,"FlagArray[NoScore]",UnitGetOwner(dead)) == "1") { return true; }
+    // Counterfeit movement/impact units may inherit Marine rather than Missile.
+    // Keep real combatants such as Missile Turrets and tactical-jump ships.
+    return StringFind(kind,"AP_Core_",c_stringNoCase) == 1 ||
+        StringContains(kind,"Dummy",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(kind,"Placeholder",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(kind,"Placement",c_stringAnywhere,c_stringNoCase) ||
+        StringContains(kind,"Targeter",c_stringAnywhere,c_stringNoCase) ||
+        kind == "AP_Nuke" || kind == "AP_HeroNuke" || kind == "AP_SpectreNuke" || kind == "AP_NukeMengsk" ||
+        kind == "Nuke" || kind == "HeroNuke" || kind == "SpectreNuke" || kind == "NukeMengsk" ||
+        kind == "AdeptPhaseShift" || kind == "AP_AdeptPhaseShift" || kind == "AP_AlarakSupplicantWarpTrainCreator" ||
+        kind == "AP_SOASuperTimeWarpUnit" || kind == "APRogueGlorySolarEmitter" || kind == "APRogueArtanisResurgenceUnit" ||
+        kind == "APRoguePotionTargetCaster" || kind == "APRogueImperialEdictCaster" ||
+        kind == "APRogueSHRallyCaster" || kind == "SpireImperialCaster" ||
+        kind == "AP_DH_TopbarCaster" || kind == "AP_SoACaster" || kind == "AP_SoAAutonomousCaster" ||
+        kind == "AP_SH_SICocoonProxy" || kind == "SpireExperiment_ThorEggReinforcementMarker" ||
+        kind == "APRogueAiurPayloadReaver" || kind == "APRogueGloryZealot";
+}
+
 bool APRG_GameplayDeathAllowed(unit dead) {
     string unitType;
     if (dead == null) { return false; }
@@ -9835,7 +9945,7 @@ bool APRG_GameplayDeathAllowed(unit dead) {
     if (UnitBehaviorCount(dead, "APRogueWorkerExpiry") > 0 ||
         DataTableGetBool(true, "APRG_WorkerExpiry_" + IntToString(UnitGetTag(dead)))) { return false; }
     unitType = UnitGetType(dead);
-    return unitType != "APRogueAiurScatterDummy" && unitType != "APRogueAiurPayloadReaver" && unitType != "APRogueGloryZealot";
+    return !APRG_DeathProxy(dead,unitType);
 }
 
 bool APRG_IsEpilogueStoryUnit(unit u) {
@@ -10023,6 +10133,7 @@ bool APRG_TimedLifeCreated_Func(bool testConds, bool runActions) {
 bool APRG_DeathSpawnExcluded(unit dead, string unitType) {
     string tag;
     if (dead == null || unitType == "") { return true; }
+    if (APRG_IsQuillgorObjectiveType(unitType)) { return true; }
 
     // All death-spawn mechanics share this definition of a "real" unit death.
     // Disposable summons, temporary/fake units, workers, and Slay-created free
@@ -11870,7 +11981,7 @@ void APRG_EnforceNotEnoughEnergy(int player) {
     unit u;
     fixed energy;
     fixed now = GameGetMissionTime();
-    if (now < g_aprgNextEnergyLeakTime) { return; }
+    if (APRG_AwaitingHanson() || now < g_aprgNextEnergyLeakTime) { return; }
     g_aprgNextEnergyLeakTime = now + 3.0;
     units = APRG_PlayerAllUnits(player);
     for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {
@@ -13234,6 +13345,9 @@ void APRG_ApplyMercenaryUnitUpgrades(unit u, int player) {
             }
         }
     }
+    if (eliteStacks > UnitBehaviorCount(u, "SpireMercEliteDamage")) {
+        UnitBehaviorAdd(u, "SpireMercEliteDamage", u, eliteStacks - UnitBehaviorCount(u, "SpireMercEliteDamage"));
+    }
     if (eliteStacks > 0 && !UnitGroupHasUnit(g_aprgMercenaryHpProcessed, u)) {
         maximum = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);
         life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
@@ -13360,31 +13474,6 @@ void APRG_TickMercenaryUpgrades(int player) {
         APRG_ApplyMercenaryUnitUpgrades(u, player);
     }
     APRG_TickSupportCrew(player, units);
-}
-
-bool APRG_MercenaryDamage_Func(bool testConds, bool runActions) {
-    int eliteStacks;
-    int player;
-    int owner;
-    unit source;
-    unit victim;
-    fixed damage;
-    if (!runActions || !g_aprgStarted || g_aprgMercenaryDamageBusy) { return true; }
-    eliteStacks = APRG_MercenaryUpgradeStacks(0);
-    if (eliteStacks <= 0) { return true; }
-    source = EventUnitDamageSourceUnit();
-    victim = EventUnit();
-    if (source == null || victim == null || source == victim || !APRG_IsMercenaryUnitType(UnitGetType(source))) { return true; }
-    player = APRG_GetPrimaryPlayer();
-    if (UnitGetOwner(source) != player) { return true; }
-    owner = UnitGetOwner(victim);
-    if (owner < 0 || !libNtve_gf_PlayerIsEnemy(owner, player, libNtve_ge_PlayerRelation_Enemy)) { return true; }
-    damage = EventUnitDamageAmount();
-    if (damage <= 0.0) { return true; }
-    g_aprgMercenaryDamageBusy = true;
-    APRG_DealDirectDamage(victim, damage * 0.25 * IntToFixed(eliteStacks));
-    g_aprgMercenaryDamageBusy = false;
-    return true;
 }
 
 unit APRG_FindSpearCaster(int player);
@@ -15016,7 +15105,7 @@ void APRG_ApplyGloriousMartyrs(point deathPoint, int player) {
     );
     for (i = UnitGroupCount(nearby, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(nearby, i);
-        if (u == null || UnitGetOwner(u) != player) { continue; }
+        if (u == null || UnitGetOwner(u) != player || APRG_IsQuillgorObjective(u)) { continue; }
         if (!UnitHasBehavior(u,"APRogueGloriousMartyrStack")) { UnitBehaviorAdd(u,"APRogueGloriousMartyrStack",u,1); }
     }
 }
@@ -15751,6 +15840,7 @@ void APRG_SpawnDehakaPackUnit(int player, string unitType, int kind, bool elite)
     u = UnitGroupUnitFromEnd(created, 1);
     if (u == null) { return; }
     UnitGroupAdd(g_aprgDehakaPackUnits, u);
+    APRG_BlockBossRespawn(u);
     APRG_EquipEnemyPack(u, kind, elite);
     APRG_OrderDehakaPackUnit(u, player);
 }
@@ -15780,6 +15870,7 @@ int APRG_DehakaPackRoom() {
 }
 
 void APRG_SpawnDehakaPackWave(int player) {
+    fixed elapsed = GameGetMissionTime() - g_aprgMacroReadyTime;
     int room;
     int groupId;
     int i;
@@ -15793,19 +15884,30 @@ void APRG_SpawnDehakaPackWave(int player) {
     if (room == 0) { return; }
     for (groupId = 0; groupId < 5; groupId += 1) {
         promoted = false;
-        if (groupId == 0) { count = RandomInt(0, 8); }
+        if (elapsed < 360.0) {
+            if (groupId == 0) { count = RandomInt(2, 3); }
+            else if (groupId < 3) { count = RandomInt(0, 1); }
+            else { count = 0; }
+        }
+        else if (elapsed < 540.0) {
+            if (groupId == 0) { count = RandomInt(2, 5); }
+            else if (groupId < 4) { count = RandomInt(0, 1); }
+            else { count = 0; }
+        }
+        else if (groupId == 0) { count = RandomInt(0, 8); }
         else if (groupId == 4) {
             count = 0;
             if (RandomInt(1, 100) > 75) { count = 1; }
         } else { count = RandomInt(0, 2); }
         for (i = 0; i < count; i += 1) {
-            kind = APRG_PackMemberKind(groupId);
+            kind = groupId;
+            if (elapsed >= 360.0) { kind = APRG_PackMemberKind(groupId); }
             unitType = APRG_DehakaPackType(kind);
             if (unitType == "") {
                 kind = groupId;
                 unitType = APRG_DehakaPackType(kind);
             }
-            elite = !promoted && (kind == 0 || kind == 1 || kind == 4);
+            elite = elapsed >= 540.0 && !promoted && (kind == 0 || kind == 1 || kind == 4);
             if (elite) { promoted = true; }
             APRG_SpawnDehakaPackUnit(player, unitType, kind, elite);
             room -= 1;
@@ -15872,10 +15974,11 @@ void APRG_SpawnDehakaPackHero(int player) {
 }
 
 fixed APRG_DehakaPackInterval(fixed elapsed) {
-    if (elapsed >= 720.0) { return 6.0; }
-    if (elapsed >= 540.0) { return 8.0; }
-    if (elapsed >= 360.0) { return 12.0; }
-    return 20.0;
+    if (elapsed >= 900.0) { return 15.0; }
+    if (elapsed >= 720.0) { return 20.0; }
+    if (elapsed >= 540.0) { return 30.0; }
+    if (elapsed >= 360.0) { return 45.0; }
+    return 60.0;
 }
 
 void APRG_RetargetDehakaPack(int player) {
@@ -15894,7 +15997,7 @@ void APRG_TickDehakasPack(int player, fixed now) {
     elapsed = now - g_aprgMacroReadyTime;
     if (g_aprgNextDehakaPackTime < 0.0) { g_aprgNextDehakaPackTime = g_aprgMacroReadyTime + 180.0; }
     if (g_aprgNextDehakaRetargetTime < 0.0) { g_aprgNextDehakaRetargetTime = g_aprgMacroReadyTime + 180.0; }
-    if (g_aprgNextDehakaHeroCheckTime < 0.0) { g_aprgNextDehakaHeroCheckTime = g_aprgMacroReadyTime + 300.0; }
+    if (g_aprgNextDehakaHeroCheckTime < 0.0) { g_aprgNextDehakaHeroCheckTime = g_aprgMacroReadyTime + 420.0; }
     if (now >= g_aprgNextDehakaPackTime) {
         APRG_SpawnDehakaPackWave(player);
         interval = APRG_DehakaPackInterval(elapsed);
@@ -17153,7 +17256,7 @@ void APRG_ApplyGargantuanEnemies(int player) {
         if (UnitGroupHasUnit(g_aprgGargantuanProcessed, u)) { continue; }
         maximum = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);
         current = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
-        if (maximum > 0.0) {
+        if (maximum > 0.0 && UnitGetType(u) != "AP_BM_MADZERG") {
             ratio = current / maximum;
             UnitSetPropertyFixed(u, c_unitPropLifeMax, maximum * 1.5);
             UnitSetPropertyFixed(u, c_unitPropLife, maximum * 1.5 * ratio);
@@ -17804,12 +17907,16 @@ unit APRG_CloneAttackTarget(unit clone, int player) {
 
     if (g_aprgCloneTargetCacheActive) { candidates = g_aprgCloneTargetBuildings; }
     else { candidates = APRG_EnemyTargetableStructures(player); }
+    // Only a strictly closer target can change the result. Avoid asking the
+    // pathfinder about every distant rift for every Meat Grinder infantryman.
     for (i = UnitGroupCount(candidates, c_unitCountAlive); i > 0; i -= 1) {
         candidate = UnitGroupUnitFromEnd(candidates, i);
         if (candidate == null || !UnitIsAlive(candidate)) { continue; }
-        if (groundClone && !UnitPathableToPoint(clone, UnitGetPosition(candidate), 3.0, 100000.0)) { continue; }
         distance = DistanceBetweenPoints(clonePoint, UnitGetPosition(candidate));
-        if (best == null || distance < bestDistance) { best = candidate; bestDistance = distance; }
+        if (best != null && distance >= bestDistance) { continue; }
+        if (groundClone && !UnitPathableToPoint(clone, UnitGetPosition(candidate), 3.0, 100000.0)) { continue; }
+        best = candidate;
+        bestDistance = distance;
     }
     if (best != null) { return best; }
 
@@ -17818,9 +17925,11 @@ unit APRG_CloneAttackTarget(unit clone, int player) {
     for (i = UnitGroupCount(candidates, c_unitCountAlive); i > 0; i -= 1) {
         candidate = UnitGroupUnitFromEnd(candidates, i);
         if (candidate == null || !UnitIsAlive(candidate)) { continue; }
-        if (groundClone && !UnitPathableToPoint(clone, UnitGetPosition(candidate), 3.0, 100000.0)) { continue; }
         distance = DistanceBetweenPoints(clonePoint, UnitGetPosition(candidate));
-        if (best == null || distance < bestDistance) { best = candidate; bestDistance = distance; }
+        if (best != null && distance >= bestDistance) { continue; }
+        if (groundClone && !UnitPathableToPoint(clone, UnitGetPosition(candidate), 3.0, 100000.0)) { continue; }
+        best = candidate;
+        bestDistance = distance;
     }
     return best;
 }
@@ -20325,7 +20434,6 @@ bool APRG_Load_Func(bool testConds, bool runActions) {
     g_aprgUnlimitedPowerCatalogApplied = false;
     g_aprgNextMercenaryCooldownWatchTime = 0.0;
     g_aprgMercenaryCatalogApplied = false;
-    g_aprgMercenaryDamageBusy = false;
     g_aprgConcussedShellsApplied = false;
     g_aprgTaldarimAnnounced = false;
     g_aprgTaldarimAlarakSpawned = false;
@@ -21325,7 +21433,7 @@ bool APRG_FastBoonTick_Func(bool testConds, bool runActions) {
     APRG_SyncBoyfriendCloak();
     APRG_TickTransferredTechs(player, now);
     if (g_aprgLoveGathering || g_aprgLoveEndTime >= 0.0) { APRG_TickNovaRomance(player, now); }
-    APRG_ExtraTick(player, now);
+    if (!APRG_AwaitingHanson()) { APRG_ExtraTick(player, now); }
     APRG_TickNydusWorms(player, now);
     if (g_aprgMeatGrinderQueued > 0) { APRG_ProcessMeatGrinderQueue(); }
     if (g_aprgZombieSpawnCount > 0) { APRG_ProcessZombieSpawnQueue(player); }
@@ -21456,8 +21564,10 @@ void APRG_ActivateEffects(int player) {
     }
     g_aprgEffectsActivated = true;
     APRG_RepairMissionObjectiveVisibility();
-    APRG_CoopInit();
-    APRG_ExtraInit();
+    if (!APRG_AwaitingHanson()) {
+        APRG_CoopInit();
+        APRG_ExtraInit();
+    }
     APRG_EraInit();
     APRG_FastDeliveryInit();
 
@@ -21582,10 +21692,6 @@ void APRG_ActivateEffects(int player) {
     if (APRG_HasExtension2(APRG_EXT2_MUT_TORRASQUE)) {
         g_aprgTorrasqueDamageTrigger = TriggerCreate("APRG_TorrasqueDamage_Func");
         TriggerAddEventUnitDamaged(g_aprgTorrasqueDamageTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);
-    }
-    if (APRG_MercenaryUpgradeStacks(0) > 0) {
-        g_aprgMercenaryDamageTrigger = TriggerCreate("APRG_MercenaryDamage_Func");
-        TriggerAddEventUnitDamaged(g_aprgMercenaryDamageTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);
     }
     if (APRG_HasExtension2(APRG_EXT2_BOON_DEFENDER) || APRG_HasExtension3(APRG_EXT3_BOON_MISSILE_DEFENSE)) {
         g_aprgDefenderDamageTrigger = TriggerCreate("APRG_DefenderDamage_Func");
@@ -22299,6 +22405,7 @@ unit APRG_ToshSpectreChooseTarget(unit spectre, int player) {
             if (candidate == null || !UnitIsAlive(candidate) ||
                 candidate == g_aprgPotionTargetCaster ||
                 APRG_IsRakShirObjectiveUnit(candidate) ||
+                APRG_IsQuillgorObjective(candidate) ||
                 UnitTestState(candidate, c_unitStateInvulnerable) ||
                 UnitTestState(candidate, c_unitStateHidden)) { continue; }
             distance = DistanceBetweenPoints(UnitGetPosition(spectre), UnitGetPosition(candidate));
@@ -23153,9 +23260,12 @@ void APRG_RefreshEnemyGuardianShell(int player) {
 
 unit APRG_EnemySpearPlayerTarget(int player) {
     unitgroup targets;
+    unit target;
     targets = UnitGroup(null, player, RegionPlayableMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);
     if (UnitGroupCount(targets, c_unitCountAlive) <= 0) { return APRG_FindPlayerHomeStructure(player); }
-    return UnitGroupRandomUnit(targets, c_unitCountAlive);
+    target = UnitGroupRandomUnit(targets, c_unitCountAlive);
+    if (APRG_IsQuillgorObjective(target)) { return APRG_FindPlayerHomeStructure(player); }
+    return target;
 }
 
 unit APRG_EnemySpearFriendlyTarget(int player) {
@@ -23249,6 +23359,7 @@ void APRG_TickEnemySpear(int player, fixed now) {
 
 unit APRG_RandomEnemyUnitForOwner(int owner) {
     unitgroup targets;
+    unit target;
     targets = UnitGroupAlliance(
         owner,
         c_unitAllianceEnemy,
@@ -23262,7 +23373,9 @@ unit APRG_RandomEnemyUnitForOwner(int owner) {
         0
     );
     if (UnitGroupCount(targets, c_unitCountAlive) <= 0) { return null; }
-    return UnitGroupRandomUnit(targets, c_unitCountAlive);
+    target = UnitGroupRandomUnit(targets, c_unitCountAlive);
+    if (APRG_IsQuillgorObjective(target)) { return null; }
+    return target;
 }
 
 void APRG_RetargetImmortalZergling(fixed now) {
@@ -23985,6 +24098,7 @@ bool APRG_PotionActivate(int player, int kind, point location, unit target) {
     point p;
     string unitType;
     fixed shieldMax;
+    if ((kind == 15 || kind == 16) && APRG_IsQuillgorObjective(target)) { return false; }
     if (kind == 2701 || kind == 2702) {
         return APRG_SH_UseBossPotion(player, kind, location);
     }
@@ -24050,7 +24164,7 @@ bool APRG_PotionActivate(int player, int kind, point location, unit target) {
             UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
         for (i = UnitGroupCount(group, c_unitCountAlive); i > 0; i -= 1) {
             u = UnitGroupUnitFromEnd(group, i);
-            if (u == null || !UnitIsAlive(u) || u == spearPrimary || u == spearAutonomous) { continue; }
+            if (u == null || !UnitIsAlive(u) || u == spearPrimary || u == spearAutonomous || APRG_IsQuillgorObjective(u)) { continue; }
             UnitSetPropertyFixed(u, c_unitPropShields, 0.0);
             UnitSetPropertyFixed(u, c_unitPropEnergy, 0.0);
             if (!UnitHasBehavior(u, "APRoguePotionDecloak")) {
@@ -24357,7 +24471,7 @@ void APRG_TickPotionEffects(int player, fixed now) {
             UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
         for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {
             u = UnitGroupUnitFromEnd(units, i);
-            if (u == null || !UnitIsAlive(u)) { continue; }
+            if (u == null || !UnitIsAlive(u) || APRG_IsQuillgorObjective(u)) { continue; }
             if (g_aprgPotionDecloakUntil > now && u != APRG_FindSpearCaster(player) && u != APRG_FindSpearAutonomousCaster(player) && !UnitHasBehavior(u, "APRoguePotionDecloak")) {
                 UnitBehaviorAdd(u, "APRoguePotionDecloak", u, 1);
                 UnitBehaviorSetDuration(u, "APRoguePotionDecloak", g_aprgPotionDecloakUntil - now);
@@ -25085,7 +25199,7 @@ bool APRG_Tick_Func(bool testConds, bool runActions) {
     APRG_TickGeneratedHeroAbilities(player, now);
     APRG_TickGodMode(player);
 
-    if (APRG_HasMutation(APRG_MUT_ENEMY_REGENERATION) && now >= g_aprgNextEnemyRegenerationTime) {
+    if (!APRG_AwaitingHanson() && APRG_HasMutation(APRG_MUT_ENEMY_REGENERATION) && now >= g_aprgNextEnemyRegenerationTime) {
         APRG_ApplyEnemyRegeneration(player);
         g_aprgNextEnemyRegenerationTime = now + 1.0;
     }
@@ -25178,7 +25292,7 @@ bool APRG_Tick_Func(bool testConds, bool runActions) {
     if (APRG_HasExtension(APRG_EXT_BLESS_COMBAT_WORKERS)) {
         APRG_ApplyCombatWorkers(player);
     }
-    if (APRG_HasExtension(APRG_EXT_MUT_RAPID_EVOLUTION) && now >= g_aprgNextEnemyRapidEvolutionTime) {
+    if (!APRG_AwaitingHanson() && APRG_HasExtension(APRG_EXT_MUT_RAPID_EVOLUTION) && now >= g_aprgNextEnemyRapidEvolutionTime) {
         APRG_ApplyEnemyRapidEvolution(player);
         g_aprgNextEnemyRapidEvolutionTime = now + 5.0;
     }
@@ -25287,7 +25401,7 @@ bool APRG_Tick_Func(bool testConds, bool runActions) {
     if (APRG_PlayerMacroBaseReady(player) && APRG_HasMutation(APRG_MUT_SQUISHY)) {
         APRG_ApplySquishy(player);
     }
-    if (APRG_HasMutation(APRG_MUT_ARMS_RACE) && now >= g_aprgNextArmsRaceTime) {
+    if (!APRG_AwaitingHanson() && APRG_HasMutation(APRG_MUT_ARMS_RACE) && now >= g_aprgNextArmsRaceTime) {
         APRG_AdvanceArmsRace(player);
         g_aprgNextArmsRaceTime = now + 120.0;
     }
@@ -25381,7 +25495,7 @@ bool APRG_Tick_Func(bool testConds, bool runActions) {
     if (g_aprgFragileWorkers != null || (APRG_PlayerMacroBaseReady(player) && APRG_HasMutation(APRG_MUT_FRAGILE_WORKERS))) {
         APRG_ApplyFragileWorkers(player);
     }
-    if (APRG_HasMutation(APRG_MUT_DECAY) && now >= g_aprgNextDecayTime) {
+    if (!APRG_AwaitingHanson() && APRG_HasMutation(APRG_MUT_DECAY) && now >= g_aprgNextDecayTime) {
         APRG_TickDecay(player, now);
         g_aprgNextDecayTime = now + 1.0;
     }
@@ -25695,6 +25809,24 @@ void APRG_OpenCombatPhase() {
 }
 
 void APRG_ResetDeploymentClocks(fixed now) {
+    if (g_aprgHansonEscort) {
+        g_aprgExtraNextSleep = now + 45.0;
+        g_aprgExtraNextCivilian = now + 30.0;
+        g_aprgExtraNextGift = now + 45.0;
+        g_aprgNextArmsRaceTime = now + 120.0;
+        g_aprgNextTowerDefenseTime = now + 30.0;
+        g_aprgNextEnergyLeakTime = now + 3.0;
+        g_aprgNextDecayTime = now + 1.0;
+        g_aprgNextEnemyRegenerationTime = now + 1.0;
+        g_aprgNextEnemyRapidEvolutionTime = now + 5.0;
+        // If the launcher packet arrives after the handover, ActivateEffects
+        // will register these handlers itself. Never register them twice.
+        if (g_aprgEffectsActivated) {
+            APRG_CoopInit();
+            APRG_ExtraInit();
+        }
+        APBM_StartDeployment(now);
+    }
     if (g_aprgMacroReadyTime >= 0.0) { g_aprgMacroReadyTime = now; }
     g_aprgNextJetpackWaveTime = now + 120.0;
     g_aprgNextDestructionTime = now + 600.0;

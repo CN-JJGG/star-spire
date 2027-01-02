@@ -415,7 +415,7 @@ bool APRG_IMCast_Func(bool testConds,bool runActions) {
     target = EventUnitTargetPoint();
     targetUnit = EventUnitTargetUnit();
     if (ability == "APRogueIM_Indoctrinate") {
-        if (targetUnit != null && UnitIsAlive(targetUnit) && UnitBehaviorCount(caster,"APRogueIM_ControlOccupied") == 0) {
+        if (targetUnit != null && UnitIsAlive(targetUnit) && !APRG_IsQuillgorObjective(targetUnit) && UnitBehaviorCount(caster,"APRogueIM_ControlOccupied") == 0) {
             UnitSetOwner(targetUnit,player,true);
             UnitBehaviorAdd(caster,"APRogueIM_ControlOccupied",caster,1);
             key = "APRG_IMControlled_" + IntToString(UnitGetTag(caster));

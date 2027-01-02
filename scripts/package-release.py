@@ -63,7 +63,7 @@ TACTICAL_FILES = (
     f"{AP}/slay_checkpoint_cards.py", f"{AP}/APRogue.galaxy",
     f"{AP}/APAdaptedCoop.galaxy", f"{AP}/slay_coop_four.py", f"{AP}/APRogueStukov.galaxy",
     f"{AP}/SpireBrood.xml", f"{AP}/SpireBrood.galaxy", "runtime/BattleUI/Imperial/APRogueMengsk.galaxy",
-    f"{AP}/APRogueRelicExpansion.galaxy", f"{AP}/SlayBugfixes.xml",
+    f"{AP}/APRogueRelicExpansion.galaxy", f"{AP}/SlayBugfixes.xml", f"{AP}/SpireBuildVisuals.xml",
     f"{AP}/slay_hero_training.py", f"{AP}/hero_skills.json",
     *(f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/{name}.xml" for name in (
         "ZZZHeroTraining", "ZZZZCombatAutocast", "ZZCommandHotkeys", "HeroButtonData", "LarvaAdvancedMorphs",

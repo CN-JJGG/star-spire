@@ -1163,7 +1163,9 @@ bool KhDeath(bool test,bool run) {
         KhSaveReport();
     }
     if (KhQueen[8] && KhParasites>0 && UnitFilterMatch(u,KhOwner,UnitFilterStr("Enemy;-")) && !UnitTypeTestAttribute(k,c_unitAttributeHeroic) && !UnitTypeTestAttribute(k,c_unitAttributeStructure) &&
-        !APRG_IsWorkerTypeForDeath(k) && !StringContains(k,"Broodling",c_stringAnywhere,c_stringNoCase)) {
+        !APRG_DeathSpawnExcluded(u,k) && !UnitFilterMatch(u,KhOwner,UnitFilterStr("Hallucination;-")) &&
+        !StringContains(UnitGetType(striker),"Broodling",c_stringAnywhere,c_stringNoCase) &&
+        UnitGroupCount(KhBroodlings,c_unitCountAlive)<16) {
         if (KhAdvanced(8)) { chance=35; }
         if (RandomInt(1,100)<=chance) { KhParasites-=1; KhHatch("AP_Broodling",1,UnitGetPosition(u),false); }
     }
