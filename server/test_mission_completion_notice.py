@@ -100,7 +100,7 @@ class MissionCompletionNoticeTest(unittest.IsolatedAsyncioTestCase):
         release = threading.Event()
         entered = asyncio.Event()
         loop = asyncio.get_running_loop()
-        def prepare():
+        def prepare(progress=None):
             loop.call_soon_threadsafe(entered.set)
             release.wait(5)
         launched = Mock()

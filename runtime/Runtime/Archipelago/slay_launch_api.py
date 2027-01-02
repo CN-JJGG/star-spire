@@ -1,4 +1,5 @@
 """Validate a portable mission and keep failed API joins out of gameplay."""
+import asyncio
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path, PurePosixPath
@@ -174,6 +175,88 @@ def startup_log_directories(process):
     return roots
 
 
+# SC2 writes the graphics backend log next to its user settings. It is small,
+# free-form text, so only a bounded tail is ever read.
+GRAPHICS_LOG_NAME = 'Graphics.txt'
+GRAPHICS_TAIL_BYTES = 65536
+D3D9_MARKERS = (
+    'lost d3d9 device',
+    'd3d9 device lost',
+    'd3d9 device reset',
+    'e_errorkindgfx',
+    'd3derr_devicelost',
+    'device reset failed',
+)
+D3D9_DIAGNOSIS = 'd3d9_device_lost'
+
+
+def graphics_log_candidates(process):
+    """Recent Graphics.txt files belonging to this launch, newest first."""
+    cutoff = getattr(process, '_slay_startup_started', None)
+    if cutoff is None:
+        # Never read a log written before this attempt started.
+        return []
+    candidates = []
+    seen = set()
+    for root in startup_log_directories(process):
+        for directory in (Path(root), Path(root) / 'GameLogs'):
+            try:
+                entries = list(directory.iterdir())
+            except OSError:
+                continue
+            for path in entries:
+                if not path.name.casefold().endswith('graphics.txt'):
+                    continue
+                try:
+                    if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
+                        continue
+                    key = str(path.resolve()).casefold()
+                    if key in seen:
+                        continue
+                    stat = path.stat()
+                except OSError:
+                    continue
+                if not path.is_file() or stat.st_size <= 0 or stat.st_mtime < cutoff:
+                    continue
+                seen.add(key)
+                candidates.append((stat.st_mtime, path))
+    return [path for _, path in sorted(candidates, key=lambda item: item[0], reverse=True)[:8]]
+
+
+def graphics_log_tail(path, limit=GRAPHICS_TAIL_BYTES):
+    """Read a bounded tail without following a link the log may have become."""
+    try:
+        with path.open('rb') as stream:
+            stream.seek(max(0, path.stat().st_size - limit))
+            raw = stream.read(limit)
+    except OSError:
+        return ''
+    for encoding in ('utf-8', 'utf-16-le'):
+        try:
+            text = raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+        if text.count('\0') > len(text) // 100:
+            continue
+        return text
+    return raw.decode('utf-8', errors='ignore')
+
+
+def _graphics_markers(text):
+    """The D3D9 device-loss markers present in one tail, without false hits."""
+    folded = text.casefold()
+    return [marker for marker in D3D9_MARKERS if marker in folded]
+
+
+def detect_graphics_device_loss(process):
+    """First D3D9 device-loss evidence found in the newest Graphics.txt."""
+    for path in graphics_log_candidates(process):
+        markers = _graphics_markers(graphics_log_tail(path))
+        if markers:
+            return {'diagnosis': D3D9_DIAGNOSIS, 'path': str(path), 'markers': markers}
+    return None
+
+
 def _native_memory_report(text):
     import re
     result = {}
@@ -272,6 +355,11 @@ def capture_startup_failure(process, error):
         with path.open('rb') as stream:
             stream.seek(max(0, path.stat().st_size - 65536))
             report['logs'].append({'path': str(path), 'tail': stream.read(65536).decode('utf-8', errors='replace')})
+    # A fast failure stops the wait early, so the launcher may still hold the
+    # D3D9 evidence in Graphics.txt rather than in a captured log tail.
+    early = detect_graphics_device_loss(process)
+    if early:
+        report['graphics_log'] = early
     report.update(classify_startup_logs(report['logs']))
     filename = 'SlaySC2StandaloneFailure.json' if record.get('independent_probe') else 'SlaySC2StartupFailure.json'
     target = Path(portable) / 'Runtime/Logs' / filename
@@ -287,6 +375,11 @@ def capture_startup_failure(process, error):
     except OSError as write_error:
         report['write_error'] = str(write_error)
         LOG.exception('Native startup report retained in memory; could not write %s', target)
+    # The conclusion belongs in the main launcher log, not only in the JSON.
+    LOG.error('SC2 startup failure: diagnosis=%s; display mode=%s; evidence=%s; report=%s; file_written=%s',
+              report.get('diagnosis'), (report.get('launch_options') or {}).get('-displayMode'),
+              [entry.get('path') for entry in report.get('evidence', [])], target,
+              'write_error' not in report)
     from worlds._sc2common.bot import logger
     logger.info('SC2 startup failure diagnostics: {} ({} native log tails; file_written={})',
                 target, len(report['logs']), 'write_error' not in report)
@@ -296,13 +389,11 @@ def capture_startup_failure(process, error):
 def classify_startup_logs(logs):
     """Label evidence in a failed launch, without claiming its unique cause."""
     evidence = []
-    markers = ('lost d3d9 device', 'd3derr_devicelost', 'device reset failed')
     for item in logs:
-        tail = item.get('tail', '').casefold()
-        found = [marker for marker in markers if marker in tail]
+        found = _graphics_markers(item.get('tail', ''))
         if found:
             evidence.append({'path': item.get('path', ''), 'markers': found})
-    return {'diagnosis': 'd3d9_device_lost' if evidence else 'unknown', 'evidence': evidence}
+    return {'diagnosis': D3D9_DIAGNOSIS if evidence else 'unknown', 'evidence': evidence}
 
 
 def startup_failure_hint(report):
@@ -311,12 +402,15 @@ def startup_failure_hint(report):
                         '原生诊断文件未能写入，请使用此窗口的“复制诊断”。')
     else:
         message = _lang('SC2 native startup report: ', '星际2原生启动诊断：') + report.get('path', '')
-    if report.get('diagnosis') == 'd3d9_device_lost':
+    if report.get('diagnosis') == D3D9_DIAGNOSIS:
         message += '\n' + _lang(
-            'The graphics log recorded DirectX device loss/reset failure. Try /windowed_mode true in the launcher console, '
-            'then relaunch. If it persists, check display-mode/overlay/driver conflicts. This evidence does not establish a unique cause.',
-            '图形日志记录了DirectX设备丢失／重置失败。可在启动器命令栏输入 /windowed_mode true 后重新进入关卡；'
-            '如仍失败，再检查显示模式、覆盖层和显卡驱动冲突。这条记录尚不能确定唯一原因。')
+            'The graphics log recorded DirectX device loss/reset failure. This is often a transient graphics glitch: '
+            'retry the mission first. If it keeps happening, use windowed mode (the "Retry in windowed mode" button '
+            'or /windowed_mode true in the launcher console), then check display-mode/overlay/driver conflicts. '
+            'This evidence does not establish a unique cause.',
+            '图形日志记录了DirectX设备丢失／重置失败。这类记录常见于偶发的图形异常：请先直接重试本关；'
+            '若反复出现，可改用窗口模式（点击“以窗口模式重试”，或在启动器命令栏输入 /windowed_mode true），'
+            '再检查显示模式、覆盖层和显卡驱动冲突。这条记录尚不能确定唯一原因。')
     return message
 
 
@@ -462,11 +556,12 @@ def install():
 
 
 @contextmanager
-def launch_scope(notify, installation=None, game_map=None):
+def launch_scope(notify, installation=None, game_map=None, process=None):
     install()
     verify_installation_snapshot(installation)
     record = {'notify': notify, 'phases': set(), 'joined': False, 'active': True,
-              'installation': installation, 'responses': [], 'map': str(game_map) if game_map else None}
+              'installation': installation, 'responses': [], 'map': str(game_map) if game_map else None,
+              'process': process}
     token = _launch.set(record)
     try:
         yield record

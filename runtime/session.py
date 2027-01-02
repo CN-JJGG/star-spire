@@ -178,7 +178,20 @@ async def session(run, practice=False):
     chamber_visit=None
     ctx = create_mission_context()
     ctx.gui_error = lambda title, message: emit("notice", message=session_notice(title, message))
-    ctx.slay_launch_progress = lambda stage, token, elapsed: emit("launch_status", stage=stage, cancelToken=token, elapsed=elapsed)
+    def launch_status(stage, token, elapsed):
+        detail = getattr(ctx, "slay_launch_progress_detail", None)
+        extra = {}
+        if isinstance(detail, dict):
+            text = detail.get("detail")
+            if isinstance(text, str) and text:
+                extra["detail"] = text
+            current, total = detail.get("current"), detail.get("total")
+            if (isinstance(current, int) and not isinstance(current, bool)
+                    and isinstance(total, int) and not isinstance(total, bool) and total > 0):
+                extra["current"] = max(0, min(current, total))
+                extra["total"] = total
+        emit("launch_status", stage=stage, cancelToken=token, elapsed=elapsed, **extra)
+    ctx.slay_launch_progress = launch_status
     import logging
     watcher = supervisor = None
     closing = False

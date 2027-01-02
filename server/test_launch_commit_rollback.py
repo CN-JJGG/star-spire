@@ -117,7 +117,7 @@ class LaunchRollbackCase(JourneyCase):
         return task, launched
 
     def prepare_files(self, error=None):
-        def prepare(*_args):
+        def prepare(*_args, progress=None):
             if error is not None:
                 raise error
             return SimpleNamespace(_slay_installation=None, path=None)

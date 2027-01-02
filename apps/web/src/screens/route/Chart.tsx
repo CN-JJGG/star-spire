@@ -1,6 +1,6 @@
 import { makeStyles } from "@fluentui/react-components";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AssetImage, BattleOverlay, ChartSectorTabs, ChartZoomBar, HudButton, HudProvider, overlay } from "../../ui";
+import { AssetImage, BattleOverlay, ChartSectorTabs, ChartZoomBar, HudButton, HudProvider, Meter, overlay } from "../../ui";
 import { HudInput } from "../../ui/hud";
 import { useSession } from "../../session/client";
 import { useLatest } from "../../session/store";
@@ -67,6 +67,9 @@ function LaunchOverlay({ running }: { running: boolean }) {
   const { send } = useSession();
   if (!status?.stage) return <BattleOverlay running={running} />;
   const token = status.cancelToken;
+  const current = status.current;
+  const total = status.total;
+  const hasProgress = typeof current === "number" && typeof total === "number" && total > 0;
   return (
     <BattleOverlay running={running} title="关卡启动中" text={
       <>
@@ -74,6 +77,12 @@ function LaunchOverlay({ running }: { running: boolean }) {
         {token && (status.elapsed ?? 0) >= 15 && <><br />首次准备或更新后可能需要几分钟。</>}
       </>
     }>
+      {status.detail && <span className="ck-battle-detail">{status.detail}</span>}
+      {hasProgress && (
+        <div className="ck-battle-progress">
+          <Meter value={current} max={total} label="关卡准备进度" />
+        </div>
+      )}
       {token && <HudButton tone="action" block={false} onClick={() => send({ action: "cancel_launch", token })}>取消启动</HudButton>}
     </BattleOverlay>
   );

@@ -44,7 +44,7 @@ class Economy(JourneyCase):
         from slay_web.difficulties import validate_preset
         web = Path(__file__).resolve().parents[1] / "apps/web/src/screens/setup/presets.json"
         self.assertEqual(json.loads(web.read_text("utf8")), generate.presets())
-        for i, start in enumerate([650,600,500,450,400]):
+        for i, start in enumerate([2650,2100,1500,450,400]):
             p = generate.resolve_difficulty("expedition", i, None)["values"]
             self.assertEqual((p["starting_credits"],p["tech_draw_limit"]), (start,2 if i==4 else 3))
         for n in (0,1,20):

@@ -1,4 +1,5 @@
 import asyncio
+import os
 import sys
 from contextlib import suppress
 
@@ -7,6 +8,36 @@ from worlds._sc2common.bot import logger
 from .proto import sc2api_pb2 as sc_pb
 
 from .data import Status
+
+
+# The first map load compiles shaders and unpacks the map/mod. On a slow disk
+# that can exceed the historical 180 second limit, so it is configurable.
+STARTUP_TIMEOUT_ENV = "SLAY_SC2_STARTUP_TIMEOUT"
+DEFAULT_STARTUP_TIMEOUT = 180
+MIN_STARTUP_TIMEOUT = 30
+MAX_STARTUP_TIMEOUT = 1800
+
+
+def startup_timeout() -> float:
+    """Effective create_game/join_game read timeout, in seconds."""
+    raw = os.environ.get(STARTUP_TIMEOUT_ENV, "").strip()
+    if not raw:
+        return float(DEFAULT_STARTUP_TIMEOUT)
+    try:
+        value = float(raw)
+    except ValueError:
+        logger.warning(
+            f"{STARTUP_TIMEOUT_ENV} 的值 {raw!r} 不是数字，仍使用默认 {DEFAULT_STARTUP_TIMEOUT} 秒。"
+        )
+        return float(DEFAULT_STARTUP_TIMEOUT)
+    if value != value or not MIN_STARTUP_TIMEOUT <= value <= MAX_STARTUP_TIMEOUT:
+        # nan compares false against every bound above, so it lands here too.
+        logger.warning(
+            f"{STARTUP_TIMEOUT_ENV}={raw} 超出 {MIN_STARTUP_TIMEOUT}–{MAX_STARTUP_TIMEOUT} 秒范围，仍使用默认 {DEFAULT_STARTUP_TIMEOUT} 秒。"
+        )
+        return float(DEFAULT_STARTUP_TIMEOUT)
+    logger.info(f"地图创建或加入的等待上限为 {int(value)} 秒（{STARTUP_TIMEOUT_ENV}）。")
+    return float(value)
 
 
 class ProtocolError(Exception):
@@ -44,7 +75,7 @@ class Protocol:
         try:
             startup = request.HasField("create_game") or request.HasField("join_game")
             response_bytes = await asyncio.wait_for(
-                self._ws.receive_bytes(), timeout=180 if startup else response_timeout
+                self._ws.receive_bytes(), timeout=startup_timeout() if startup else response_timeout
             )
         except TypeError as exc:
             if self._status == Status.ended:
@@ -56,7 +87,12 @@ class Protocol:
             if not startup:
                 raise
             await self._ws.close()
-            raise ProtocolError("地图创建或加入超过180秒：星际2本地接口已连接，但游戏未完成地图加载。请查看运行日志中的地图及依赖路径。") from exc
+            limit = int(startup_timeout())
+            raise ProtocolError(
+                f"地图创建或加入超过{limit}秒：星际2本地接口已连接，但游戏未完成地图加载。"
+                f"请查看运行日志中的地图及依赖路径；如为首次启动，可设置环境变量 {STARTUP_TIMEOUT_ENV} "
+                f"（{MIN_STARTUP_TIMEOUT}–{MAX_STARTUP_TIMEOUT} 秒）延长等待上限。"
+            ) from exc
         except asyncio.CancelledError:
             # If request is sent, the response must be received before reraising cancel
             try:

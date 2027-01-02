@@ -11,7 +11,33 @@ import slay_nova_clocks
 import logging
 import shutil
 import tempfile
+from contextlib import contextmanager
 from functools import lru_cache
+
+_ACTIVE_PROGRESS = None
+
+
+@contextmanager
+def progress_sink(progress):
+    """Route compile progress to the current launch without changing compile logic."""
+    global _ACTIVE_PROGRESS
+    previous = _ACTIVE_PROGRESS
+    _ACTIVE_PROGRESS = progress
+    try:
+        yield
+    finally:
+        _ACTIVE_PROGRESS = previous
+
+
+def _notify_progress(message):
+    callback = _ACTIVE_PROGRESS
+    if callback is None:
+        return
+    try:
+        callback(message)
+    except Exception:
+        logging.getLogger('Starcraft2').exception('Runtime package progress callback failed: %s', message)
+
 
 _EQUIPMENT_FILE = 'Base.SC2Data/GameData/AbilData.xml'
 _EQUIPMENT = (
@@ -1431,9 +1457,12 @@ def compiled_map(source, maps_root):
     target = maps_root / 'SlayZhCNRuntime' / relative
     assert target.is_relative_to(maps_root / 'SlayZhCNRuntime')
     mods = maps_root.parent / 'Mods'
-    for mod in sorted(mods.glob('Archipelago*.SC2Mod')):
-        if mod.is_dir():
-            _compiled_document(mod, mods / 'SlayZhCNRuntime' / mod.name)
+    candidates = [mod for mod in sorted(mods.glob('Archipelago*.SC2Mod')) if mod.is_dir()]
+    _notify_progress(f'准备地图 {source.name}：需要编译 {len(candidates)} 个模组')
+    for index, mod in enumerate(candidates, 1):
+        _notify_progress(f'模组 {index}/{len(candidates)} {mod.name}')
+        _compiled_document(mod, mods / 'SlayZhCNRuntime' / mod.name)
+    _notify_progress(f'地图 {source.name}')
     return _compiled_document(source, target)
 
 _PLAYER_UNITS = 'Base.SC2Data/GameData/UnitData.xml'
@@ -4508,6 +4537,16 @@ def _compiled_document(source, target, *, clean=False):
             previous = json.loads(manifest.read_text(encoding='utf-8'))
         except (ValueError, OSError):
             logging.getLogger('Starcraft2').exception('Invalid runtime package manifest; rebuilding %s', target)
+        if isinstance(previous, dict):
+            # Only v4 manifests for package 3 share the native v3 member stamps.
+            version = previous.get('__runtime_format')
+            package = previous.get('__package')
+            if (type(version) is int and version == 4 and type(package) is int and package == 3
+                    and isinstance(previous.get('__hashes', {}), dict)):
+                previous['__runtime_format'] = previous.pop('__package')
+                previous.pop('__hashes', None)
+            elif type(version) is not int or version != 3 or '__package' in previous or '__hashes' in previous:
+                previous = None
         if previous == signature and not clean:
             return target
     target.parent.mkdir(parents=True, exist_ok=True)
